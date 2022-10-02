@@ -3,8 +3,8 @@ import { OrmService } from './orm.service';
 
 @Global()
 @Module({
-  providers: [OrmService],
-  imports: [],
-  exports: [OrmService],
+    providers: [OrmService],
+    imports: [],
+    exports: [OrmService],
 })
 export class DatabaseModule {}

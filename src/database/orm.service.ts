@@ -4,27 +4,28 @@ import type { TypeOrmModuleOptions } from '@nestjs/typeorm';
 
 @Injectable()
 export class OrmService {
-  constructor(private configService: ConfigService) {}
+    constructor(private configService: ConfigService) {}
 
-  private getValue(key: string, throwOnMissing = true): string {
-    const value = this.configService.get(key);
-    if (!value && throwOnMissing) {
-      throw new Error(`config error - missing env.${key}`);
+    private getValue(key: string, throwOnMissing = true): string {
+        const value = this.configService.get(key);
+        if (!value && throwOnMissing) {
+            throw new Error(`config error - missing env.${key}`);
+        }
+        return value;
     }
-    return value;
-  }
 
-  get getDefault(): TypeOrmModuleOptions {
-    return {
-      type: 'postgres',
-      host: this.getValue('db.default.host'),
-      port: parseInt(this.getValue('db.default.port')),
-      username: this.getValue('db.default.username'),
-      password: this.getValue('db.default.password'),
-      database: this.getValue('db.default.name'),
-      entities: ['**/*.entity{.ts,.js}'],
-      migrationsTableName: 'migration',
-      migrations: ['src/database/migrations/*.ts'],
-    };
-  }
+    get getDefault(): TypeOrmModuleOptions {
+        return {
+            type: 'postgres',
+            host: this.getValue('db.default.host'),
+            port: parseInt(this.getValue('db.default.port')),
+            username: this.getValue('db.default.username'),
+            password: this.getValue('db.default.password'),
+            database: this.getValue('db.default.name'),
+            entities: ['./../**/*.entity{.ts,.js}'],
+            migrationsTableName: 'migration',
+            migrations: ['src/database/migrations/*.ts'],
+            synchronize: true,
+        };
+    }
 }

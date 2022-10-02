@@ -7,8 +7,8 @@ export default new DataSource({
   username: process.env.DB_USERNAME,
   database: process.env.DB_NAME,
   password: process.env.DB_PASSWORD,
-  entities: [ __dirname + './src/**/*.entity.{js,ts}' ],
-  migrations: [ __dirname + './src/database/migrations/*{.ts,.js}' ],
+  entities: ['./src/**/*.entity.{js,ts}' ],
+  migrations: ['./src/database/migrations/*{.ts,.js}' ],
   extra: {
     charset: 'utf8mb4_unicode_ci',
   },

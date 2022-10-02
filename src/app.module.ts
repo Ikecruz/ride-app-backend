@@ -6,21 +6,22 @@ import configuration from '../configs';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { DatabaseModule } from './database/database.module';
 import { OrmService } from './database/orm.service';
+import { UsersModule } from './modules/users/users.module';
 
 @Module({
-  imports: [
-    TypeOrmModule.forRootAsync({
-      imports: [DatabaseModule],
-      inject: [OrmService],
-      useFactory: (ormService: OrmService) => ormService.getDefault,
-    }),
-    ConfigModule.forRoot({
-      load: [configuration],
-      isGlobal: true,
-    }),
-  ],
-  controllers: [AppController],
-  providers: [AppService],
-  
+    imports: [
+        TypeOrmModule.forRootAsync({
+            imports: [DatabaseModule],
+            inject: [OrmService],
+            useFactory: (ormService: OrmService) => ormService.getDefault,
+        }),
+        ConfigModule.forRoot({
+            load: [configuration],
+            isGlobal: true,
+        }),
+        UsersModule,
+    ],
+    controllers: [AppController],
+    providers: [AppService],
 })
 export class AppModule {}

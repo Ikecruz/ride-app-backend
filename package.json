@@ -19,7 +19,9 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
-    "typeorm": "typeorm-ts-node-esm -d ./configs/typeorm.config.ts"
+    "typeorm": "typeorm-ts-node-esm -d ./configs/typeorm.config.ts",
+    "migration:generate": "typeorm migration:generate -d src/database/migrations -n",
+    "migration:create": "typeorm migration:create -n src/database/migrations/sss"
   },
   "dependencies": {
     "@nestjs/axios": "^0.1.0",

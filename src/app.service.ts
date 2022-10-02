@@ -1,8 +1,13 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class AppService {
+  constructor(private configService: ConfigService) {}
+
   getHello(): string {
-    return 'Hello World!';
+    return `App running on ${this.configService.get(
+      'app.host',
+    )}:${this.configService.get('app.port')}`;
   }
 }

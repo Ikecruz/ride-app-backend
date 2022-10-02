@@ -1,0 +1,18 @@
+export default () => ({
+  app: {
+    environment:
+      process.env.NODE_ENV === 'production'
+        ? 'production'
+        : process.env.APP_ENV,
+    port: parseInt(process.env.APP_PORT, 10) || 3000,
+    name: process.env.APP_NAME || 'Ride App',
+  },
+  db: {
+    default: {
+      host: process.env.DB_HOST,
+      port: parseInt(process.env.DB_PORT, 10) || 5432,
+      username: process.env.DB_USERNAME,
+      password: process.env.DB_PASSWORD,
+    },
+  },
+});

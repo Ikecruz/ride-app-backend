@@ -1,14 +1,16 @@
 import { CreateDateColumn, PrimaryGeneratedColumn, UpdateDateColumn, Entity, Column } from 'typeorm';
 
-@Entity()
-export class UserEntity{
+@Entity("users")
+export class User{
     @PrimaryGeneratedColumn()
     id: string;
 
     @Column()
     name: string;
 
-    @Column()
+    @Column({
+        unique: true,
+    })
     email: string;
 
     @Column()

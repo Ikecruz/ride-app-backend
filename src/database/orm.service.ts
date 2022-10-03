@@ -22,8 +22,9 @@ export class OrmService {
             username: this.getValue('db.default.username'),
             password: this.getValue('db.default.password'),
             database: this.getValue('db.default.name'),
-            entities: [ `${__dirname}/**/*.entity{.ts,.js}`],
-            migrationsTableName: 'migration',
+            entities: [ __dirname + './../**/*.entity{.ts,.js'],
+            // autoLoadEntities: true,
+            // migrationsTableName: 'migration',
             migrations: [ `${__dirname}/migrations/{.ts,.js}`],
             synchronize: true,
         };

@@ -1,32 +1,26 @@
 import { ConfigService } from '@nestjs/config';
-import { Injectable } from '@nestjs/common';
-import type { TypeOrmModuleOptions } from '@nestjs/typeorm';
+import { INestApplication, Injectable, OnModuleInit } from '@nestjs/common';
+import { PrismaClient } from '@prisma/client';
 
 @Injectable()
-export class OrmService {
-    constructor(private configService: ConfigService) {}
+export class OrmService extends PrismaClient implements OnModuleInit {
+    // constructor(private configService: ConfigService) {}
 
-    private getValue(key: string, throwOnMissing = true): string {
-        const value = this.configService.get(key);
-        if (!value && throwOnMissing) {
-            throw new Error(`config error - missing env.${key}`);
-        }
-        return value;
+    async onModuleInit() {
+        await this.$connect();
     }
 
-    get getDefault(): TypeOrmModuleOptions {
-        return {
-            type: 'postgres',
-            host: this.getValue('db.default.host'),
-            port: parseInt(this.getValue('db.default.port')),
-            username: this.getValue('db.default.username'),
-            password: this.getValue('db.default.password'),
-            database: this.getValue('db.default.name'),
-            entities: [ __dirname + './../**/*.entity{.ts,.js'],
-            // autoLoadEntities: true,
-            // migrationsTableName: 'migration',
-            migrations: [ `${__dirname}/migrations/{.ts,.js}`],
-            synchronize: true,
-        };
+    async enableShutdownHooks(app: INestApplication) {
+        this.$on('beforeExit', async () => {
+            await app.close();
+        });
     }
+
+    // private getValue(key: string, throwOnMissing = true): string {
+    //     const value = this.configService.get(key);
+    //     if (!value && throwOnMissing) {
+    //         throw new Error(`config error - missing env.${key}`);
+    //     }
+    //     return value;
+    // }
 }

@@ -2,6 +2,7 @@ import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { OrmService } from './database/orm.service'
 
 declare const module: any;
 
@@ -16,6 +17,9 @@ async function bootstrap() {
         .build();
     const document = SwaggerModule.createDocument(app, config);
     SwaggerModule.setup('api', app, document);
+
+    const ormService = app.get(OrmService);
+    await ormService.enableShutdownHooks(app)
 
     const port = configService.get('app.port');
     await app.listen(port);

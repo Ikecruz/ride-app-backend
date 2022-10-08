@@ -2,7 +2,8 @@ import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
-import { OrmService } from './database/orm.service'
+import { OrmService } from './database/orm.service';
+import { ValidationPipe } from '@nestjs/common';
 
 declare const module: any;
 
@@ -12,14 +13,18 @@ async function bootstrap() {
 
     const config = new DocumentBuilder()
         .setTitle(configService.get('app.name'))
-        .setDescription(`The ${configService.get('app.port') } API description`)
+        .setDescription(`The ${configService.get('app.port')} API description`)
         .setVersion('1.0')
         .build();
     const document = SwaggerModule.createDocument(app, config);
     SwaggerModule.setup('api', app, document);
 
     const ormService = app.get(OrmService);
-    await ormService.enableShutdownHooks(app)
+    await ormService.enableShutdownHooks(app);
+
+    app.useGlobalPipes(new ValidationPipe({
+        disableErrorMessages: false,
+    }));
 
     const port = configService.get('app.port');
     await app.listen(port);

@@ -11,10 +11,12 @@ datasource db {
 }
 
 model User {
-  id          Int       @id @default(autoincrement())
-  email       String    @unique
-  name        String?
-  password    String?
-  createdAt   DateTime  @db.Timestamptz(3) @default(now())
-  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+  id            Int       @id @default(autoincrement())
+  email         String    @unique
+  name          String?  
+  password      String?
+  created_at    DateTime  @db.Timestamptz(3) @default(now())
+  updated_at    DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@map("users")
 }

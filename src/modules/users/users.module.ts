@@ -1,14 +1,13 @@
-import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { User } from './entities/user.entity';
+import { Global, Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth.module';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
 
+@Global()
 @Module({
-  providers: [UsersService],
-  imports: [ TypeOrmModule.forFeature([ User ]) ],
-  controllers: [UsersController],
-  exports: [],
+    providers: [UsersService],
+    controllers: [UsersController],
+    exports: [UsersService],
+    imports: [AuthModule]
 })
-
-export class UsersModule { }
+export class UsersModule {}

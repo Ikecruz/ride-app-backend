@@ -1,4 +1,4 @@
-import { faker as Faker } from '@faker-js/faker'; 
+import { faker as Faker } from '@faker-js/faker';
 
 // (() => (faker: typeof Faker) => {
 //     const user = new User();

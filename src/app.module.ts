@@ -1,31 +1,37 @@
-import { Module } from '@nestjs/common';
+import { Module, ValidationPipe } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ConfigModule } from '@nestjs/config';
 import configuration from '../configs';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { DatabaseModule } from './database/database.module';
-import { OrmService } from './database/orm.service';
 import { UsersModule } from './modules/users/users.module';
 import { HealthModule } from './health/health.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { APP_GUARD, APP_PIPE } from '@nestjs/core';
+import { JwtGuard } from './modules/auth/guards/jwt.guard';
+import { DatabaseModule } from './database/database.module';
 
 @Module({
     imports: [
-        TypeOrmModule.forRootAsync({
-            imports: [DatabaseModule],
-            inject: [OrmService],
-            useFactory: (ormService: OrmService) => ormService.getDefault,
-        }),
         ConfigModule.forRoot({
-            load: [configuration],
+            load: [ configuration ],
             isGlobal: true,
         }),
         UsersModule,
-        HealthModule,
         AuthModule,
+        HealthModule,
+        DatabaseModule
     ],
-    controllers: [AppController],
-    providers: [AppService],
+    controllers: [ AppController ],
+    providers: [ 
+        AppService, 
+        {
+            provide: APP_GUARD,
+            useClass: JwtGuard,
+        }, 
+        // {
+        //     provide: APP_PIPE,
+        //     useClass: ValidationPipe,
+        // }, 
+    ],
 })
-export class AppModule {}
+export class AppModule { }

@@ -3,6 +3,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { PasswordHash } from './password.hash';
+import { GoogleStrategy } from './strategies/google.strategy';
 import { JwtStrategy } from './strategies/jwt.strategy';
 
 @Global()
@@ -10,7 +11,7 @@ import { JwtStrategy } from './strategies/jwt.strategy';
   imports: [
     JwtModule.register({}),
   ],
-  providers: [AuthService, JwtStrategy, PasswordHash],
+  providers: [AuthService, JwtStrategy, PasswordHash,GoogleStrategy],
   exports: [AuthService, PasswordHash],
   controllers: [AuthController]
 })

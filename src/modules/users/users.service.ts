@@ -4,6 +4,8 @@ import { OrmService } from 'src/database/orm.service';
 import { PasswordHash } from '../auth/password.hash';
 import { RegisterDto } from '../auth/dto/register.dto';
 import { CreateUserDto } from './dto/create-user.dto';
+import { CreateWithGoogle } from '../auth/interfaces/google.interface';
+import { User } from '@prisma/client';
 
 @Injectable()
 export class UsersService {
@@ -25,7 +27,17 @@ export class UsersService {
         if (!user) return null;
         return user;
     }
-
+    async createWithGoogle(dto:CreateWithGoogle):Promise<User|null>{
+        const user= await this.ormService.user.create({
+            data:{
+                name:dto.name,
+                email:dto.email,
+                provider:'google'
+            }
+        })
+        if (!user) return null;
+        return user;
+    } 
     async findAll() {
         return await this.ormService.user.findMany({
             select: {

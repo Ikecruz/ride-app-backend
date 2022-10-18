@@ -25,6 +25,14 @@ export default () => ({
                 expiresIn: process.env.JWT_EXPIRES_IN_SECONDS
             }, 
         }
+    },
+    google:{
+        credentials:{
+            clientId:process.env.GOOGLE_CLIENT_ID,
+            clientSecret:process.env.GOOGLE_CLIENT_SECRET,
+            
+
+        }
     }
 
 });

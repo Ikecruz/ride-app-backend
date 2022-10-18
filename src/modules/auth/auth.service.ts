@@ -5,6 +5,8 @@ import { RegisterDto } from './dto/register.dto';
 import { PasswordHash } from './password.hash';
 import configuration from './../../../configs'
 import { LoginDto } from './dto/login.dto';
+import { Profile } from 'passport-google-oauth20';
+import { User } from '@prisma/client';
 
 
 @Injectable()
@@ -50,6 +52,28 @@ export class AuthService {
         
         return {
             user, 
+            token
+        }
+    }
+    async registerWithGoogle(profile:Profile){
+
+        const info = {
+            email:profile.emails[0].value,
+            name:profile.displayName,
+        }
+        let user:User = await this.usersService.findByEmail(info.email)
+        if (!user) {
+            const newUser = await this.usersService.createWithGoogle(info)
+            if (!newUser) {
+                throw new BadRequestException(`Registration failed`);
+            }
+            user=newUser
+    
+        }
+        const token = await this.generateNewToken(user.id as any, user.email)
+        const{password,...rest} = user
+        return {
+            user:rest,
             token
         }
     }

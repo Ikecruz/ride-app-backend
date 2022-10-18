@@ -15,8 +15,14 @@ model User {
   email         String    @unique
   name          String?  
   password      String?
+  provider      Provider  @default(email)
   created_at    DateTime  @db.Timestamptz(3) @default(now())
   updated_at    DateTime  @updatedAt @db.Timestamptz(3)
 
   @@map("users")
+}
+
+enum Provider {
+  email
+  google
 }

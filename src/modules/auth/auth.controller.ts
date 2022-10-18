@@ -6,13 +6,17 @@ import {
     UseGuards,
     Req,
     HttpCode,
-    HttpStatus
+    HttpStatus,
+    Res
 } from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
 import { Request } from 'express';
+import { Profile } from 'passport-google-oauth20';
 import { AuthService } from './auth.service';
 import { Guest } from './decorators/public.decorator';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { GoogleOauthGuard } from './guards/google.guard';
 import { JwtGuard } from './guards/jwt.guard';
 
 @Controller('auth')
@@ -32,7 +36,20 @@ export class AuthController {
     async login(@Body() loginDto: LoginDto): Promise<any> {
         return await this.authService.login(loginDto);
     }
-
+    @Guest()
+    @Get('google/login')
+    @UseGuards(AuthGuard('google'))
+    handleLogin(@Req() req) {
+    }
+  
+    // api/auth/google/redirect
+    @Guest()
+    @Get('google/redirect')
+    @UseGuards(AuthGuard('google'))
+    handleRedirect(@Req() req) {
+        console.log(req.user||{});
+      return { msg: req.user };
+    }
     @Get('profile')
     @HttpCode(HttpStatus.OK)
     async profile(@Req() request): Promise<any> {

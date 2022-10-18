@@ -24,7 +24,7 @@ export class GoogleStrategy extends PassportStrategy(Strategy,'google'){
             email: profile.emails[0].value,
             name:profile.displayName
           };
-        const details = this.authService.registerWithGoogle(profile)
+        const details = this.authService.registerOrLoginWithGoogle(profile)
         done(null,details)
     }
 }

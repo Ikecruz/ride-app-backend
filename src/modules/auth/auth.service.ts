@@ -55,7 +55,7 @@ export class AuthService {
             token
         }
     }
-    async registerWithGoogle(profile:Profile){
+    async registerOrLoginWithGoogle(profile:Profile){
 
         const info = {
             email:profile.emails[0].value,
@@ -74,7 +74,8 @@ export class AuthService {
         const{password,...rest} = user
         return {
             user:rest,
-            token
+            token,
+             isNew:user.number==null?true:false
         }
     }
 

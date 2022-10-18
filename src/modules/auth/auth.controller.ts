@@ -10,7 +10,7 @@ import {
     Res
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import { Request } from 'express';
+import { Request,Response } from 'express';
 import { Profile } from 'passport-google-oauth20';
 import { AuthService } from './auth.service';
 import { Guest } from './decorators/public.decorator';
@@ -46,9 +46,14 @@ export class AuthController {
     @Guest()
     @Get('google/redirect')
     @UseGuards(AuthGuard('google'))
-    handleRedirect(@Req() req) {
-        console.log(req.user||{});
-      return { msg: req.user };
+    handleRedirect(@Req() req,@Res() res:Response) {
+      const details = req.user
+      console.log(details);
+      
+      if(details['isNew']==true){
+       return res.redirect('/auth/profile?key='+details.token)
+      }
+      return res.send({user:details})
     }
     @Get('profile')
     @HttpCode(HttpStatus.OK)

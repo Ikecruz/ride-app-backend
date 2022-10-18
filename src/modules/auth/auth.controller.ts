@@ -46,12 +46,12 @@ export class AuthController {
     @Guest()
     @Get('google/redirect')
     @UseGuards(AuthGuard('google'))
-    handleRedirect(@Req() req,@Res() res:Response) {
+    handleRedirect(@Req() req:Request,@Res() res:Response) {
       const details = req.user
       console.log(details);
       
       if(details['isNew']==true){
-       return res.redirect('/auth/profile?key='+details.token)
+       return res.redirect('/auth/profile?key='+details['token'])
       }
       return res.send({user:details})
     }

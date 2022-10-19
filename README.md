@@ -1,4 +1,5 @@
-#  Contributors Guide
+#Ride App Backend
+##  Contributors Guide
 
   
 
@@ -21,7 +22,7 @@ steps
 
 	`git checkout -b {task-title}`
 
-3.  Make all changes on the branch you just created branch.
+3.  Make all changes on the branch you just created.
 
 4.  Commit changes to the branch and push to the repository.
 

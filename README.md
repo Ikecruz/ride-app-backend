@@ -11,11 +11,13 @@ steps
 
 1.  Clone this repository to your machine.
 
-2.  Create a new branch(use ur task title as the branch name).
+2.  Create a new branch(use ur task title as the branch name AND always create your new brancg from `main`, Not `developemnt` or `staging`).
 
 	`git fetch origin`
 
-	`git checkout dev-main`
+	`git checkout main`
+	
+	`git pull origin main`
 
 	`git checkout -b {task-title}`
 
@@ -25,9 +27,7 @@ steps
 
 5.  Come back to to the repository and open a pull request on the `development` branch.
 
-6.  Link the pull request with your issue.
-
-7.  Do not merge your pull request yourself. Wait for review and merging.
+6.  Do not merge your pull request yourself. Wait for review and merging.
 
   
 

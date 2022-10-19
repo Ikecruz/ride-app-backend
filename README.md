@@ -35,4 +35,6 @@ steps
 **Notes:**
 >Repeat above steps from 2 to 7 for any new task. 
 
->For update on a specific task, repeat from step 3 to 7
+> For update on a specific task, repeat from step 3 to 7
+> DO NOT MERGE YOUR PULL REQUEST
+> DO NOT WORK ON `MAIN`, `STAGING`, `DEVELOPMENT` BRANCHES

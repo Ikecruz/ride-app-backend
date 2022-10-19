@@ -2,7 +2,7 @@
 
   
 
-> You should contribute based on your sub-team directory. Failure to do that will lead to rejection. 
+> You should contribute based on the issue you are working on. Follow the guides. Failure to do that will lead to rejection. 
 
 > No Need to fork the repository. All tasks will be done here
 

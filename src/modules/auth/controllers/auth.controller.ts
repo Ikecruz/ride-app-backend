@@ -9,9 +9,6 @@ import {
     HttpStatus,
     Res,
 } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
-import { Request, Response } from 'express';
-import { Profile } from 'passport-google-oauth20';
 import { AuthService } from '../auth.service';
 import { Guest } from '../decorators/public.decorator';
 import { LoginDto } from '../dto/login.dto';

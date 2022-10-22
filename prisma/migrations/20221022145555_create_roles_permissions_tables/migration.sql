@@ -28,15 +28,6 @@ CREATE TABLE "user_roles" (
 );
 
 -- CreateTable
-CREATE TABLE "user_permissions" (
-    "permission_id" INTEGER NOT NULL,
-    "user_id" INTEGER NOT NULL,
-    "assigned_at" TIMESTAMPTZ NOT NULL,
-
-    CONSTRAINT "user_permissions_pkey" PRIMARY KEY ("user_id","permission_id")
-);
-
--- CreateTable
 CREATE TABLE "role_permissions" (
     "role_id" INTEGER NOT NULL,
     "permission_id" INTEGER NOT NULL,
@@ -56,12 +47,6 @@ ALTER TABLE "user_roles" ADD CONSTRAINT "user_roles_role_id_fkey" FOREIGN KEY ("
 
 -- AddForeignKey
 ALTER TABLE "user_roles" ADD CONSTRAINT "user_roles_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "user_permissions" ADD CONSTRAINT "user_permissions_permission_id_fkey" FOREIGN KEY ("permission_id") REFERENCES "permissions"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "user_permissions" ADD CONSTRAINT "user_permissions_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "role_permissions" ADD CONSTRAINT "role_permissions_role_id_fkey" FOREIGN KEY ("role_id") REFERENCES "roles"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

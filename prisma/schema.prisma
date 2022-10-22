@@ -28,7 +28,6 @@ model User {
   updated_at DateTime?  @updatedAt
 
   roles                 UserRoles[]
-  permissions           UserPermissions[]
 
   @@map("users")
 }
@@ -51,7 +50,6 @@ model Permission {
   created_at DateTime   @default(now())   @db.Timestamptz(3)
   updated_at DateTime?  @updatedAt
 
-  users UserPermissions[]
   roles RolePerissions[]
 
   @@map("permissions")
@@ -66,17 +64,6 @@ model UserRoles {
 
   @@id([user_id, role_id])
   @@map("user_roles")
-}
-
-model UserPermissions {
-  permission_id Int
-  user_id       Int
-  assigned_at   DateTime   @updatedAt @db.Timestamptz
-  permission    Permission @relation(fields: [permission_id], references: [id])
-  user          User       @relation(fields: [user_id], references: [id])
-
-  @@id([user_id, permission_id])
-  @@map("user_permissions")
 }
 
 model RolePerissions {

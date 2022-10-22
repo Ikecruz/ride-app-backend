@@ -43,4 +43,12 @@ export class CreateUserDto {
     })
     @Match('password')
     confirm_password: string;
+
+    @ApiProperty({
+        description: 'user roles',
+        example: "['admin', 'staff'",
+    })
+    roles: string[];
+
+
 }

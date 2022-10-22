@@ -9,7 +9,7 @@ import { OrmService } from 'src/database/orm.service';
 import { PasswordHash } from '../auth/password.hash';
 import { RegisterDto } from '../auth/dto/register.dto';
 import { CreateUserDto } from './dto/create-user.dto';
-import { User } from '@prisma/client';
+import { Console } from 'console';
 
 @Injectable()
 export class UsersService {
@@ -21,13 +21,20 @@ export class UsersService {
 
     async create(dto: RegisterDto | CreateUserDto): Promise<object | any> {
         const hashedPassword = await this.passwordHash.hash(dto.password);
+
+        let userData = {
+            name: dto.name,
+            email: dto.email,
+            password: hashedPassword,
+            phone: dto.phone,
+        }
+        if (dto.hasOwnProperty('roles')) {
+            userData['roles'] = {
+                create: this.prepareUserQuery(dto["roles"])
+            }
+        }
         const user = await this.ormService.user.create({
-            data: {
-                name: dto.name,
-                email: dto.email,
-                password: hashedPassword,
-                phone: dto.phone,
-            },
+            data: userData,
         });
         if (!user) return null;
         return user;
@@ -108,5 +115,68 @@ export class UsersService {
 
     async deleteMany(query: any): Promise<any> {
         return await this.ormService.user.deleteMany(query);
+    }
+
+    async hasPermissions(id: number, permissions: string[]): Promise<boolean> {
+        const roleIds = [];
+        const permissionIds = [];
+
+        const permissionObjects = await this.ormService.permission.findMany({
+            where: {
+                name: { in: permissions }
+            },
+            select: {
+                id: true,
+            }
+        });
+        const user = await this.ormService.user.findUnique({
+            where: {
+                id: id
+            },
+            select: {
+                roles: true
+            }
+        })
+
+        user.roles.forEach(element => roleIds.push(element.role_id))
+        permissionObjects.forEach(element => permissionIds.push(element.id));
+
+        const rolesHasPermissions = await this.ormService.role.findMany({
+            where: {
+                id: {in: roleIds}
+            },
+            select: {
+                permissions: {
+                    where: {
+                        permission_id: {in: permissionIds}
+                    }
+                }
+            }
+        })
+        return rolesHasPermissions[0]['permissions'].length > 0;
+    }
+
+    prepareUserQuery(roles: string[]) {
+        const query = []
+        if (Array.isArray(roles)) {
+            roles.forEach(role => {
+                query.push({
+                    role: {
+                        connect: {
+                            name: role,
+                        },
+                    },
+                })
+            });
+        } else {
+            query.push({
+                role: {
+                    connect: {
+                        name: roles,
+                    },
+                },
+            })
+        }
+        return query;
     }
 }

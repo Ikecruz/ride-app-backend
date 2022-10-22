@@ -1,7 +1,7 @@
 export const permissions = {
     USERS: {
         CREATE: 'create-users',
-        READ:   'read-user',
+        READ:   'read-users',
         UPDATE: 'update-users',
         DELETE: 'delete-users',
     },

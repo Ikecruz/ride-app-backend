@@ -9,6 +9,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { JwtGuard } from './modules/auth/guards/jwt.guard';
 import { DatabaseModule } from './database/database.module';
+import { PermissionsGuard } from './modules/auth/guards/permission.guard';
 
 @Module({
     imports: [
@@ -27,6 +28,10 @@ import { DatabaseModule } from './database/database.module';
         {
             provide: APP_GUARD,
             useClass: JwtGuard,
+        },
+        {
+            provide: APP_GUARD,
+            useClass: PermissionsGuard,
         },
         // {
         //     provide: APP_PIPE,

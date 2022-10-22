@@ -14,6 +14,9 @@ export class RolesService {
         const role = await this.ormService.role.create({
             data: {
                 name: dto.name,
+                permissions: {
+                    create: this.preparePermissionsQuery(dto.permissions)
+                }
             },
         });
         if (!role) return null;
@@ -92,5 +95,29 @@ export class RolesService {
 
     async deleteMany(query: any): Promise<any> {
         return await this.ormService.role.deleteMany(query);
+    }
+
+    preparePermissionsQuery(permissions: string[]){
+        const query = []
+        if (Array.isArray(permissions)) {
+            permissions.forEach(permission => {
+                query.push({
+                    permission: {
+                        connect: {
+                            name: permission,
+                        },
+                    },
+                })
+            });
+        } else {
+            query.push({
+                permission: {
+                    connect: {
+                        name: permissions,
+                    },
+                },
+            })
+        }
+        return query;
     }
 }

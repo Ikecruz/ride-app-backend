@@ -8,6 +8,6 @@ import { UsersService } from './users.service';
     providers: [UsersService],
     controllers: [UsersController],
     exports: [UsersService],
-    imports: [AuthModule]
+    imports: [AuthModule],
 })
 export class UsersModule {}

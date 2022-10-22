@@ -18,9 +18,16 @@ export class RegisterDto {
     })
     @IsNotEmpty()
     @IsEmail()
-    @IsString()
     @RecordExists('user.email')
     email: string;
+
+    @ApiProperty({
+        description: 'Phone number',
+        example: '08000000001',
+    })
+    @IsNotEmpty()
+    @RecordExists('user.phone')
+    phone: string;
 
     @ApiProperty({
         description: 'Password in plain text',

@@ -1,8 +1,6 @@
 # Ride App Backend
 ##  Contributors Guide
 
-  
-
 > You should contribute based on the issue you are working on. Follow the guides. Failure to do that will lead to rejection. 
 
 > No Need to fork the repository. All tasks will be done here
@@ -40,3 +38,10 @@ steps
 > DO NOT MERGE YOUR PULL REQUEST
 
 > DO NOT WORK ON `MAIN`, `STAGING`, `DEVELOPMENT` BRANCHES
+
+
+##  How to install
+
+1. `npm install`
+2. `npm run prisma db push`
+3. `npm run prisma db seed`

@@ -13,25 +13,25 @@ import { DatabaseModule } from './database/database.module';
 @Module({
     imports: [
         ConfigModule.forRoot({
-            load: [ configuration ],
+            load: [configuration],
             isGlobal: true,
         }),
         UsersModule,
         AuthModule,
         HealthModule,
-        DatabaseModule
+        DatabaseModule,
     ],
-    controllers: [ AppController ],
-    providers: [ 
-        AppService, 
+    controllers: [AppController],
+    providers: [
+        AppService,
         {
             provide: APP_GUARD,
             useClass: JwtGuard,
-        }, 
+        },
         // {
         //     provide: APP_PIPE,
         //     useClass: ValidationPipe,
-        // }, 
+        // },
     ],
 })
-export class AppModule { }
+export class AppModule {}

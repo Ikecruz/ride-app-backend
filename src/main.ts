@@ -10,8 +10,7 @@ declare const module: any;
 async function bootstrap() {
     const app = await NestFactory.create(AppModule);
     const configService = app.get(ConfigService);
-    app.setGlobalPrefix("api/v1"
-    )
+    app.setGlobalPrefix('api/v1');
 
     const config = new DocumentBuilder()
         .setTitle(configService.get('app.name'))
@@ -24,9 +23,11 @@ async function bootstrap() {
     const ormService = app.get(OrmService);
     await ormService.enableShutdownHooks(app);
 
-    app.useGlobalPipes(new ValidationPipe({
-        disableErrorMessages: false,
-    }));
+    app.useGlobalPipes(
+        new ValidationPipe({
+            disableErrorMessages: false,
+        }),
+    );
 
     const port = configService.get<number>('app.port');
     await app.listen(port);

@@ -1,7 +1,5 @@
 import {
     BadRequestException,
-    forwardRef,
-    Inject,
     Injectable,
 } from '@nestjs/common';
 import { OrmService } from 'src/database/orm.service';
@@ -10,9 +8,7 @@ import { UpdateRoleDto } from './dto/update-role.dto';
 
 @Injectable()
 export class RolesService {
-    constructor(
-        private ormService: OrmService,
-    ) {}
+    constructor(private ormService: OrmService) {}
 
     async create(dto: CreateRoleDto): Promise<object | any> {
         const role = await this.ormService.role.create({

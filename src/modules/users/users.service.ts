@@ -42,6 +42,7 @@ export class UsersService {
     async getAll() {
         return await this.ormService.user.findMany({
             select: {
+                id: true,
                 name: true,
                 email: true,
                 created_at: true,

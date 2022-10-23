@@ -9,7 +9,6 @@ import { OrmService } from 'src/database/orm.service';
 import { PasswordHash } from '../auth/password.hash';
 import { RegisterDto } from '../auth/dto/register.dto';
 import { CreateUserDto } from './dto/create-user.dto';
-import { Console } from 'console';
 
 @Injectable()
 export class UsersService {
@@ -47,10 +46,11 @@ export class UsersService {
                 email: true,
                 created_at: true,
                 updated_at: true,
+                roles: true
             },
             orderBy: {
                 created_at: 'desc',
-            },
+            }
         });
     }
 
@@ -71,6 +71,16 @@ export class UsersService {
         if (!user) {
             throw new BadRequestException(`Record not found`);
         }
+        let userData = {
+            name: dto.name,
+            email: dto.email,
+            phone: dto.phone,
+        }
+        if (dto.hasOwnProperty('roles')) {
+            userData[ 'roles' ] = {
+                create: this.prepareUserQuery(dto[ "roles" ])
+            }
+        }
         return await this.ormService.user.update({
             where: {
                 id: user.id,
@@ -79,6 +89,9 @@ export class UsersService {
                 name: dto.name,
                 email: dto.email,
             },
+            select: {
+                roles: true
+            }
         });
     }
 

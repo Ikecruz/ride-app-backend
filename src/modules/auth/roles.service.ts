@@ -26,6 +26,7 @@ export class RolesService {
     async list() {
         return await this.ormService.role.findMany({
             select: {
+                id: true,
                 name: true,
             },
             orderBy: {

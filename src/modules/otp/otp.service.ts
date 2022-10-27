@@ -33,7 +33,7 @@ export class OtpService {
         });
         
     }
-    async verify(token: string, userId: number) {
+    async verify(token: string, userId: number,service:Service) {
         const otp = await this.ormService.otp.findFirst({
             where: {
                 token,
@@ -46,7 +46,8 @@ export class OtpService {
                 id:true
             }
         });
-         if (!otp) {
+
+         if (!otp || otp.service!=service) {
             throw new HttpException('Otp incorrect',HttpStatus.UNAUTHORIZED)
         }
         if (moment(otp.expiry).isSameOrBefore(Date.now())) {

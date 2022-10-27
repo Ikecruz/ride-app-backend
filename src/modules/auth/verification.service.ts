@@ -26,12 +26,12 @@ export class VerificationService{
         return {success:true}
     }
     async verifyEmailOtp(userId:number,token:string){
-        await this.otpService.verify(token,userId)
+        await this.otpService.verify(token,userId,'email')
         await this.userService.updateEmailVerified(userId)
         return {success:true}
     }
     async verifyNumberOtp(userId:number,token:string){
-        await this.otpService.verify(token,userId)
+        await this.otpService.verify(token,userId,'phone')
         await this.userService.updatePhoneVerified(userId)
         return {success:true}
     }

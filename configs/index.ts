@@ -26,4 +26,9 @@ export default () => ({
             },
         },
     },
+    twilio:{
+        TWILIO_AUTH_TOKEN:process.env.TWILIO_AUTH_TOKEN,
+        TWILIO_ACCOUNT_SID:process.env.TWILIO_ACCOUNT_SID,
+        TWILIO_PHONE_NUMBER:process.env.TWILIO_PHONE_NUMBER
+    }
 });

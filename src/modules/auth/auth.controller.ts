@@ -15,10 +15,32 @@ import { AuthService } from './auth.service';
 import { Guest } from './decorators/public.decorator';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { VerifyOtpDto } from './dto/verify-otp.dto';
+import { VerificationService } from './verification.service';
 
 @Controller('auth')
 export class AuthController {
-    constructor(private readonly authService: AuthService) {}
+    constructor(private readonly authService: AuthService,private readonly verificationService:VerificationService) {}
+    @Post('otp/email')
+    async sendEmailOtp(@Req() request){
+        const { sub, ...rest }: { sub: number; rest: any } = request.user;
+        return await this.verificationService.sendEmailVerificationOtp(sub)
+    }
+    @Post('otp/email/verify')
+    async verifyEmailOtp(@Req() request,@Body() verifyOtpDto:VerifyOtpDto){
+        const { sub, ...rest }: { sub: number; rest: any } = request.user;
+        return await this.verificationService.verifyEmailOtp(sub,verifyOtpDto.otp)
+    }
+    @Post('otp/phone')
+    async sendPhoneOtp(@Req() request){
+        const { sub, ...rest }: { sub: number; rest: any } = request.user;
+        return await this.verificationService.sendNumberVerificationOtp(sub)
+    }
+    @Post('otp/phone/verify')
+    async verifyPhoneOtp(@Req() request,@Body() verifyOtpDto:VerifyOtpDto){
+        const { sub, ...rest }: { sub: number; rest: any } = request.user;
+        return await this.verificationService.verifyNumberOtp(sub,verifyOtpDto.otp)
+    }
 
     @Guest()
     @Post('register')

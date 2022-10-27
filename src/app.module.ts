@@ -1,7 +1,7 @@
 import { Module, ValidationPipe } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import configuration from '../configs';
 import { UsersModule } from './modules/users/users.module';
 import { HealthModule } from './health/health.module';
@@ -10,6 +10,12 @@ import { APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { JwtGuard } from './modules/auth/guards/jwt.guard';
 import { DatabaseModule } from './database/database.module';
 import { PermissionsGuard } from './modules/auth/guards/permission.guard';
+import { MailerModule } from '@nestjs-modules/mailer/dist/mailer.module';
+import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter';
+import { join } from 'path';
+import { MailModule } from './modules/mail/mail.module';
+import { SmsModule } from './modules/sms/sms.module';
+import { OtpModule } from './modules/otp/otp.module';
 
 @Module({
     imports: [
@@ -21,6 +27,7 @@ import { PermissionsGuard } from './modules/auth/guards/permission.guard';
         AuthModule,
         HealthModule,
         DatabaseModule,
+        SmsModule,
     ],
     controllers: [AppController],
     providers: [

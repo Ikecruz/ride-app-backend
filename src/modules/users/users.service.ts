@@ -65,7 +65,34 @@ export class UsersService {
         }
         return user;
     }
-
+    async updateEmailVerified(id:number){
+        const user = await this.findOne(id);
+        if (!user) {
+            throw new BadRequestException(`Record not found`);
+        }
+        return await this.ormService.user.update({
+            where:{
+                id:user.id
+            },
+            data:{
+                emailVerified:true
+            }
+        })
+    }
+    async updatePhoneVerified(id:number){
+        const user = await this.findOne(id);
+        if (!user) {
+            throw new BadRequestException(`Record not found`);
+        }
+        return await this.ormService.user.update({
+            where:{
+                id:user.id
+            },
+            data:{
+                phoneVerified:true
+            }
+        })
+    }
     async update(id: number, dto: UpdateUserDto): Promise<any> {
         const user = await this.findOne(id);
         if (!user) {

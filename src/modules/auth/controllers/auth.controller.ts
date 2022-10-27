@@ -13,11 +13,11 @@ import { AuthService } from '../auth.service';
 import { Guest } from '../decorators/public.decorator';
 import { LoginDto } from '../dto/login.dto';
 import { RegisterDto } from '../dto/register.dto';
+import { VerificationService } from '../verification.service';
 
 @Controller('auth')
 export class AuthController {
-    constructor(private readonly authService: AuthService) {}
-
+    constructor(private readonly authService: AuthService,private readonly verificationService:VerificationService) {}
     @Guest()
     @Post('register')
     @HttpCode(HttpStatus.CREATED)

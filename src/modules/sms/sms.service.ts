@@ -1,4 +1,4 @@
-import { HttpException, Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { TwilioService } from 'nestjs-twilio';
 
@@ -8,16 +8,20 @@ export class SmsService {
         private readonly twilioService: TwilioService,
         private readonly configService: ConfigService,
     ) {}
-    async sendSMS(to: string, body: string) {
+
+    async send(to: string, body: string) {
         try {
-            const sent = await this.twilioService.client.messages.create({
-                from: this.configService.get('twilio.TWILIO_PHONE_NUMBER'),
+            const smsObject = await this.twilioService.client.messages.create({
+                from: this.configService.get('twilio.phone_number'),
                 to,
                 body,
             });
-            return sent;
-        } catch (e) {
-            throw new HttpException('Error occured sending sms', 400);
+            return smsObject;
+        } catch (error) {
+            throw new HttpException(
+                'Error occurred sending sms',
+                HttpStatus.BAD_REQUEST,
+            );
         }
     }
 }

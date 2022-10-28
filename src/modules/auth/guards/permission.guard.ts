@@ -5,18 +5,24 @@ import { PERMISSION } from '../decorators/permission.decorator';
 
 @Injectable()
 export class PermissionsGuard implements CanActivate {
-    constructor(private reflector: Reflector, private usersServices: UsersService) { }
+    constructor(
+        private reflector: Reflector,
+        private usersServices: UsersService,
+    ) {}
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
-        const permissions = this.reflector.getAllAndOverride<string[]>(PERMISSION, [
-            context.getHandler(),
-            context.getClass(),
-        ]);
+        const permissions = this.reflector.getAllAndOverride<string[]>(
+            PERMISSION,
+            [context.getHandler(), context.getClass()],
+        );
         if (!permissions) {
             return true;
         }
         const { user } = context.switchToHttp().getRequest();
-        const hasPermissions = await this.usersServices.hasPermissions(user.sub, permissions)
-        return hasPermissions
+        const hasPermissions = await this.usersServices.hasPermissions(
+            user.sub,
+            permissions,
+        );
+        return hasPermissions;
     }
 }

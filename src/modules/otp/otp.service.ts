@@ -1,68 +1,76 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { OrmService } from 'src/database/orm.service';
 import * as moment from 'moment';
-import { threadId } from 'worker_threads';
-type Service = 'email' | 'phone' | 'other';
+import { Provider } from '@prisma/client';
+
 @Injectable()
 export class OtpService {
     constructor(private readonly ormService: OrmService) {}
-    async create(userId: number,service: Service) {
-        await this.clearOtps(userId,service)
+
+    async create(userId: number, provider: Provider) {
+        await this.clearOtps(userId, provider);
         const otp = await this.ormService.otp.create({
             data: {
-                service,
-                userId,
+                type: provider,
+                user_id: userId,
                 token: await this.genRandomToken(),
                 expiry: moment().add(30, 'minutes').toDate(),
             },
         });
         if (!otp) {
             throw new HttpException(
-                'An error occured',
+                'An error occurred',
                 HttpStatus.INTERNAL_SERVER_ERROR,
             );
         }
         return otp.token;
     }
-    private async clearOtps(userId: number, service: Service) {
+
+    private async clearOtps(userId: number, provider: Provider) {
         await this.ormService.otp.deleteMany({
             where: {
-                service,
-                userId,
+                type: provider,
+                user_id: userId,
             },
         });
-        
     }
-    async verify(token: string, userId: number,service:Service) {
+
+    async verify(
+        token: string,
+        userId: number,
+        provider: Provider,
+    ): Promise<boolean> {
         const otp = await this.ormService.otp.findFirst({
             where: {
                 token,
-                userId,
-                used:false,
+                user_id: userId,
+                used: false,
             },
-            select:{
-                service:true,
-                expiry:true,
-                id:true
-            }
+            select: {
+                type: true,
+                expiry: true,
+                id: true,
+            },
         });
 
-         if (!otp || otp.service!=service) {
-            throw new HttpException('Otp incorrect',HttpStatus.UNAUTHORIZED)
+        if (!otp || otp.type !== provider) {
+            throw new HttpException('OTP is incorrect', HttpStatus.BAD_REQUEST);
         }
         if (moment(otp.expiry).isSameOrBefore(Date.now())) {
-            throw new HttpException('Otp has expired',HttpStatus.UNAUTHORIZED)
+            throw new HttpException('OTP has expired', HttpStatus.BAD_REQUEST);
         }
         await this.ormService.otp.update({
-            data:{
-                used:true,
+            data: {
+                used: true,
             },
-            where:{
-                id:otp.id
-            }
-        })
-        return true
+            where: {
+                id: otp.id,
+            },
+        });
+
+        return true;
     }
+
     private async genRandomToken(): Promise<string> {
         const token = [...Array(6)]
             .map(() => Math.floor(Math.random() * 9))

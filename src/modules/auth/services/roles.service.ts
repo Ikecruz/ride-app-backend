@@ -1,10 +1,7 @@
-import {
-    BadRequestException,
-    Injectable,
-} from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { OrmService } from 'src/database/orm.service';
-import { CreateRoleDto } from './dto/create-role.dto';
-import { UpdateRoleDto } from './dto/update-role.dto';
+import { CreateRoleDto } from '../dto/create-role.dto';
+import { UpdateRoleDto } from '../dto/update-role.dto';
 
 @Injectable()
 export class RolesService {
@@ -15,8 +12,8 @@ export class RolesService {
             data: {
                 name: dto.name,
                 permissions: {
-                    create: this.preparePermissionsQuery(dto.permissions)
-                }
+                    create: this.preparePermissionsQuery(dto.permissions),
+                },
             },
         });
         if (!role) return null;
@@ -98,17 +95,17 @@ export class RolesService {
         return await this.ormService.role.deleteMany(query);
     }
 
-    preparePermissionsQuery(permissions: string[]){
-        const query = []
+    preparePermissionsQuery(permissions: string[]) {
+        const query = [];
         if (Array.isArray(permissions)) {
-            permissions.forEach(permission => {
+            permissions.forEach((permission) => {
                 query.push({
                     permission: {
                         connect: {
                             name: permission,
                         },
                     },
-                })
+                });
             });
         } else {
             query.push({
@@ -117,7 +114,7 @@ export class RolesService {
                         name: permissions,
                     },
                 },
-            })
+            });
         }
         return query;
     }

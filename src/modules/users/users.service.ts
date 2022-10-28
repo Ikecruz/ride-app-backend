@@ -9,11 +9,15 @@ import { OrmService } from 'src/database/orm.service';
 import { PasswordHash } from '../auth/password.hash';
 import { RegisterDto } from '../auth/dto/register.dto';
 import { CreateUserDto } from './dto/create-user.dto';
+import { Provider } from '@prisma/client';
+import { VerificationService } from '../auth/services/verification.service';
 
 @Injectable()
 export class UsersService {
     constructor(
         private ormService: OrmService,
+        @Inject(forwardRef(() => VerificationService))
+        private verificationService: VerificationService,
         @Inject(forwardRef(() => PasswordHash))
         private passwordHash: PasswordHash,
     ) {}
@@ -26,18 +30,25 @@ export class UsersService {
             email: dto.email,
             password: hashedPassword,
             phone: dto.phone,
-        }
+            provider: <Provider>dto.provider,
+        };
         if (dto.hasOwnProperty('roles')) {
             userData['roles'] = {
-                create: this.prepareUserQuery(dto["roles"])
-            }
+                create: this.prepareUserQuery(dto['roles']),
+            };
         }
         const user = await this.ormService.user.create({
             data: userData,
         });
         if (!user) return null;
-        return user;
+        const { sent, message } =
+            await this.verificationService.sendVerificationOtp(user.id);
+        return {
+            user,
+            message,
+        };
     }
+
     async getAll() {
         return await this.ormService.user.findMany({
             select: {
@@ -46,11 +57,11 @@ export class UsersService {
                 email: true,
                 created_at: true,
                 updated_at: true,
-                roles: true
+                roles: true,
             },
             orderBy: {
                 created_at: 'desc',
-            }
+            },
         });
     }
 
@@ -65,34 +76,20 @@ export class UsersService {
         }
         return user;
     }
-    async updateEmailVerified(id:number){
+
+    async updateFields(id: number, data: any): Promise<any> {
         const user = await this.findOne(id);
         if (!user) {
             throw new BadRequestException(`Record not found`);
         }
         return await this.ormService.user.update({
-            where:{
-                id:user.id
+            where: {
+                id: user.id,
             },
-            data:{
-                emailVerified:true
-            }
-        })
+            data: data,
+        });
     }
-    async updatePhoneVerified(id:number){
-        const user = await this.findOne(id);
-        if (!user) {
-            throw new BadRequestException(`Record not found`);
-        }
-        return await this.ormService.user.update({
-            where:{
-                id:user.id
-            },
-            data:{
-                phoneVerified:true
-            }
-        })
-    }
+
     async update(id: number, dto: UpdateUserDto): Promise<any> {
         const user = await this.findOne(id);
         if (!user) {
@@ -102,11 +99,11 @@ export class UsersService {
             name: dto.name,
             email: dto.email,
             phone: dto.phone,
-        }
+        };
         if (dto.hasOwnProperty('roles')) {
-            userData[ 'roles' ] = {
-                create: this.prepareUserQuery(dto[ "roles" ])
-            }
+            userData['roles'] = {
+                create: this.prepareUserQuery(dto['roles']),
+            };
         }
         return await this.ormService.user.update({
             where: {
@@ -117,8 +114,8 @@ export class UsersService {
                 email: dto.email,
             },
             select: {
-                roles: true
-            }
+                roles: true,
+            },
         });
     }
 
@@ -164,50 +161,50 @@ export class UsersService {
 
         const permissionObjects = await this.ormService.permission.findMany({
             where: {
-                name: { in: permissions }
+                name: { in: permissions },
             },
             select: {
                 id: true,
-            }
+            },
         });
         const user = await this.ormService.user.findUnique({
             where: {
-                id: id
+                id: id,
             },
             select: {
-                roles: true
-            }
-        })
+                roles: true,
+            },
+        });
 
-        user.roles.forEach(element => roleIds.push(element.role_id))
-        permissionObjects.forEach(element => permissionIds.push(element.id));
+        user.roles.forEach((element) => roleIds.push(element.role_id));
+        permissionObjects.forEach((element) => permissionIds.push(element.id));
 
         const rolesHasPermissions = await this.ormService.role.findMany({
             where: {
-                id: {in: roleIds}
+                id: { in: roleIds },
             },
             select: {
                 permissions: {
                     where: {
-                        permission_id: {in: permissionIds}
-                    }
-                }
-            }
-        })
+                        permission_id: { in: permissionIds },
+                    },
+                },
+            },
+        });
         return rolesHasPermissions[0]['permissions'].length > 0;
     }
 
     prepareUserQuery(roles: string[]) {
-        const query = []
+        const query = [];
         if (Array.isArray(roles)) {
-            roles.forEach(role => {
+            roles.forEach((role) => {
                 query.push({
                     role: {
                         connect: {
                             name: role,
                         },
                     },
-                })
+                });
             });
         } else {
             query.push({
@@ -216,7 +213,7 @@ export class UsersService {
                         name: roles,
                     },
                 },
-            })
+            });
         }
         return query;
     }

@@ -5,9 +5,8 @@ import { Match } from '../../../common/decorators/match.decorator';
 
 export class VerifyOtpDto {
     @ApiProperty({
-        description:'Otp sent to the user',
+        description: 'Otp sent to the user',
         example: '451269',
-
     })
     @IsNotEmpty()
     @IsString()

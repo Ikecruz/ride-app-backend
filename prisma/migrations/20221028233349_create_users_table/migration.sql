@@ -1,5 +1,5 @@
 -- CreateEnum
-CREATE TYPE "Provider" AS ENUM ('email', 'google');
+CREATE TYPE "Provider" AS ENUM ('email', 'phone');
 
 -- CreateTable
 CREATE TABLE "users" (
@@ -8,6 +8,8 @@ CREATE TABLE "users" (
     "password" TEXT NOT NULL,
     "email" TEXT NOT NULL,
     "phone" TEXT NOT NULL,
+    "email_verified" BOOLEAN,
+    "phone_verified" BOOLEAN,
     "provider" "Provider" NOT NULL DEFAULT 'email',
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3),

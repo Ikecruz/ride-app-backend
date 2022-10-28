@@ -26,9 +26,15 @@ export default () => ({
             },
         },
     },
-    twilio:{
-        TWILIO_AUTH_TOKEN:process.env.TWILIO_AUTH_TOKEN,
-        TWILIO_ACCOUNT_SID:process.env.TWILIO_ACCOUNT_SID,
-        TWILIO_PHONE_NUMBER:process.env.TWILIO_PHONE_NUMBER
+    twilio: {
+        auth_token: process.env.TWILIO_AUTH_TOKEN,
+        account_sid: process.env.TWILIO_ACCOUNT_SID,
+        phone_number: process.env.TWILIO_PHONE_NUMBER,
+    },
+    mail: {
+        host: process.env.EMAIL_HOST,
+        port: process.env.EMAIL_PORT,
+        user: process.env.EMAIL_USER,
+        password: process.env.EMAIL_PASSWORD
     }
 });

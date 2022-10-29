@@ -1,4 +1,4 @@
-import { Module, ValidationPipe } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule } from '@nestjs/config';
@@ -6,10 +6,12 @@ import configuration from '../configs';
 import { UsersModule } from './modules/users/users.module';
 import { HealthModule } from './health/health.module';
 import { AuthModule } from './modules/auth/auth.module';
-import { APP_GUARD, APP_PIPE } from '@nestjs/core';
+import { APP_GUARD } from '@nestjs/core';
 import { JwtGuard } from './modules/auth/guards/jwt.guard';
 import { DatabaseModule } from './database/database.module';
 import { PermissionsGuard } from './modules/auth/guards/permission.guard';
+import { SmsModule } from './modules/sms/sms.module';
+import { VerificationGuard } from './modules/auth/guards/verification.guard';
 
 @Module({
     imports: [
@@ -21,6 +23,7 @@ import { PermissionsGuard } from './modules/auth/guards/permission.guard';
         AuthModule,
         HealthModule,
         DatabaseModule,
+        SmsModule,
     ],
     controllers: [AppController],
     providers: [
@@ -33,10 +36,10 @@ import { PermissionsGuard } from './modules/auth/guards/permission.guard';
             provide: APP_GUARD,
             useClass: PermissionsGuard,
         },
-        // {
-        //     provide: APP_PIPE,
-        //     useClass: ValidationPipe,
-        // },
+        {
+            provide: APP_GUARD,
+            useClass: VerificationGuard,
+        },
     ],
 })
 export class AppModule {}

@@ -11,11 +11,11 @@ import { VerifyOtpDto } from './../dto/verify-otp.dto';
 import { VerificationService } from '../services/verification.service';
 import { BypassVerification } from '../decorators/bypass-verification.decorator';
 
-@Controller('verification')
+@Controller('auth')
 export class VerificationController {
     constructor(private readonly verificationService: VerificationService) {}
 
-    @Get('otp/send')
+    @Get('send-otp')
     @BypassVerification()
     @HttpCode(HttpStatus.OK)
     async sendOtp(@Req() request) {
@@ -23,7 +23,7 @@ export class VerificationController {
         return await this.verificationService.sendVerificationOtp(sub);
     }
 
-    @Post('otp/verify')
+    @Post('verify')
     @BypassVerification()
     @HttpCode(HttpStatus.OK)
     async verifyEmailOtp(@Req() request, @Body() verifyOtpDto: VerifyOtpDto) {

@@ -30,6 +30,13 @@ export class RegisterDto {
     phone: string;
 
     @ApiProperty({
+        description: 'This is the login provider for the user',
+        example: 'email',
+    })
+    @IsNotEmpty()
+    provider: string;
+
+    @ApiProperty({
         description: 'Password in plain text',
         example: 'Password@123',
     })

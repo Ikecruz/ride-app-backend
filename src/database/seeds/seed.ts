@@ -3,11 +3,9 @@ import { permissions } from './../../modules/auth/permissions';
 import { roles } from './../../modules/auth/roles';
 import * as argon2 from 'argon2';
 
-
 const prisma = new PrismaClient();
 
 async function main() {
-
     const adminRole = await prisma.role.upsert({
         where: {
             name: roles.SUPER_ADMIN,
@@ -61,6 +59,8 @@ async function main() {
             email: userData.email,
             password: userData.password,
             phone: userData.phone,
+            provider: 'email',
+            email_verified: true,
             roles: {
                 create: [
                     {

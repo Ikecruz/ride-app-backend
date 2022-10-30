@@ -30,6 +30,13 @@ export class CreateUserDto {
     phone: string;
 
     @ApiProperty({
+        description: 'This is the login provider for the user',
+        example: 'email',
+    })
+    @IsNotEmpty()
+    provider: string;
+
+    @ApiProperty({
         description: 'Password in plain text',
         example: 'Password@123',
     })
@@ -49,6 +56,4 @@ export class CreateUserDto {
         example: "['admin', 'staff'",
     })
     roles: string[];
-
-
 }

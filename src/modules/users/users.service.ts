@@ -176,10 +176,14 @@ export class UsersService {
             },
         });
 
+        if (user.roles.length == 0) {
+            return false;
+        }
+
         user.roles.forEach((element) => roleIds.push(element.role_id));
         permissionObjects.forEach((element) => permissionIds.push(element.id));
 
-        const rolesHasPermissions = await this.ormService.role.findMany({
+        const userRolesPermissions = await this.ormService.role.findMany({
             where: {
                 id: { in: roleIds },
             },
@@ -191,7 +195,7 @@ export class UsersService {
                 },
             },
         });
-        return rolesHasPermissions[0]['permissions'].length > 0;
+        return userRolesPermissions[0]['permissions'].length > 0;
     }
 
     prepareUserQuery(roles: string[]) {

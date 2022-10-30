@@ -19,6 +19,10 @@ export class VerificationService {
 
     async sendVerificationOtp(userId: number): Promise<object | any> {
         const user = await this.userService.findOne(userId);
+        const status = {
+            sent: true,
+            message: `Verification code has been sent to your ${user.provider}. Please check your inbox`
+        }
         const token = await this.otpService.create(user.id, user.provider);
         try {
             if (user.provider == 'email') {
@@ -35,28 +39,25 @@ export class VerificationService {
             if (user.provider == 'phone') {
                 const user = await this.userService.findOne(userId);
                 const token = await this.otpService.create(user.id, 'phone');
-                const body = `Your RIDE number verification otp is ${token}`;
+                const body = `Your mobile number verification code is ${token}. Do not share this information`;
                 const smsObject = await this.smsService.send(user.phone, body);
-                if (smsObject.errorMessage != null) {
-                    throw new HttpException(
-                        'An error occurred',
-                        HttpStatus.INTERNAL_SERVER_ERROR,
-                    );
+                console.log(smsObject)
+                if (smsObject.errorMessage !== null) {
+                    status.sent = false;
+                    status.message = `Could not send verification code to your ${user.provider}} Please confirm your if it is valid`
                 }
             }
         } catch (error) {
-            return {
-                sent: false,
-                message: 'Verification notification error',
-            };
+            throw new HttpException(
+                'An error has occurred', 
+                HttpStatus.INTERNAL_SERVER_ERROR
+            )
         }
-        return {
-            sent: true,
-            message: 'Verification notification sent',
-        };
+        
+        return status
     }
 
-    async verifyOtp(userId: number, token: string): Promise<boolean> {
+    async verifyOtp(userId: number, token: string): Promise<object | any> {
         const user = await this.userService.findOne(userId);
         await this.otpService.verify(token, userId, user.provider);
         const data = new Object();
@@ -70,6 +71,9 @@ export class VerificationService {
                 break;
         }
         await this.userService.updateFields(userId, data);
-        return true;
+        return {
+            verified: true,
+            message: `Your ${user.provider} has been verified successfully`
+        };
     }
 }

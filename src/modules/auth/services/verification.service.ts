@@ -1,0 +1,75 @@
+import { forwardRef, Inject, Injectable } from '@nestjs/common';
+import { HttpStatus } from '@nestjs/common/enums';
+import { HttpException } from '@nestjs/common/exceptions';
+import { Provider } from '@prisma/client';
+import { MailService } from '../../mail/mail.service';
+import { OtpService } from '../../otp/otp.service';
+import { SmsService } from '../../sms/sms.service';
+import { UsersService } from '../../users/users.service';
+
+@Injectable()
+export class VerificationService {
+    constructor(
+        private readonly otpService: OtpService,
+        private readonly mailService: MailService,
+        private readonly smsService: SmsService,
+        @Inject(forwardRef(() => UsersService))
+        private readonly userService: UsersService,
+    ) {}
+
+    async sendVerificationOtp(userId: number): Promise<object | any> {
+        const user = await this.userService.findOne(userId);
+        const token = await this.otpService.create(user.id, user.provider);
+        try {
+            if (user.provider == 'email') {
+                await this.mailService.send(
+                    user.email,
+                    'Hi there verify your email',
+                    'verify-mail',
+                    {
+                        token: token,
+                        email: user.email,
+                    },
+                );
+            }
+            if (user.provider == 'phone') {
+                const user = await this.userService.findOne(userId);
+                const token = await this.otpService.create(user.id, 'phone');
+                const body = `Your RIDE number verification otp is ${token}`;
+                const smsObject = await this.smsService.send(user.phone, body);
+                if (smsObject.errorMessage != null) {
+                    throw new HttpException(
+                        'An error occurred',
+                        HttpStatus.INTERNAL_SERVER_ERROR,
+                    );
+                }
+            }
+        } catch (error) {
+            return {
+                sent: false,
+                message: 'Verification notification error',
+            };
+        }
+        return {
+            sent: true,
+            message: 'Verification notification sent',
+        };
+    }
+
+    async verifyOtp(userId: number, token: string): Promise<boolean> {
+        const user = await this.userService.findOne(userId);
+        await this.otpService.verify(token, userId, user.provider);
+        const data = new Object();
+        switch (user.provider) {
+            case <Provider>'phone':
+                data['phone_verified'] = true;
+                break;
+            case <Provider>'email':
+                data['email_verified'] = true;
+            default:
+                break;
+        }
+        await this.userService.updateFields(userId, data);
+        return true;
+    }
+}

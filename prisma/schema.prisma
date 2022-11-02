@@ -16,6 +16,14 @@ enum Provider {
   phone
 }
 
+enum OtpType {
+  login
+  register
+  email
+  phone
+
+}
+
 
 // models List
 model User {
@@ -26,7 +34,7 @@ model User {
   phone           String        @unique
   email_verified  Boolean?
   phone_verified  Boolean?
-  provider        Provider      @default(email)
+  provider        Provider      @default(phone)
   created_at      DateTime      @default(now())   @db.Timestamptz(3)
   updated_at      DateTime?     @updatedAt
 
@@ -41,7 +49,7 @@ model Otp {
   used    Boolean  @default(false)
   token   String
   expiry  DateTime
-  type    Provider
+  type    OtpType
   user    User     @relation(fields: [user_id], references: [id])
   user_id  Int
 

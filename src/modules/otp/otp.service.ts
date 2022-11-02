@@ -1,7 +1,7 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { OrmService } from 'src/database/orm.service';
 import * as moment from 'moment';
-import { Provider } from '@prisma/client';
+import { OtpType, Provider } from '@prisma/client';
 
 @Injectable()
 export class OtpService {
@@ -38,8 +38,7 @@ export class OtpService {
     async verify(
         token: string,
         userId: number,
-        provider: Provider,
-    ): Promise<boolean> {
+        otpType:OtpType    ): Promise<boolean> {
         const otp = await this.ormService.otp.findFirst({
             where: {
                 token,
@@ -53,7 +52,7 @@ export class OtpService {
             },
         });
 
-        if (!otp || otp.type !== provider) {
+        if (!otp || otp.type !== otpType) {
             throw new HttpException('OTP is incorrect', HttpStatus.BAD_REQUEST);
         }
         if (moment(otp.expiry).isSameOrBefore(Date.now())) {

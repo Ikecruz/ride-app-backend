@@ -7,11 +7,11 @@ import { OtpType, Provider } from '@prisma/client';
 export class OtpService {
     constructor(private readonly ormService: OrmService) {}
 
-    async create(userId: number, provider: Provider) {
-        await this.clearOtps(userId, provider);
+    async create(userId: number, type: OtpType) {
+        await this.clearOtps(userId, type);
         const otp = await this.ormService.otp.create({
             data: {
-                type: provider,
+                type: type,
                 user_id: userId,
                 token: await this.genRandomToken(),
                 expiry: moment().add(30, 'minutes').toDate(),
@@ -26,10 +26,10 @@ export class OtpService {
         return otp.token;
     }
 
-    private async clearOtps(userId: number, provider: Provider) {
+    private async clearOtps(userId: number, type: OtpType) {
         await this.ormService.otp.deleteMany({
             where: {
-                type: provider,
+                type: type,
                 user_id: userId,
             },
         });

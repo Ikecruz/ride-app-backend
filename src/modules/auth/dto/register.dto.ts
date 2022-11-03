@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsNotEmpty, IsString, Length } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsPhoneNumber, IsString, Length } from 'class-validator';
 import { RecordExists } from 'src/common/decorators/record_exists.decorator';
 import { Match } from '../../../common/decorators/match.decorator';
 
@@ -22,10 +22,11 @@ export class RegisterDto {
     email: string;
 
     @ApiProperty({
-        description: 'Phone number',
+        description: 'Phone number send with country code',
         example: '08000000001',
     })
     @IsNotEmpty()
+    @IsPhoneNumber()
     @RecordExists('user.phone')
     phone: string;
 
@@ -36,18 +37,4 @@ export class RegisterDto {
     @IsNotEmpty()
     provider: string;
 
-    @ApiProperty({
-        description: 'Password in plain text',
-        example: 'Password@123',
-    })
-    @IsNotEmpty()
-    @Length(8, 24)
-    password: string;
-
-    @ApiProperty({
-        description: 'Confirm the password',
-        example: 'Password@123',
-    })
-    @Match('password')
-    confirm_password: string;
 }

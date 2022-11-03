@@ -12,6 +12,7 @@ import { Guest } from '../decorators/public.decorator';
 import { LoginDto } from '../dto/login.dto';
 import { RegisterDto } from '../dto/register.dto';
 import { BypassVerification } from '../decorators/bypass-verification.decorator';
+import { LoginOtpDto } from '../dto/send-otp.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -23,6 +24,14 @@ export class AuthController {
     @HttpCode(HttpStatus.CREATED)
     async register(@Body() registerDto: RegisterDto): Promise<any> {
         return await this.authService.register(registerDto);
+    }
+
+    @Guest()
+    @BypassVerification()
+    @Post('login/otp')
+    @HttpCode(HttpStatus.OK)
+    async OtpForlogin(@Body() loginOtpDto:LoginOtpDto): Promise<any> {
+        return await this.authService.sendOtpForLogin(loginOtpDto.phone);
     }
 
     @Guest()

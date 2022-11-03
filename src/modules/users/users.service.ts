@@ -14,6 +14,7 @@ import { VerificationService } from '../auth/services/verification.service';
 
 @Injectable()
 export class UsersService {
+  
     constructor(
         private ormService: OrmService,
         @Inject(forwardRef(() => VerificationService))
@@ -23,12 +24,11 @@ export class UsersService {
     ) {}
 
     async create(dto: RegisterDto | CreateUserDto): Promise<object | any> {
-        const hashedPassword = await this.passwordHash.hash(dto.password);
+      
 
         let userData = {
             name: dto.name,
             email: dto.email,
-            password: hashedPassword,
             phone: dto.phone,
             provider: <Provider>dto.provider,
         };
@@ -135,6 +135,17 @@ export class UsersService {
         const user = await this.ormService.user.findUnique({
             where: {
                 email: email,
+            },
+        });
+        if (!user) {
+            return null;
+        }
+        return user;
+    }
+    async findByPhone(phone: string): Promise<object | any> {
+        const user = await this.ormService.user.findUnique({
+            where: {
+                phone: phone,
             },
         });
         if (!user) {

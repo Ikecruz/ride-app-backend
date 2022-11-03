@@ -45,7 +45,6 @@ async function main() {
     const userData = {
         name: 'John Doe',
         email: 'dev@example.com',
-        password: await argon2.hash('secret'),
         phone: '080000000000',
     };
 
@@ -57,7 +56,6 @@ async function main() {
         create: {
             name: userData.name,
             email: userData.email,
-            password: userData.password,
             phone: userData.phone,
             provider: 'email',
             email_verified: true,

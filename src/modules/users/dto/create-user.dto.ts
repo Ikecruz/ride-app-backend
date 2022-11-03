@@ -53,7 +53,7 @@ export class CreateUserDto {
 
     @ApiProperty({
         description: 'user roles',
-        example: "['admin', 'staff'",
+        example: "['admin', 'staff']",
     })
     roles: string[];
 }

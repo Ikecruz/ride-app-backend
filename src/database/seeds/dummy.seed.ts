@@ -10,7 +10,6 @@ async function main() {
             data: {
                 name: faker.lorem.sentence(),
                 email: faker.internet.email(),
-                password: faker.internet.password(),
                 phone: faker.phone.number(),
             },
         });

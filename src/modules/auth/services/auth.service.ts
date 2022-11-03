@@ -2,6 +2,8 @@ import {
     BadRequestException,
     ForbiddenException,
     forwardRef,
+    HttpException,
+    HttpStatus,
     Inject,
     Injectable,
 } from '@nestjs/common';
@@ -11,6 +13,8 @@ import { RegisterDto } from '../dto/register.dto';
 import { PasswordHash } from '../password.hash';
 import configuration from '../../../../configs';
 import { LoginDto } from '../dto/login.dto';
+import { OtpService } from 'src/modules/otp/otp.service';
+import { SmsService } from 'src/modules/sms/sms.service';
 
 @Injectable()
 export class AuthService {
@@ -19,6 +23,8 @@ export class AuthService {
         private readonly passwordHash: PasswordHash,
         @Inject(forwardRef(() => UsersService))
         private readonly usersService: UsersService,
+        private readonly otpService: OtpService,
+        private readonly smsService:SmsService
     ) {}
 
     async generateNewToken(userId: string, email: string): Promise<string> {
@@ -67,17 +73,11 @@ export class AuthService {
     }
 
     async login(loginDto: LoginDto): Promise<object> {
-        const user = await this.usersService.findByEmail(loginDto.email);
+        const user = await this.usersService.findByPhone(loginDto.phone);
         if (!user) {
             throw new ForbiddenException('Invalid credentials');
         }
-        const passwordVerified = await this.passwordHash.verify(
-            user.password,
-            loginDto.password,
-        );
-        if (!passwordVerified) {
-            throw new ForbiddenException('Invalid credentials');
-        }
+        await this.otpService.verify(loginDto.otp,user.id,'login')
         const token = await this.generateNewToken(user.id, user.email);
 
         // return the user's data except password
@@ -88,11 +88,25 @@ export class AuthService {
             token,
         };
     }
+    async sendOtpForLogin(number:string){
+        const user = await this.usersService.findByPhone(number);
+        if (!user) {
+            throw new ForbiddenException('Invalid credentials');
+        }
+        const otp = await this.otpService.create(user.id,'login')
+        const smsBody = `Your ride login otp is ${otp}`
+        const smsObj = await this.smsService.send(number,smsBody)
+        if (smsObj.errorMessage!=null) {
+            throw new HttpException('An error occured',HttpStatus.INTERNAL_SERVER_ERROR)
+        }
+        return {
+            success:true,
+        }
+    }
 
     async profile(id: number): Promise<object> {
         const user = await this.usersService.findOne(id);
-        const { password, ...details } = user;
-        return details;
+        return user;
     }
 
     async isProviderVerified(id: number): Promise<boolean> {

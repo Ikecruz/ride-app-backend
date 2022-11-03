@@ -12,7 +12,6 @@ async function main() {
         create: {
             name: faker.lorem.sentence(),
             email: faker.internet.email(),
-            password: faker.internet.password(),
             phone: faker.phone.number(),
         },
     });

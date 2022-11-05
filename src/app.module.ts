@@ -12,6 +12,7 @@ import { DatabaseModule } from './database/database.module';
 import { PermissionsGuard } from './modules/auth/guards/permission.guard';
 import { SmsModule } from './modules/sms/sms.module';
 import { VerificationGuard } from './modules/auth/guards/verification.guard';
+import { InfoCompleteGaurd } from './modules/auth/guards/info.guard';
 
 @Module({
     imports: [
@@ -40,6 +41,10 @@ import { VerificationGuard } from './modules/auth/guards/verification.guard';
             provide: APP_GUARD,
             useClass: VerificationGuard,
         },
+        {
+            provide:APP_GUARD,
+            useClass:InfoCompleteGaurd
+        }
     ],
 })
 export class AppModule {}

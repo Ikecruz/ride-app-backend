@@ -4,12 +4,19 @@ import { RecordExists } from 'src/common/decorators/record_exists.decorator';
 import { Match } from '../../../common/decorators/match.decorator';
 export class CreateUserDto {
     @ApiProperty({
-        description: 'Name of the user',
-        example: 'John Doe',
+        description: 'Firstname of the user',
+        example: 'John',
     })
     @IsNotEmpty()
     @IsString()
-    name: string;
+    firstname: string;
+    @ApiProperty({
+        description: 'Lastname of the user',
+        example: 'Doe',
+    })
+    @IsNotEmpty()
+    @IsString()
+    lastname: string;
 
     @ApiProperty({
         description: 'Email address of the user',
@@ -36,20 +43,7 @@ export class CreateUserDto {
     @IsNotEmpty()
     provider: string;
 
-    @ApiProperty({
-        description: 'Password in plain text',
-        example: 'Password@123',
-    })
-    @IsNotEmpty()
-    @Length(8, 24)
-    password: string;
-
-    @ApiProperty({
-        description: 'Confirm the password',
-        example: 'Password@123',
-    })
-    @Match('password')
-    confirm_password: string;
+    
 
     @ApiProperty({
         description: 'user roles',

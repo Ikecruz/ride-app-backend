@@ -43,7 +43,8 @@ async function main() {
     });
 
     const userData = {
-        name: 'John Doe',
+        firstname: 'John',
+        lastname:'Doe',
         email: 'dev@example.com',
         phone: '080000000000',
     };
@@ -54,7 +55,8 @@ async function main() {
         },
         update: {},
         create: {
-            name: userData.name,
+            firstname: userData.firstname,
+            lastname:userData.lastname,
             email: userData.email,
             phone: userData.phone,
             provider: 'email',

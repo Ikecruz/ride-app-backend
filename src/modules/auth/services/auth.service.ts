@@ -10,6 +10,7 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { UsersService } from '../../users/users.service';
 import { RegisterDto } from '../dto/register.dto';
+import { UpdateInfoDto } from '../dto/update-info.dto'
 import { PasswordHash } from '../password.hash';
 import configuration from '../../../../configs';
 import { LoginDto } from '../dto/login.dto';
@@ -18,6 +19,13 @@ import { SmsService } from 'src/modules/sms/sms.service';
 
 @Injectable()
 export class AuthService {
+    async isInfoComplete(sub: number) {
+        const user = await this.usersService.findOne(sub)
+        if(user.firstname!==null && user.lastname!=null && user.gender!=null){
+            return true
+        }
+        return false
+    }
     constructor(
         private readonly jwtService: JwtService,
         private readonly passwordHash: PasswordHash,
@@ -101,6 +109,20 @@ export class AuthService {
         }
         return {
             success:true,
+        }
+    }
+
+    async updateInfo(userId:number,dto:UpdateInfoDto){
+        const user = await this.usersService.findOne(userId);
+        const data = {
+            firstname:dto.firstname,
+            lastname:dto.lastname,
+            email:dto.email,
+            gender:dto.gender
+        }
+        await this.usersService.updateFields(userId,data)
+        return {
+            success:true
         }
     }
 

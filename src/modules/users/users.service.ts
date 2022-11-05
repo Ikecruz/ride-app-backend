@@ -27,8 +27,9 @@ export class UsersService {
       
 
         let userData = {
-            name: dto.name,
-            email: dto.email,
+            firstname: dto['name '] || undefined,
+            lastname:dto['lastname']  || undefined,
+            email: dto['email'] || undefined,
             phone: dto.phone,
             provider: <Provider>dto.provider,
         };
@@ -53,7 +54,8 @@ export class UsersService {
         return await this.ormService.user.findMany({
             select: {
                 id: true,
-                name: true,
+                firstname: true,
+                lastname:true,
                 email: true,
                 created_at: true,
                 updated_at: true,
@@ -96,7 +98,8 @@ export class UsersService {
             throw new BadRequestException(`Record not found`);
         }
         let userData = {
-            name: dto.name,
+            firstname: dto.firstname,
+            lastname:dto.lastname,
             email: dto.email,
             phone: dto.phone,
         };
@@ -110,7 +113,8 @@ export class UsersService {
                 id: user.id,
             },
             data: {
-                name: dto.name,
+                firstname: dto.firstname,
+                lastname:dto.lastname,
                 email: dto.email,
             },
             select: {

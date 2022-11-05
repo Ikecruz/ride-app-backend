@@ -11,7 +11,7 @@ export class VerificationGuard implements CanActivate {
     ) {}
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
-        console.log("sadasdas")
+       
 
         const isVerified = this.reflector.getAllAndOverride<boolean>(VERIFIED, [
             context.getHandler(),

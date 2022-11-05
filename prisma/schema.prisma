@@ -21,24 +21,28 @@ enum OtpType {
   register
   email
   phone
-
 }
 
+enum Gender {
+  male
+  female
+}
 
 // models List
 model User {
-  id              Int           @id               @default(autoincrement())
-  name            String
-  email           String        @unique
-  phone           String        @unique
-  email_verified  Boolean?
-  phone_verified  Boolean?
-  provider        Provider      @default(phone)
-  created_at      DateTime      @default(now())   @db.Timestamptz(3)
-  updated_at      DateTime?     @updatedAt
-
-  otps            Otp[]
-  roles           UserRoles[]
+  id             Int         @id @default(autoincrement())
+  firstname      String?
+  lastname       String?
+  email          String?     @unique
+  phone          String      @unique
+  email_verified Boolean?
+  phone_verified Boolean?
+  provider       Provider    @default(phone)
+  created_at     DateTime    @default(now()) @db.Timestamptz(3)
+  updated_at     DateTime?   @updatedAt
+  gender         Gender?
+  otps           Otp[]
+  roles          UserRoles[]
 
   @@map("users")
 }
@@ -50,7 +54,7 @@ model Otp {
   expiry  DateTime
   type    OtpType
   user    User     @relation(fields: [user_id], references: [id])
-  user_id  Int
+  user_id Int
 
   @@map("otps")
 }

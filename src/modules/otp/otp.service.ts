@@ -36,9 +36,10 @@ export class OtpService {
     }
 
     async verify(
-        token: string,
         userId: number,
-        otpType:OtpType    ): Promise<boolean> {
+        token: string,
+        otpType: OtpType,
+    ): Promise<boolean> {
         const otp = await this.ormService.otp.findFirst({
             where: {
                 token,

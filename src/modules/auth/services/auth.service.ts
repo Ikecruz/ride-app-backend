@@ -10,30 +10,36 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { UsersService } from '../../users/users.service';
 import { RegisterDto } from '../dto/register.dto';
-import { UpdateInfoDto } from '../dto/update-info.dto'
 import { PasswordHash } from '../password.hash';
 import configuration from '../../../../configs';
 import { LoginDto } from '../dto/login.dto';
 import { OtpService } from 'src/modules/otp/otp.service';
 import { SmsService } from 'src/modules/sms/sms.service';
+import { OtpType } from '@prisma/client';
+import { VerificationService } from './verification.service';
+import SendmailTransport from 'nodemailer/lib/sendmail-transport';
 
 @Injectable()
 export class AuthService {
-    async isInfoComplete(sub: number) {
-        const user = await this.usersService.findOne(sub)
-        if(user.firstname!==null && user.lastname!=null && user.gender!=null){
-            return true
-        }
-        return false
-    }
     constructor(
         private readonly jwtService: JwtService,
         private readonly passwordHash: PasswordHash,
         @Inject(forwardRef(() => UsersService))
         private readonly usersService: UsersService,
         private readonly otpService: OtpService,
-        private readonly smsService:SmsService
+        private readonly smsService: SmsService,
+        private readonly verificationService: VerificationService
     ) {}
+
+    async isAccountInformationComplete(sub: number) {
+        const user = await this.usersService.findOne(sub);
+        return ! (
+            user && 
+            user.first_name &&
+            user.last_name &&
+            user.gender
+        )
+    }
 
     async generateNewToken(userId: string, email: string): Promise<string> {
         const token = await this.jwtService.signAsync(
@@ -85,45 +91,26 @@ export class AuthService {
         if (!user) {
             throw new ForbiddenException('Invalid credentials');
         }
-        await this.otpService.verify(loginDto.otp,user.id,'login')
+        if (! loginDto.otp) {
+            const { sent, message } = await this.verificationService.sendOtp(user.id, OtpType.login)
+            if (sent) {
+                throw new HttpException(
+                    `OTP has been sent to your ${user.provider.toUpperCase}. Please verify to complete your login process`,
+                    HttpStatus.CONTINUE
+                )
+            }
+            throw new HttpException(
+                message,
+                HttpStatus.BAD_REQUEST
+            )
+        }
+        await this.otpService.verify(user.id, loginDto.otp,  OtpType.login);
         const token = await this.generateNewToken(user.id, user.email);
 
-        // return the user's data except password
-        const { password, ...result } = user;
-
         return {
-            user: result,
-            token,
+            user,
+            token
         };
-    }
-    async sendOtpForLogin(number:string){
-        const user = await this.usersService.findByPhone(number);
-        if (!user) {
-            throw new ForbiddenException('Invalid credentials');
-        }
-        const otp = await this.otpService.create(user.id,'login')
-        const smsBody = `Your ride login otp is ${otp}`
-        const smsObj = await this.smsService.send(number,smsBody)
-        if (smsObj.errorMessage!=null) {
-            throw new HttpException('An error occured',HttpStatus.INTERNAL_SERVER_ERROR)
-        }
-        return {
-            success:true,
-        }
-    }
-
-    async updateInfo(userId:number,dto:UpdateInfoDto){
-        const user = await this.usersService.findOne(userId);
-        const data = {
-            firstname:dto.firstname,
-            lastname:dto.lastname,
-            email:dto.email,
-            gender:dto.gender
-        }
-        await this.usersService.updateFields(userId,data)
-        return {
-            success:true
-        }
     }
 
     async profile(id: number): Promise<object> {

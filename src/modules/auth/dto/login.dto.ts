@@ -1,19 +1,18 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsNotEmpty, IsPhoneNumber } from 'class-validator';
+import { IsNotEmpty, IsPhoneNumber } from 'class-validator';
 
 export class LoginDto {
     @ApiProperty({
-        description: 'Email address of the user',
-        example: 'example@mail.com',
+        description: 'Phone number of the user',
+        example: '080000000000',
     })
     @IsNotEmpty()
     @IsPhoneNumber()
     phone: string;
-    @ApiProperty({
-        description: 'Email address of the user',
-        example: 'example@mail.com',
-    })
-    @IsNotEmpty()
-    otp: string;
 
+    @ApiProperty({
+        description: 'otp of the user',
+        example: '123456',
+    })
+    otp: string;
 }

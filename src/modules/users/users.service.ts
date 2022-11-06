@@ -9,12 +9,11 @@ import { OrmService } from 'src/database/orm.service';
 import { PasswordHash } from '../auth/password.hash';
 import { RegisterDto } from '../auth/dto/register.dto';
 import { CreateUserDto } from './dto/create-user.dto';
-import { Provider } from '@prisma/client';
+import { OtpType, Provider } from '@prisma/client';
 import { VerificationService } from '../auth/services/verification.service';
 
 @Injectable()
 export class UsersService {
-  
     constructor(
         private ormService: OrmService,
         @Inject(forwardRef(() => VerificationService))
@@ -24,14 +23,12 @@ export class UsersService {
     ) {}
 
     async create(dto: RegisterDto | CreateUserDto): Promise<object | any> {
-      
-
         let userData = {
-            firstname: dto['name '] || undefined,
-            lastname:dto['lastname']  || undefined,
-            email: dto['email'] || undefined,
+            first_name: dto.first_name || undefined,
+            last_name: dto.last_name || undefined,
+            email: dto.email || undefined,
             phone: dto.phone,
-            provider: <Provider>dto.provider,
+            provider: <Provider>dto.provider || undefined,
         };
         if (dto.hasOwnProperty('roles')) {
             userData['roles'] = {
@@ -42,8 +39,10 @@ export class UsersService {
             data: userData,
         });
         if (!user) return null;
-        const { sent, message } =
-            await this.verificationService.sendVerificationOtp(user.id);
+        const { sent, message } = await this.verificationService.sendOtp(
+            user.id,
+            OtpType.register
+        );
         return {
             user,
             message,
@@ -54,8 +53,8 @@ export class UsersService {
         return await this.ormService.user.findMany({
             select: {
                 id: true,
-                firstname: true,
-                lastname:true,
+                first_name: true,
+                last_name: true,
                 email: true,
                 created_at: true,
                 updated_at: true,
@@ -98,8 +97,8 @@ export class UsersService {
             throw new BadRequestException(`Record not found`);
         }
         let userData = {
-            firstname: dto.firstname,
-            lastname:dto.lastname,
+            first_name: dto.first_name,
+            last_name: dto.last_name,
             email: dto.email,
             phone: dto.phone,
         };
@@ -113,9 +112,10 @@ export class UsersService {
                 id: user.id,
             },
             data: {
-                firstname: dto.firstname,
-                lastname:dto.lastname,
+                first_name: dto.first_name,
+                last_name: dto.last_name,
                 email: dto.email,
+                phone: dto.phone,
             },
             select: {
                 roles: true,

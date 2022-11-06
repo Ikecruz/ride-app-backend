@@ -41,10 +41,10 @@ import { InfoCompleteGaurd } from './modules/auth/guards/info.guard';
             provide: APP_GUARD,
             useClass: VerificationGuard,
         },
-        {
-            provide:APP_GUARD,
-            useClass:InfoCompleteGaurd
-        }
+        // {
+        //     provide: APP_GUARD,
+        //     useClass: InfoCompleteGaurd,
+        // },
     ],
 })
 export class AppModule {}

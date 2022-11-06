@@ -1,4 +1,9 @@
-import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+    CanActivate,
+    ExecutionContext,
+    Injectable,
+    UnauthorizedException,
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { INFOCOMPLETE } from '../decorators/bypass-info-complete.decorator';
 import { VERIFIED } from '../decorators/bypass-verification.decorator';
@@ -12,24 +17,22 @@ export class InfoCompleteGaurd implements CanActivate {
     ) {}
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
-        
-
-        const isInfoComplete = this.reflector.getAllAndOverride<boolean>(INFOCOMPLETE, [
-            context.getHandler(),
-            context.getClass(),
-        ]);
-        if (isInfoComplete) {
+        const isAccountInformationComplete = this.reflector.getAllAndOverride<boolean>(
+            INFOCOMPLETE,
+            [context.getHandler(), context.getClass()],
+        );
+        if (isAccountInformationComplete) {
             return true;
         }
 
         const { user } = context.switchToHttp().getRequest();
-        const userInfoIsComplete = await this.authService.isInfoComplete(
+        const userInfoIsComplete = await this.authService.isAccountInformationComplete(
             user.sub,
         );
         if (userInfoIsComplete) {
             return true;
         }
 
-        throw new UnauthorizedException("Your account info is not complete.");
+        throw new UnauthorizedException('Your account info is not complete.');
     }
 }

@@ -1,16 +1,23 @@
 -- CreateEnum
 CREATE TYPE "Provider" AS ENUM ('email', 'phone');
 
+-- CreateEnum
+CREATE TYPE "OtpType" AS ENUM ('login', 'register', 'email', 'phone');
+
+-- CreateEnum
+CREATE TYPE "Gender" AS ENUM ('male', 'female', 'other');
+
 -- CreateTable
 CREATE TABLE "users" (
     "id" SERIAL NOT NULL,
-    "name" TEXT NOT NULL,
-    "password" TEXT NOT NULL,
-    "email" TEXT NOT NULL,
+    "first_name" TEXT,
+    "last_name" TEXT,
+    "email" TEXT,
     "phone" TEXT NOT NULL,
+    "gender" "Gender",
     "email_verified" BOOLEAN,
     "phone_verified" BOOLEAN,
-    "provider" "Provider" NOT NULL DEFAULT 'email',
+    "provider" "Provider" NOT NULL DEFAULT 'phone',
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3),
 

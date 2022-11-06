@@ -21,7 +21,7 @@ export class VerificationService {
     async sendOtp(userId: number, otpType?: OtpType): Promise<object | any> {
         const user = await this.userService.findOne(userId);
         const type = otpType || <OtpType>user.provider;
-        const token = await this.otpService.create(user.id, type);\
+        const token = await this.otpService.create(user.id, type);
         try {
             if (user.provider == 'email') {
                 await this.mailService.send(
@@ -41,18 +41,23 @@ export class VerificationService {
                 const smsObject = await this.smsService.send(user.phone, body);
                 console.log(smsObject)
                 if (smsObject.errorMessage !== null) {
-                    status.sent = false;
-                    status.message = `Could not send verification code to your ${user.provider}} Please confirm your if it is valid`
+                    throw new HttpException(
+                        'An error has occurred',
+                        HttpStatus.INTERNAL_SERVER_ERROR
+                    )
                 }
             }
         } catch (error) {
-            throw new HttpException(
-                'An error has occurred', 
-                HttpStatus.INTERNAL_SERVER_ERROR
-            )
+            return {
+                sent: false,
+                message: "Verification failed"
+            }
         }
         
-        return status
+        return {
+            sent: false,
+            message: "Verification successful"
+        }
     }
     
     async verifyOtp(userId: number, verifyOtpDto: VerifyOtpDto): Promise<boolean> {

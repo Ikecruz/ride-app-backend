@@ -1,17 +1,17 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { OrmService } from 'src/database/orm.service';
 import * as moment from 'moment';
-import { Provider } from '@prisma/client';
+import { OtpType, Provider } from '@prisma/client';
 
 @Injectable()
 export class OtpService {
     constructor(private readonly ormService: OrmService) {}
 
-    async create(userId: number, provider: Provider) {
-        await this.clearOtps(userId, provider);
+    async create(userId: number, type: OtpType) {
+        await this.clearOtps(userId, type);
         const otp = await this.ormService.otp.create({
             data: {
-                type: provider,
+                type: type,
                 user_id: userId,
                 token: await this.genRandomToken(),
                 expiry: moment().add(30, 'minutes').toDate(),
@@ -26,19 +26,19 @@ export class OtpService {
         return otp.token;
     }
 
-    private async clearOtps(userId: number, provider: Provider) {
+    private async clearOtps(userId: number, type: OtpType) {
         await this.ormService.otp.deleteMany({
             where: {
-                type: provider,
+                type: type,
                 user_id: userId,
             },
         });
     }
 
     async verify(
-        token: string,
         userId: number,
-        provider: Provider,
+        token: string,
+        otpType: OtpType,
     ): Promise<boolean> {
         const otp = await this.ormService.otp.findFirst({
             where: {
@@ -53,13 +53,13 @@ export class OtpService {
             },
         });
 
-        if (!otp || otp.type !== provider) {
+        if (!otp || otp.type !== otpType) {
             throw new HttpException('OTP is incorrect', HttpStatus.BAD_REQUEST);
         }
         if (moment(otp.expiry).isSameOrBefore(Date.now())) {
-            throw new HttpException('OTP has expired', HttpStatus.BAD_REQUEST);
+            throw new HttpException('OTP has expired. Please request a new one', HttpStatus.BAD_REQUEST);
         }
-        await this.ormService.otp.update({
+        const updated = await this.ormService.otp.update({
             data: {
                 used: true,
             },
@@ -68,7 +68,7 @@ export class OtpService {
             },
         });
 
-        return true;
+        return updated ? true : false;
     }
 
     private async genRandomToken(): Promise<string> {

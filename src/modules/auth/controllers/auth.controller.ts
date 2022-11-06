@@ -6,16 +6,22 @@ import {
     Req,
     HttpCode,
     HttpStatus,
+    Patch,
 } from '@nestjs/common';
 import { AuthService } from '../services/auth.service';
 import { Guest } from '../decorators/public.decorator';
 import { LoginDto } from '../dto/login.dto';
 import { RegisterDto } from '../dto/register.dto';
 import { BypassVerification } from '../decorators/bypass-verification.decorator';
+import { UsersService } from 'src/modules/users/users.service';
+import { UpdateUserDto } from 'src/modules/users/dto/update-user.dto';
 
 @Controller('auth')
 export class AuthController {
-    constructor(private readonly authService: AuthService) {}
+    constructor(
+        private readonly authService: AuthService,
+        private readonly usersService: UsersService
+    ) {}
 
     @Guest()
     @BypassVerification()
@@ -38,5 +44,13 @@ export class AuthController {
     async profile(@Req() request): Promise<any> {
         const { sub, ..._ }: { sub: number; _: any } = request.user;
         return await this.authService.profile(sub);
+    }
+
+    @BypassVerification()
+    @Patch('profile')
+    @HttpCode(HttpStatus.CREATED)
+    async updateInfo(@Body() updateUserDto: UpdateUserDto, @Req() request): Promise<any> {
+        const { sub, ..._ }: { sub: number; _: any } = request.user;
+        return await this.usersService.update(+sub, updateUserDto);
     }
 }

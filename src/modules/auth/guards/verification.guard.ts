@@ -1,4 +1,9 @@
-import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+    CanActivate,
+    ExecutionContext,
+    Injectable,
+    UnauthorizedException,
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { VERIFIED } from '../decorators/bypass-verification.decorator';
 import { AuthService } from '../services/auth.service';
@@ -11,8 +16,6 @@ export class VerificationGuard implements CanActivate {
     ) {}
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
-        console.log("sadasdas")
-
         const isVerified = this.reflector.getAllAndOverride<boolean>(VERIFIED, [
             context.getHandler(),
             context.getClass(),
@@ -29,6 +32,6 @@ export class VerificationGuard implements CanActivate {
             return true;
         }
 
-        throw new UnauthorizedException("Your account is not verified.");
+        throw new UnauthorizedException('Your account is not verified.');
     }
 }

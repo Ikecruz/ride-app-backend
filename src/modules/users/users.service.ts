@@ -9,7 +9,7 @@ import { OrmService } from 'src/database/orm.service';
 import { PasswordHash } from '../auth/password.hash';
 import { RegisterDto } from '../auth/dto/register.dto';
 import { CreateUserDto } from './dto/create-user.dto';
-import { Provider } from '@prisma/client';
+import { OtpType, Provider } from '@prisma/client';
 import { VerificationService } from '../auth/services/verification.service';
 
 @Injectable()
@@ -23,14 +23,12 @@ export class UsersService {
     ) {}
 
     async create(dto: RegisterDto | CreateUserDto): Promise<object | any> {
-        const hashedPassword = await this.passwordHash.hash(dto.password);
-
         let userData = {
-            name: dto.name,
-            email: dto.email,
-            password: hashedPassword,
+            first_name: dto.first_name || undefined,
+            last_name: dto.last_name || undefined,
+            email: dto.email || undefined,
             phone: dto.phone,
-            provider: <Provider>dto.provider,
+            provider: <Provider>dto.provider || undefined,
         };
         if (dto.hasOwnProperty('roles')) {
             userData['roles'] = {
@@ -41,8 +39,10 @@ export class UsersService {
             data: userData,
         });
         if (!user) return null;
-        const { sent, message } =
-            await this.verificationService.sendVerificationOtp(user.id);
+        const { sent, message } = await this.verificationService.sendOtp(
+            user.id,
+            OtpType.register
+        );
         return {
             user,
             message,
@@ -53,7 +53,8 @@ export class UsersService {
         return await this.ormService.user.findMany({
             select: {
                 id: true,
-                name: true,
+                first_name: true,
+                last_name: true,
                 email: true,
                 created_at: true,
                 updated_at: true,
@@ -96,7 +97,8 @@ export class UsersService {
             throw new BadRequestException(`Record not found`);
         }
         let userData = {
-            name: dto.name,
+            first_name: dto.first_name,
+            last_name: dto.last_name,
             email: dto.email,
             phone: dto.phone,
         };
@@ -110,8 +112,10 @@ export class UsersService {
                 id: user.id,
             },
             data: {
-                name: dto.name,
+                first_name: dto.first_name,
+                last_name: dto.last_name,
                 email: dto.email,
+                phone: dto.phone,
             },
             select: {
                 roles: true,
@@ -135,6 +139,17 @@ export class UsersService {
         const user = await this.ormService.user.findUnique({
             where: {
                 email: email,
+            },
+        });
+        if (!user) {
+            return null;
+        }
+        return user;
+    }
+    async findByPhone(phone: string): Promise<object | any> {
+        const user = await this.ormService.user.findUnique({
+            where: {
+                phone: phone,
             },
         });
         if (!user) {

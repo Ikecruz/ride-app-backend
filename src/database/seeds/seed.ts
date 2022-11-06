@@ -43,9 +43,9 @@ async function main() {
     });
 
     const userData = {
-        name: 'John Doe',
+        first_name: 'John',
+        last_name: 'Doe',
         email: 'dev@example.com',
-        password: await argon2.hash('secret'),
         phone: '080000000000',
     };
 
@@ -55,12 +55,12 @@ async function main() {
         },
         update: {},
         create: {
-            name: userData.name,
+            first_name: userData.first_name,
+            last_name: userData.last_name,
             email: userData.email,
-            password: userData.password,
             phone: userData.phone,
-            provider: 'email',
-            email_verified: true,
+            provider: 'phone',
+            phone_verified: true,
             roles: {
                 create: [
                     {

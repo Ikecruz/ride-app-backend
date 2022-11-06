@@ -8,8 +8,8 @@ async function main() {
     await _.times(10, async () => {
         await prisma.user.create({
             data: {
-                firstname: faker.name.firstName(),
-                lastname:faker.name.lastName(),
+                first_name: faker.name.firstName(),
+                last_name: faker.name.firstName(),
                 email: faker.internet.email(),
                 phone: faker.phone.number(),
             },

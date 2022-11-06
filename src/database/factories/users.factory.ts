@@ -10,8 +10,8 @@ async function main() {
         },
         update: {},
         create: {
-            firstname: faker.name.firstName(),
-            lastname:faker.name.lastName(),
+            first_name: faker.name.firstName(),
+            last_name: faker.name.firstName(),
             email: faker.internet.email(),
             phone: faker.phone.number(),
         },

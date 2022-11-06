@@ -43,8 +43,8 @@ async function main() {
     });
 
     const userData = {
-        firstname: 'John',
-        lastname:'Doe',
+        first_name: 'John',
+        last_name: 'Doe',
         email: 'dev@example.com',
         phone: '080000000000',
     };
@@ -55,12 +55,12 @@ async function main() {
         },
         update: {},
         create: {
-            firstname: userData.firstname,
-            lastname:userData.lastname,
+            first_name: userData.first_name,
+            last_name: userData.last_name,
             email: userData.email,
             phone: userData.phone,
-            provider: 'email',
-            email_verified: true,
+            provider: 'phone',
+            phone_verified: true,
             roles: {
                 create: [
                     {

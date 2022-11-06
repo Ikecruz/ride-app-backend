@@ -26,21 +26,22 @@ enum OtpType {
 enum Gender {
   male
   female
+  other
 }
 
 // models List
 model User {
   id             Int         @id @default(autoincrement())
-  firstname      String?
-  lastname       String?
+  first_name     String?
+  last_name      String?
   email          String?     @unique
   phone          String      @unique
+  gender         Gender?
   email_verified Boolean?
   phone_verified Boolean?
   provider       Provider    @default(phone)
   created_at     DateTime    @default(now()) @db.Timestamptz(3)
   updated_at     DateTime?   @updatedAt
-  gender         Gender?
   otps           Otp[]
   roles          UserRoles[]
 

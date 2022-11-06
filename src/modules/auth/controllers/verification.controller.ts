@@ -13,11 +13,11 @@ import { VerificationService } from '../services/verification.service';
 import { BypassVerification } from '../decorators/bypass-verification.decorator';
 import { OtpType } from '@prisma/client';
 
-@Controller('verification')
+@Controller('auth')
 export class VerificationController {
     constructor(private readonly verificationService: VerificationService) {}
 
-    @Get('otp/send')
+    @Get('send-otp')
     @BypassVerification()
     @HttpCode(HttpStatus.OK)
     async sendOtp(@Req() request, @Param('otp_type') otpType?: OtpType) {
@@ -25,7 +25,7 @@ export class VerificationController {
         return await this.verificationService.sendOtp(sub, otpType);
     }
 
-    @Post('otp/verify')
+    @Post('verify')
     @BypassVerification()
     @HttpCode(HttpStatus.OK)
     async verifyOtp(@Req() request, @Body() verifyOtpDto: VerifyOtpDto) {

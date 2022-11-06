@@ -57,9 +57,9 @@ export class OtpService {
             throw new HttpException('OTP is incorrect', HttpStatus.BAD_REQUEST);
         }
         if (moment(otp.expiry).isSameOrBefore(Date.now())) {
-            throw new HttpException('OTP has expired', HttpStatus.BAD_REQUEST);
+            throw new HttpException('OTP has expired. Please request a new one', HttpStatus.BAD_REQUEST);
         }
-        await this.ormService.otp.update({
+        const updated = await this.ormService.otp.update({
             data: {
                 used: true,
             },
@@ -68,7 +68,7 @@ export class OtpService {
             },
         });
 
-        return true;
+        return updated ? true : false;
     }
 
     private async genRandomToken(): Promise<string> {

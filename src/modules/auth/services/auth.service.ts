@@ -17,7 +17,7 @@ import { OtpService } from 'src/modules/otp/otp.service';
 import { SmsService } from 'src/modules/sms/sms.service';
 import { OtpType } from '@prisma/client';
 import { VerificationService } from './verification.service';
-import SendmailTransport from 'nodemailer/lib/sendmail-transport';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class AuthService {
@@ -28,7 +28,8 @@ export class AuthService {
         private readonly usersService: UsersService,
         private readonly otpService: OtpService,
         private readonly smsService: SmsService,
-        private readonly verificationService: VerificationService
+        private readonly verificationService: VerificationService,
+        private readonly configService: ConfigService
     ) {}
 
     async isAccountInformationComplete(sub: number) {
@@ -92,11 +93,19 @@ export class AuthService {
             throw new ForbiddenException('Invalid credentials');
         }
         if (! loginDto.otp) {
-            const { sent, message } = await this.verificationService.sendOtp(user.id, OtpType.login)
+            const { sent, token, message } = await this.verificationService.sendOtp(user.id, OtpType.login)
+
+            if (sent && this.configService.get('app.environment') !== 'production') {
+                throw new HttpException(
+                    `Login request has been submitted. Please use code:${token} to complete your login request`,
+                    HttpStatus.CREATED
+                )
+            }
+
             if (sent) {
                 throw new HttpException(
-                    `OTP has been sent to your ${user.provider.toUpperCase}. Please verify to complete your login process`,
-                    HttpStatus.CONTINUE
+                    `OTP has been sent to your ${user.provider.toUpperCase()}. Please re-login and submit the code to complete your login request`,
+                    HttpStatus.CREATED
                 )
             }
             throw new HttpException(

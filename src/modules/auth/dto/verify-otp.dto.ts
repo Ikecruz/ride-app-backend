@@ -11,4 +11,12 @@ export class VerifyOtpDto {
     @IsNotEmpty()
     @IsString()
     otp: string;
+
+    @ApiProperty({
+        description: 'otp type',
+        example: 'register',
+    })
+    @IsNotEmpty()
+    @IsString()
+    otp_type: string;
 }

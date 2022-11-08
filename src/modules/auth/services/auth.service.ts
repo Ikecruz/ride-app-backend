@@ -2,6 +2,8 @@ import {
     BadRequestException,
     ForbiddenException,
     forwardRef,
+    HttpException,
+    HttpStatus,
     Inject,
     Injectable,
 } from '@nestjs/common';
@@ -11,6 +13,11 @@ import { RegisterDto } from '../dto/register.dto';
 import { PasswordHash } from '../password.hash';
 import configuration from '../../../../configs';
 import { LoginDto } from '../dto/login.dto';
+import { OtpService } from 'src/modules/otp/otp.service';
+import { SmsService } from 'src/modules/sms/sms.service';
+import { OtpType } from '@prisma/client';
+import { VerificationService } from './verification.service';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class AuthService {
@@ -19,7 +26,21 @@ export class AuthService {
         private readonly passwordHash: PasswordHash,
         @Inject(forwardRef(() => UsersService))
         private readonly usersService: UsersService,
+        private readonly otpService: OtpService,
+        private readonly smsService: SmsService,
+        private readonly verificationService: VerificationService,
+        private readonly configService: ConfigService
     ) {}
+
+    async isAccountInformationComplete(sub: number) {
+        const user = await this.usersService.findOne(sub);
+        return ! (
+            user && 
+            user.first_name &&
+            user.last_name &&
+            user.gender
+        )
+    }
 
     async generateNewToken(userId: string, email: string): Promise<string> {
         const token = await this.jwtService.signAsync(
@@ -67,32 +88,43 @@ export class AuthService {
     }
 
     async login(loginDto: LoginDto): Promise<object> {
-        const user = await this.usersService.findByEmail(loginDto.email);
+        const user = await this.usersService.findByPhone(loginDto.phone);
         if (!user) {
             throw new ForbiddenException('Invalid credentials');
         }
-        const passwordVerified = await this.passwordHash.verify(
-            user.password,
-            loginDto.password,
-        );
-        if (!passwordVerified) {
-            throw new ForbiddenException('Invalid credentials');
+        if (! loginDto.otp) {
+            const { sent, token, message } = await this.verificationService.sendOtp(user.id, OtpType.login)
+
+            if (sent && this.configService.get('app.environment') !== 'production') {
+                throw new HttpException(
+                    `Login request has been submitted. Please use code:${token} to complete your login request`,
+                    HttpStatus.CREATED
+                )
+            }
+
+            if (sent) {
+                throw new HttpException(
+                    `OTP has been sent to your ${user.provider.toUpperCase()}. Please re-login and submit the code to complete your login request`,
+                    HttpStatus.CREATED
+                )
+            }
+            throw new HttpException(
+                message,
+                HttpStatus.BAD_REQUEST
+            )
         }
+        await this.otpService.verify(user.id, loginDto.otp,  OtpType.login);
         const token = await this.generateNewToken(user.id, user.email);
 
-        // return the user's data except password
-        const { password, ...result } = user;
-
         return {
-            user: result,
-            token,
+            user,
+            token
         };
     }
 
     async profile(id: number): Promise<object> {
         const user = await this.usersService.findOne(id);
-        const { password, ...details } = user;
-        return details;
+        return user;
     }
 
     async isProviderVerified(id: number): Promise<boolean> {

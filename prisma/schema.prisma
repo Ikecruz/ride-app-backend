@@ -44,6 +44,7 @@ model User {
   updated_at     DateTime?   @updatedAt
   otps           Otp[]
   roles          UserRoles[]
+  vehicles       Vehicle[]
 
   @@map("users")
 }
@@ -58,6 +59,18 @@ model Otp {
   user_id Int
 
   @@map("otps")
+}
+
+model Vehicle {
+  id          Int    @id @default(autoincrement())
+  user        User   @relation(fields: [user_id], references: [id])
+  user_id     Int    @unique
+  brand       String
+  model       String
+  color       String
+  frsc_number String
+  img_urls     String[]
+  verified    Boolean   @default(false)
 }
 
 model Role {

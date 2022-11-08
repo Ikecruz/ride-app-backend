@@ -13,6 +13,7 @@ import { PermissionsGuard } from './modules/auth/guards/permission.guard';
 import { SmsModule } from './modules/sms/sms.module';
 import { VerificationGuard } from './modules/auth/guards/verification.guard';
 import { InfoCompleteGaurd } from './modules/auth/guards/info.guard';
+import { VehicleModule } from './modules/vehicle/vehicle.module';
 
 @Module({
     imports: [
@@ -25,6 +26,7 @@ import { InfoCompleteGaurd } from './modules/auth/guards/info.guard';
         HealthModule,
         DatabaseModule,
         SmsModule,
+        VehicleModule,
     ],
     controllers: [AppController],
     providers: [

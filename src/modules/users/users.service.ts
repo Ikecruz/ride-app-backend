@@ -9,7 +9,7 @@ import { OrmService } from 'src/database/orm.service';
 import { PasswordHash } from '../auth/password.hash';
 import { RegisterDto } from '../auth/dto/register.dto';
 import { CreateUserDto } from './dto/create-user.dto';
-import { OtpType, Provider } from '@prisma/client';
+import { Gender, OtpType, Provider } from '@prisma/client';
 import { VerificationService } from '../auth/services/verification.service';
 
 @Injectable()
@@ -28,6 +28,7 @@ export class UsersService {
             last_name: dto.last_name || undefined,
             email: dto.email || undefined,
             phone: dto.phone,
+            gender: <Gender>dto.gender || undefined,
             provider: <Provider>dto.provider || undefined,
         };
         if (dto.hasOwnProperty('roles')) {
@@ -116,10 +117,8 @@ export class UsersService {
                 last_name: dto.last_name,
                 email: dto.email,
                 phone: dto.phone,
-            },
-            select: {
-                roles: true,
-            },
+                gender: <Gender>dto.gender
+            }
         });
     }
 

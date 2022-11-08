@@ -7,7 +7,6 @@ export class LoginDto {
         example: '080000000000',
     })
     @IsNotEmpty()
-    @IsPhoneNumber()
     phone: string;
 
     @ApiProperty({

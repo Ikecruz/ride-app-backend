@@ -1,6 +1,7 @@
 import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { HttpStatus } from '@nestjs/common/enums';
 import { HttpException } from '@nestjs/common/exceptions';
+import { ConfigService } from '@nestjs/config';
 import { OtpType, Provider } from '@prisma/client';
 import { MailService } from '../../mail/mail.service';
 import { OtpService } from '../../otp/otp.service';
@@ -16,6 +17,7 @@ export class VerificationService {
         private readonly smsService: SmsService,
         @Inject(forwardRef(() => UsersService))
         private readonly userService: UsersService,
+        private readonly configService: ConfigService
     ) {}
 
     async sendOtp(userId: number, otpType?: OtpType): Promise<object | any> {
@@ -23,6 +25,13 @@ export class VerificationService {
         const type = otpType || <OtpType>user.provider;
         const token = await this.otpService.create(user.id, type);
         try {
+            if (this.configService.get('app.environment') !== 'production') {
+                return {
+                    sent: true,
+                    token,
+                    message: "Verification code successfully sent"
+                }
+            }
             if (user.provider == 'email') {
                 await this.mailService.send(
                     user.email,
@@ -37,9 +46,8 @@ export class VerificationService {
 
             if (user.provider == 'phone') {
                 const user = await this.userService.findOne(userId);
-                const body = `Your OTP for ${type.toUpperCase} is ${token}`;
+                const body = `Your OTP for ${type.toUpperCase()} is ${token}`;
                 const smsObject = await this.smsService.send(user.phone, body);
-                console.log(smsObject)
                 if (smsObject.errorMessage !== null) {
                     throw new HttpException(
                         'An error has occurred',
@@ -50,13 +58,15 @@ export class VerificationService {
         } catch (error) {
             return {
                 sent: false,
-                message: "Verification failed"
+                token: null,
+                message: "Could not send verification code. Please try again"
             }
         }
         
         return {
-            sent: false,
-            message: "Verification successful"
+            sent: true,
+            token: null,
+            message: "Verification code successfully sent"
         }
     }
     

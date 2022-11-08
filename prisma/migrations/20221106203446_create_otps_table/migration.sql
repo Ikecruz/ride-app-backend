@@ -4,7 +4,7 @@ CREATE TABLE "otps" (
     "used" BOOLEAN NOT NULL DEFAULT false,
     "token" TEXT NOT NULL,
     "expiry" TIMESTAMP(3) NOT NULL,
-    "type" "Provider" NOT NULL,
+    "type" "OtpType" NOT NULL,
     "user_id" INTEGER NOT NULL,
 
     CONSTRAINT "otps_pkey" PRIMARY KEY ("id")

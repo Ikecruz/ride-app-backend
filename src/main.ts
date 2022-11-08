@@ -32,9 +32,9 @@ async function bootstrap() {
     const port = configService.get<number>('app.port');
     await app.listen(port);
 
-    if (module.hot) {
-        module.hot.accept();
-        module.hot.dispose(() => app.close());
-    }
+    // if (module.hot) {
+    //     module.hot.accept();
+    //     module.hot.dispose(() => app.close());
+    // }
 }
 bootstrap();

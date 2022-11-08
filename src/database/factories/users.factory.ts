@@ -10,9 +10,9 @@ async function main() {
         },
         update: {},
         create: {
-            name: faker.lorem.sentence(),
+            first_name: faker.name.firstName(),
+            last_name: faker.name.firstName(),
             email: faker.internet.email(),
-            password: faker.internet.password(),
             phone: faker.phone.number(),
         },
     });

@@ -14,6 +14,8 @@ import { SmsModule } from './modules/sms/sms.module';
 import { VerificationGuard } from './modules/auth/guards/verification.guard';
 import { InfoCompleteGaurd } from './modules/auth/guards/info.guard';
 import { VehicleModule } from './modules/vehicle/vehicle.module';
+import { LicenseModule } from './modules/license/license.module';
+import { PaymentModule } from './modules/payment/payment.module';
 
 @Module({
     imports: [
@@ -27,6 +29,8 @@ import { VehicleModule } from './modules/vehicle/vehicle.module';
         DatabaseModule,
         SmsModule,
         VehicleModule,
+        LicenseModule,
+        PaymentModule
     ],
     controllers: [AppController],
     providers: [

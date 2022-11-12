@@ -23,6 +23,12 @@ enum OtpType {
   phone
 }
 
+enum Verified {
+  not_verified
+  pending
+  verified
+}
+
 enum Gender {
   male
   female
@@ -45,6 +51,8 @@ model User {
   otps           Otp[]
   roles          UserRoles[]
   vehicles       Vehicle[]
+  License        License?
+  BankInfo       BankInfo?
 
   @@map("users")
 }
@@ -62,15 +70,35 @@ model Otp {
 }
 
 model Vehicle {
-  id          Int    @id @default(autoincrement())
-  user        User   @relation(fields: [user_id], references: [id])
-  user_id     Int    @unique
-  brand       String
-  model       String
-  color       String
+  id      Int    @id @default(autoincrement())
+  user    User   @relation(fields: [user_id], references: [id])
+  user_id Int
+  brand   String
+  model   String
+  color   String
+
   frsc_number String
-  img_urls     String[]
-  verified    Boolean   @default(false)
+  img_urls    String[]
+  verified    Verified @default(pending)
+}
+
+model License {
+  id             Int      @id @default(autoincrement())
+  user           User     @relation(fields: [user_id], references: [id])
+  user_id        Int      @unique
+  license_number String
+  front_image_url       String
+  back_image_url        String
+  verified       Verified @default(pending)
+}
+
+model BankInfo {
+  id             Int    @id @default(autoincrement())
+  user_id        Int    @unique
+  user           User   @relation(fields: [user_id], references: [id])
+  account_number String
+  account_name   String
+  bank_name      String
 }
 
 model Role {

@@ -5,19 +5,20 @@ import toStream = require('buffer-to-stream');
 export class CloudinaryService {
     async uploadImage(
         file: Express.Multer.File,
+        folder:string
     ): Promise<UploadApiResponse > {
         return new Promise((resolve, reject) => {
             console.log(file.path)
-           return v2.uploader.upload(file.path,{folder:'vehicle_images'},((err,val)=>{
+           return v2.uploader.upload(file.path,{folder},((err,val)=>{
             if(err) reject(err)
             resolve(val)
            }))
     })
 }
-    async uploadManyImages(files:Array<Express.Multer.File>):Promise<Array<(UploadApiResponse )>>{
+    async uploadManyImages(files:Array<Express.Multer.File>,folder:string):Promise<Array<(UploadApiResponse )>>{
         let promises:Array<Promise<UploadApiResponse>> = [];
         for (var i = 0; i < files.length; i++) {
-            promises.push(this.uploadImage(files[i]))
+            promises.push(this.uploadImage(files[i],folder))
         }
         return Promise.all(promises)
     }

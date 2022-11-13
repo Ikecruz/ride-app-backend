@@ -27,9 +27,9 @@ export class UsersController {
 
     @Get()
     @HttpCode(HttpStatus.OK)
-    @Permissions('read-users')
-    getAll() {
-        return this.usersService.getAll();
+    @Permissions('browse-users')
+    list() {
+        return this.usersService.list();
     }
 
     @Get(':id')

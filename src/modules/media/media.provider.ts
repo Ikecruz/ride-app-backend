@@ -1,7 +1,7 @@
 import { v2 } from 'cloudinary';
 import { CLOUDINARY } from 'src/common/constants/constants';
 
-export const CloudinaryProvider = {
+export const MediaProvider = {
     provide: CLOUDINARY,
     useFactory: () => {
         return v2.config({

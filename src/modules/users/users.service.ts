@@ -42,7 +42,7 @@ export class UsersService {
         if (!user) return null;
         const { sent, message } = await this.verificationService.sendOtp(
             user.id,
-            OtpType.register
+            OtpType.register,
         );
         return {
             user,
@@ -50,13 +50,15 @@ export class UsersService {
         };
     }
 
-    async getAll() {
+    async list() {
         return await this.ormService.user.findMany({
             select: {
                 id: true,
                 first_name: true,
                 last_name: true,
                 email: true,
+                phone: true,
+                gender: true,
                 created_at: true,
                 updated_at: true,
                 roles: true,
@@ -102,6 +104,7 @@ export class UsersService {
             last_name: dto.last_name,
             email: dto.email,
             phone: dto.phone,
+            gender: <Gender>dto.gender,
         };
         if (dto.hasOwnProperty('roles')) {
             userData['roles'] = {
@@ -117,8 +120,8 @@ export class UsersService {
                 last_name: dto.last_name,
                 email: dto.email,
                 phone: dto.phone,
-                gender: <Gender>dto.gender
-            }
+                gender: <Gender>dto.gender,
+            },
         });
     }
 

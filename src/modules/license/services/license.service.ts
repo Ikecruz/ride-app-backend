@@ -1,8 +1,14 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import {
+    BadRequestException,
+    HttpException,
+    HttpStatus,
+    Injectable,
+} from '@nestjs/common';
+import { Verification } from '@prisma/client';
 import { OrmService } from 'src/database/orm.service';
-import { CloudinaryService } from '../../cloudinary/cloudinary.service';
+import { MediaService } from '../../media/media.service';
 import { UsersService } from '../../users/users.service';
-import { AddLicenseDto } from '../dto/add-license.dto';
+import { CreateLicenseDto } from '../dto/create-license.dto';
 import { UpdateLicenseDto } from '../dto/update-license.dto';
 
 @Injectable()
@@ -10,71 +16,87 @@ export class LicenseService {
     constructor(
         private readonly ormService: OrmService,
         private readonly userService: UsersService,
-        private readonly cloudinaryService: CloudinaryService,
+        private readonly mediaService: MediaService,
     ) {}
-    async create(
-        dto: AddLicenseDto,
-        userId: number,
-        images: Array<Express.Multer.File>,
-    ) {
-        const user = await this.userService.findOne(userId);
-        const img_urls = await (
-            await this.cloudinaryService.uploadManyImages(images,'images/vehicle')
-        ).map((val) => val.url);
-        console.log(img_urls);
 
-        const info = await this.ormService.license.create({
-            data: {
-                user_id: user.id,
-                license_number: dto.license_number,
-                front_image_url:img_urls[0],
-                back_image_url:img_urls[1],
+    async list() {
+        return await this.ormService.license.findMany({
+            select: {
+                id: true,
+                license_number: true,
+                front_image: true,
+                back_image: true,
+                verification: true,
+                created_at: true,
+                updated_at: true,
+                user: true,
+            },
+            orderBy: {
+                created_at: 'desc',
             },
         });
-        return info;
+    }
+
+    async create(dto: CreateLicenseDto, images: Array<Express.Multer.File>) {
+        const uploadedImages = (
+            await this.mediaService.uploadManyImages(images, 'images/license')
+        ).map((val) => val.url);
+        console.log(uploadedImages);
+        return await this.ormService.license.create({
+            data: {
+                user_id: dto.user_id,
+                license_number: dto.license_number,
+                front_image: uploadedImages[0],
+                back_image: uploadedImages[1],
+            },
+        });
     }
     async update(
         dto: UpdateLicenseDto,
-        userId: number,
+        id: number,
         images: Array<Express.Multer.File>,
     ) {
-        const user = await this.userService.findOne(userId);
-        const vehicle = await this.ormService.vehicle.findFirst({
-            where: {
-                id: +dto.id,
-                user_id: user.id,
-            },
-        });
-        if (vehicle && vehicle.verified == 'verified') {
+        const license = await this.findOne(id);
+        if (license && license.verification === Verification.verified) {
             throw new HttpException(
-                'License cant be updated',
+                'License has been updated already',
                 HttpStatus.CONFLICT,
             );
         }
-        const img_urls = await (
-            await this.cloudinaryService.uploadManyImages(images,'images/license')
+        const uploadedImages = (
+            await this.mediaService.uploadManyImages(images, 'images/license')
         ).map((val) => val.url);
-        console.log(img_urls);
+        console.log(uploadedImages);
 
-        const info = await this.ormService.license.update({
+        return await this.ormService.license.update({
             where: {
-                id: +dto.id,
+                id: +id,
             },
             data: {
                 license_number: dto.license_number,
-                front_image_url:img_urls[0],
-                back_image_url:img_urls[1],
+                front_image: uploadedImages[0],
+                back_image: uploadedImages[1],
             },
         });
-        return info;
     }
-    async getAll(userId:number){
-      const user = await this.userService.findOne(userId);
-      const all = await this.ormService.license.findMany({
-        where:{
-          user_id:userId
+
+    async findOne(id: number) {
+        return await this.ormService.license.findUnique({
+            where: {
+                id: +id,
+            },
+        });
+    }
+
+    async remove(id: number) {
+        const license = await this.findOne(id);
+        if (!license) {
+            throw new BadRequestException(`Record not found`);
         }
-      })
-      return all
+        return await this.ormService.license.delete({
+            where: {
+                id: id,
+            },
+        });
     }
 }

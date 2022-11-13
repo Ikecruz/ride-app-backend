@@ -7,27 +7,37 @@ import {
     Get,
     HttpException,
     HttpStatus,
+    HttpCode,
+    Delete,
 } from '@nestjs/common';
 import {
-    Req,
+    Param,
     UploadedFiles,
 } from '@nestjs/common/decorators/http/route-params.decorator';
 import { FilesInterceptor } from '@nestjs/platform-express';
-import { plainToClass, plainToInstance } from 'class-transformer';
-import { validate, ValidationError } from 'class-validator';
 import { diskStorage } from 'multer';
+import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 
-import {AddLicenseDto } from '../dto/add-license.dto';
-import {  UpdateLicenseDto } from '../dto/update-license.dto';
+import { CreateLicenseDto } from '../dto/create-license.dto';
+import { UpdateLicenseDto } from '../dto/update-license.dto';
 import { LicenseService } from '../services/license.service';
 
-@Controller('license')
+@Controller('licenses')
 export class LicenseController {
     constructor(private readonly licenseService: LicenseService) {}
 
-    @Post('add')
+    @Get()
+    @HttpCode(HttpStatus.OK)
+    @Permissions('browse-licenses')
+    list() {
+        return this.licenseService.list();
+    }
+
+    @Post()
+    @HttpCode(HttpStatus.CREATED)
+    @Permissions('create-licenses')
     @UseInterceptors(
-        FilesInterceptor('images',2, {
+        FilesInterceptor('images', 2, {
             storage: diskStorage({
                 destination: './uploads',
                 filename: (_req, _file, callback) => {
@@ -36,20 +46,26 @@ export class LicenseController {
             }),
         }),
     )
-    async add(
-        @Req() request,
-        @Body() addVehicleDto: AddLicenseDto,
-        @UploadedFiles()
-        images,
+    async create(
+        @Body() createVehicleDto: CreateLicenseDto,
+        @UploadedFiles() images,
     ) {
-        const { sub, ..._ }: { sub: number; _: any } = request.user;
-        if(images.length<2){
-            throw new HttpException('Images not found',HttpStatus.BAD_REQUEST)
+        if (images.length < 2) {
+            throw new HttpException('Images not found', HttpStatus.BAD_REQUEST);
         }
-        return this.licenseService.create(addVehicleDto, sub, images);
+        return this.licenseService.create(createVehicleDto, images);
     }
 
-    @Patch('update')
+    @Get()
+    @HttpCode(HttpStatus.OK)
+    @Permissions('read-licenses')
+    find(@Param('id') id: string) {
+        return this.licenseService.findOne(+id);
+    }
+
+    @Patch()
+    @HttpCode(HttpStatus.CREATED)
+    @Permissions('update-licenses')
     @UseInterceptors(
         FilesInterceptor('images', 2, {
             storage: diskStorage({
@@ -61,17 +77,17 @@ export class LicenseController {
         }),
     )
     update(
-        @Req() request,
+        @Param('id') id: string,
         @Body() updateVehicleDto: UpdateLicenseDto,
-        @UploadedFiles()
-        images,
+        @UploadedFiles() images,
     ) {
-        const { sub, ..._ }: { sub: number; _: any } = request.user;
-        return this.licenseService.update(updateVehicleDto, sub, images);
+        return this.licenseService.update(updateVehicleDto, +id, images);
     }
-    @Get('all')
-    getAll(@Req() request){
-        const { sub, ..._ }: { sub: number; _: any } = request.user;
-        return this.licenseService.getAll(sub);
+
+    @Delete()
+    @HttpCode(HttpStatus.OK)
+    @Permissions('delete-licenses')
+    delete(@Param('id') id: string) {
+        return this.licenseService.remove(+id);
     }
 }

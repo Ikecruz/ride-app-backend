@@ -7,25 +7,35 @@ import {
     Get,
     HttpException,
     HttpStatus,
+    HttpCode,
+    Delete,
 } from '@nestjs/common';
 import {
-    Req,
+    Param,
     UploadedFiles,
 } from '@nestjs/common/decorators/http/route-params.decorator';
 import { FilesInterceptor } from '@nestjs/platform-express';
-import { plainToClass, plainToInstance } from 'class-transformer';
-import { validate } from 'class-validator';
 import { diskStorage } from 'multer';
+import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 
-import { AddVehicleDto } from '../dto/add-vehicle.dto';
+import { CreateVehicleDto } from '../dto/create-vehicle.dto';
 import { UpdateVehicleDto } from '../dto/update-vehicle.dto';
 import { VehicleService } from '../services/vehicle.service';
 
-@Controller('vehicle')
+@Controller('vehicles')
 export class VehicleController {
     constructor(private readonly vehicleService: VehicleService) {}
 
-    @Post('add')
+    @Get()
+    @HttpCode(HttpStatus.OK)
+    @Permissions('browse-vehicles')
+    list() {
+        return this.vehicleService.list();
+    }
+
+    @Post()
+    @HttpCode(HttpStatus.CREATED)
+    @Permissions('create-vehicles')
     @UseInterceptors(
         FilesInterceptor('images', 3, {
             storage: diskStorage({
@@ -36,20 +46,26 @@ export class VehicleController {
             }),
         }),
     )
-    async add(
-        @Req() request,
-        @Body() addVehicleDto: AddVehicleDto,
-        @UploadedFiles()
-        images,
+    async create(
+        @Body() createVehicleDto: CreateVehicleDto,
+        @UploadedFiles() images,
     ) {
-        if(images.length<3){
-            throw new HttpException('Images not found',HttpStatus.BAD_REQUEST)
+        if (images.length < 3) {
+            throw new HttpException('Images not found', HttpStatus.BAD_REQUEST);
         }
-        const { sub, ..._ }: { sub: number; _: any } = request.user;
-        return this.vehicleService.create(addVehicleDto, sub, images);
+        return this.vehicleService.create(createVehicleDto, images);
     }
 
-    @Patch('update')
+    @Get()
+    @HttpCode(HttpStatus.OK)
+    @Permissions('read-vehicles')
+    find(@Param('id') id: string) {
+        return this.vehicleService.findOne(+id);
+    }
+
+    @Patch()
+    @HttpCode(HttpStatus.OK)
+    @Permissions('update-vehicles')
     @UseInterceptors(
         FilesInterceptor('images', 3, {
             storage: diskStorage({
@@ -61,20 +77,20 @@ export class VehicleController {
         }),
     )
     update(
-        @Req() request,
+        @Param('id') id: string,
         @Body() updateVehicleDto: UpdateVehicleDto,
-        @UploadedFiles()
-        images,
+        @UploadedFiles() images,
     ) {
-        if(images.length<3){
-            throw new HttpException('Images not found',HttpStatus.BAD_REQUEST)
+        if (images.length < 3) {
+            throw new HttpException('Images not found', HttpStatus.BAD_REQUEST);
         }
-        const { sub, ..._ }: { sub: number; _: any } = request.user;
-        return this.vehicleService.update(updateVehicleDto, sub, images);
+        return this.vehicleService.update(updateVehicleDto, +id, images);
     }
-    @Get('all')
-    getAll(@Req() request){
-        const { sub, ..._ }: { sub: number; _: any } = request.user;
-        return this.vehicleService.getAll(sub);
+
+    @Delete()
+    @HttpCode(HttpStatus.OK)
+    @Permissions('delete-vehicles')
+    delete(@Param('id') id: string) {
+        return this.vehicleService.remove(+id);
     }
 }

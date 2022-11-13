@@ -23,8 +23,8 @@ enum OtpType {
   phone
 }
 
-enum Verified {
-  not_verified
+enum Verification {
+  failed
   pending
   verified
 }
@@ -37,68 +37,24 @@ enum Gender {
 
 // models List
 model User {
-  id             Int         @id @default(autoincrement())
-  first_name     String?
-  last_name      String?
-  email          String?     @unique
-  phone          String      @unique
-  gender         Gender?
-  email_verified Boolean?
-  phone_verified Boolean?
-  provider       Provider    @default(phone)
-  created_at     DateTime    @default(now()) @db.Timestamptz(3)
-  updated_at     DateTime?   @updatedAt
-  otps           Otp[]
-  roles          UserRoles[]
-  vehicles       Vehicle[]
-  License        License?
-  BankInfo       BankInfo?
+  id                  Int           @id @default(autoincrement())
+  first_name          String?
+  last_name           String?
+  email               String?       @unique
+  phone               String        @unique
+  gender              Gender?
+  email_verified      Boolean?
+  phone_verified      Boolean?
+  provider            Provider      @default(phone)
+  otps                Otp[]
+  roles               UserRoles[]
+  vehicles            Vehicle[]
+  license             License?
+  bankAccount         BankAccount?
+  created_at          DateTime      @default(now()) @db.Timestamptz(3)
+  updated_at          DateTime?     @updatedAt
 
   @@map("users")
-}
-
-model Otp {
-  id      Int      @id @default(autoincrement())
-  used    Boolean  @default(false)
-  token   String
-  expiry  DateTime
-  type    OtpType
-  user    User     @relation(fields: [user_id], references: [id])
-  user_id Int
-
-  @@map("otps")
-}
-
-model Vehicle {
-  id      Int    @id @default(autoincrement())
-  user    User   @relation(fields: [user_id], references: [id])
-  user_id Int
-  brand   String
-  model   String
-  color   String
-
-  frsc_number String
-  img_urls    String[]
-  verified    Verified @default(pending)
-}
-
-model License {
-  id             Int      @id @default(autoincrement())
-  user           User     @relation(fields: [user_id], references: [id])
-  user_id        Int      @unique
-  license_number String
-  front_image_url       String
-  back_image_url        String
-  verified       Verified @default(pending)
-}
-
-model BankInfo {
-  id             Int    @id @default(autoincrement())
-  user_id        Int    @unique
-  user           User   @relation(fields: [user_id], references: [id])
-  account_number String
-  account_name   String
-  bank_name      String
 }
 
 model Role {
@@ -143,4 +99,61 @@ model RolePerissions {
 
   @@id([role_id, permission_id])
   @@map("role_permissions")
+}
+
+model Otp {
+  id           Int        @id @default(autoincrement())
+  used         Boolean    @default(false)
+  token        String
+  expiry       DateTime
+  type         OtpType
+  user         User       @relation(fields: [user_id], references: [id])
+  user_id      Int
+  created_at   DateTime   @default(now()) @db.Timestamptz(3)
+  updated_at   DateTime?  @updatedAt
+
+  @@map("otps")
+}
+
+model Vehicle {
+  id              Int           @id @default(autoincrement())
+  user            User          @relation(fields: [user_id], references: [id])
+  user_id         Int
+  brand           String
+  model           String
+  color           String
+  frsc_number     String
+  images          String[]
+  verification    Verification  @default(pending)
+  created_at      DateTime      @default(now()) @db.Timestamptz(3)
+  updated_at      DateTime?     @updatedAt
+
+  @@map("vehicles")
+}
+
+model License {
+  id                Int           @id @default(autoincrement())
+  user              User          @relation(fields: [user_id], references: [id])
+  user_id           Int           @unique
+  license_number    String
+  front_image       String
+  back_image        String
+  verification      Verification  @default(pending)
+  created_at        DateTime      @default(now()) @db.Timestamptz(3)
+  updated_at        DateTime?     @updatedAt
+
+  @@map("liscenses")
+}
+
+model BankAccount {
+  id                Int         @id @default(autoincrement())
+  user_id           Int         @unique
+  user              User        @relation(fields: [user_id], references: [id])
+  account_number    String
+  account_name      String
+  bank_name         String
+  created_at        DateTime    @default(now()) @db.Timestamptz(3)
+  updated_at        DateTime?   @updatedAt
+
+  @@map("bank_accounts")
 }

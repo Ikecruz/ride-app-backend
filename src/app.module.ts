@@ -30,7 +30,7 @@ import { PaymentModule } from './modules/payment/payment.module';
         SmsModule,
         VehicleModule,
         LicenseModule,
-        PaymentModule
+        PaymentModule,
     ],
     controllers: [AppController],
     providers: [

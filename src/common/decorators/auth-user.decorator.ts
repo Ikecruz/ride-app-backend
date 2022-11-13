@@ -1,0 +1,37 @@
+import { createParamDecorator, ExecutionContext } from '@nestjs/common';
+import { User, PrismaClient } from '@prisma/client';
+
+export const AuthUser = createParamDecorator(
+    async (data, ctx: ExecutionContext): Promise<User> => {
+        const request = ctx.switchToHttp().getRequest();
+        const { sub, ..._ }: { sub: number; _: any } = request.user;
+        const prisma = new PrismaClient();
+        const user = await prisma.user.findUnique({
+            where: {
+                id: sub,
+            },
+            select: {
+                id: true,
+                first_name: true,
+                last_name: true,
+                email: true,
+                phone: true,
+                gender: true,
+                email_verified: true,
+                phone_verified: true,
+                created_at: true,
+                updated_at: true,
+                provider: true,
+                roles: {
+                    select: {
+                        role: true,
+                    },
+                },
+            },
+        });
+
+        await prisma.$disconnect();
+
+        return user;
+    },
+);

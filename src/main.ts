@@ -12,8 +12,8 @@ async function bootstrap() {
     const app = await NestFactory.create(AppModule);
     const configService = app.get(ConfigService);
     app.setGlobalPrefix('api/v1');
-    app.use(json({limit:'50mb'}))
-    app.use(urlencoded({limit:'50mb',extended:true}))
+    app.use(json({ limit: '50mb' }));
+    app.use(urlencoded({ limit: '50mb', extended: true }));
     const config = new DocumentBuilder()
         .setTitle(configService.get('app.name'))
         .setDescription(`The ${configService.get('app.port')} API description`)
@@ -28,7 +28,6 @@ async function bootstrap() {
     app.useGlobalPipes(
         new ValidationPipe({
             disableErrorMessages: false,
-            
         }),
     );
 

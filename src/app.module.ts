@@ -16,6 +16,8 @@ import { InfoCompleteGaurd } from './modules/auth/guards/info.guard';
 import { VehicleModule } from './modules/vehicle/vehicle.module';
 import { LicenseModule } from './modules/license/license.module';
 import { PaymentModule } from './modules/payment/payment.module';
+import { ReferralModule } from './modules/referral/referral.module';
+import { SettingsModule } from './modules/settings/settings.module';
 
 @Module({
     imports: [
@@ -31,6 +33,8 @@ import { PaymentModule } from './modules/payment/payment.module';
         VehicleModule,
         LicenseModule,
         PaymentModule,
+        ReferralModule,
+        SettingsModule
     ],
     controllers: [AppController],
     providers: [

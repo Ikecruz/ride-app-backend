@@ -37,4 +37,7 @@ export default () => ({
         user: process.env.EMAIL_USER,
         password: process.env.EMAIL_PASSWORD,
     },
+    encryption:{
+        password:process.env.ENCRYPTION_PASSWORD
+    }
 });

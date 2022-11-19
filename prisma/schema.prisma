@@ -107,7 +107,7 @@ model Otp {
   token        String
   expiry       DateTime
   type         OtpType
-  user         User       @relation(fields: [user_id], references: [id])
+  user         User       @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   user_id      Int
   created_at   DateTime   @default(now()) @db.Timestamptz(3)
   updated_at   DateTime?  @updatedAt

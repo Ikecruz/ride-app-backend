@@ -38,19 +38,31 @@ export class LicenseService {
     }
 
     async create(dto: CreateLicenseDto, images: Array<Express.Multer.File>) {
-        const uploadedImages = (
-            await this.mediaService.uploadManyImages(images, 'images/license')
-        ).map((val) => val.url);
+        const user = await this.userService.selectRelated({
+                id: +dto.user_id
+            },{
+                license: true
+            }
+        )
+        if (!user) {
+            throw new HttpException('User does not exist', HttpStatus.BAD_REQUEST)
+        }
+
+        if( user.license) {
+            throw new HttpException('User already has a license', HttpStatus.BAD_REQUEST)
+        }
+        const uploadedImages = (await this.mediaService.uploadManyImages(images, 'images/license')).map((val) => val.url);
         console.log(uploadedImages);
         return await this.ormService.license.create({
             data: {
-                user_id: dto.user_id,
+                user_id: +dto.user_id,
                 license_number: dto.license_number,
                 front_image: uploadedImages[0],
                 back_image: uploadedImages[1],
             },
         });
     }
+
     async update(
         dto: UpdateLicenseDto,
         id: number,
@@ -63,20 +75,23 @@ export class LicenseService {
                 HttpStatus.CONFLICT,
             );
         }
-        const uploadedImages = (
-            await this.mediaService.uploadManyImages(images, 'images/license')
-        ).map((val) => val.url);
-        console.log(uploadedImages);
+        let data = {
+            license_number: dto.license_number,
+            verification: <Verification>dto.verification
+        }
+        if (images.length) {
+            const uploadedImages = (
+                await this.mediaService.uploadManyImages(images, 'images/license')
+            ).map((val) => val.url);
 
+            data['front_image'] =  uploadedImages[0];
+            data['back_image'] = uploadedImages[1];
+        }
         return await this.ormService.license.update({
             where: {
                 id: +id,
             },
-            data: {
-                license_number: dto.license_number,
-                front_image: uploadedImages[0],
-                back_image: uploadedImages[1],
-            },
+            data: data,
         });
     }
 

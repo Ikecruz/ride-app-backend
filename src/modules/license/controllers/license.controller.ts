@@ -63,7 +63,7 @@ export class LicenseController {
         return this.licenseService.findOne(+id);
     }
 
-    @Patch()
+    @Patch(':id')
     @HttpCode(HttpStatus.CREATED)
     @Permissions('update-licenses')
     @UseInterceptors(
@@ -81,10 +81,11 @@ export class LicenseController {
         @Body() updateVehicleDto: UpdateLicenseDto,
         @UploadedFiles() images,
     ) {
+        console.log("saada")
         return this.licenseService.update(updateVehicleDto, +id, images);
     }
 
-    @Delete()
+    @Delete(':id')
     @HttpCode(HttpStatus.OK)
     @Permissions('delete-licenses')
     delete(@Param('id') id: string) {

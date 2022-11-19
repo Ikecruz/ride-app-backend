@@ -53,7 +53,7 @@ async function main() {
         first_name: 'John',
         last_name: 'Doe',
         email: 'dev@example.com',
-        phone: '080000000000',
+        phone: '+2348000000000',
     };
 
     await prisma.user.upsert({

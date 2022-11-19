@@ -1,8 +1,8 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { UploadApiResponse, v2 } from 'cloudinary';
-import toStream = require('buffer-to-stream');
 @Injectable()
 export class MediaService {
+    
     async uploadImage(
         file: Express.Multer.File,
         folder: string,
@@ -13,8 +13,9 @@ export class MediaService {
                 if (err) reject(err);
                 resolve(val);
             });
-        });
+        }); 
     }
+
     async uploadManyImages(
         files: Array<Express.Multer.File>,
         folder: string,

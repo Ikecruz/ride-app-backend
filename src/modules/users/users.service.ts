@@ -1,6 +1,8 @@
 import {
     BadRequestException,
     forwardRef,
+    HttpException,
+    HttpStatus,
     Inject,
     Injectable,
 } from '@nestjs/common';
@@ -115,13 +117,7 @@ export class UsersService {
             where: {
                 id: user.id,
             },
-            data: {
-                first_name: dto.first_name,
-                last_name: dto.last_name,
-                email: dto.email,
-                phone: dto.phone,
-                gender: <Gender>dto.gender,
-            },
+            data: userData
         });
     }
 
@@ -129,6 +125,10 @@ export class UsersService {
         const user = await this.findOne(id);
         if (!user) {
             throw new BadRequestException(`Record not found`);
+        }
+
+        if (user.id === 1) {
+            throw new HttpException("User Cannot be deleted", HttpStatus.BAD_REQUEST);
         }
         return await this.ormService.user.delete({
             where: {
@@ -158,6 +158,20 @@ export class UsersService {
             return null;
         }
         return user;
+    }
+
+    async selectRelated(conditions: object, select: object = {}): Promise<object | any> {
+
+        const query = {}
+        if (conditions) {
+            query['where'] = conditions;
+        }
+
+        if (select) {
+            query['select'] = select;
+        }
+
+        return await this.ormService.user.findFirst(query)
     }
 
     async createMany(query: any): Promise<any> {

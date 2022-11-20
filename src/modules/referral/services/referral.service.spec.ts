@@ -1,18 +1,18 @@
-// import { Test, TestingModule } from '@nestjs/testing';
-// import { ReferralService } from './referral.service';
+import { Test, TestingModule } from '@nestjs/testing';
+import { ReferralService } from './referral.service';
 
-// describe('ReferralService', () => {
-//     let service: ReferralService;
+describe('ReferralService', () => {
+    let service: ReferralService;
 
-//     beforeEach(async () => {
-//         const module: TestingModule = await Test.createTestingModule({
-//             providers: [ReferralService],
-//         }).compile();
+    beforeEach(async () => {
+        const module: TestingModule = await Test.createTestingModule({
+            providers: [ReferralService],
+        }).compile();
 
-//         service = module.get<ReferralService>(ReferralService);
-//     });
+        service = module.get<ReferralService>(ReferralService);
+    });
 
-//     it('should be defined', () => {
-//         expect(service).toBeDefined();
-//     });
-// });
+    it('should be defined', () => {
+        expect(service).toBeDefined();
+    });
+});

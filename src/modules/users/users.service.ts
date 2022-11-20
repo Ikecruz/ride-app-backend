@@ -262,20 +262,20 @@ export class UsersService {
         }
         return query;
     }
-//     async createReferralCode() {
-//         const code = randomstring.generate({
-//             capitalization: 'uppercase',
-//             readable: true,
-//             length: 10,
-//         });
-//         const exists = await this.ormService.user.findUnique({
-//             where: {
-//                 referral_code: code,
-//             },
-//         });
-//         if (exists) {
-//             return this.createReferralCode();
-//         }
-//         return code;
-//     }
+    async createReferralCode() {
+        const code = randomstring.generate({
+            capitalization: 'uppercase',
+            readable: true,
+            length: 10,
+        });
+        const exists = await this.ormService.user.findUnique({
+            where: {
+                referral_code: code,
+            },
+        });
+        if (exists) {
+            return this.createReferralCode();
+        }
+        return code;
+    }
 }

@@ -11,14 +11,14 @@ export class SettingsController {
 
     @Patch()
     @HttpCode(HttpStatus.CREATED)
-    @Permissions('create-settings')
-    set(@Body() dto: UpdateSettings) {
+    @Permissions('update-settings')
+    update(@Body() dto: UpdateSettings) {
         return this.settingsService.update(dto);
     }
 
     @Get()
     @HttpCode(HttpStatus.OK)
-    @Permissions('read-settings')
+    @Permissions('browse-settings')
     list() {
         return this.settingsService.list();
     }

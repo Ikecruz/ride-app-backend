@@ -35,7 +35,7 @@ export const permissions = {
         DELETE: 'delete-bank-accounts',
     },
     SETTINGS: {
-        CREATE: 'create-settings',
-        READ: 'read-settings',
+        UPDATE: 'update-settings',
+        BROWSE: 'browse-settings',
     },
 };

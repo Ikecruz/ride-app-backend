@@ -19,7 +19,6 @@ import { OtpType } from '@prisma/client';
 import { VerificationService } from './verification.service';
 import { ConfigService } from '@nestjs/config';
 
-
 @Injectable()
 export class AuthService {
     constructor(
@@ -31,7 +30,6 @@ export class AuthService {
         private readonly smsService: SmsService,
         private readonly verificationService: VerificationService,
         private readonly configService: ConfigService,
-       
     ) {}
 
     async isAccountInformationComplete(sub: number) {

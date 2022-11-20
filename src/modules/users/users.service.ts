@@ -13,8 +13,7 @@ import { RegisterDto } from '../auth/dto/register.dto';
 import { CreateUserDto } from './dto/create-user.dto';
 import { Gender, OtpType, Provider } from '@prisma/client';
 import { VerificationService } from '../auth/services/verification.service';
-import  * as randomstring  from 'randomstring'
-
+import * as randomstring from 'randomstring';
 
 @Injectable()
 export class UsersService {
@@ -27,13 +26,13 @@ export class UsersService {
     ) {}
 
     async create(dto: RegisterDto | CreateUserDto): Promise<object | any> {
-        const code = await this.createReferralCode()
-        const referral = `example.com/referral/?ref=${code}`
+        // const code = await this.createReferralCode();
+        // const referral = `example.com/referral/?ref=${code}`;
         let userData = {
             first_name: dto.first_name || undefined,
             last_name: dto.last_name || undefined,
-            referralLink:referral,
-            referralCode:code,
+            // referralLink: referral,
+            // referral_code: code,
             email: dto.email || undefined,
             phone: dto.phone,
             gender: <Gender>dto.gender || undefined,
@@ -123,7 +122,7 @@ export class UsersService {
             where: {
                 id: user.id,
             },
-            data: userData
+            data: userData,
         });
     }
 
@@ -134,7 +133,10 @@ export class UsersService {
         }
 
         if (user.id === 1) {
-            throw new HttpException("User Cannot be deleted", HttpStatus.BAD_REQUEST);
+            throw new HttpException(
+                'User Cannot be deleted',
+                HttpStatus.BAD_REQUEST,
+            );
         }
         return await this.ormService.user.delete({
             where: {
@@ -166,9 +168,11 @@ export class UsersService {
         return user;
     }
 
-    async selectRelated(conditions: object, select: object = {}): Promise<object | any> {
-
-        const query = {}
+    async selectRelated(
+        conditions: object,
+        select: object = {},
+    ): Promise<object | any> {
+        const query = {};
         if (conditions) {
             query['where'] = conditions;
         }
@@ -177,7 +181,7 @@ export class UsersService {
             query['select'] = select;
         }
 
-        return await this.ormService.user.findFirst(query)
+        return await this.ormService.user.findFirst(query);
     }
 
     async createMany(query: any): Promise<any> {
@@ -258,20 +262,20 @@ export class UsersService {
         }
         return query;
     }
-    async createReferralCode(){
-        const code = randomstring.generate({
-            capitalization:'uppercase',
-            readable:true,
-            length:10
-        })
-        const exists = await this.ormService.user.findUnique({
-            where:{
-                referralCode:code
-            }
-        })
-        if(exists){
-            return this.createReferralCode()
-        }
-        return code
-    }
+//     async createReferralCode() {
+//         const code = randomstring.generate({
+//             capitalization: 'uppercase',
+//             readable: true,
+//             length: 10,
+//         });
+//         const exists = await this.ormService.user.findUnique({
+//             where: {
+//                 referral_code: code,
+//             },
+//         });
+//         if (exists) {
+//             return this.createReferralCode();
+//         }
+//         return code;
+//     }
 }

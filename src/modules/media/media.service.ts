@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { UploadApiResponse, v2 } from 'cloudinary';
 @Injectable()
 export class MediaService {
-    
     async uploadImage(
         file: Express.Multer.File,
         folder: string,
@@ -13,7 +12,7 @@ export class MediaService {
                 if (err) reject(err);
                 resolve(val);
             });
-        }); 
+        });
     }
 
     async uploadManyImages(

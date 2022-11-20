@@ -1,8 +1,9 @@
 import { Module } from '@nestjs/common';
-import { ReferralSettingsController } from './controllers/referral-settings.controller';
+import { SettingsController } from './controllers/settings.controller';
+import { SettingsService } from './services/settings.service';
 
 @Module({
-    controllers:[ReferralSettingsController],
-    providers:[ReferralSettingsController]
+    controllers: [SettingsController],
+    providers: [SettingsService],
 })
 export class SettingsModule {}

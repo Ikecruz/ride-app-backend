@@ -38,21 +38,30 @@ export class LicenseService {
     }
 
     async create(dto: CreateLicenseDto, images: Array<Express.Multer.File>) {
-        const user = await this.userService.selectRelated({
-                id: +dto.user_id
-            },{
-                license: true
-            }
-        )
+        const user = await this.userService.selectRelated(
+            {
+                id: +dto.user_id,
+            },
+            {
+                license: true,
+            },
+        );
         if (!user) {
-            throw new HttpException('User does not exist', HttpStatus.BAD_REQUEST)
+            throw new HttpException(
+                'User does not exist',
+                HttpStatus.BAD_REQUEST,
+            );
         }
 
-        if( user.license) {
-            throw new HttpException('User already has a license', HttpStatus.BAD_REQUEST)
+        if (user.license) {
+            throw new HttpException(
+                'User already has a license',
+                HttpStatus.BAD_REQUEST,
+            );
         }
-        const uploadedImages = (await this.mediaService.uploadManyImages(images, 'images/license')).map((val) => val.url);
-        console.log(uploadedImages);
+        const uploadedImages = (
+            await this.mediaService.uploadManyImages(images, 'images/license')
+        ).map((val) => val.url);
         return await this.ormService.license.create({
             data: {
                 user_id: +dto.user_id,
@@ -69,7 +78,7 @@ export class LicenseService {
         images: Array<Express.Multer.File>,
     ) {
         const license = await this.findOne(id);
-        if (license && license.verification === Verification.verified) {
+        if (license.verification === Verification.verified) {
             throw new HttpException(
                 'License has been updated already',
                 HttpStatus.CONFLICT,
@@ -77,14 +86,17 @@ export class LicenseService {
         }
         let data = {
             license_number: dto.license_number,
-            verification: <Verification>dto.verification
-        }
+            verification: <Verification>dto.verification,
+        };
         if (images.length) {
             const uploadedImages = (
-                await this.mediaService.uploadManyImages(images, 'images/license')
+                await this.mediaService.uploadManyImages(
+                    images,
+                    'images/license',
+                )
             ).map((val) => val.url);
 
-            data['front_image'] =  uploadedImages[0];
+            data['front_image'] = uploadedImages[0];
             data['back_image'] = uploadedImages[1];
         }
         return await this.ormService.license.update({
@@ -96,18 +108,24 @@ export class LicenseService {
     }
 
     async findOne(id: number) {
-        return await this.ormService.license.findUnique({
+        const license = await this.ormService.license.findUnique({
             where: {
                 id: +id,
             },
         });
+
+        if (!license) {
+            throw new HttpException(
+                'Record not found',
+                HttpStatus.NOT_FOUND
+            );
+        }
+
+        return license;
     }
 
     async remove(id: number) {
-        const license = await this.findOne(id);
-        if (!license) {
-            throw new BadRequestException(`Record not found`);
-        }
+        await this.findOne(id);
         return await this.ormService.license.delete({
             where: {
                 id: id,

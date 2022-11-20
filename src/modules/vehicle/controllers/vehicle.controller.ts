@@ -56,14 +56,14 @@ export class VehicleController {
         return this.vehicleService.create(createVehicleDto, images);
     }
 
-    @Get()
+    @Get(':id')
     @HttpCode(HttpStatus.OK)
     @Permissions('read-vehicles')
     find(@Param('id') id: string) {
         return this.vehicleService.findOne(+id);
     }
 
-    @Patch()
+    @Patch(':id')
     @HttpCode(HttpStatus.OK)
     @Permissions('update-vehicles')
     @UseInterceptors(
@@ -81,13 +81,10 @@ export class VehicleController {
         @Body() updateVehicleDto: UpdateVehicleDto,
         @UploadedFiles() images,
     ) {
-        if (images.length < 3) {
-            throw new HttpException('Images not found', HttpStatus.BAD_REQUEST);
-        }
         return this.vehicleService.update(updateVehicleDto, +id, images);
     }
 
-    @Delete()
+    @Delete(':id')
     @HttpCode(HttpStatus.OK)
     @Permissions('delete-vehicles')
     delete(@Param('id') id: string) {

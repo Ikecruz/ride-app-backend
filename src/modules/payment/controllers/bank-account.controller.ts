@@ -21,7 +21,7 @@ export class BankAccountController {
 
     @Get()
     @HttpCode(HttpStatus.OK)
-    @Permissions('browse-licenses')
+    @Permissions('browse-bank-accounts')
     list() {
         return this.bankAccountService.list();
     }
@@ -33,14 +33,14 @@ export class BankAccountController {
         return this.bankAccountService.create(createBankAccountDto);
     }
 
-    @Get()
+    @Get(':id')
     @HttpCode(HttpStatus.OK)
     @Permissions('read-bank-accounts')
     find(@Param('id') id: string) {
         return this.bankAccountService.findOne(+id);
     }
 
-    @Patch()
+    @Patch(':id')
     @HttpCode(HttpStatus.CREATED)
     @Permissions('update-bank-accounts')
     update(
@@ -50,7 +50,7 @@ export class BankAccountController {
         return this.bankAccountService.update(updateBankAccountDto, +id);
     }
 
-    @Delete()
+    @Delete(':id')
     @HttpCode(HttpStatus.OK)
     @Permissions('delete-bank-accounts')
     delete(@Param('id') id: string) {

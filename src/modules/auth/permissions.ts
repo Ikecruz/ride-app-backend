@@ -34,8 +34,8 @@ export const permissions = {
         UPDATE: 'update-bank-accounts',
         DELETE: 'delete-bank-accounts',
     },
-    SETTINGS:{
-        CREATE:'create-settings',
-        READ:'read-settings'
-    }
+    SETTINGS: {
+        CREATE: 'create-settings',
+        READ: 'read-settings',
+    },
 };

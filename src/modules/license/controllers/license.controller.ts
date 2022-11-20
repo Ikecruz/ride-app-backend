@@ -56,7 +56,7 @@ export class LicenseController {
         return this.licenseService.create(createVehicleDto, images);
     }
 
-    @Get()
+    @Get(':id')
     @HttpCode(HttpStatus.OK)
     @Permissions('read-licenses')
     find(@Param('id') id: string) {
@@ -81,7 +81,7 @@ export class LicenseController {
         @Body() updateVehicleDto: UpdateLicenseDto,
         @UploadedFiles() images,
     ) {
-        console.log("saada")
+        console.log('saada');
         return this.licenseService.update(updateVehicleDto, +id, images);
     }
 

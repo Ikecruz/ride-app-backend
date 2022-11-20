@@ -27,7 +27,8 @@ export class VehicleService {
                 model: true,
                 color: true,
                 frsc_number: true,
-                user: true,
+                user_id: true,
+                images: true,
                 created_at: true,
                 updated_at: true,
             },
@@ -44,16 +45,15 @@ export class VehicleService {
                 'images/vehicle',
             )
         ).map((val) => val.url);
-        console.log(uploadedImages);
 
         const info = await this.ormService.vehicle.create({
             data: {
-                user_id: dto.user_id,
+                user_id: +dto.user_id,
                 brand: dto.brand,
                 color: dto.color,
                 frsc_number: dto.frsc_number,
                 model: dto.model,
-                // uploadedImages,
+                images: uploadedImages,
             },
         });
         return info;
@@ -64,47 +64,57 @@ export class VehicleService {
         images: Array<Express.Multer.File>,
     ) {
         const vehicle = await this.findOne(id);
-        if (vehicle && vehicle.verification == Verification.verified) {
+        if (vehicle.verification == Verification.verified) {
             throw new HttpException(
                 'Vehicle can not be updated',
                 HttpStatus.CONFLICT,
             );
         }
-        const uploadedImages = await (
-            await this.cloudinaryService.uploadManyImages(
-                images,
-                'images/vehicle',
-            )
-        ).map((val) => val.url);
-        console.log(uploadedImages);
+        let data = {
+            brand: dto.brand,
+            color: dto.color,
+            frsc_number: dto.frsc_number,
+            model: dto.model,
+        };
+
+        if (images.length) {
+            const uploadedImages = await (
+                await this.cloudinaryService.uploadManyImages(
+                    images,
+                    'images/vehicle',
+                )
+            ).map((val) => val.url);
+            data['images'] = uploadedImages
+        }
 
         return await this.ormService.vehicle.update({
             where: {
-                id: +dto.id,
+                id: +id,
             },
-            data: {
-                brand: dto.brand,
-                color: dto.color,
-                frsc_number: dto.frsc_number,
-                model: dto.model,
-                // uploadedImages,
-            },
+            data: data,
         });
     }
 
     async findOne(id: number) {
-        return await this.ormService.vehicle.findUnique({
+        const vehicle = await this.ormService.vehicle.findUnique({
             where: {
                 id: id,
             },
         });
+
+        if (! vehicle) {
+            throw new HttpException(
+                'Record not found',
+                HttpStatus.NOT_FOUND
+            )
+        }
+
+        return vehicle;
+
     }
 
     async remove(id: number) {
-        const vehicle = await this.findOne(id);
-        if (!vehicle) {
-            throw new BadRequestException(`Record not found`);
-        }
+        await this.findOne(id);
         return await this.ormService.vehicle.delete({
             where: {
                 id: id,

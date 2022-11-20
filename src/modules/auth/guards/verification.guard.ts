@@ -16,19 +16,18 @@ export class VerificationGuard implements CanActivate {
     ) {}
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
-        const isVerified = this.reflector.getAllAndOverride<boolean>(VERIFIED, [
-            context.getHandler(),
-            context.getClass(),
-        ]);
-        if (isVerified) {
+        const isVerification = this.reflector.getAllAndOverride<boolean>(
+            VERIFIED,
+            [context.getHandler(), context.getClass()],
+        );
+        if (isVerification) {
             return true;
         }
 
         const { user } = context.switchToHttp().getRequest();
-        const hasBeenVerified = await this.authService.isProviderVerified(
-            user.sub,
-        );
-        if (hasBeenVerified) {
+        const hasBeenVerification =
+            await this.authService.isProviderVerification(user.sub);
+        if (hasBeenVerification) {
             return true;
         }
 

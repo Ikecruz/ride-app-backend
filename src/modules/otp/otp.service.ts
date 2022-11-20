@@ -57,7 +57,10 @@ export class OtpService {
             throw new HttpException('OTP is incorrect', HttpStatus.BAD_REQUEST);
         }
         if (moment(otp.expiry).isSameOrBefore(Date.now())) {
-            throw new HttpException('OTP has expired. Please request a new one', HttpStatus.BAD_REQUEST);
+            throw new HttpException(
+                'OTP has expired. Please request a new one',
+                HttpStatus.BAD_REQUEST,
+            );
         }
         const updated = await this.ormService.otp.update({
             data: {

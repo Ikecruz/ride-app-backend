@@ -17,7 +17,7 @@ export class VerificationService {
         private readonly smsService: SmsService,
         @Inject(forwardRef(() => UsersService))
         private readonly userService: UsersService,
-        private readonly configService: ConfigService
+        private readonly configService: ConfigService,
     ) {}
 
     async sendOtp(userId: number, otpType?: OtpType): Promise<object | any> {
@@ -29,8 +29,8 @@ export class VerificationService {
                 return {
                     sent: true,
                     token,
-                    message: "Verification code successfully sent"
-                }
+                    message: 'Verification code successfully sent',
+                };
             }
             if (user.provider == 'email') {
                 await this.mailService.send(
@@ -51,37 +51,48 @@ export class VerificationService {
                 if (smsObject.errorMessage !== null) {
                     throw new HttpException(
                         'An error has occurred',
-                        HttpStatus.INTERNAL_SERVER_ERROR
-                    )
+                        HttpStatus.INTERNAL_SERVER_ERROR,
+                    );
                 }
             }
         } catch (error) {
             return {
                 sent: false,
                 token: null,
-                message: "Could not send verification code. Please try again"
-            }
+                message: 'Could not send verification code. Please try again',
+            };
         }
-        
+
         return {
             sent: true,
             token: null,
-            message: "Verification code successfully sent"
-        }
+            message: 'Verification code successfully sent',
+        };
     }
-    
-    async verifyOtp(userId: number, verifyOtpDto: VerifyOtpDto): Promise<boolean> {
+
+    async verifyOtp(
+        userId: number,
+        verifyOtpDto: VerifyOtpDto,
+    ): Promise<boolean> {
         const user = await this.userService.findOne(userId);
         const type = verifyOtpDto.otp_type || user.provider;
-        const verified = await this.otpService.verify(userId, verifyOtpDto.otp, <OtpType>type);
-        if (type == OtpType.register || type == OtpType.phone || type == OtpType.email) {
+        const verified = await this.otpService.verify(
+            userId,
+            verifyOtpDto.otp,
+            <OtpType>type,
+        );
+        if (
+            type == OtpType.register ||
+            type == OtpType.phone ||
+            type == OtpType.email
+        ) {
             const data = new Object();
             switch (user.provider) {
                 case <Provider>'phone':
-                    data[ 'phone_verified' ] = true;
+                    data['phone_verified'] = true;
                     break;
                 case <Provider>'email':
-                    data[ 'email_verified' ] = true;
+                    data['email_verified'] = true;
                 default:
                     break;
             }

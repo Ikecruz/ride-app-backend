@@ -5,6 +5,9 @@ CREATE TYPE "Provider" AS ENUM ('email', 'phone');
 CREATE TYPE "OtpType" AS ENUM ('login', 'register', 'email', 'phone');
 
 -- CreateEnum
+CREATE TYPE "Verification" AS ENUM ('failed', 'pending', 'verified');
+
+-- CreateEnum
 CREATE TYPE "Gender" AS ENUM ('male', 'female', 'other');
 
 -- CreateTable

@@ -12,7 +12,11 @@ import { DatabaseModule } from './database/database.module';
 import { PermissionsGuard } from './modules/auth/guards/permission.guard';
 import { SmsModule } from './modules/sms/sms.module';
 import { VerificationGuard } from './modules/auth/guards/verification.guard';
-import { InfoCompleteGaurd } from './modules/auth/guards/info.guard';
+import { VehicleModule } from './modules/vehicle/vehicle.module';
+import { LicenseModule } from './modules/license/license.module';
+import { PaymentModule } from './modules/payment/payment.module';
+// import { ReferralModule } from './modules/referral/referral.module';
+import { SettingsModule } from './modules/settings/settings.module';
 
 @Module({
     imports: [
@@ -25,6 +29,11 @@ import { InfoCompleteGaurd } from './modules/auth/guards/info.guard';
         HealthModule,
         DatabaseModule,
         SmsModule,
+        VehicleModule,
+        LicenseModule,
+        PaymentModule,
+        // ReferralModule,
+        SettingsModule,
     ],
     controllers: [AppController],
     providers: [

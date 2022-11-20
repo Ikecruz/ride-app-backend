@@ -23,6 +23,12 @@ enum OtpType {
   phone
 }
 
+enum Verification {
+  failed
+  pending
+  verified
+}
+
 enum Gender {
   male
   female
@@ -31,33 +37,27 @@ enum Gender {
 
 // models List
 model User {
-  id             Int         @id @default(autoincrement())
+  id             Int          @id @default(autoincrement())
   first_name     String?
   last_name      String?
-  email          String?     @unique
-  phone          String      @unique
+  email          String?      @unique
+  phone          String       @unique
   gender         Gender?
   email_verified Boolean?
   phone_verified Boolean?
-  provider       Provider    @default(phone)
-  created_at     DateTime    @default(now()) @db.Timestamptz(3)
-  updated_at     DateTime?   @updatedAt
+  provider       Provider     @default(phone)
   otps           Otp[]
   roles          UserRoles[]
+  vehicles       Vehicle[]
+  license        License?
+  bank_account   BankAccount?
+  referral_code  String?   @unique
+  created_at     DateTime     @default(now()) @db.Timestamptz(3)
+  updated_at     DateTime?    @updatedAt
+  referrals      Referral[]   @relation(name: "referrals")
+  referrer       Referral?    @relation(name: "referrer")
 
   @@map("users")
-}
-
-model Otp {
-  id      Int      @id @default(autoincrement())
-  used    Boolean  @default(false)
-  token   String
-  expiry  DateTime
-  type    OtpType
-  user    User     @relation(fields: [user_id], references: [id])
-  user_id Int
-
-  @@map("otps")
 }
 
 model Role {
@@ -102,4 +102,82 @@ model RolePerissions {
 
   @@id([role_id, permission_id])
   @@map("role_permissions")
+}
+
+model Otp {
+  id           Int        @id @default(autoincrement())
+  used         Boolean    @default(false)
+  token        String
+  expiry       DateTime
+  type         OtpType
+  user         User       @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user_id      Int
+  created_at   DateTime   @default(now()) @db.Timestamptz(3)
+  updated_at   DateTime?  @updatedAt
+
+  @@map("otps")
+}
+
+model Vehicle {
+  id           Int          @id @default(autoincrement())
+  user         User         @relation(fields: [user_id], references: [id])
+  user_id      Int
+  brand        String
+  model        String
+  color        String
+  frsc_number  String
+  images       String[]
+  verification Verification @default(pending)
+  created_at   DateTime     @default(now()) @db.Timestamptz(3)
+  updated_at   DateTime?    @updatedAt
+
+  @@map("vehicles")
+}
+
+model License {
+  id             Int          @id @default(autoincrement())
+  user           User         @relation(fields: [user_id], references: [id])
+  user_id        Int          @unique
+  license_number String
+  front_image    String
+  back_image     String
+  verification   Verification @default(pending)
+  created_at     DateTime     @default(now()) @db.Timestamptz(3)
+  updated_at     DateTime?    @updatedAt
+
+  @@map("liscenses")
+}
+
+model BankAccount {
+  id             Int       @id @default(autoincrement())
+  user_id        Int       @unique
+  user           User      @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  account_number String
+  account_name   String
+  bank_name      String
+  created_at     DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at     DateTime? @updatedAt
+
+  @@map("bank_accounts")
+}
+
+model Referral {
+  id          Int  @id @default(autoincrement())
+  user_id     Int  @unique
+  referrer_id Int
+  referred    User @relation("referrer", fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  referrer    User @relation("referrals", fields: [referrer_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  created_at     DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at     DateTime? @updatedAt
+
+  @@map("referrals")
+}
+
+model Setting {
+  key     String @unique
+  value   String
+  created_at     DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at     DateTime? @updatedAt
+
+  @@map("settings")
 }

@@ -1,6 +1,8 @@
 import {
     BadRequestException,
     forwardRef,
+    HttpException,
+    HttpStatus,
     Inject,
     Injectable,
 } from '@nestjs/common';
@@ -11,6 +13,7 @@ import { RegisterDto } from '../auth/dto/register.dto';
 import { CreateUserDto } from './dto/create-user.dto';
 import { Gender, OtpType, Provider } from '@prisma/client';
 import { VerificationService } from '../auth/services/verification.service';
+import * as randomstring from 'randomstring';
 
 @Injectable()
 export class UsersService {
@@ -23,9 +26,13 @@ export class UsersService {
     ) {}
 
     async create(dto: RegisterDto | CreateUserDto): Promise<object | any> {
+        // const code = await this.createReferralCode();
+        // const referral = `example.com/referral/?ref=${code}`;
         let userData = {
             first_name: dto.first_name || undefined,
             last_name: dto.last_name || undefined,
+            // referralLink: referral,
+            // referral_code: code,
             email: dto.email || undefined,
             phone: dto.phone,
             gender: <Gender>dto.gender || undefined,
@@ -42,7 +49,7 @@ export class UsersService {
         if (!user) return null;
         const { sent, message } = await this.verificationService.sendOtp(
             user.id,
-            OtpType.register
+            OtpType.register,
         );
         return {
             user,
@@ -50,13 +57,15 @@ export class UsersService {
         };
     }
 
-    async getAll() {
+    async list() {
         return await this.ormService.user.findMany({
             select: {
                 id: true,
                 first_name: true,
                 last_name: true,
                 email: true,
+                phone: true,
+                gender: true,
                 created_at: true,
                 updated_at: true,
                 roles: true,
@@ -102,6 +111,7 @@ export class UsersService {
             last_name: dto.last_name,
             email: dto.email,
             phone: dto.phone,
+            gender: <Gender>dto.gender,
         };
         if (dto.hasOwnProperty('roles')) {
             userData['roles'] = {
@@ -112,13 +122,7 @@ export class UsersService {
             where: {
                 id: user.id,
             },
-            data: {
-                first_name: dto.first_name,
-                last_name: dto.last_name,
-                email: dto.email,
-                phone: dto.phone,
-                gender: <Gender>dto.gender
-            }
+            data: userData,
         });
     }
 
@@ -126,6 +130,13 @@ export class UsersService {
         const user = await this.findOne(id);
         if (!user) {
             throw new BadRequestException(`Record not found`);
+        }
+
+        if (user.id === 1) {
+            throw new HttpException(
+                'User Cannot be deleted',
+                HttpStatus.BAD_REQUEST,
+            );
         }
         return await this.ormService.user.delete({
             where: {
@@ -155,6 +166,22 @@ export class UsersService {
             return null;
         }
         return user;
+    }
+
+    async selectRelated(
+        conditions: object,
+        select: object = {},
+    ): Promise<object | any> {
+        const query = {};
+        if (conditions) {
+            query['where'] = conditions;
+        }
+
+        if (select) {
+            query['select'] = select;
+        }
+
+        return await this.ormService.user.findFirst(query);
     }
 
     async createMany(query: any): Promise<any> {
@@ -234,5 +261,21 @@ export class UsersService {
             });
         }
         return query;
+    }
+    async createReferralCode() {
+        const code = randomstring.generate({
+            capitalization: 'uppercase',
+            readable: true,
+            length: 10,
+        });
+        const exists = await this.ormService.user.findUnique({
+            where: {
+                referral_code: code,
+            },
+        });
+        if (exists) {
+            return this.createReferralCode();
+        }
+        return code;
     }
 }

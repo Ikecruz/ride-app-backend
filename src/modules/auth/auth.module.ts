@@ -19,6 +19,7 @@ import { VerificationController } from './controllers/verification.controller';
         AuthService,
         JwtStrategy,
         PasswordHash,
+
         RolesService,
         VerificationService,
     ],

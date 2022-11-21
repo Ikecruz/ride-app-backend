@@ -1,0 +1,94 @@
+import {
+    Controller,
+    Post,
+    Body,
+    UseInterceptors,
+    Patch,
+    Get,
+    HttpException,
+    HttpStatus,
+    HttpCode,
+    Delete,
+} from '@nestjs/common';
+import {
+    Param,
+    UploadedFiles,
+} from '@nestjs/common/decorators/http/route-params.decorator';
+import { FilesInterceptor } from '@nestjs/platform-express';
+import { diskStorage } from 'multer';
+import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
+
+import { CreateLicenseDto } from '../dto/create-license.dto';
+import { UpdateLicenseDto } from '../dto/update-license.dto';
+import { LicenseService } from '../services/license.service';
+
+@Controller('licenses')
+export class LicenseController {
+    constructor(private readonly licenseService: LicenseService) {}
+
+    @Get()
+    @HttpCode(HttpStatus.OK)
+    @Permissions('browse-licenses')
+    list() {
+        return this.licenseService.list();
+    }
+
+    @Post()
+    @HttpCode(HttpStatus.CREATED)
+    @Permissions('create-licenses')
+    @UseInterceptors(
+        FilesInterceptor('images', 2, {
+            storage: diskStorage({
+                destination: './uploads',
+                filename: (_req, _file, callback) => {
+                    callback(null, 'photo' + Date.now() + '.png');
+                },
+            }),
+        }),
+    )
+    async create(
+        @Body() createVehicleDto: CreateLicenseDto,
+        @UploadedFiles() images,
+    ) {
+        if (images.length < 2) {
+            throw new HttpException('Images not found', HttpStatus.BAD_REQUEST);
+        }
+        return this.licenseService.create(createVehicleDto, images);
+    }
+
+    @Get(':id')
+    @HttpCode(HttpStatus.OK)
+    @Permissions('read-licenses')
+    find(@Param('id') id: string) {
+        return this.licenseService.findOne(+id);
+    }
+
+    @Patch(':id')
+    @HttpCode(HttpStatus.CREATED)
+    @Permissions('update-licenses')
+    @UseInterceptors(
+        FilesInterceptor('images', 2, {
+            storage: diskStorage({
+                destination: './uploads',
+                filename: (_req, _file, callback) => {
+                    callback(null, 'photo' + Date.now() + '.png');
+                },
+            }),
+        }),
+    )
+    update(
+        @Param('id') id: string,
+        @Body() updateVehicleDto: UpdateLicenseDto,
+        @UploadedFiles() images,
+    ) {
+        console.log('saada');
+        return this.licenseService.update(updateVehicleDto, +id, images);
+    }
+
+    @Delete(':id')
+    @HttpCode(HttpStatus.OK)
+    @Permissions('delete-licenses')
+    delete(@Param('id') id: string) {
+        return this.licenseService.remove(+id);
+    }
+}

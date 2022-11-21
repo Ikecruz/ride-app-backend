@@ -29,17 +29,12 @@ export class AuthService {
         private readonly otpService: OtpService,
         private readonly smsService: SmsService,
         private readonly verificationService: VerificationService,
-        private readonly configService: ConfigService
+        private readonly configService: ConfigService,
     ) {}
 
     async isAccountInformationComplete(sub: number) {
         const user = await this.usersService.findOne(sub);
-        return ! (
-            user && 
-            user.first_name &&
-            user.last_name &&
-            user.gender
-        )
+        return !(user && user.first_name && user.last_name && user.gender);
     }
 
     async generateNewToken(userId: string, email: string): Promise<string> {
@@ -61,11 +56,11 @@ export class AuthService {
         if (!user) {
             throw new BadRequestException(`User ${email} not found`);
         }
-        const passwordVerified = await this.passwordHash.verify(
+        const passwordVerification = await this.passwordHash.verify(
             user.password,
             passwordText,
         );
-        if (!passwordVerified) {
+        if (!passwordVerification) {
             return null;
         }
         // return the user's data except password
@@ -92,33 +87,34 @@ export class AuthService {
         if (!user) {
             throw new ForbiddenException('Invalid credentials');
         }
-        if (! loginDto.otp) {
-            const { sent, token, message } = await this.verificationService.sendOtp(user.id, OtpType.login)
+        if (!loginDto.otp) {
+            const { sent, token, message } =
+                await this.verificationService.sendOtp(user.id, OtpType.login);
 
-            if (sent && this.configService.get('app.environment') !== 'production') {
+            if (
+                sent &&
+                this.configService.get('app.environment') !== 'production'
+            ) {
                 throw new HttpException(
                     `Login request has been submitted. Please use code:${token} to complete your login request`,
-                    HttpStatus.CREATED
-                )
+                    HttpStatus.CREATED,
+                );
             }
 
             if (sent) {
                 throw new HttpException(
                     `OTP has been sent to your ${user.provider.toUpperCase()}. Please re-login and submit the code to complete your login request`,
-                    HttpStatus.CREATED
-                )
+                    HttpStatus.CREATED,
+                );
             }
-            throw new HttpException(
-                message,
-                HttpStatus.BAD_REQUEST
-            )
+            throw new HttpException(message, HttpStatus.BAD_REQUEST);
         }
-        await this.otpService.verify(user.id, loginDto.otp,  OtpType.login);
+        await this.otpService.verify(user.id, loginDto.otp, OtpType.login);
         const token = await this.generateNewToken(user.id, user.email);
 
         return {
             user,
-            token
+            token,
         };
     }
 
@@ -127,7 +123,7 @@ export class AuthService {
         return user;
     }
 
-    async isProviderVerified(id: number): Promise<boolean> {
+    async isProviderVerification(id: number): Promise<boolean> {
         const user = await this.usersService.findOne(id);
         if (user.provider == 'email') {
             return user.email_verified;

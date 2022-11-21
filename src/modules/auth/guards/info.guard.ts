@@ -17,18 +17,18 @@ export class InfoCompleteGaurd implements CanActivate {
     ) {}
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
-        const isAccountInformationComplete = this.reflector.getAllAndOverride<boolean>(
-            INFOCOMPLETE,
-            [context.getHandler(), context.getClass()],
-        );
+        const isAccountInformationComplete =
+            this.reflector.getAllAndOverride<boolean>(INFOCOMPLETE, [
+                context.getHandler(),
+                context.getClass(),
+            ]);
         if (isAccountInformationComplete) {
             return true;
         }
 
         const { user } = context.switchToHttp().getRequest();
-        const userInfoIsComplete = await this.authService.isAccountInformationComplete(
-            user.sub,
-        );
+        const userInfoIsComplete =
+            await this.authService.isAccountInformationComplete(user.sub);
         if (userInfoIsComplete) {
             return true;
         }

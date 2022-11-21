@@ -28,7 +28,7 @@ export class RolesController {
     @Get()
     @HttpCode(HttpStatus.OK)
     @Permissions('read-roles')
-    getAll() {
+    list() {
         return this.rolesService.list();
     }
 

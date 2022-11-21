@@ -1,11 +1,28 @@
 import { PrismaClient } from '@prisma/client';
 import { permissions } from './../../modules/auth/permissions';
 import { roles } from './../../modules/auth/roles';
-import * as argon2 from 'argon2';
+import { settings } from './../../modules/settings/settings'
 
 const prisma = new PrismaClient();
 
 async function main() {
+    const settingsData = Object.entries(settings).map((entry) => {
+        const [ key, value ] = entry;
+        return {
+            key: key,
+            value: <any>value
+        }
+    })
+    await prisma.setting.createMany({data: settingsData})
+
+    const queryData = Object.values(roles).map((role) => {
+        return {
+            name: role,
+        };
+    });
+    // Create roles
+    await prisma.role.createMany({ data: queryData });
+
     const adminRole = await prisma.role.upsert({
         where: {
             name: roles.SUPER_ADMIN,
@@ -46,7 +63,7 @@ async function main() {
         first_name: 'John',
         last_name: 'Doe',
         email: 'dev@example.com',
-        phone: '080000000000',
+        phone: '+2348000000000',
     };
 
     await prisma.user.upsert({

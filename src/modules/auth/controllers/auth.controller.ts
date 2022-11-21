@@ -20,7 +20,7 @@ import { UpdateUserDto } from 'src/modules/users/dto/update-user.dto';
 export class AuthController {
     constructor(
         private readonly authService: AuthService,
-        private readonly usersService: UsersService
+        private readonly usersService: UsersService,
     ) {}
 
     @Guest()

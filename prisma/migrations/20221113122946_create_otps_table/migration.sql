@@ -6,6 +6,8 @@ CREATE TABLE "otps" (
     "expiry" TIMESTAMP(3) NOT NULL,
     "type" "OtpType" NOT NULL,
     "user_id" INTEGER NOT NULL,
+    "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3),
 
     CONSTRAINT "otps_pkey" PRIMARY KEY ("id")
 );

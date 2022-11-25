@@ -14,6 +14,7 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { Gender, OtpType, Provider } from '@prisma/client';
 import { VerificationService } from '../auth/services/verification.service';
 import * as randomstring from 'randomstring';
+import { OtpModule } from '../otp/otp.module';
 
 @Injectable()
 export class UsersService {
@@ -81,6 +82,7 @@ export class UsersService {
             where: {
                 id: id,
             },
+           
         });
         if (!user) {
             throw new BadRequestException(`Record not found`);

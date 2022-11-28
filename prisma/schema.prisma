@@ -248,7 +248,7 @@ model Promo {
   country String
   city   String
   expiry String
-  acttive Boolean   @default(true)
+  active Boolean   @default(true)
   payment_type PromoPaymentType @default(amount)
   description  String?
   number_of_rides Int?

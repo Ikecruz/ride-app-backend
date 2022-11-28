@@ -8,6 +8,7 @@ import {
     IsOptional,
     IsString,
 } from 'class-validator';
+import { RecordExists } from 'src/common/decorators/record_exists.decorator';
 import { RecordExistsFields } from 'src/common/decorators/record_exists_fields.decorator';
 
 export class CreatePromoDto {
@@ -17,6 +18,7 @@ export class CreatePromoDto {
     })
     @IsNotEmpty()
     @IsString()
+    @RecordExists('promo.code')
     code: string;
     @ApiProperty({
         description: 'Amount for the promo',
@@ -60,7 +62,7 @@ export class CreatePromoDto {
     })
     @IsOptional()
     @IsEnum(PromoPaymentType)
-    promo_payment_type?: string;
+    promo_payment_type: PromoPaymentType;
     @ApiProperty({
         description: 'Description of the promo',
         example: 'lorem ipsum',

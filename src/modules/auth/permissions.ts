@@ -45,4 +45,11 @@ export const permissions = {
         UPDATE: 'update-fares',
         DELETE: 'delete-fares',
     },
+    PROMO: {
+        CREATE: 'create-promos',
+        BROWSE: 'browse-promos',
+        READ: 'read-promos',
+        UPDATE: 'update-promos',
+        DELETE: 'delete-promos',
+    },
 };

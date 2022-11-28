@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { CreatePeakFareDto } from '../dto/create-peak-fare.dto';
 import { PeakFareService } from '../services/peak-fare.service';
@@ -27,5 +27,11 @@ export class PeakFareController {
     @HttpCode(HttpStatus.FOUND)
     getAllPeak(@Param('id') id: string) {
         return this.peakFareService.getOne(+id);
+    }
+    @Delete('/:id')
+    @Permissions('delete-fares')
+    @HttpCode(HttpStatus.OK)
+    deletePeak(@Param('id') id:string){
+        return this.peakFareService.deleteOne(+id)
     }
 }

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post } from '@nestjs/common';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { CreateNightFareDto } from '../dto/create-night-fare.dto';
 import {  updateNightFareDto } from '../dto/update-night-fare.dto';
@@ -24,5 +24,10 @@ export class NightFareController {
     @HttpCode(HttpStatus.OK)
     updateNightFare(@Body() updateNightFareDto:updateNightFareDto,@Param('id') id:string){
         return this.nightFareService.update(+id,updateNightFareDto)
+    }
+    @Delete('/:id')
+    @HttpCode(HttpStatus.OK)
+    deleteNightFare(@Param('id') id:string){
+        return this.nightFareService.delete(+id)
     }
 }

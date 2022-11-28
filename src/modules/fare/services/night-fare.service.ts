@@ -49,4 +49,12 @@ export class NightFareService {
             },
         });
     }
+    async delete(id:number){
+        const night_peak_fare = await this.ormService.nightFare.delete({
+            where:{
+                id
+            }
+        })
+        return night_peak_fare
+    }
 }

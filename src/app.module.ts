@@ -19,6 +19,7 @@ import { PaymentModule } from './modules/payment/payment.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { AccountManagerModule } from './modules/account-manager/account-manager.module';
 import { FareModule } from './modules/fare/fare.module';
+import { PromoModule } from './modules/promo/promo.module';
 
 @Module({
     imports: [
@@ -37,7 +38,8 @@ import { FareModule } from './modules/fare/fare.module';
         // ReferralModule,
         SettingsModule,
         AccountManagerModule,
-        FareModule
+        FareModule,
+        PromoModule
     ],
     controllers: [AppController],
     providers: [

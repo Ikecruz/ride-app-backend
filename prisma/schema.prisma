@@ -35,6 +35,11 @@ enum Gender {
   other
 }
 
+enum PromoPaymentType {
+  percentage
+  amount
+}
+
 // models List
 model User {
   id             Int                 @id @default(autoincrement())
@@ -234,4 +239,17 @@ model PeakFare {
   multiplier Decimal
 
   @@map("peak_fare")
+}
+
+model Promo {
+  id  Int  @id  @default(autoincrement())
+  code   String @unique
+  amount Int
+  country String
+  city   String
+  expiry String
+  acttive Boolean   @default(true)
+  payment_type PromoPaymentType @default(amount)
+  description  String?
+  number_of_rides Int?
 }

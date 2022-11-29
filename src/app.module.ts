@@ -17,6 +17,7 @@ import { LicenseModule } from './modules/license/license.module';
 import { PaymentModule } from './modules/payment/payment.module';
 // import { ReferralModule } from './modules/referral/referral.module';
 import { SettingsModule } from './modules/settings/settings.module';
+import { CancelReasonModule } from './modules/cancel-reason/cancel-reason.module';
 
 @Module({
     imports: [
@@ -34,6 +35,7 @@ import { SettingsModule } from './modules/settings/settings.module';
         PaymentModule,
         // ReferralModule,
         SettingsModule,
+        CancelReasonModule
     ],
     controllers: [AppController],
     providers: [

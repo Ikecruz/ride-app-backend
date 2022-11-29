@@ -38,4 +38,11 @@ export const permissions = {
         UPDATE: 'update-settings',
         BROWSE: 'browse-settings',
     },
+    CANCEL_REASONS: {
+        CREATE: 'create-cancel-reasons',
+        BROWSE: 'browse-cancel-reasons',
+        READ: 'read-cancel-reasons',
+        UPDATE: 'update-cancel-reasons',
+        DELETE: 'delete-cancel-reasons',
+    },
 };

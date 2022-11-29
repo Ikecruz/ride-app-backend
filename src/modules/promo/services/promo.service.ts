@@ -48,16 +48,10 @@ export class PromoService {
         if(!promo){
             throw new HttpException('Promo not found',HttpStatus.NOT_FOUND)
         }
+        return promo
     }
     async update(id: number, dto: UpdatePromoDto) {
-        const promo = await this.ormService.promo.findFirst({
-            where: {
-                id: id,
-            },
-        });
-        if (!promo) {
-            throw new HttpException('Promo not found', HttpStatus.NOT_FOUND);
-        }
+        await this.get(id)
         return await this.ormService.promo.update({
             where: {
                 id,

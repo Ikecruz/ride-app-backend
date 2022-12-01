@@ -186,7 +186,7 @@ model CancelReason {
   id  Int @id @default(autoincrement())
   reason String
   cancelled_by String
-  status Boolean @default(true)
+  status Boolean
   score Int
   created_at DateTime @default(now()) @db.Timestamptz(3)
   updated_at DateTime? @updatedAt

@@ -1,5 +1,5 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IsNotEmpty, IsNumber, IsPositive, IsString } from "class-validator";
+import { IsBoolean, IsNotEmpty, IsNumber, IsPositive, IsString } from "class-validator";
 
 export class CreateCancelReasonDto {
     @ApiProperty({
@@ -9,6 +9,13 @@ export class CreateCancelReasonDto {
     @IsString()
     @IsNotEmpty()
     reason: string;
+
+    @ApiProperty({
+        description: "Status of cancel reason",
+        example: "true or false"
+    })
+    @IsBoolean()
+    status: boolean;
 
     @IsString()
     @IsNotEmpty()
@@ -20,6 +27,5 @@ export class CreateCancelReasonDto {
     })
     @IsNumber()
     @IsNotEmpty()
-    @IsPositive()
     score: number;
 }

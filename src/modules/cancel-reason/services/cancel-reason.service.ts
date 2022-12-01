@@ -32,7 +32,8 @@ export class CancelReasonService {
             data: {
                 reason: createCancelReasonDto.reason,
                 score: createCancelReasonDto.score,
-                cancelled_by: createCancelReasonDto.cancelled_by
+                cancelled_by: createCancelReasonDto.cancelled_by,
+                status: createCancelReasonDto.status
             },
         });
     }
@@ -65,6 +66,23 @@ export class CancelReasonService {
 
     async update(id: number, updateCancelReasonDto: UpdateCancelReasonDto) {
         await this.findOne(id);
+
+        const exists = await this.ormService.cancelReason.findFirst({
+            where: {
+                reason: updateCancelReasonDto.reason,
+                cancelled_by: updateCancelReasonDto.cancelled_by,
+                NOT: {
+                    id: id
+                }
+            }
+        })
+
+        if (updateCancelReasonDto.reason && exists) {
+            throw new HttpException(
+                'Reason already exists',
+                HttpStatus.CONFLICT,
+            );
+        }
 
         const account = await this.ormService.cancelReason.update({
             where: {

@@ -84,7 +84,7 @@ export class CancelReasonService {
             );
         }
 
-        const account = await this.ormService.cancelReason.update({
+        const reason = await this.ormService.cancelReason.update({
             where: {
                 id: id,
             },
@@ -95,6 +95,6 @@ export class CancelReasonService {
                 score: updateCancelReasonDto.score
             },
         });
-        return account;
+        return reason;
     }
 }

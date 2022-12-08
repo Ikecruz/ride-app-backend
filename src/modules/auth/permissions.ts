@@ -38,4 +38,11 @@ export const permissions = {
         UPDATE: 'update-settings',
         BROWSE: 'browse-settings',
     },
+    INCENTIVES: {
+        CREATE: 'create-incentives',
+        BROWSE: 'browse-incentives',
+        READ: 'read-incentives',
+        UPDATE: 'update-incentives',
+        DELETE: 'delete-incentives',
+    },
 };

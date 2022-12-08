@@ -38,4 +38,11 @@ export const permissions = {
         UPDATE: 'update-settings',
         BROWSE: 'browse-settings',
     },
+    VEHICLE_MAKE: {
+        CREATE: 'create-vehicle-make',
+        BROWSE: 'browse-vehicle-make',
+        READ: 'read-vehicle-make',
+        UPDATE: 'update-vehicle-make',
+        DELETE: 'delete-vehicle-make',
+    },
 };

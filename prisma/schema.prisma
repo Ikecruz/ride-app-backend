@@ -181,3 +181,41 @@ model Setting {
 
   @@map("settings")
 }
+model FareSettings {
+  id                 Int        @id @default(autoincrement())
+  location           String     
+  vehicle_type       String
+  base_fare          Int
+  capacity           Int
+  minimum_fare       Int
+  per_minute         Int
+  per_kilometer      Int
+  waiting_time_limit Int
+  waiting_charges    Int
+  apply_peak_fare    Boolean    @default(false)
+  apply_night_fare   Boolean    @default(false)
+  night_peak_fare    NightFare?
+  peak_fares           PeakFare[]
+  @@map("fare_settings")
+}
+
+model NightFare {
+  id         Int          @id @default(autoincrement())
+  fare_id    Int          @unique
+  fare       FareSettings @relation(fields: [fare_id], references: [id])
+  start_time String
+  end_time   String
+  multiplier Decimal
+  @@map("night_fare")
+}
+
+model PeakFare {
+  id         Int          @id @default(autoincrement())
+  fare_id    Int
+  fare       FareSettings @relation(fields: [fare_id], references: [id])
+  day        String
+  start_time String
+  end_time   String
+  multiplier Decimal
+  @@map("peak_fare")
+}

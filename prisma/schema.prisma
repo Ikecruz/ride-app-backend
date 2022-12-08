@@ -5,6 +5,10 @@ generator client {
   provider = "prisma-client-js"
 }
 
+enum PromoPaymentType {
+  percentage
+  amount
+}
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
@@ -180,4 +184,17 @@ model Setting {
   updated_at     DateTime? @updatedAt
 
   @@map("settings")
+}
+
+model Promo {
+  id  Int  @id  @default(autoincrement())
+  code   String @unique
+  amount Int
+  country String
+  city   String
+  expiry String
+  active Boolean   @default(true)
+  payment_type PromoPaymentType @default(amount)
+  description  String?
+  number_of_rides Int?
 }

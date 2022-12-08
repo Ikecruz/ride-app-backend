@@ -27,9 +27,17 @@ export class CreateBankAccountDto {
     account_name: string;
 
     @ApiProperty({
+        description: 'The code of the bank',
+        example: '063',
+    })
+    @IsNotEmpty()
+    @IsString()
+    bank_code: string;
+
+    @ApiProperty({
         description: 'user id',
         example: '121222',
     })
-@IsNotEmpty()
+   @IsNotEmpty()
     user_id: number;
 }

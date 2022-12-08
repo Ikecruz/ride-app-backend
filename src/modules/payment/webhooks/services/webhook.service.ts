@@ -1,0 +1,34 @@
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { SettingsService } from 'src/modules/settings/services/settings.service';
+import crypto from 'crypto';
+import { PaystackGateway } from '../../gateways/paystack.gateway';
+
+@Injectable()
+export class WebhookService {
+    constructor(
+        private readonly settingsService: SettingsService,
+        private readonly paystackGateway: PaystackGateway,
+    ) {}
+    async verifyPaystackOrigin(signature: string, body: any) {
+        const mode = (await this.settingsService.get('PAYSTACK_MODE')).value;
+        const secret =
+            mode == 'LIVE'
+                ? (await this.settingsService.get('PAYSTACK_SECRET_KEY')).value
+                : (await this.settingsService.get('PAYSTACK_TEST_SECRET_KEY'))
+                      .value;
+        const hash = crypto
+            .createHmac('sha512', secret)
+            .update(JSON.stringify(body))
+            .digest('hex');
+        if (hash == signature) {
+            throw new HttpException('', HttpStatus.OK);
+        }
+        throw new HttpException('', HttpStatus.BAD_REQUEST);
+    }
+    async validatePaystackRequest(data: any) {
+        switch (data.event) {
+            case 'charge.success':
+                await this.paystackGateway.verify(data.reference);
+        }
+    }
+}

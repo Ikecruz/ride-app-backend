@@ -46,6 +46,7 @@ export class BankAccountService {
                 bank_name: dto.bank_name,
                 account_name: dto.account_name,
                 account_number: dto.account_number,
+                bank_code:dto.bank_code
             },
         });
     }
@@ -82,6 +83,13 @@ export class BankAccountService {
         return account;
     }
 
+    async getByUser(user_id:number){
+        return await this.ormService.bankAccount.findFirst({
+            where:{
+                user_id
+            }
+        })
+    }
     async remove(id: number) {
         await this.findOne(id);
         return await this.ormService.bankAccount.delete({

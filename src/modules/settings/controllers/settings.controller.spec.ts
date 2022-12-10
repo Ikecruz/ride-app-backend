@@ -9,9 +9,7 @@ describe('SettingsController', () => {
             controllers: [SettingsController],
         }).compile();
 
-        controller = module.get<SettingsController>(
-            SettingsController,
-        );
+        controller = module.get<SettingsController>(SettingsController);
     });
 
     it('should be defined', () => {

@@ -38,4 +38,11 @@ export const permissions = {
         UPDATE: 'update-settings',
         BROWSE: 'browse-settings',
     },
+    FARE: {
+        CREATE: 'create-fares',
+        BROWSE: 'browse-fares',
+        READ: 'read-fares',
+        UPDATE: 'update-fares',
+        DELETE: 'delete-fares',
+    },
 };

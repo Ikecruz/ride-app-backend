@@ -1,19 +1,20 @@
 import { PrismaClient } from '@prisma/client';
 import { permissions } from './../../modules/auth/permissions';
 import { roles } from './../../modules/auth/roles';
-import { settings } from './../../modules/settings/settings'
+import { settings } from './../../modules/settings/settings';
 
 const prisma = new PrismaClient();
 
 async function main() {
     const settingsData = Object.entries(settings).map((entry) => {
-        const [ key, value ] = entry;
+        const [key, value] = entry;
         return {
             key: key,
-            value: <any>value
-        }
-    })
-    await prisma.setting.createMany({data: settingsData})
+            value: <any>value,
+        };
+    });
+
+    await prisma.setting.createMany({ data: settingsData });
 
     const queryData = Object.values(roles).map((role) => {
         return {

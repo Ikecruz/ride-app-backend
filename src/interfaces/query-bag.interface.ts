@@ -1,0 +1,4 @@
+export interface QueryBag {
+    where: object;
+    select?: object;
+}

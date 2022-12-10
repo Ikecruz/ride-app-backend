@@ -14,6 +14,8 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { Gender, OtpType, Provider } from '@prisma/client';
 import { VerificationService } from '../auth/services/verification.service';
 import * as randomstring from 'randomstring';
+import { OtpModule } from '../otp/otp.module';
+import { QueryBag } from 'src/interfaces/query-bag.interface';
 
 @Injectable()
 export class UsersService {
@@ -166,6 +168,10 @@ export class UsersService {
             return null;
         }
         return user;
+    }
+
+    async findMany(query: QueryBag): Promise<object | any> {
+        return await this.ormService.user.findUnique(query);
     }
 
     async selectRelated(

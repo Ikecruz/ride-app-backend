@@ -17,6 +17,8 @@ import { LicenseModule } from './modules/license/license.module';
 import { PaymentModule } from './modules/payment/payment.module';
 // import { ReferralModule } from './modules/referral/referral.module';
 import { SettingsModule } from './modules/settings/settings.module';
+import { AccountManagerModule } from './modules/account-manager/account-manager.module';
+import { FareModule } from './modules/fare/fare.module';
 
 @Module({
     imports: [
@@ -34,6 +36,8 @@ import { SettingsModule } from './modules/settings/settings.module';
         PaymentModule,
         // ReferralModule,
         SettingsModule,
+        AccountManagerModule,
+        FareModule,
     ],
     controllers: [AppController],
     providers: [

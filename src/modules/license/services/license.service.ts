@@ -115,10 +115,7 @@ export class LicenseService {
         });
 
         if (!license) {
-            throw new HttpException(
-                'Record not found',
-                HttpStatus.NOT_FOUND
-            );
+            throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
         }
 
         return license;

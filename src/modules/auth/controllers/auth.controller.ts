@@ -49,7 +49,10 @@ export class AuthController {
     @BypassVerification()
     @Patch('profile')
     @HttpCode(HttpStatus.CREATED)
-    async updateInfo(@Req() request, @Body() updateUserDto: UpdateUserDto): Promise<any> {
+    async updateInfo(
+        @Req() request,
+        @Body() updateUserDto: UpdateUserDto,
+    ): Promise<any> {
         const { sub, ..._ }: { sub: number; _: any } = request.user;
         return await this.usersService.update(+sub, updateUserDto);
     }

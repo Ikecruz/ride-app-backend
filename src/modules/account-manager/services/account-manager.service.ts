@@ -1,22 +1,23 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { OrmService } from 'src/database/orm.service';
 import { roles } from 'src/modules/auth/roles';
+import { RolesService } from 'src/modules/auth/services/roles.service';
 import { UsersService } from 'src/modules/users/users.service';
 
 @Injectable()
 export class AccountManagerService {
-    constructor(private readonly ormService: OrmService) {}
-    async asssignToUser(userId: number) {
-        const role = await this.ormService.role.findFirst({
-            where: {
-                name: roles.ACCOUNT_OFFICER,
-            },
-        });
-        const allManagers = await this.ormService.user.findMany({
+    constructor(
+        private readonly ormService: OrmService,
+        private readonly roleService: RolesService,
+        private readonly usersService: UsersService,
+    ) {}
+    async assignToUser(userId: number) {
+        const role = await this.roleService.findByName(roles.ACCOUNT_OFFICER);
+        const managers = await this.usersService.findMany({
             where: {
                 roles: {
                     some: {
-                        role_id: role.id,
+                        role_id: role?.id,
                     },
                 },
             },
@@ -25,27 +26,34 @@ export class AccountManagerService {
                 id: true,
             },
         });
-        let arr: { id: number; count: number }[] = [];
-        for (let i = 0; i < allManagers.length; i++) {
-            arr.push({
-                id: allManagers[i].id,
-                count: allManagers[i].drivers.length,
-            });
+
+        if (!role || !managers) {
+            throw new HttpException(
+                'Failed to assign account officer to user',
+                HttpStatus.BAD_REQUEST,
+            );
         }
-        arr = arr.sort((a, b) => a.count - b.count);
-        const manager = arr[0];
-        const info = await this.ormService.accountManagement.upsert({
+        // Get the manager with lowest count
+        let managersCount: { id: number; count: number }[] = [];
+        managers.forEach((manager) => {
+            managersCount.push({
+                id: manager.id,
+                count: manager.drivers.length,
+            });
+        });
+        managersCount = managersCount.sort((a, b) => a.count - b.count);
+        const favorableManagerWithLowestCount = managersCount.shift();
+        return await this.ormService.accountManagement.upsert({
             where: {
                 user_id: userId,
             },
             create: {
-                manager_id: manager.id,
+                manager_id: favorableManagerWithLowestCount.id,
                 user_id: userId,
             },
             update: {
-                manager_id: manager.id,
+                manager_id: favorableManagerWithLowestCount.id,
             },
         });
-        return info
     }
 }

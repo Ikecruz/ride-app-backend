@@ -37,7 +37,7 @@ import { FareModule } from './modules/fare/fare.module';
         // ReferralModule,
         SettingsModule,
         AccountManagerModule,
-        FareModule
+        FareModule,
     ],
     controllers: [AppController],
     providers: [

@@ -1,37 +1,57 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
+import {
+    Body,
+    Controller,
+    Delete,
+    Get,
+    HttpCode,
+    HttpStatus,
+    Param,
+    Patch,
+    Post,
+} from '@nestjs/common';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { CreatePeakFareDto } from '../dto/create-peak-fare.dto';
+import { UpdatePeakFareDto } from '../dto/update-peak-fare.dto';
 import { PeakFareService } from '../services/peak-fare.service';
 
-@Controller('peakfare')
+@Controller('peak-fare')
 export class PeakFareController {
     constructor(private readonly peakFareService: PeakFareService) {}
-    @Post('')
+    @Post()
     @Permissions('create-fares')
     @HttpCode(HttpStatus.CREATED)
-    addPeakFare(@Body() createPeakFareDto: CreatePeakFareDto) {
-        console.log("here");
-        
-        return this.peakFareService.add(createPeakFareDto);
+    create(@Body() createPeakFareDto: CreatePeakFareDto) {
+        return this.peakFareService.create(createPeakFareDto);
     }
 
-    @Get('/:fare_id')
+    @Get()
     @Permissions('browse-fares')
-    @HttpCode(HttpStatus.FOUND)
-    getAllPeakFares(@Param('id') fare_id: string) {
-        return this.peakFareService.get(+fare_id);
+    @HttpCode(HttpStatus.OK)
+    list() {
+        return this.peakFareService.list();
     }
 
-    @Get('/:id')
+    @Get(':id')
     @Permissions('read-fares')
     @HttpCode(HttpStatus.FOUND)
-    getAllPeak(@Param('id') id: string) {
-        return this.peakFareService.getOne(+id);
+    find(@Param('id') id: string) {
+        return this.peakFareService.findOne(+id);
     }
-    @Delete('/:id')
+
+    @Patch(':id')
+    @Permissions('update-fares')
+    @HttpCode(HttpStatus.OK)
+    update(
+        @Param('id') id: number,
+        @Body() updatePeakFareDto: UpdatePeakFareDto,
+    ) {
+        return this.peakFareService.update(+id, updatePeakFareDto);
+    }
+
+    @Delete(':id')
     @Permissions('delete-fares')
     @HttpCode(HttpStatus.OK)
-    deletePeak(@Param('id') id:string){
-        return this.peakFareService.deleteOne(+id)
+    delete(@Param('id') id: string) {
+        return this.peakFareService.delete(+id);
     }
 }

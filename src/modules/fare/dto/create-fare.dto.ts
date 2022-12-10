@@ -14,11 +14,11 @@ export class CreateFareDto {
 
     @ApiProperty({
         description: 'Vehicle Type',
-        example: 'Premuim',
+        example: 'Premium',
     })
     @IsNotEmpty()
     @IsString()
-    @RecordExistsFields(['fareSettings.vehicle_type', 'location'])
+    @RecordExistsFields(['fare.vehicle_type', 'location'])
     vehicle_type: string;
 
     @ApiProperty({
@@ -68,6 +68,7 @@ export class CreateFareDto {
     @IsNotEmpty()
     @IsNumber()
     waiting_time_limit: number;
+
     @ApiProperty({
         description: 'Charges to apply per minute after waiting time',
         example: '10',
@@ -75,6 +76,7 @@ export class CreateFareDto {
     @IsNotEmpty()
     @IsNumber()
     waiting_time_charges: number;
+
     @ApiProperty({
         description: 'Whether to or not apply peak fare',
         example: 'True',
@@ -82,11 +84,12 @@ export class CreateFareDto {
     @IsNotEmpty()
     @IsBoolean()
     apply_peak_fare: boolean;
+
     @ApiProperty({
         description: 'Whether to or not apply night fare',
         example: 'yes',
     })
     @IsNotEmpty()
     @IsBoolean()
-    apply_night_fare: boolean;
+    apply_fares: boolean;
 }

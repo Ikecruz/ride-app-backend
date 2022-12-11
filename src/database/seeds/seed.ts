@@ -13,7 +13,6 @@ async function main() {
             value: <any>value,
         };
     });
-
     await prisma.setting.createMany({ data: settingsData });
 
     const queryData = Object.values(roles).map((role) => {

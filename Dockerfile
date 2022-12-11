@@ -14,4 +14,6 @@ RUN yarn run build
 
 EXPOSE $APP_PORT
 
+COPY ./entrypoint.sh /
+
 ENTRYPOINT ["sh", "/entrypoint.sh" ]

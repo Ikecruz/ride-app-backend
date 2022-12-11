@@ -6,7 +6,7 @@ COPY . /app
 
 WORKDIR /app
 
-RUN cd /app && yarn install --production
+RUN cd /app && yarn install
 
 RUN yarn prisma
 

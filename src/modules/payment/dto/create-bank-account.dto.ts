@@ -30,6 +30,6 @@ export class CreateBankAccountDto {
         description: 'user id',
         example: '121222',
     })
-@IsNotEmpty()
+    @IsNotEmpty()
     user_id: number;
 }

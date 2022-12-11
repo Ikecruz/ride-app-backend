@@ -4,6 +4,6 @@ import { CancelReasonService } from './services/cancel-reason.service';
 
 @Module({
     providers: [CancelReasonService],
-    controllers: [CancelReasonController]
+    controllers: [CancelReasonController],
 })
 export class CancelReasonModule {}

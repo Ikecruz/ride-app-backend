@@ -23,7 +23,7 @@ import { VerificationController } from './controllers/verification.controller';
         RolesService,
         VerificationService,
     ],
-    exports: [AuthService, PasswordHash, VerificationService],
+    exports: [AuthService, PasswordHash, VerificationService, RolesService],
     controllers: [AuthController, RolesController, VerificationController],
 })
 export class AuthModule {}

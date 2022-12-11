@@ -14,12 +14,12 @@ export class ReferralService {
     constructor(
         private readonly ormService: OrmService,
         private readonly userService: UsersService,
-    ) { }
+    ) {}
     async create(userId: number, ref: string) {
         const referrer = await this.ormService.user.findUnique({
             where: {
                 referral_code: ref,
-            }
+            },
         });
         if (!referrer) {
             throw new HttpException(

@@ -35,7 +35,7 @@ import { CancelReasonModule } from './modules/cancel-reason/cancel-reason.module
         PaymentModule,
         // ReferralModule,
         SettingsModule,
-        CancelReasonModule
+        CancelReasonModule,
     ],
     controllers: [AppController],
     providers: [

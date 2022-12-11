@@ -1,18 +1,28 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post } from '@nestjs/common';
+import {
+    Body,
+    Controller,
+    Delete,
+    Get,
+    HttpCode,
+    HttpStatus,
+    Param,
+    Patch,
+    Post,
+} from '@nestjs/common';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { CreateCancelReasonDto } from '../dto/create-cancel-reason.dto';
 import { UpdateCancelReasonDto } from '../dto/update-cancel-reason.dto';
 import { CancelReasonService } from '../services/cancel-reason.service';
 
-@Controller('cancel-reason')
+@Controller('cancel-reasons')
 export class CancelReasonController {
-    constructor(private readonly cancelReasonService: CancelReasonService){}
+    constructor(private readonly cancelReasonService: CancelReasonService) {}
 
     @Get()
     @HttpCode(HttpStatus.OK)
     @Permissions('browse-cancel-reasons')
-    getAll(){
-        return this.cancelReasonService.getAll()
+    list() {
+        return this.cancelReasonService.list();
     }
 
     @Get(':id')
@@ -29,17 +39,20 @@ export class CancelReasonController {
         return this.cancelReasonService.create(createCancelReasonDto);
     }
 
+    @Patch(':id')
+    @HttpCode(HttpStatus.CREATED)
+    @Permissions('update-cancel-reasons')
+    update(
+        @Param('id') id: string,
+        @Body() updateCancelReasonDto: UpdateCancelReasonDto,
+    ) {
+        return this.cancelReasonService.update(+id, updateCancelReasonDto);
+    }
+
     @Delete(':id')
     @HttpCode(HttpStatus.OK)
     @Permissions('delete-cancel-reasons')
     delete(@Param('id') id: string) {
-        return this.cancelReasonService.remove(+id)
-    }
-
-    @Patch(':id')
-    @HttpCode(HttpStatus.CREATED)
-    @Permissions('update-cancel-reasons')
-    update( @Param('id') id: string, @Body() updateCancelReasonDto: UpdateCancelReasonDto ) {
-        return this.cancelReasonService.update(+id, updateCancelReasonDto)
+        return this.cancelReasonService.remove(+id);
     }
 }

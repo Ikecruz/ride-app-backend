@@ -15,6 +15,11 @@ services:
       - DB_USER=${DB_USER}
       - DB_PASSWORD=${DB_PASSWORD}
       - DATABASE_URL=${DATABASE_URL}
+      - APP_PORT=${APP_PORT}
+      - APP_ENV=${APP_ENV}
+      - AP_NAME=${AP_NAME}
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_EXPIRES_IN_SECONDS=${JWT_EXPIRES_IN_SECONDS}
     volumes:
       - static:/static
     ports:

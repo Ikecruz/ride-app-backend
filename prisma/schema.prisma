@@ -174,22 +174,22 @@ model Referral {
 }
 
 model Setting {
-  key     String @unique
-  value   String
-  created_at     DateTime  @default(now()) @db.Timestamptz(3)
-  updated_at     DateTime? @updatedAt
+  key         String    @unique
+  value       String
+  created_at  DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at  DateTime? @updatedAt
 
   @@map("settings")
 }
 
 model CancelReason {
-  id  Int @id @default(autoincrement())
-  reason String
-  cancelled_by String
-  status Boolean
-  score Int
-  created_at DateTime @default(now()) @db.Timestamptz(3)
-  updated_at DateTime? @updatedAt
+  id                Int       @id @default(autoincrement())
+  reason            String
+  groups            String[]
+  is_active         Boolean
+  deductible_score  Int
+  created_at        DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at        DateTime? @updatedAt
 
   @@map("cancel_reasons")
 }

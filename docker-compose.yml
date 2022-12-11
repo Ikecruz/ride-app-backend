@@ -5,6 +5,8 @@ services:
     build:
       context: ./
       dockerfile: ./Dockerfile
+      args:
+        - APP_PORT=${APP_PORT}
     restart: always
     depends_on:
       - nginx

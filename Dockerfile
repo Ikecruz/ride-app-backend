@@ -1,5 +1,7 @@
 FROM node:16.18.1
 
+ENV APP_PORT=$APP_PORT
+
 COPY . /app
 
 WORKDIR /app
@@ -10,6 +12,6 @@ RUN yarn prisma
 
 RUN yarn run build
 
-EXPOSE 3010
+EXPOSE $APP_PORT
 
 ENTRYPOINT ["sh", "/entrypoint.sh" ]

@@ -16,7 +16,7 @@ async function bootstrap() {
     app.use(urlencoded({ limit: '50mb', extended: true }));
     const config = new DocumentBuilder()
         .setTitle(configService.get('app.name'))
-        .setDescription(`The ${configService.get('app.port')} API description`)
+        .setDescription(`V1 API description`)
         .setVersion('1.0')
         .build();
     const document = SwaggerModule.createDocument(app, config);

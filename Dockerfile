@@ -1,16 +1,12 @@
 FROM node:16.18.1
 
-# RUN npm install -g yarn
-
-COPY package*.json /app/
-RUN cd /app && npm install
-
 COPY . /app
 
 WORKDIR /app
 
-# RUN cp .env.example .env
-RUN npx prisma
+RUN cd /app && yarn install
+
+RUN yarn prisma
 
 RUN yarn run build
 

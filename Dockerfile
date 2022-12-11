@@ -10,4 +10,6 @@ RUN yarn prisma
 
 RUN yarn run build
 
-ENTRYPOINT ["sh", "/entrypoint.sh" ]
+EXPOSE 3000
+
+CMD ["yarn", "run", "start:prod"]

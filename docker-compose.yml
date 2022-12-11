@@ -35,8 +35,6 @@ services:
       - static:/static
     ports:
       - 80:80
-    depends_on:
-      - app
     networks:
       - ride
 volumes:

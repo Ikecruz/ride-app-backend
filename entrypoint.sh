@@ -1,3 +1,3 @@
-#!/bin/shell
+#!/bin/bash
 
 yarn run start:dev

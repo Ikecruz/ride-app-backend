@@ -1,6 +1,6 @@
 FROM node:16.18.1
 
-RUN npm install -g yarn
+# RUN npm install -g yarn
 
 COPY package*.json /app/
 RUN cd /app && npm install

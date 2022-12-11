@@ -44,6 +44,7 @@ export const permissions = {
         READ: 'read-fares',
         UPDATE: 'update-fares',
         DELETE: 'delete-fares',
+    },
     CANCEL_REASONS: {
         CREATE: 'create-cancel-reasons',
         BROWSE: 'browse-cancel-reasons',

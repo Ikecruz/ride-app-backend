@@ -1,3 +1,3 @@
 #!/bin/shell
 
-yarn run start:prod
+yarn run start:dev

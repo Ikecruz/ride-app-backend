@@ -10,6 +10,7 @@ COPY . /app
 WORKDIR /app
 
 # RUN cp .env.example .env
+RUN npx prisma
 
 RUN yarn run build
 

@@ -11,12 +11,27 @@ import { SettingsModule } from '../settings/settings.module';
 import { UsersModule } from '../users/users.module';
 import { HttpModule, HttpService } from '@nestjs/axios';
 import { FlutterWaveGateway } from './gateways/flutterwave.gateway';
+import { StripeModule } from './gateways/stripe.module';
 
 @Module({
-    imports:[SettingsModule,UsersModule,HttpModule.register({
-        
-    })],
-    providers: [BankAccountService,WebhookService,PaystackGateway,TransactionService,GatewayService,FlutterWaveGateway],
-    controllers: [BankAccountController,WebhookController,TransactionController],
+    imports: [
+        SettingsModule,
+        UsersModule,
+        HttpModule.register({}),
+        StripeModule.forRoot({ apiVersion: '2022-11-15', typescript: true }),
+    ],
+    providers: [
+        BankAccountService,
+        WebhookService,
+        PaystackGateway,
+        TransactionService,
+        GatewayService,
+        FlutterWaveGateway,
+    ],
+    controllers: [
+        BankAccountController,
+        WebhookController,
+        TransactionController,
+    ],
 })
 export class PaymentModule {}

@@ -6,6 +6,11 @@ export const settings = {
     PAYSTACK_TEST_SECRET_KEY:'jdkdkdkd',
     PAYSTACK_TEST_PUBLIC_KEY:'DKLDD',
     PAYSTACK_PUBLIC_KEY:'DKLDD',
+    FLUTTERWAVE_MODE:'TEST',
+    FLUTTERWAVE_SECRET_KEY:'redacted',
+    FLUTTERWAVE_TEST_SECRET_KEY:'jdkdkdkd',
+    FLUTTERWAVE_TEST_PUBLIC_KEY:'DKLDD',
+    FLUTTERWAVE_PUBLIC_KEY:'DKLDD',
 };
 
 export type settingsKey = keyof typeof settings

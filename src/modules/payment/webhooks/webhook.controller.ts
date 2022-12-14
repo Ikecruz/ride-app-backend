@@ -11,4 +11,9 @@ export class WebhookController {
         await this.webHookService.validatePaystackRequest(body.data)   
     }
 
+    @Post('/flutterwave')
+    async flutterwaveWebHook(@Body() body,@Req() req){
+        await this.webHookService.validateFlutterwaveRequest(body.data)
+    }
+
 }

@@ -50,6 +50,10 @@ export class FlutterWaveGateway {
             tx_ref: `FLUTERWAVE-REF-${transaction.id}`,
             amount: dto.amount,
             redirect_url: 'example.com',
+            customer:{
+                email:from.email,
+                name:`${from.first_name} ${from.last_name}`
+            },
             metadata: {
                 from: from.email,
                 to: to.email,

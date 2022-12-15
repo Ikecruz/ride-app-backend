@@ -131,7 +131,7 @@ export class PaystackGateway {
         throw new HttpException('error creating recipient', response.status);
     }
 
-    async pay(user: User, amount: number, reason: string) {
+    async transfer(user: User, amount: number, reason: string) {
         const url = `${this.HOST}/transfer`;
         const keys = await this.initKeys();
         const Authorization = `Bearer ${keys.secret_key}`;

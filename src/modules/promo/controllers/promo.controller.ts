@@ -12,40 +12,40 @@ import { CreatePromoDto } from '../dto/create-promo.dto';
 import { UpdatePromoDto } from '../dto/update-promo.dto';
 import { PromoService } from '../services/promo.service';
 
-@Controller('promo')
+@Controller('promos')
 export class PromoController {
     constructor(private readonly promoService: PromoService) {}
 
-    @Post()
-    @Permissions('create-promos')
-    createPromo(@Body() createPromoDto: CreatePromoDto) {
-        return this.promoService.add(createPromoDto);
-    }
-
     @Get()
     @Permissions('browse-promos')
-    getAllPromos() {
+    list() {
         return this.promoService.list();
     }
 
-    @Get('/:id')
-    @Permissions('read-promos')
-    getOnePromo(@Param('id') id: string) {
-        return this.promoService.get(+id);
+    @Post()
+    @Permissions('create-promos')
+    create(@Body() createPromoDto: CreatePromoDto) {
+        return this.promoService.create(createPromoDto);
     }
 
-    @Patch('/:id')
+    @Get(':id')
+    @Permissions('read-promos')
+    find(@Param('id') id: string) {
+        return this.promoService.find(+id);
+    }
+
+    @Patch(':id')
     @Permissions('update-promos')
-    updatePromo(
+    update(
         @Body() updatePromoDto: UpdatePromoDto,
         @Param('id') id: string,
     ) {
         return this.promoService.update(+id, updatePromoDto);
     }
 
-    @Delete('/:id')
+    @Delete(':id')
     @Permissions('delete-promos')
-    deletePromo(@Param('id') id: string) {
-        return this.promoService.delete(+id);
+    delete(@Param('id') id: string) {
+        return this.promoService.remove(+id);
     }
 }

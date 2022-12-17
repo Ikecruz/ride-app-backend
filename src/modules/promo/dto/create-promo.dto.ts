@@ -20,6 +20,7 @@ export class CreatePromoDto {
     @IsString()
     @RecordExists('promo.code')
     code: string;
+    
     @ApiProperty({
         description: 'Amount for the promo',
         example: '1000',
@@ -27,6 +28,7 @@ export class CreatePromoDto {
     @IsNotEmpty()
     @IsNumber()
     amount: number;
+
     @ApiProperty({
         description: 'Country where the promo is applied',
         example: 'Nigeria',
@@ -34,14 +36,16 @@ export class CreatePromoDto {
     @IsNotEmpty()
     @IsString()
     country: string;
+
     @ApiProperty({
         description: 'City where the promo is applied',
-        example: 'PortHarcout',
+        example: 'Port Harcourt',
     })
     @IsNotEmpty()
     @IsString()
     @RecordExistsFields(['promo.city', 'country'])
     city: string;
+    
     @ApiProperty({
         description: 'Expiration date of promo',
         example: '2023-12-23',
@@ -49,6 +53,7 @@ export class CreatePromoDto {
     @IsNotEmpty()
     @IsString()
     expiry: string;
+
     @ApiProperty({
         description: 'Specifies if promo is active or not',
         example: 'true',
@@ -56,6 +61,7 @@ export class CreatePromoDto {
     @IsNotEmpty()
     @IsBoolean()
     active: boolean;
+
     @ApiProperty({
         description: 'Choose type of promo payment amount or percentage',
         example: 'amount',
@@ -63,18 +69,20 @@ export class CreatePromoDto {
     @IsOptional()
     @IsEnum(PromoPaymentType)
     promo_payment_type: PromoPaymentType;
+
     @ApiProperty({
         description: 'Description of the promo',
         example: 'lorem ipsum',
     })
     @IsOptional()
     @IsString()
-    description?: string;
+    description: string;
+
     @ApiProperty({
         description: 'Number of rides the promo is applicable to',
         example: 12,
     })
     @IsOptional()
     @IsNumber()
-    num_of_rides: number;
+    number_of_rides: number;
 }

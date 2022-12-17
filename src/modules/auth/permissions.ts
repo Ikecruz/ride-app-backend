@@ -52,4 +52,11 @@ export const permissions = {
         UPDATE: 'update-cancel-reasons',
         DELETE: 'delete-cancel-reasons',
     },
+    INCENTIVES: {
+        CREATE: 'create-incentives',
+        BROWSE: 'browse-incentives',
+        READ: 'read-incentives',
+        UPDATE: 'update-incentives',
+        DELETE: 'delete-incentives',
+    },
 };

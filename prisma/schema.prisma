@@ -45,15 +45,16 @@ model User {
   gender         Gender?
   email_verified Boolean?
   phone_verified Boolean?
+  referral_code  String?             @unique
+  created_at     DateTime            @default(now()) @db.Timestamptz(3)
+  updated_at     DateTime?           @updatedAt
+
   provider       Provider            @default(phone)
   otps           Otp[]
   roles          UserRoles[]
   vehicles       Vehicle[]
   license        License?
   bank_account   BankAccount?
-  referral_code  String?             @unique
-  created_at     DateTime            @default(now()) @db.Timestamptz(3)
-  updated_at     DateTime?           @updatedAt
   referrals      Referral[]          @relation(name: "referrals")
   referrer       Referral?           @relation(name: "referrer")
   drivers        AccountManagement[] @relation("drivers")
@@ -247,4 +248,20 @@ model CancelReason {
   updated_at        DateTime? @updatedAt
 
   @@map("cancel_reasons")
+}
+model Incentive {
+  id               Int         @id @default(autoincrement())
+  name             String
+  description      String
+  duration         Int
+  rides            Int  
+  reward           Int
+  next_tier        Incentive? @relation("prev_tier")
+  previous_tier_id Int?        @unique
+  previous_tier    Incentive? @relation("prev_tier", fields: [previous_tier_id], references: [id], onDelete: Cascade, onUpdate: Cascade) 
+  is_active        Boolean     @default(false)
+  created_at       DateTime    @default(now()) @db.Timestamptz(3)
+  updated_at       DateTime?   @updatedAt
+
+  @@map("incentives")
 }

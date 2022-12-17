@@ -6,23 +6,32 @@ import { settings } from './../../modules/settings/settings';
 const prisma = new PrismaClient();
 
 async function main() {
-    const settingsData = Object.entries(settings).map((entry) => {
-        const [key, value] = entry;
-        return {
-            key: key,
-            value: <any>value,
-        };
+    //  create settings
+    Object.entries(settings).map(async (entry) => {
+        const [ key, value ] = entry;
+        return await prisma.setting.upsert({
+            where: {
+                key: key,
+            },
+            update: {},
+            create: {
+                key: key,
+                value: <any>value,
+            },
+        });
     });
-
-    await prisma.setting.createMany({ data: settingsData });
-
-    const queryData = Object.values(roles).map((role) => {
-        return {
-            name: role,
-        };
+    // create roles
+    Object.values(roles).map(async (role) => {
+        return await prisma.role.upsert({
+            where: {
+                name: role,
+            },
+            update: {},
+            create: {
+                name: role,
+            },
+        });
     });
-    // Create roles
-    await prisma.role.createMany({ data: queryData });
 
     const adminRole = await prisma.role.upsert({
         where: {
@@ -36,14 +45,14 @@ async function main() {
 
     // create permissions
     Object.keys(permissions).forEach((entity, index) => {
-        Object.keys(permissions[entity]).forEach(async (permission, index) => {
+        Object.keys(permissions[ entity ]).forEach(async (permission, index) => {
             await prisma.permission.upsert({
                 where: {
-                    name: permissions[entity][permission],
+                    name: permissions[ entity ][ permission ],
                 },
                 update: {},
                 create: {
-                    name: permissions[entity][permission],
+                    name: permissions[ entity ][ permission ],
                     roles: {
                         create: [
                             {

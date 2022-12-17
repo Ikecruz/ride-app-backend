@@ -1,7 +1,10 @@
+import * as dotenv from 'dotenv' // see https://github.com/motdotla/dotenv#how-do-i-use-dotenv-with-import
+dotenv.config()
+
 export default () => ({
     app: {
         environment:
-            process.env.NODE_ENV === 'production'
+            process.env.APP_ENV === 'production'
                 ? 'production'
                 : process.env.APP_ENV,
         port: parseInt(process.env.APP_PORT, 10) || 3000,

@@ -1,28 +1,44 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, Prisma } from '@prisma/client';
 import { permissions } from './../../modules/auth/permissions';
 import { roles } from './../../modules/auth/roles';
-import { settings } from './../../modules/settings/settings'
-
+import { settings } from './../../modules/settings/settings';
 const prisma = new PrismaClient();
 
-async function main() {
-    const settingsData = Object.entries(settings).map((entry) => {
-        const [ key, value ] = entry;
-        return {
-            key: key,
-            value: <any>value
-        }
-    }) 
-    
-    await prisma.setting.createMany({data: settingsData})
+import { readFile } from 'node:fs/promises';
 
-    const queryData = Object.values(roles).map((role) => {
-        return {
-            name: role,
-        };
+async function main() {
+    //  create settings
+    console.info(`----Starting settings----`);
+    Object.entries(settings).map(async (entry) => {
+        const [key, value] = entry;
+        return await prisma.setting.upsert({
+            where: {
+                key: key,
+            },
+            update: {},
+            create: {
+                key: key,
+                value: <any>value,
+            },
+        });
     });
-    // Create roles
-    await prisma.role.createMany({ data: queryData });
+    console.info(`----Settings done----`);
+
+    // create roles
+    console.info(`----Starting roles----`);
+
+    Object.values(roles).map(async (role) => {
+        return await prisma.role.upsert({
+            where: {
+                name: role,
+            },
+            update: {},
+            create: {
+                name: role,
+            },
+        });
+    });
+    console.info(`----Roles Done----`);
 
     const adminRole = await prisma.role.upsert({
         where: {
@@ -35,6 +51,8 @@ async function main() {
     });
 
     // create permissions
+    console.info(`----Starting permissions----`);
+
     Object.keys(permissions).forEach((entity, index) => {
         Object.keys(permissions[entity]).forEach(async (permission, index) => {
             await prisma.permission.upsert({
@@ -59,7 +77,9 @@ async function main() {
             });
         });
     });
+    console.info(`----Permissions done----`);
 
+    console.info(`----Starting admin user----`);
     const userData = {
         first_name: 'John',
         last_name: 'Doe',
@@ -92,6 +112,114 @@ async function main() {
             },
         },
     });
+
+    console.info(`----Admin user done----`);
+
+    console.info(`----Starting countries, states and cities---`);
+    try {
+        const data = await readFile(
+            __dirname + '/countries+states+cities.json',
+            'utf-8',
+        );
+        const json = JSON.parse(data);
+        json.forEach(async (country) => {
+            try {
+                const countryModel = await prisma.country.upsert({
+                    where: {
+                        name: country.name,
+                    },
+                    update: {},
+                    create: {
+                        name: country.name,
+                        iso3: country.iso3,
+                        iso2: country.iso2,
+                        numeric_code: country.numeric_code,
+                        phone_code: country.phone_code,
+                        capital: country.capital,
+                        currency: country.currency,
+                        currency_name: country.currency,
+                        currency_symbol: country.currency_symbol,
+                        region: country.region,
+                        subregion: country.subregion,
+                        timezones: country.timezones,
+                        emoji: country.emoji,
+                        latitude: country.latitude,
+                        longitude: country.longitude,
+                    },
+                });
+
+                country.states.forEach(async (state) => {
+                    try {
+                        const stateModel = await prisma.state.upsert({
+                            where: {
+                                name: state.name,
+                            },
+                            update: {},
+                            create: {
+                                name: state.name,
+                                country_id: countryModel.id,
+                                code: state.state_code,
+                                latitude: state.latitude,
+                                longitude: state.longitude,
+                            },
+                        });
+
+                        state.cities.forEach(async (city) => {
+                            try {
+                                await prisma.city.upsert({
+                                    where: {
+                                        name: city.name,
+                                    },
+                                    update: {},
+                                    create: {
+                                        name: city.name,
+                                        state_id: stateModel.id,
+                                        latitude: city.latitude,
+                                        longitude: city.longitude,
+                                    },
+                                });
+                            } catch (error) {
+                                if (
+                                    error instanceof
+                                    Prisma.PrismaClientKnownRequestError
+                                ) {
+                                    // The .code property can be accessed in a type-safe manner
+                                    if (error.code === 'P2002') {
+                                        console.log(
+                                            `There is a unique constraint violation, a new city cannot be created with this name ${city.name}. No need to do anything just rerun the seeder`,
+                                        );
+                                    }
+                                }
+                            }
+                        });
+                    } catch (error) {
+                        if (
+                            error instanceof
+                            Prisma.PrismaClientKnownRequestError
+                        ) {
+                            // The .code property can be accessed in a type-safe manner
+                            if (error.code === 'P2002') {
+                                console.log(
+                                    `There is a unique constraint violation, a new state cannot be created with this name ${state.name}. No need to do anything just rerun the seeder`,
+                                );
+                            }
+                        }
+                    }
+                });
+            } catch (error) {
+                if (error instanceof Prisma.PrismaClientKnownRequestError) {
+                    // The .code property can be accessed in a type-safe manner
+                    if (error.code === 'P2002') {
+                        console.log(
+                            `There is a unique constraint violation, a new country cannot be created with this name ${country.name}. No need to do anything just rerun the seeder`,
+                        );
+                    }
+                }
+            }
+        });
+    } catch (err) {
+        console.error(err);
+    }
 }
 
 main()

@@ -45,4 +45,18 @@ export const permissions = {
         UPDATE: 'update-fares',
         DELETE: 'delete-fares',
     },
+    CANCEL_REASONS: {
+        CREATE: 'create-cancel-reasons',
+        BROWSE: 'browse-cancel-reasons',
+        READ: 'read-cancel-reasons',
+        UPDATE: 'update-cancel-reasons',
+        DELETE: 'delete-cancel-reasons',
+    },
+    INCENTIVES: {
+        CREATE: 'create-incentives',
+        BROWSE: 'browse-incentives',
+        READ: 'read-incentives',
+        UPDATE: 'update-incentives',
+        DELETE: 'delete-incentives',
+    },
 };

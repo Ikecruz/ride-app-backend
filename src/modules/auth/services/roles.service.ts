@@ -83,6 +83,20 @@ export class RolesService {
         return role;
     }
 
+    async findMany(
+        conditions: object,
+        select: object = {},
+    ): Promise<object | any> {
+        const query = {};
+        if (conditions) {
+            query['where'] = conditions;
+        }
+        if (select) {
+            query['select'] = select;
+        }
+        return await this.ormService.role.findMany(query);
+    }
+
     async createMany(query: any): Promise<any> {
         return await this.ormService.role.createMany(query);
     }

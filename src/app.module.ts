@@ -19,6 +19,9 @@ import { PaymentModule } from './modules/payment/payment.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { AccountManagerModule } from './modules/account-manager/account-manager.module';
 import { FareModule } from './modules/fare/fare.module';
+import { CancelReasonModule } from './modules/cancel-reason/cancel-reason.module';
+import { IncentivesModule } from './modules/incentives/incentives.module';
+import { LocationModule } from './modules/location/location.module';
 
 @Module({
     imports: [
@@ -38,6 +41,9 @@ import { FareModule } from './modules/fare/fare.module';
         SettingsModule,
         AccountManagerModule,
         FareModule,
+        CancelReasonModule,
+        IncentivesModule,
+        LocationModule,
     ],
     controllers: [AppController],
     providers: [

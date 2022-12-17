@@ -39,7 +39,7 @@ export class NightFareController {
         return this.nightFareService.findOne(+id);
     }
 
-    @Patch(':id')   
+    @Patch(':id')
     @Permissions('update-fares')
     @HttpCode(HttpStatus.OK)
     update(

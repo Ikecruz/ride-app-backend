@@ -9,7 +9,7 @@ export class SmsService {
         private readonly configService: ConfigService,
     ) {}
 
-    async send(to: string, body: string) : Promise<any> {
+    async send(to: string, body: string): Promise<any> {
         try {
             const smsObject = await this.twilioService.client.messages.create({
                 from: this.configService.get('twilio.phone_number'),

@@ -182,17 +182,17 @@ model Setting {
   @@map("settings")
 }
 
-model Incentives {
+model Incentive {
   id               Int         @id @default(autoincrement())
   name             String
   description      String
   duration         Int
-  rides            Int
+  rides            Int  
   reward           Int
-  next_tier        Incentives? @relation("prev_tier")
+  next_tier        Incentive? @relation("prev_tier")
   previous_tier_id Int?        @unique
-  previous_tier    Incentives? @relation("prev_tier", fields: [previous_tier_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  status           Boolean
+  previous_tier    Incentive? @relation("prev_tier", fields: [previous_tier_id], references: [id], onDelete: Cascade, onUpdate: Cascade) 
+  is_active        Boolean     @default(false)
   created_at       DateTime    @default(now()) @db.Timestamptz(3)
   updated_at       DateTime?   @updatedAt
 

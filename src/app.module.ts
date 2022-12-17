@@ -35,7 +35,7 @@ import { IncentivesModule } from './modules/incentives/incentives.module';
         PaymentModule,
         // ReferralModule,
         SettingsModule,
-        IncentivesModule
+        IncentivesModule,
     ],
     controllers: [AppController],
     providers: [

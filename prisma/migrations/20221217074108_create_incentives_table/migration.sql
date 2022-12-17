@@ -7,7 +7,7 @@ CREATE TABLE "incentives" (
     "rides" INTEGER NOT NULL,
     "reward" INTEGER NOT NULL,
     "previous_tier_id" INTEGER,
-    "status" BOOLEAN NOT NULL,
+    "is_active" BOOLEAN NOT NULL DEFAULT false,
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3),
 

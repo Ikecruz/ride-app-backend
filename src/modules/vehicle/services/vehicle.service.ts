@@ -84,7 +84,7 @@ export class VehicleService {
                     'images/vehicle',
                 )
             ).map((val) => val.url);
-            data['images'] = uploadedImages
+            data['images'] = uploadedImages;
         }
 
         return await this.ormService.vehicle.update({
@@ -102,15 +102,11 @@ export class VehicleService {
             },
         });
 
-        if (! vehicle) {
-            throw new HttpException(
-                'Record not found',
-                HttpStatus.NOT_FOUND
-            )
+        if (!vehicle) {
+            throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
         }
 
         return vehicle;
-
     }
 
     async remove(id: number) {

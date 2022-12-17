@@ -6,6 +6,8 @@ COPY . /app
 
 WORKDIR /app
 
+RUN yarn cache clean
+
 RUN cd /app && yarn install
 
 RUN yarn prisma

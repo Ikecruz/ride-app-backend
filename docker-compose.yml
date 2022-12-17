@@ -22,7 +22,7 @@ services:
       - AP_NAME=${AP_NAME}
       - JWT_SECRET=${JWT_SECRET}
       - JWT_EXPIRES_IN_SECONDS=${JWT_EXPIRES_IN_SECONDS}
-    command: bash -c "yarn run prisma migrate deploy && yarn run prisma db seed"
+    # command: bash -c "yarn run prisma migrate deploy && yarn run prisma db seed"
     volumes:
       - static:/static
     ports:

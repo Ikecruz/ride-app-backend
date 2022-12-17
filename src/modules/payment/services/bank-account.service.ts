@@ -74,10 +74,7 @@ export class BankAccountService {
         });
 
         if (!account) {
-            throw new HttpException(
-                'Record not found',
-                HttpStatus.NOT_FOUND
-            )
+            throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
         }
         return account;
     }

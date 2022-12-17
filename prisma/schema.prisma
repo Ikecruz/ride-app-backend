@@ -248,3 +248,19 @@ model CancelReason {
 
   @@map("cancel_reasons")
 }
+model Incentive {
+  id               Int         @id @default(autoincrement())
+  name             String
+  description      String
+  duration         Int
+  rides            Int  
+  reward           Int
+  next_tier        Incentive? @relation("prev_tier")
+  previous_tier_id Int?        @unique
+  previous_tier    Incentive? @relation("prev_tier", fields: [previous_tier_id], references: [id], onDelete: Cascade, onUpdate: Cascade) 
+  is_active        Boolean     @default(false)
+  created_at       DateTime    @default(now()) @db.Timestamptz(3)
+  updated_at       DateTime?   @updatedAt
+
+  @@map("incentives")
+}

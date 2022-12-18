@@ -6,15 +6,14 @@ import { UpdateSettings } from '../dto/update-settings.dto';
 export class SettingsService {
     constructor(private readonly ormService: OrmService) {}
 
-    async list() : Promise<Setting[]> {
+    async list(): Promise<Setting[]> {
         return await this.ormService.setting.findMany({
             select: {
                 key: true,
                 value: true,
                 created_at: true,
                 updated_at: true,
-
-            }
+            },
         });
     }
 

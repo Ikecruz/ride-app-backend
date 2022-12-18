@@ -38,11 +38,25 @@ export const permissions = {
         UPDATE: 'update-settings',
         BROWSE: 'browse-settings',
     },
-    VEHICLE_MAKE: {
-        CREATE: 'create-vehicle-make',
-        BROWSE: 'browse-vehicle-make',
-        READ: 'read-vehicle-make',
-        UPDATE: 'update-vehicle-make',
-        DELETE: 'delete-vehicle-make',
+    FARE: {
+        CREATE: 'create-fares',
+        BROWSE: 'browse-fares',
+        READ: 'read-fares',
+        UPDATE: 'update-fares',
+        DELETE: 'delete-fares',
+    },
+    CANCEL_REASONS: {
+        CREATE: 'create-cancel-reasons',
+        BROWSE: 'browse-cancel-reasons',
+        READ: 'read-cancel-reasons',
+        UPDATE: 'update-cancel-reasons',
+        DELETE: 'delete-cancel-reasons',
+    },
+    INCENTIVES: {
+        CREATE: 'create-incentives',
+        BROWSE: 'browse-incentives',
+        READ: 'read-incentives',
+        UPDATE: 'update-incentives',
+        DELETE: 'delete-incentives',
     },
 };

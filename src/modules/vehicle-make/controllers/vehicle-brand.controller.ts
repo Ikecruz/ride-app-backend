@@ -1,6 +1,8 @@
 import { Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { VehicleBrandService } from '../services/vehicle-brand.service';
+import { CreateVehicleBrandDto } from '../dto/create-vehicle-brand.dto';
+import { UpdateVehicleBrandDto } from '../dto/update-vehicle-brand.dto';
 
 @Controller('vehicle-make')
 export class VehicleBrandController {
@@ -8,7 +10,7 @@ export class VehicleBrandController {
     
     @Post()
     @Permissions('create-vehicle-mabrandke')
-    addVehicleMake(createVehicleBrandDto:any){
+    addVehicleMake(createVehicleBrandDto:CreateVehicleBrandDto){
         return this.vehicleBrandService.add(createVehicleBrandDto)
     }
 
@@ -28,7 +30,7 @@ export class VehicleBrandController {
 
     @Patch(':id')
     @Permissions('update-vehicle-brand')
-    updateVehicleMake(@Param('id') id:string,updateVehicleBrandDto:any){
+    updateVehicleMake(@Param('id') id:string,updateVehicleBrandDto:UpdateVehicleBrandDto){
         return this.vehicleBrandService.update(+id,updateVehicleBrandDto)
     }
 

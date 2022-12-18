@@ -1,13 +1,15 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { OrmService } from 'src/database/orm.service';
+import { CreateVehicleBrandDto } from '../dto/create-vehicle-brand.dto';
+import { UpdateVehicleBrandDto } from '../dto/update-vehicle-brand.dto';
 
 @Injectable()
 export class VehicleBrandService {
     constructor(private readonly ormService:OrmService){}
-    async add(dto:any){
+    async add(dto:CreateVehicleBrandDto){
         return this.ormService.vehicleBrand.create({
             data:{
-                name:dto.make,
+                name:dto.name,
                 active:dto.active
             }
         })
@@ -28,14 +30,14 @@ export class VehicleBrandService {
         }
     }
 
-    async update(id:number,dto:any){
+    async update(id:number,dto:UpdateVehicleBrandDto){
         await this.get(id)
         return await this.ormService.vehicleBrand.update({
             where:{
                 id
             },
             data:{
-                name:dto.make,
+                name:dto.name,
                 active:dto.active
             }
         })

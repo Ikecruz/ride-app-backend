@@ -18,10 +18,11 @@ import { PaymentModule } from './modules/payment/payment.module';
 // import { ReferralModule } from './modules/referral/referral.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { AccountManagerModule } from './modules/account-manager/account-manager.module';
-import { FareModule } from './modules/fare/fare.module';
 import { CancelReasonModule } from './modules/cancel-reason/cancel-reason.module';
-import { IncentivesModule } from './modules/incentives/incentives.module';
 import { LocationModule } from './modules/location/location.module';
+import { VehicleBrandModule } from './modules/vehicle-make/vehicle-brandmodule';
+import { FareModule } from './modules/fare/fare.module';
+import { IncentivesModule } from './modules/incentives/incentives.module';
 
 @Module({
     imports: [
@@ -44,6 +45,7 @@ import { LocationModule } from './modules/location/location.module';
         CancelReasonModule,
         IncentivesModule,
         LocationModule,
+        VehicleBrandModule,
     ],
     controllers: [AppController],
     providers: [

@@ -2,23 +2,23 @@ import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { OrmService } from 'src/database/orm.service';
 
 @Injectable()
-export class VehicleMakeService {
+export class VehicleBrandService {
     constructor(private readonly ormService:OrmService){}
     async add(dto:any){
-        return this.ormService.vehicleMake.create({
+        return this.ormService.vehicleBrand.create({
             data:{
-                make:dto.make,
+                name:dto.make,
                 active:dto.active
             }
         })
     }
 
     async list(){
-        return this.ormService.vehicleMake.findMany({})
+        return this.ormService.vehicleBrand.findMany({})
     }
 
     async get(id:number){
-        const make = this.ormService.vehicleMake.findFirst({
+        const make = this.ormService.vehicleBrand.findFirst({
             where:{
                 id
             }
@@ -30,12 +30,12 @@ export class VehicleMakeService {
 
     async update(id:number,dto:any){
         await this.get(id)
-        return await this.ormService.vehicleMake.update({
+        return await this.ormService.vehicleBrand.update({
             where:{
                 id
             },
             data:{
-                make:dto.make,
+                name:dto.make,
                 active:dto.active
             }
         })
@@ -44,7 +44,7 @@ export class VehicleMakeService {
 
     async delete(id:number){
         await this.get(id)
-        return await this.ormService.vehicleMake.delete({
+        return await this.ormService.vehicleBrand.delete({
             where:{
                 id
             },

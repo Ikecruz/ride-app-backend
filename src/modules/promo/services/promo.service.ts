@@ -7,51 +7,52 @@ import { UpdatePromoDto } from '../dto/update-promo.dto';
 @Injectable()
 export class PromoService {
     constructor(private readonly ormService: OrmService) {}
+    async list() {
+        return this.ormService.promo.findMany();
+    }
 
-    async add(dto: CreatePromoDto) {
+    async create(dto: CreatePromoDto) {
         const promo = await this.ormService.promo.create({
             data: {
                 code: dto.code,
                 amount: dto.amount,
-                city: dto.city,
-                country: dto.country,
+                city_id: dto.city_id,
                 expiry: moment(dto.expiry).format(),
                 active: dto.active,
                 description: dto.description || undefined,
-                number_of_rides: dto.num_of_rides || undefined,
+                number_of_rides: dto.number_of_rides || undefined,
                 payment_type: dto.promo_payment_type || undefined,
             },
         });
         return promo;
     }
 
-    async list() {
-        return this.ormService.promo.findMany();
-    }
-    async get(id: number) {
-        const promo = await this.ormService.promo.findFirst({
+    async find(id: number) {
+        const promo = await this.ormService.promo.findUnique({
             where: {
                 id: id,
             },
         });
         if (!promo) {
-            throw new HttpException('Promo not found', HttpStatus.NOT_FOUND);
+            throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
         }
         return promo;
     }
-    async getByCode(code:string){
-        const promo =await this.ormService.promo.findFirst({
+
+    async findByCode(code:string){
+        const promo = await this.ormService.promo.findUnique({
             where:{
                 code
             }
         })
         if(!promo){
-            throw new HttpException('Promo not found',HttpStatus.NOT_FOUND)
+            throw new HttpException('Record not found',HttpStatus.NOT_FOUND)
         }
         return promo
     }
+
     async update(id: number, dto: UpdatePromoDto) {
-        await this.get(id)
+        await this.find(id)
         return await this.ormService.promo.update({
             where: {
                 id,
@@ -59,27 +60,22 @@ export class PromoService {
             data: {
                 code: dto.code,
                 amount: dto.amount,
-                // city: dto.city,
-                // country: dto.country,
+                city_id: dto.city_id,
                 expiry: moment(dto.expiry).format(),
                 active: dto.active,
                 description: dto.description || undefined,
-                number_of_rides: dto.num_of_rides || undefined,
+                number_of_rides: dto.number_of_rides || undefined,
                 payment_type: dto.promo_payment_type || undefined,
             },
         });
     }
-    async delete(id:number){
-        const promo =await this.ormService.promo.findFirst({
-            where:{
-                id:id
-            }
-        })
-        if(!promo){
-            throw new HttpException('Promo not found',HttpStatus.NOT_FOUND)
-        }
+
+    async remove(id:number){
+        await this.find(id)
         return this.ormService.promo.delete({
-            where:{id}
+            where : {
+                id
+            }
         })
     }
 }

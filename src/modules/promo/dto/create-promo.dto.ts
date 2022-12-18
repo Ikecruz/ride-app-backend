@@ -9,7 +9,7 @@ import {
     IsString,
 } from 'class-validator';
 import { RecordExists } from 'src/common/decorators/record_exists.decorator';
-import { RecordExistsFields } from 'src/common/decorators/record_exists_fields.decorator';
+import { RecordIsInDb } from 'src/common/decorators/record_is_in_db.decorator';
 
 export class CreatePromoDto {
     @ApiProperty({
@@ -20,7 +20,7 @@ export class CreatePromoDto {
     @IsString()
     @RecordExists('promo.code')
     code: string;
-    
+
     @ApiProperty({
         description: 'Amount for the promo',
         example: '1000',
@@ -30,22 +30,15 @@ export class CreatePromoDto {
     amount: number;
 
     @ApiProperty({
-        description: 'Country where the promo is applied',
-        example: 'Nigeria',
-    })
-    @IsNotEmpty()
-    @IsString()
-    country: string;
-
-    @ApiProperty({
         description: 'City where the promo is applied',
         example: 'Port Harcourt',
     })
     @IsNotEmpty()
     @IsString()
-    @RecordExistsFields(['promo.city', 'country'])
-    city: string;
-    
+    @RecordExists('promo.city_id')
+    @RecordIsInDb('city.id')
+    city_id: number;
+
     @ApiProperty({
         description: 'Expiration date of promo',
         example: '2023-12-23',

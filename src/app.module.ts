@@ -44,7 +44,7 @@ import { PromoModule } from './modules/promo/promo.module';
         FareModule,
         CancelReasonModule,
         IncentivesModule,
-        LocationModule,,
+        LocationModule,
         PromoModule
     ],
     controllers: [AppController],

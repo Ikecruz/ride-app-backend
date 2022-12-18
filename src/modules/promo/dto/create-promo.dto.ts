@@ -34,7 +34,7 @@ export class CreatePromoDto {
         example: 'Port Harcourt',
     })
     @IsNotEmpty()
-    @IsString()
+    @IsNumber()
     @RecordExists('promo.city_id')
     @RecordIsInDb('city.id')
     city_id: number;

@@ -42,6 +42,6 @@ export class RecordExistsConstraint implements ValidatorConstraintInterface {
 
     defaultMessage(args: ValidationArguments) {
         // here you can provide default error message if validation failed
-        return `${args.property} already exists!`;
+        return `${args.property} does not exist!`;
     }
 }

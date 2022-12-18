@@ -1,5 +1,5 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import moment from 'moment';
+import * as moment from 'moment';
 import { OrmService } from 'src/database/orm.service';
 import { CreatePromoDto } from '../dto/create-promo.dto';
 import { UpdatePromoDto } from '../dto/update-promo.dto';
@@ -32,6 +32,32 @@ export class PromoService {
             where: {
                 id: id,
             },
+            include: {
+                city: {
+                    select: {
+                        id: true,
+                        longitude: true,
+                        latitude: true,
+                        name: true,
+                        state: {
+                            select: {
+                                id: true,
+                                name: true,
+                                latitude: true,
+                                longitude: true,
+                                country: {
+                                    select: {
+                                        name: true,
+                                        currency: true,
+                                        latitude: true,
+                                        longitude: true,
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+            },
         });
         if (!promo) {
             throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
@@ -39,20 +65,20 @@ export class PromoService {
         return promo;
     }
 
-    async findByCode(code:string){
+    async findByCode(code: string) {
         const promo = await this.ormService.promo.findUnique({
-            where:{
-                code
-            }
-        })
-        if(!promo){
-            throw new HttpException('Record not found',HttpStatus.NOT_FOUND)
+            where: {
+                code,
+            },
+        });
+        if (!promo) {
+            throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
         }
-        return promo
+        return promo;
     }
 
     async update(id: number, dto: UpdatePromoDto) {
-        await this.find(id)
+        await this.find(id);
         return await this.ormService.promo.update({
             where: {
                 id,
@@ -70,12 +96,12 @@ export class PromoService {
         });
     }
 
-    async remove(id:number){
-        await this.find(id)
+    async remove(id: number) {
+        await this.find(id);
         return this.ormService.promo.delete({
-            where : {
-                id
-            }
-        })
+            where: {
+                id,
+            },
+        });
     }
 }

@@ -23,6 +23,7 @@ export const AuthUser = createParamDecorator(
                 updated_at: true,
                 provider: true,
                 referral_code: true,
+                paystack_recipient_code:true,
                 roles: {
                     select: {
                         role: true,

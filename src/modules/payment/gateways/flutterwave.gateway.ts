@@ -75,7 +75,10 @@ export class FlutterWaveGateway {
             response.status == HttpStatus.OK &&
             response.data.status == 'success'
         ) {
-            return response.data.data;
+            return {
+                success:true,
+                url:response.data.data
+            };
         }
     }
     async verify(reference: string) {

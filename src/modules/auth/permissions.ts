@@ -38,4 +38,8 @@ export const permissions = {
         UPDATE: 'update-settings',
         BROWSE: 'browse-settings',
     },
+    TRANSACTIONS:{
+        CREATE: 'create-transactions',
+        BROWSE: 'browse-transactions',
+    }
 };

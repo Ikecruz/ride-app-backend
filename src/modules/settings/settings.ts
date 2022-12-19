@@ -11,6 +11,11 @@ export const settings = {
     FLUTTERWAVE_TEST_SECRET_KEY:'jdkdkdkd',
     FLUTTERWAVE_TEST_PUBLIC_KEY:'DKLDD',
     FLUTTERWAVE_PUBLIC_KEY:'DKLDD',
+    STRIPE_MODE:'TEST',
+    STRIPE_SECRET_KEY:'redacted',
+    STRIPE_TEST_SECRET_KEY:'jdkdkdkd',
+    STRIPE_TEST_PUBLIC_KEY:'DKLDD',
+    STRIPE_PUBLIC_KEY:'DKLDD',
 };
 
 export type settingsKey = keyof typeof settings

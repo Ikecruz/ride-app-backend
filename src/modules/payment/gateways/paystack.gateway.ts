@@ -76,7 +76,10 @@ export class PaystackGateway {
                 response.status == HttpStatus.OK &&
                 response.data.status == true
             ) {
-                return response.data.data;
+                return {
+                    success:true,
+                    url:response.data.data.url
+                };
             }
        
     }

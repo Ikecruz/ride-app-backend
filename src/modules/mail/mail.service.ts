@@ -17,4 +17,19 @@ export class MailService {
             context,
         });
     }
+
+    async sendNoTemplate(email: string, subject: string, body: string) {
+        console.log(email);
+        return this.mailerService.sendMail({
+            to: email,
+            subject,
+            html: body,
+        });
+    }
+    async sendMany(emails: string[], subject: string, body: string) {
+        const promises = emails.map((email) =>
+            this.sendNoTemplate(email, subject, body),
+        );
+        return Promise.all(promises);
+    }
 }

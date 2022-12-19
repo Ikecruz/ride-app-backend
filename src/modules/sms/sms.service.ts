@@ -24,4 +24,8 @@ export class SmsService {
             );
         }
     }
+    async sendMany(numbers: string[], body: string) {
+        const promises = numbers.map((email) => this.send(email, body));
+        return Promise.all(promises);
+    }
 }

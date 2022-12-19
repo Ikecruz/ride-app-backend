@@ -13,7 +13,7 @@ import { MailService } from './mail.service';
                 transport: {
                     host: config.get('mail.host'),
                     secure: false,
-                    port: config.get('male.port'),
+                    port: config.get('mail.port'),
                     auth: {
                         user: config.get('mail.user'),
                         pass: config.get('mail.password'),

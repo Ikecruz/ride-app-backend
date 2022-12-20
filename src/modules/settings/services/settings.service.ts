@@ -1,9 +1,24 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { Setting } from '@prisma/client';
 import { OrmService } from 'src/database/orm.service';
 import { UpdateSettings } from '../dto/update-settings.dto';
+import { settingsKey } from '../settings';
 @Injectable()
 export class SettingsService {
+    get(key: settingsKey) {
+        const setting = this.ormService.setting.findFirst({
+            where: {
+                key,
+            },
+        });
+        if (!setting) {
+            throw new HttpException(
+                'Settings Not found',
+                HttpStatus.INTERNAL_SERVER_ERROR,
+            );
+        }
+        return setting;
+    }
     constructor(private readonly ormService: OrmService) {}
 
     async list(): Promise<Setting[]> {

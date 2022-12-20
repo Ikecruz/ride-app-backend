@@ -4,9 +4,10 @@ import { NotificationController } from './controller/notification/notification.c
 import { MailModule } from '../mail/mail.module';
 import { SmsModule } from '../sms/sms.module';
 import { OrmService } from 'src/database/orm.service';
+import { SettingsModule } from '../settings/settings.module';
 @Module({
-    imports: [MailModule, SmsModule, OrmService],
-    providers: [NotificationService],
+    imports: [MailModule, SmsModule,SettingsModule],
+    providers: [NotificationService,OrmService],
     controllers: [NotificationController],
 })
 export class NotificationsModule {}

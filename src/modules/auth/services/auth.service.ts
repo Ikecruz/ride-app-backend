@@ -18,6 +18,7 @@ import { SmsService } from 'src/modules/sms/sms.service';
 import { OtpType } from '@prisma/client';
 import { VerificationService } from './verification.service';
 import { ConfigService } from '@nestjs/config';
+import * as moment from 'moment';
 
 @Injectable()
 export class AuthService {
@@ -110,6 +111,9 @@ export class AuthService {
             throw new HttpException(message, HttpStatus.BAD_REQUEST);
         }
         await this.otpService.verify(user.id, loginDto.otp, OtpType.login);
+        await this.usersService.updateFields(user.id, {
+            last_login: moment().toDate(),
+        });
         const token = await this.generateNewToken(user.id, user.email);
 
         return {

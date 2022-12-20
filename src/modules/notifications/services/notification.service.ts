@@ -5,6 +5,10 @@ import { MailService } from 'src/modules/mail/mail.service';
 import { SmsService } from 'src/modules/sms/sms.service';
 import { SendPartialNotificationDto } from '../dto/send-partail-notification.dto';
 import { Channel, User } from '@prisma/client';
+import { SendRoleNotificationDto } from '../dto/send-roles-notification.dto';
+import { SettingsService } from 'src/modules/settings/services/settings.service';
+import moment from 'moment';
+import { throws } from 'assert';
 
 @Injectable()
 export class NotificationService {
@@ -12,6 +16,7 @@ export class NotificationService {
         private readonly ormService: OrmService,
         private readonly mailService: MailService,
         private readonly smsService: SmsService,
+        private readonly settingsService: SettingsService,
     ) {}
     async send(channel: Channel, users: User[], subject: string, body: string) {
         switch (channel) {
@@ -60,5 +65,108 @@ export class NotificationService {
                 );
         }
     }
-   
+    async sendToAllUsers(dto: SendNotificationDto) {
+        const users = await this.ormService.user.findMany({});
+        return this.send(dto.channel, users, dto.subject, dto.body);
+    }
+
+    async sendToSpecificUsers(dto: SendPartialNotificationDto) {
+        const users = await Promise.all(
+            dto.emails.map((email) =>
+                this.ormService.user.findFirst({
+                    where: {
+                        email,
+                    },
+                }),
+            ),
+        );
+        return this.send(dto.channel, users, dto.subject, dto.body);
+    }
+
+    async sendToUsersWithRole(dto: SendRoleNotificationDto) {
+        const rolesId = (
+            await this.ormService.role.findMany({
+                where: {
+                    name: {
+                        in: dto.roles,
+                    },
+                },
+            })
+        ).map((role) => role.id);
+        const users = await this.ormService.user.findMany({
+            where: {
+                roles: {
+                    some: {
+                        role_id: {
+                            in: rolesId,
+                        },
+                    },
+                },
+            },
+        });
+        return this.send(dto.channel, users, dto.subject, dto.body);
+    }
+    async sendToInactiveUsers(dto: SendNotificationDto) {
+        const wait_time = parseInt(
+            (await this.settingsService.get('INACTIVE_USER_WAIT')).value,
+        );
+        const users = (await this.ormService.user.findMany({})).filter((user) =>
+            moment(user.last_login).isBefore(
+                moment(user.last_login).add(wait_time, 'week'),
+            ),
+        );
+        return this.send(dto.channel, users, dto.subject, dto.body);
+    }
+    async sendToInactiveUsersWithRoles(dto: SendRoleNotificationDto) {
+        const wait_time = parseInt(
+            (await this.settingsService.get('INACTIVE_USER_WAIT')).value,
+        );
+        const roles_id = (
+            await this.ormService.role.findMany({
+                where: {
+                    name: {
+                        in: dto.roles,
+                    },
+                },
+            })
+        ).map((role) => role.id);
+        const users = (
+            await this.ormService.user.findMany({
+                where: {
+                    roles: {
+                        some: {
+                            role_id: {
+                                in: roles_id,
+                            },
+                        },
+                    },
+                },
+            })
+        ).filter((user) =>
+            moment(user.last_login).isBefore(
+                moment(user.last_login).add(wait_time, 'week'),
+            ),
+        );
+        return this.send(dto.channel, users, dto.subject, dto.body);
+    }
+    async get(id:number){
+        const notication =  this.ormService.notification.findFirst({where:{
+            id
+        }})
+        if(!notication){
+            throw new HttpException('Record not found',HttpStatus.NOT_FOUND)
+        }
+        return notication
+    }
+    async delete(id:number){
+        await this.get(id)
+        return this.ormService.notification.delete({
+            where:{
+                id
+            }
+        })
+    }
+    async list(){
+        return this.ormService.notification.findMany({})
+    }
 }

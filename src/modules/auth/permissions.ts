@@ -59,4 +59,11 @@ export const permissions = {
         UPDATE: 'update-incentives',
         DELETE: 'delete-incentives',
     },
+    LOCATIONS: {
+        CREATE: 'create-locations',
+        BROWSE: 'browse-locations',
+        READ: 'read-locations',
+        UPDATE: 'update-locations',
+        DELETE: 'delete-locations',
+    }
 };

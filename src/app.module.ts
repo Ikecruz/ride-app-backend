@@ -22,6 +22,7 @@ import { FareModule } from './modules/fare/fare.module';
 import { CancelReasonModule } from './modules/cancel-reason/cancel-reason.module';
 import { IncentivesModule } from './modules/incentives/incentives.module';
 import { LocationModule } from './modules/location/location.module';
+import { FaqModule } from './modules/faq/faq.module';
 
 @Module({
     imports: [
@@ -44,6 +45,7 @@ import { LocationModule } from './modules/location/location.module';
         CancelReasonModule,
         IncentivesModule,
         LocationModule,
+        FaqModule
     ],
     controllers: [AppController],
     providers: [

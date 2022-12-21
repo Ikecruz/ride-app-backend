@@ -56,7 +56,8 @@ export class NotificationService {
                         },
                     },
                 });
-                return this.smsService.sendMany(phone_numbers, body);
+                return this.smsService.sendMany(phone_numbers, body
+                );
             }
             default:
                 throw new HttpException(

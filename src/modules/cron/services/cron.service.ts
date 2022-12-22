@@ -5,13 +5,13 @@ import { CronJob } from 'cron';
 @Injectable()
 export class CronService {
     constructor(private schedulerRegistry: SchedulerRegistry) {}
-    addCronJob(
+    async addCronJob(
         name: string,
         date: Date,
-        onTick: () => any,
+        onTick: () => void,
         onComplete?: () => void,
     ) {
-        const job = new CronJob(date, onTick, onComplete);
+        const job = new CronJob(date,  onTick, onComplete);
         this.schedulerRegistry.addCronJob(name, job);
         job.start();
     }

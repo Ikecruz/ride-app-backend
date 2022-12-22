@@ -9,6 +9,7 @@ import { SendRoleNotificationDto } from '../dto/send-roles-notification.dto';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
 import moment from 'moment';
 import { throws } from 'assert';
+import { CronService } from 'src/modules/cron/services/cron.service';
 
 @Injectable()
 export class NotificationService {
@@ -17,6 +18,7 @@ export class NotificationService {
         private readonly mailService: MailService,
         private readonly smsService: SmsService,
         private readonly settingsService: SettingsService,
+        private readonly cronService: CronService,
     ) {}
     async send(channel: Channel, users: User[], subject: string, body: string) {
         switch (channel) {
@@ -56,8 +58,54 @@ export class NotificationService {
                         },
                     },
                 });
-                return this.smsService.sendMany(phone_numbers, body
+                return this.smsService.sendMany(phone_numbers, body);
+            }
+            default:
+                throw new HttpException(
+                    'Invalid Channel',
+                    HttpStatus.BAD_REQUEST,
                 );
+        }
+    }
+    async sendBackground(channel: Channel, users: User[], subject: string, body: string) {
+        switch (channel) {
+            case 'mail': {
+                const all_emails = users.map((user) => user.email);
+                await this.ormService.notification.create({
+                    data: {
+                        subject: subject,
+                        body: body,
+                        channel: 'mail',
+                        tags: ['All Users'],
+                        users: {
+                            createMany: {
+                                data: users.map((user) => {
+                                    return { user_id: user.id };
+                                }),
+                            },
+                        },
+                    },
+                });
+                 this.mailService.sendMany(all_emails, subject, body);
+            }
+            case 'sms': {
+                const phone_numbers = users.map((user) => user.phone);
+                await this.ormService.notification.create({
+                    data: {
+                        subject: subject,
+                        body: body,
+                        channel: 'sms',
+                        tags: ['All Users'],
+                        users: {
+                            createMany: {
+                                data: users.map((user) => {
+                                    return { user_id: user.id };
+                                }),
+                            },
+                        },
+                    },
+                });
+                 this.smsService.sendMany(phone_numbers, body);
             }
             default:
                 throw new HttpException(
@@ -68,6 +116,19 @@ export class NotificationService {
     }
     async sendToAllUsers(dto: SendNotificationDto) {
         const users = await this.ormService.user.findMany({});
+        if (dto.schedule) {
+            const date = moment(dto.schedule);
+            const name = `mail-sending-on-${date.format('MM/DD/YYYY')}`;
+            this.cronService.addCronJob(
+                name,
+                date.toDate(),
+                 this.sendBackground(dto.channel, users, dto.subject, dto.body),
+            );
+            return {
+                success: true,
+                message: 'Notification queued',
+            };
+        }
         return this.send(dto.channel, users, dto.subject, dto.body);
     }
 
@@ -150,24 +211,26 @@ export class NotificationService {
         );
         return this.send(dto.channel, users, dto.subject, dto.body);
     }
-    async get(id:number){
-        const notication =  this.ormService.notification.findFirst({where:{
-            id
-        }})
-        if(!notication){
-            throw new HttpException('Record not found',HttpStatus.NOT_FOUND)
+    async get(id: number) {
+        const notication = this.ormService.notification.findFirst({
+            where: {
+                id,
+            },
+        });
+        if (!notication) {
+            throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
         }
-        return notication
+        return notication;
     }
-    async delete(id:number){
-        await this.get(id)
+    async delete(id: number) {
+        await this.get(id);
         return this.ormService.notification.delete({
-            where:{
-                id
-            }
-        })
+            where: {
+                id,
+            },
+        });
     }
-    async list(){
-        return this.ormService.notification.findMany({})
+    async list() {
+        return this.ormService.notification.findMany({});
     }
 }

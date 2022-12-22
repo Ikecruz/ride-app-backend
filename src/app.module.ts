@@ -23,6 +23,7 @@ import { CancelReasonModule } from './modules/cancel-reason/cancel-reason.module
 import { IncentivesModule } from './modules/incentives/incentives.module';
 import { LocationModule } from './modules/location/location.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { CronModule } from './modules/cron/cron.module';
 
 @Module({
     imports: [
@@ -46,6 +47,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
         IncentivesModule,
         LocationModule,
         NotificationsModule,
+        CronModule
     ],
     controllers: [AppController],
     providers: [

@@ -67,45 +67,61 @@ export class NotificationService {
                 );
         }
     }
-    async sendBackground(channel: Channel, users: User[], subject: string, body: string) {
+    sendBackground(
+        channel: Channel,
+        users: User[],
+        subject: string,
+        body: string,
+    ) {
         switch (channel) {
             case 'mail': {
                 const all_emails = users.map((user) => user.email);
-                await this.ormService.notification.create({
-                    data: {
-                        subject: subject,
-                        body: body,
-                        channel: 'mail',
-                        tags: ['All Users'],
-                        users: {
-                            createMany: {
-                                data: users.map((user) => {
-                                    return { user_id: user.id };
-                                }),
+                this.ormService.notification
+                    .create({
+                        data: {
+                            subject: subject,
+                            body: body,
+                            channel: 'mail',
+                            tags: ['All Users'],
+                            users: {
+                                createMany: {
+                                    data: users.map((user) => {
+                                        return { user_id: user.id };
+                                    }),
+                                },
                             },
                         },
-                    },
-                });
-                 this.mailService.sendMany(all_emails, subject, body);
+                    })
+                    .then();
+                this.mailService
+                    .sendMany(all_emails, subject, body)
+                    .then()
+                    .catch((e) => {});
             }
             case 'sms': {
                 const phone_numbers = users.map((user) => user.phone);
-                await this.ormService.notification.create({
-                    data: {
-                        subject: subject,
-                        body: body,
-                        channel: 'sms',
-                        tags: ['All Users'],
-                        users: {
-                            createMany: {
-                                data: users.map((user) => {
-                                    return { user_id: user.id };
-                                }),
+                this.ormService.notification
+                    .create({
+                        data: {
+                            subject: subject,
+                            body: body,
+                            channel: 'sms',
+                            tags: ['All Users'],
+                            users: {
+                                createMany: {
+                                    data: users.map((user) => {
+                                        return { user_id: user.id };
+                                    }),
+                                },
                             },
                         },
-                    },
-                });
-                 this.smsService.sendMany(phone_numbers, body);
+                    })
+                    .then()
+                    .catch((e) => {});
+                this.smsService
+                    .sendMany(phone_numbers, body)
+                    .then()
+                    .catch((e) => {});
             }
             default:
                 throw new HttpException(
@@ -119,10 +135,8 @@ export class NotificationService {
         if (dto.schedule) {
             const date = moment(dto.schedule);
             const name = `mail-sending-on-${date.format('MM/DD/YYYY')}`;
-            this.cronService.addCronJob(
-                name,
-                date.toDate(),
-                 this.sendBackground(dto.channel, users, dto.subject, dto.body),
+            this.cronService.addCronJob(name, date.toDate(), () =>
+                this.sendBackground(dto.channel, users, dto.subject, dto.body),
             );
             return {
                 success: true,

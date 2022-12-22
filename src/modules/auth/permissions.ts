@@ -59,4 +59,11 @@ export const permissions = {
         UPDATE: 'update-incentives',
         DELETE: 'delete-incentives',
     },
+    FAQS:{
+        CREATE: 'create-faqs',
+        BROWSE: 'browse-faqs',
+        READ: 'read-faqs',
+        UPDATE: 'update-faqs',
+        DELETE: 'delete-faqs',
+    }
 };

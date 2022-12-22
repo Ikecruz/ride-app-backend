@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { Channel } from "@prisma/client";
-import { IsEnum, IsNotEmpty, IsString } from "class-validator";
+import { IsDateString, IsEnum, IsNotEmpty, IsOptional, IsString } from "class-validator";
 import { RecordExists } from "src/common/decorators/record_exists.decorator";
 
 export class SendNotificationDto {
@@ -27,4 +27,12 @@ export class SendNotificationDto {
     @IsNotEmpty()
     @IsEnum(Channel)
     channel:Channel
+
+    @ApiProperty({
+        description:'Time the message is scheduled for',
+        example:'2023-01-01T00:00:00.123Z',
+    })
+    @IsOptional()
+    @IsDateString()
+    schedule:string
 }

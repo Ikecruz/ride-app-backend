@@ -5,9 +5,10 @@ import { MailModule } from '../mail/mail.module';
 import { SmsModule } from '../sms/sms.module';
 import { OrmService } from 'src/database/orm.service';
 import { SettingsModule } from '../settings/settings.module';
+import { CronModule } from '../cron/cron.module';
 @Module({
-    imports: [MailModule, SmsModule,SettingsModule],
-    providers: [NotificationService,OrmService],
+    imports: [MailModule, SmsModule, SettingsModule, CronModule],
+    providers: [NotificationService, OrmService],
     controllers: [NotificationController],
 })
 export class NotificationsModule {}

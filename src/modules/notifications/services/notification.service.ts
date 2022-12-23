@@ -7,7 +7,7 @@ import { SendPartialNotificationDto } from '../dto/send-partail-notification.dto
 import { Channel, User } from '@prisma/client';
 import { SendRoleNotificationDto } from '../dto/send-roles-notification.dto';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
-import moment from 'moment';
+import * as moment from 'moment';
 import { throws } from 'assert';
 import { CronService } from 'src/modules/cron/services/cron.service';
 
@@ -20,7 +20,7 @@ export class NotificationService {
         private readonly settingsService: SettingsService,
         private readonly cronService: CronService,
     ) {}
-    async send(channel: Channel, users: User[], subject: string, body: string) {
+    async send(channel: Channel, users: User[], subject: string, body: string, tags:string[]) {
         switch (channel) {
             case 'mail': {
                 const all_emails = users.map((user) => user.email);
@@ -29,7 +29,7 @@ export class NotificationService {
                         subject: subject,
                         body: body,
                         channel: 'mail',
-                        tags: ['All Users'],
+                        tags,
                         users: {
                             createMany: {
                                 data: users.map((user) => {
@@ -48,7 +48,7 @@ export class NotificationService {
                         subject: subject,
                         body: body,
                         channel: 'sms',
-                        tags: ['All Users'],
+                        tags,
                         users: {
                             createMany: {
                                 data: users.map((user) => {
@@ -72,6 +72,7 @@ export class NotificationService {
         users: User[],
         subject: string,
         body: string,
+        tags:string[]
     ) {
         switch (channel) {
             case 'mail': {
@@ -82,7 +83,7 @@ export class NotificationService {
                             subject: subject,
                             body: body,
                             channel: 'mail',
-                            tags: ['All Users'],
+                            tags,
                             users: {
                                 createMany: {
                                     data: users.map((user) => {
@@ -97,6 +98,7 @@ export class NotificationService {
                     .sendMany(all_emails, subject, body)
                     .then()
                     .catch((e) => {});
+                    break
             }
             case 'sms': {
                 const phone_numbers = users.map((user) => user.phone);
@@ -106,7 +108,7 @@ export class NotificationService {
                             subject: subject,
                             body: body,
                             channel: 'sms',
-                            tags: ['All Users'],
+                            tags,
                             users: {
                                 createMany: {
                                     data: users.map((user) => {
@@ -122,7 +124,7 @@ export class NotificationService {
                     .sendMany(phone_numbers, body)
                     .then()
                     .catch((e) => {});
-            }
+                    break }
             default:
                 throw new HttpException(
                     'Invalid Channel',
@@ -136,14 +138,14 @@ export class NotificationService {
             const date = moment(dto.schedule);
             const name = `mail-sending-on-${date.format('MM/DD/YYYY')}`;
             this.cronService.addCronJob(name, date.toDate(), () =>
-                this.sendBackground(dto.channel, users, dto.subject, dto.body),
+                this.sendBackground(dto.channel, users, dto.subject, dto.body,['All users']),
             );
             return {
                 success: true,
                 message: 'Notification queued',
             };
         }
-        return this.send(dto.channel, users, dto.subject, dto.body);
+        return this.send(dto.channel, users, dto.subject, dto.body,['All users']);
     }
 
     async sendToSpecificUsers(dto: SendPartialNotificationDto) {
@@ -156,7 +158,18 @@ export class NotificationService {
                 }),
             ),
         );
-        return this.send(dto.channel, users, dto.subject, dto.body);
+         if (dto.schedule) {
+            const date = moment(dto.schedule);
+            const name = `mail-sending-on-${date.format('MM/DD/YYYY')}`;
+            this.cronService.addCronJob(name, date.toDate(), () =>
+                this.sendBackground(dto.channel, users, dto.subject, dto.body,[`To specific users with emails`+users.map((user)=>user.email).join(', ')]),
+            );
+            return {
+                success: true,
+                message: 'Notification queued',
+            };
+        }
+        return this.send(dto.channel, users, dto.subject, dto.body,[`To specific users with emails`+users.map((user)=>user.email).join(', ')]);
     }
 
     async sendToUsersWithRole(dto: SendRoleNotificationDto) {
@@ -180,7 +193,18 @@ export class NotificationService {
                 },
             },
         });
-        return this.send(dto.channel, users, dto.subject, dto.body);
+        if (dto.schedule) {
+            const date = moment(dto.schedule);
+            const name = `mail-sending-on-${date.format('MM/DD/YYYY')}`;
+            this.cronService.addCronJob(name, date.toDate(), () =>
+                this.sendBackground(dto.channel, users, dto.subject, dto.body,['To users with roles'+dto.roles.join(', ')]),
+            );
+            return {
+                success: true,
+                message: 'Notification queued',
+            };
+        }
+        return this.send(dto.channel, users, dto.subject, dto.body,['To users with roles'+dto.roles.join(', ')]);
     }
     async sendToInactiveUsers(dto: SendNotificationDto) {
         const wait_time = parseInt(
@@ -191,7 +215,18 @@ export class NotificationService {
                 moment(user.last_login).add(wait_time, 'week'),
             ),
         );
-        return this.send(dto.channel, users, dto.subject, dto.body);
+        if (dto.schedule) {
+            const date = moment(dto.schedule);
+            const name = `mail-sending-on-${date.format('MM/DD/YYYY')}`;
+            this.cronService.addCronJob(name, date.toDate(), () =>
+                this.sendBackground(dto.channel, users, dto.subject, dto.body,['To inactive users']),
+            );
+            return {
+                success: true,
+                message: 'Notification queued',
+            };
+        }
+        return this.send(dto.channel, users, dto.subject, dto.body,['To inactive users']);
     }
     async sendToInactiveUsersWithRoles(dto: SendRoleNotificationDto) {
         const wait_time = parseInt(
@@ -222,8 +257,18 @@ export class NotificationService {
             moment(user.last_login).isBefore(
                 moment(user.last_login).add(wait_time, 'week'),
             ),
-        );
-        return this.send(dto.channel, users, dto.subject, dto.body);
+        ); if (dto.schedule) {
+            const date = moment(dto.schedule);
+            const name = `mail-sending-on-${date.format('MM/DD/YYYY')}`;
+            this.cronService.addCronJob(name, date.toDate(), () =>
+                this.sendBackground(dto.channel, users, dto.subject, dto.body,['To inactive users with roles'+dto.roles.join(', ')]),
+            );
+            return {
+                success: true,
+                message: 'Notification queued',
+            };
+        }
+        return this.send(dto.channel, users, dto.subject, dto.body,['To inactive users with roles'+dto.roles.join(', ')]);
     }
     async get(id: number) {
         const notication = this.ormService.notification.findFirst({

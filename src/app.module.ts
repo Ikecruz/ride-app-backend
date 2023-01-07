@@ -20,7 +20,6 @@ import { SettingsModule } from './modules/settings/settings.module';
 import { AccountManagerModule } from './modules/account-manager/account-manager.module';
 import { CancelReasonModule } from './modules/cancel-reason/cancel-reason.module';
 import { LocationModule } from './modules/location/location.module';
-import { VehicleBrandModule } from './modules/vehicle-make/vehicle-brandmodule';
 import { FareModule } from './modules/fare/fare.module';
 import { IncentivesModule } from './modules/incentives/incentives.module';
 
@@ -45,7 +44,6 @@ import { IncentivesModule } from './modules/incentives/incentives.module';
         CancelReasonModule,
         IncentivesModule,
         LocationModule,
-        VehicleBrandModule,
     ],
     controllers: [AppController],
     providers: [

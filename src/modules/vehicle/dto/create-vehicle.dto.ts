@@ -1,17 +1,20 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsString } from 'class-validator';
+import { RecordIsActive } from 'src/common/decorators/record_active.decorator';
 export class CreateVehicleDto {
     @ApiProperty({
-        description: 'Brand name of the vehicles',
-        example: 'Nissan',
+        description: 'Vehicle Brand Id',
+        example: 1,
+        type: Number,
     })
     @IsNotEmpty()
-    @IsString()
-    brand: string;
+    @RecordIsActive('vehicleBrand.is_active')
+    vehicle_brand_id: number;
 
     @ApiProperty({
         description: 'Model of the vehicle',
         example: 'Nisan2005NS',
+        type: String,
     })
     @IsNotEmpty()
     @IsString()
@@ -20,6 +23,7 @@ export class CreateVehicleDto {
     @ApiProperty({
         description: 'Color of the vehicle',
         example: 'Red',
+        type: String,
     })
     @IsNotEmpty()
     @IsString()
@@ -27,8 +31,9 @@ export class CreateVehicleDto {
 
     @ApiProperty({
         description:
-            'The FRSC Number assigned to the vehivle also known as plate number',
+            'The FRSC Number assigned to the vehicle also known as plate number',
         example: '472628183Fe92',
+        type: String,
     })
     @IsNotEmpty()
     @IsString()
@@ -37,6 +42,7 @@ export class CreateVehicleDto {
     @ApiProperty({
         description: 'User id',
         example: '1212',
+        type: Number,
     })
     @IsNotEmpty()
     user_id: number;

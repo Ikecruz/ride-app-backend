@@ -38,76 +38,77 @@ enum Gender {
 // models List
 
 model Country {
-  id                Int      @id @default(autoincrement())
-  name              String   @unique
-  iso3              String 
-  iso2              String
-  numeric_code      String
-  phone_code        String
-  capital           String
-  currency          String
-  currency_name     String
-  currency_symbol   String
-  region            String
-  subregion         String
-  timezones         Json
-  emoji             String
-  latitude          String?
-  longitude         String?
+  id              Int     @id @default(autoincrement())
+  name            String  @unique
+  iso3            String
+  iso2            String
+  numeric_code    String
+  phone_code      String
+  capital         String
+  currency        String
+  currency_name   String
+  currency_symbol String
+  region          String
+  subregion       String
+  timezones       Json
+  emoji           String
+  latitude        String?
+  longitude       String?
 
-  states            State[]
+  states State[]
 
   @@map("countries")
 }
 
 model State {
-  id                Int      @id @default(autoincrement())
-  name              String   @unique
-  country_id        Int
-  code              String
-  latitude          String?
-  longitude         String?
+  id         Int     @id @default(autoincrement())
+  name       String  @unique
+  country_id Int
+  code       String
+  latitude   String?
+  longitude  String?
 
-  cities            City[]
-  country           Country  @relation(fields: [country_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  cities  City[]
+  country Country @relation(fields: [country_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@map("states")
 }
 
 model City {
-  id                Int      @id @default(autoincrement())
-  name              String   @unique
-  state_id          Int
-  latitude          String?
-  longitude         String?
+  id        Int     @id @default(autoincrement())
+  name      String  @unique
+  state_id  Int
+  latitude  String?
+  longitude String?
 
-  state             State  @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  state State @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@map("cities")
 }
+
 model User {
-  id             Int                 @id @default(autoincrement())
+  id             Int       @id @default(autoincrement())
   first_name     String?
   last_name      String?
-  email          String?             @unique
-  phone          String              @unique
+  email          String?   @unique
+  phone          String    @unique
   gender         Gender?
   email_verified Boolean?
   phone_verified Boolean?
-  referral_code  String?             @unique
-  created_at     DateTime            @default(now()) @db.Timestamptz(3)
-  updated_at     DateTime?           @updatedAt
+  referral_code  String?   @unique
+  created_at     DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at     DateTime? @updatedAt
 
-  provider       Provider            @default(phone)
-  otps           Otp[]
-  roles          UserRoles[]
-  vehicles       Vehicle[]
-  license        License?
-  bank_account   BankAccount?
-  referrals      Referral[]          @relation(name: "referrals")
-  referrer       Referral?           @relation(name: "referrer")
-  drivers        AccountManagement[] @relation("drivers")
-  manager        AccountManagement?  @relation("manager")
+  provider     Provider            @default(phone)
+  otps         Otp[]
+  roles        UserRoles[]
+  vehicles     Vehicle[]
+  license      License?
+  bank_account BankAccount?
+  referrals    Referral[]          @relation(name: "referrals")
+  referrer     Referral?           @relation(name: "referrer")
+  drivers      AccountManagement[] @relation("drivers")
+  manager      AccountManagement?  @relation("manager")
 
   @@map("users")
 }
@@ -171,17 +172,20 @@ model Otp {
 }
 
 model Vehicle {
-  id           Int          @id @default(autoincrement())
-  user         User         @relation(fields: [user_id], references: [id])
-  user_id      Int
-  brand        String
-  model        String
-  color        String
-  frsc_number  String
-  images       String[]
-  verification Verification @default(pending)
-  created_at   DateTime     @default(now()) @db.Timestamptz(3)
-  updated_at   DateTime?    @updatedAt
+  id                  Int            @id @default(autoincrement())
+  user                User           @relation(fields: [user_id], references: [id])
+  user_id             Int
+  model               String
+  color               String
+  frsc_number         String
+  images              String[]
+  verification        Verification   @default(pending)
+  vehicle_brand_id    Int
+
+  created_at          DateTime       @default(now()) @db.Timestamptz(3)
+  updated_at          DateTime?      @updatedAt
+  
+  vehicle_brand       VehicleBrand   @relation(fields: [vehicle_brand_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@map("vehicles")
 }
@@ -238,17 +242,17 @@ model AccountManagement {
 }
 
 model Setting {
-  key         String    @unique
-  value       String
-  created_at  DateTime  @default(now()) @db.Timestamptz(3)
-  updated_at  DateTime? @updatedAt
+  key        String    @unique
+  value      String
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
 
   @@map("settings")
 }
 
 model Fare {
   id                 Int        @id @default(autoincrement())
-  location           String     
+  location           String
   vehicle_type       String
   base_fare          Int
   capacity           Int
@@ -266,9 +270,9 @@ model Fare {
 }
 
 model NightFare {
-  id         Int          @id @default(autoincrement())
-  fare_id    Int          @unique
-  fare       Fare @relation(fields: [fare_id], references: [id])
+  id         Int     @id @default(autoincrement())
+  fare_id    Int     @unique
+  fare       Fare    @relation(fields: [fare_id], references: [id])
   start_time String
   end_time   String
   multiplier Decimal
@@ -277,9 +281,9 @@ model NightFare {
 }
 
 model PeakFare {
-  id         Int          @id @default(autoincrement())
+  id         Int     @id @default(autoincrement())
   fare_id    Int
-  fare       Fare @relation(fields: [fare_id], references: [id])
+  fare       Fare    @relation(fields: [fare_id], references: [id])
   day        String
   start_time String
   end_time   String
@@ -287,30 +291,32 @@ model PeakFare {
 
   @@map("peak_fares")
 }
+
 model CancelReason {
-  id                Int       @id @default(autoincrement())
-  reason            String
-  groups            String[]
-  is_active         Boolean
-  deductible_score  Int
-  created_at        DateTime  @default(now()) @db.Timestamptz(3)
-  updated_at        DateTime? @updatedAt
+  id               Int       @id @default(autoincrement())
+  reason           String
+  groups           String[]
+  is_active        Boolean
+  deductible_score Int
+  created_at       DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at       DateTime? @updatedAt
 
   @@map("cancel_reasons")
 }
+
 model Incentive {
-  id               Int         @id @default(autoincrement())
+  id               Int        @id @default(autoincrement())
   name             String
   description      String
   duration         Int
-  rides            Int  
+  rides            Int
   reward           Int
   next_tier        Incentive? @relation("prev_tier")
-  previous_tier_id Int?        @unique
-  previous_tier    Incentive? @relation("prev_tier", fields: [previous_tier_id], references: [id], onDelete: Cascade, onUpdate: Cascade) 
-  is_active        Boolean     @default(false)
-  created_at       DateTime    @default(now()) @db.Timestamptz(3)
-  updated_at       DateTime?   @updatedAt
+  previous_tier_id Int?       @unique
+  previous_tier    Incentive? @relation("prev_tier", fields: [previous_tier_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  is_active        Boolean    @default(false)
+  created_at       DateTime   @default(now()) @db.Timestamptz(3)
+  updated_at       DateTime?  @updatedAt
 
   @@map("incentives")
 }
@@ -321,4 +327,15 @@ model Faq {
   created_at DateTime @default(now()) @db.Timestamptz(3)
   updated_at DateTime @updatedAt
   @@map("faqs")
+}
+model VehicleBrand {
+  id         Int       @id @default(autoincrement())
+  name       String    @unique
+  is_active  Boolean   @default(false)
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
+
+  vehicles   Vehicle[]
+
+  @@map("vehicle_brands")
 }

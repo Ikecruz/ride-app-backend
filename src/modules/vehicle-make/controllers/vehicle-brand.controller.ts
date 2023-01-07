@@ -9,7 +9,7 @@ export class VehicleBrandController {
     constructor(private readonly vehicleBrandService:VehicleBrandService){}
     
     @Post()
-    @Permissions('create-vehicle-mabrandke')
+    @Permissions('create-vehicle-brand')
     addVehicleMake(createVehicleBrandDto:CreateVehicleBrandDto){
         return this.vehicleBrandService.add(createVehicleBrandDto)
     }

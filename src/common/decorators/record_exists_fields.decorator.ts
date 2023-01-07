@@ -27,7 +27,7 @@ export class RecordExistsFieldsConstraint
     implements ValidatorConstraintInterface
 {
     async validate(value: any, args?: ValidationArguments) {
-        console.log(args.constraints)
+        console.log(args.constraints);
         const [first, ...rest] = args.constraints;
         const [modelName, field] = String(first).split('.');
         const queryConstraintDataBag = new Object();
@@ -38,7 +38,6 @@ export class RecordExistsFieldsConstraint
                 constraint
             ];
         }
-        console.log(queryConstraintDataBag);
         const prisma = new PrismaClient();
         const record = await prisma[modelName].findFirst({
             where: queryConstraintDataBag,
@@ -50,7 +49,8 @@ export class RecordExistsFieldsConstraint
         }
         return true;
     }
-    defaultMessage?(args?: ValidationArguments): string {
+
+    defaultMessage(args?: ValidationArguments): string {
         return `${args.property} already exists!`;
     }
 }

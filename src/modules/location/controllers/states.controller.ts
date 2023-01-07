@@ -19,9 +19,9 @@ export class StatesController {
     list(@Query() query) {
         if (!query.length && !query.country_id) {
             throw new HttpException(
-                "You need to provide country_id as query parameter",
-                HttpStatus.BAD_REQUEST
-            )
+                'You need to provide country_id as query parameter',
+                HttpStatus.BAD_REQUEST,
+            );
         }
         return this.statesService.list(query);
     }

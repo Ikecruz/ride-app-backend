@@ -22,8 +22,8 @@ export class CancelReasonService {
     async create(dto: CreateCancelReasonDto) {
         const invalidGroups = dto.groups.filter(async (element) => {
             const rolesExists = await this.rolesService.findByName(element);
-            console.log(rolesExists)
-            console.log(!rolesExists)
+            console.log(rolesExists);
+            console.log(!rolesExists);
 
             return !rolesExists;
         });

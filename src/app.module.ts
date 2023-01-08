@@ -19,6 +19,7 @@ import { SettingsModule } from './modules/settings/settings.module';
 import { AccountManagerModule } from './modules/account-manager/account-manager.module';
 import { CancelReasonModule } from './modules/cancel-reason/cancel-reason.module';
 import { LocationModule } from './modules/location/location.module';
+import { PromoModule } from './modules/promo/promo.module';
 import { FareModule } from './modules/fare/fare.module';
 import { IncentivesModule } from './modules/incentives/incentives.module';
 import { FaqModule } from './modules/faq/faq.module';
@@ -45,6 +46,7 @@ import { CronModule } from './modules/cron/cron.module';
         CancelReasonModule,
         IncentivesModule,
         LocationModule,
+        PromoModule,
         FaqModule,
         NotificationsModule,
         CronModule,

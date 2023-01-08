@@ -5,6 +5,11 @@ generator client {
   provider = "prisma-client-js"
 }
 
+enum PaymentType {
+  percentage
+  amount
+}
+
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
@@ -92,11 +97,11 @@ model City {
   latitude  String?
   longitude String?
 
-  state State @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  state State   @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  promos Promo[]
 
   @@map("cities")
 }
-
 model User {
   id                Int                 @id @default(autoincrement())
   first_name        String?
@@ -271,6 +276,23 @@ model Setting {
   @@map("settings")
 }
 
+model Promo {
+  id              Int              @id @default(autoincrement())
+  amount          Int
+  code            String           @unique
+  city_id         Int
+  expiry          String
+  is_active       Boolean          @default(true)
+  payment_type    PaymentType      @default(amount)
+  description     String?
+  number_of_rides Int?
+  created_at      DateTime         @default(now()) @db.Timestamptz(3)
+  updated_at      DateTime?        @updatedAt
+  
+  city            City             @relation(fields: [city_id], references: [id])
+
+  @@map("promos")
+}
 model Fare {
   id                 Int        @id @default(autoincrement())
   location           String
@@ -284,13 +306,14 @@ model Fare {
   waiting_charges    Int
   apply_peak_fare    Boolean    @default(false)
   apply_fares        Boolean    @default(false)
+  created_at       DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at       DateTime? @updatedAt
   
   night_fare         NightFare?
   peak_fares         PeakFare[]
 
   @@map("fares")
 }
-
 model NightFare {
   id         Int     @id @default(autoincrement())
   fare_id    Int     @unique
@@ -357,11 +380,11 @@ model VehicleBrand {
   @@map("vehicle_brands")
 }
 model Faq {
-  id Int @id @default(autoincrement())
-  question String @unique
-  answer   String
-  created_at DateTime @default(now()) @db.Timestamptz(3)
-  updated_at DateTime @updatedAt
+  id          Int @id @default(autoincrement())
+  question    String @unique
+  answer      String
+  created_at  DateTime @default(now()) @db.Timestamptz(3)
+  updated_at  DateTime @updatedAt
   
   @@map("faqs")
 }
@@ -375,7 +398,7 @@ model Notification {
   created_at  DateTime   @default(now()) @db.Timestamptz(3)
   updated_at  DateTime?  @updatedAt
 
-  users   UserNotifications[]
+  users       UserNotifications[]
   
   @@map("notifications")
 }

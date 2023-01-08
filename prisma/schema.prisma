@@ -5,7 +5,7 @@ generator client {
   provider = "prisma-client-js"
 }
 
-enum PromoPaymentType {
+enum PaymentType {
   percentage
   amount
 }
@@ -87,7 +87,7 @@ model City {
   longitude String?
 
   state State   @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  Promo Promo[]
+  promos Promo[]
 
   @@map("cities")
 }
@@ -253,20 +253,22 @@ model Setting {
   @@map("settings")
 }
 
-//intentionally removed the country field since its city is a sub child
 model Promo {
   id              Int              @id @default(autoincrement())
   amount          Int
   code            String           @unique
   city_id         Int
-  city            City             @relation(fields: [city_id], references: [id])
   expiry          String
-  active          Boolean          @default(true)
-  payment_type    PromoPaymentType @default(amount)
+  is_active       Boolean          @default(true)
+  payment_type    PaymentType      @default(amount)
   description     String?
   number_of_rides Int?
   created_at      DateTime         @default(now()) @db.Timestamptz(3)
   updated_at      DateTime?        @updatedAt
 
+  city            City             @relation(fields: [city_id], references: [id])
+
   @@map("promos")
 }
+
+

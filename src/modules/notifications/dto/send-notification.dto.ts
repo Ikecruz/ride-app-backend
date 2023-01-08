@@ -2,12 +2,15 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Channel } from '@prisma/client';
 import {
     IsDateString,
-    IsEnum,
     IsIn,
     IsNotEmpty,
     IsOptional,
     IsString,
 } from 'class-validator';
+import * as moment from 'moment';
+import { MinDate } from 'src/common/decorators/custom-min-date.decorator';
+
+const date = moment().add(1, "hour");
 
 export class SendNotificationDto {
     @ApiProperty({
@@ -43,5 +46,8 @@ export class SendNotificationDto {
     })
     @IsOptional()
     @IsDateString()
+    @MinDate(date.toDate(), {
+        message: `minimal allowed date for scheduling is ${date.fromNow()} from now`,
+    })
     schedule: string;
 }

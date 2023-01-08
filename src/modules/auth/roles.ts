@@ -1,6 +1,3 @@
-
-
-
 export const PUBLIC_ROLES = {
     RIDER: 'rider',
     DRIVER: 'driver',

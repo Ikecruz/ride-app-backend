@@ -42,7 +42,9 @@ export class NotificationService {
         const notificationChannels = {
             mail: async () => {
                 try {
-                    const emails = users.map((user) => user.email);
+                    const emails = users
+                        .map((user) => user.email)
+                        .filter((email) => email !== null);
                     return await this.mailService.sendMany(
                         emails,
                         subject,
@@ -54,7 +56,9 @@ export class NotificationService {
             },
             sms: async () => {
                 try {
-                    const phoneNumbers = users.map((user) => user.phone);
+                    const phoneNumbers = users
+                        .map((user) => user.phone)
+                        .filter((phone) => phone !== null);
                     return await this.smsService.sendMany(phoneNumbers, body);
                 } catch (error) {
                     console.log(error);
@@ -89,14 +93,25 @@ export class NotificationService {
     ) {
         if (schedule) {
             const date = moment(schedule);
-            const name = `mail-sending-on-${date.format('MM-DD-YYYY')}`;
-            this.cronService.addJob(name, date.toDate(), () =>
-                this.send(channel, users, subject, body, tags),
-            );
-            return {
-                success: true,
-                message: 'Notification queued',
-            };
+            if (date.isSameOrBefore(moment().format())) {
+                throw new HttpException(
+                    'Schedule is in the past',
+                    HttpStatus.BAD_REQUEST
+                );
+            }
+            try {
+               
+                const name = `mail-sending-on-${date.format('MM-DD-YYYY')}`;
+                this.cronService.addJob(name, date.toDate(), () =>
+                    this.send(channel, users, subject, body, tags),
+                );
+                return {
+                    success: true,
+                    message: 'Notification queued',
+                };
+            } catch (error) {
+                console.error(error);
+            }
         } else {
             return await this.send(channel, users, subject, body, tags);
         }
@@ -127,7 +142,9 @@ export class NotificationService {
         const usersQueryOperation = {
             mail: async () => {
                 try {
-                    const validEMails = dto.emails.filter((email) => IsEmail(email));
+                    const validEMails = dto.emails.filter((email) =>
+                        IsEmail(email),
+                    );
                     return await this.usersService.findMany({
                         where: {
                             email: {
@@ -152,9 +169,9 @@ export class NotificationService {
                     console.log(error);
                 }
             },
-        }
-        let queryUsers = usersQueryOperation[dto.channel]
-        const users = await queryUsers()
+        };
+        let queryUsers = usersQueryOperation[dto.channel];
+        const users = await queryUsers();
         const tags = ['To specific users'];
         return this.sendNotification(
             dto.channel,
@@ -167,7 +184,9 @@ export class NotificationService {
     }
 
     async sendToUsersWithRole(dto: SendRoleNotificationDto) {
-        const validRoles = dto.roles.filter(role => Object.values(roles).includes(role));
+        const validRoles = dto.roles.filter((role) =>
+            Object.values(roles).includes(role),
+        );
         const rolesId = (
             await this.rolesService.findMany({
                 where: {
@@ -199,14 +218,16 @@ export class NotificationService {
     }
 
     async sendToInactiveUsers(dto: SendNotificationDto) {
-        const waitTime = parseInt((await this.settingsService.get('INACTIVE_USER_WAIT')).value);
+        const waitTime = parseInt(
+            (await this.settingsService.get('INACTIVE_USER_WAIT')).value,
+        );
         const users = await this.usersService.findMany({
             where: {
                 last_login: {
-                    lte: moment().add(waitTime, 'week').format()
+                    lte: moment().add(waitTime, 'week').format(),
                 },
             },
-        })
+        });
         return this.sendNotification(
             dto.channel,
             users,
@@ -217,7 +238,9 @@ export class NotificationService {
     }
 
     async sendToInactiveUsersWithRoles(dto: SendRoleNotificationDto) {
-        const waitTime = parseInt((await this.settingsService.get('INACTIVE_USER_WAIT')).value);
+        const waitTime = parseInt(
+            (await this.settingsService.get('INACTIVE_USER_WAIT')).value,
+        );
         const rolesId = (
             await this.rolesService.findMany({
                 where: {
@@ -238,10 +261,10 @@ export class NotificationService {
                     },
                 },
                 last_login: {
-                    lte: moment().add(waitTime, 'week').format()
+                    lte: moment().add(waitTime, 'week').format(),
                 },
             },
-        })
+        });
         return this.sendNotification(
             dto.channel,
             users,
@@ -272,7 +295,7 @@ export class NotificationService {
                 },
                 created_at: true,
                 updated_at: true,
-            }
+            },
         });
     }
 
@@ -297,7 +320,7 @@ export class NotificationService {
                 users: true,
                 created_at: true,
                 updated_at: true,
-            }
+            },
         });
     }
 
@@ -321,7 +344,7 @@ export class NotificationService {
                 },
                 created_at: true,
                 updated_at: true,
-            }
+            },
         });
         if (!notification) {
             throw new HttpException('Record not found', HttpStatus.NOT_FOUND);

@@ -11,7 +11,7 @@ export class SendPartialNotificationDto extends SendNotificationDto {
             type: 'string',
         },
     })
-    @ValidateIf(o => o.channel === Channel.mail)
+    @ValidateIf((o) => o.channel === Channel.mail)
     @IsNotEmpty()
     @IsArray()
     emails: string[];
@@ -23,7 +23,7 @@ export class SendPartialNotificationDto extends SendNotificationDto {
             type: 'string',
         },
     })
-    @ValidateIf(o => o.channel === Channel.sms)
+    @ValidateIf((o) => o.channel === Channel.sms)
     @IsNotEmpty()
     @IsArray()
     phone_numbers: string[];

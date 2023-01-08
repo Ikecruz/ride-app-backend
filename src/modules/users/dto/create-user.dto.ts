@@ -1,5 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { ArrayContains, IsArray, IsEmail, IsIn, IsNotEmpty, IsString } from 'class-validator';
+import {
+    ArrayContains,
+    IsArray,
+    IsEmail,
+    IsIn,
+    IsNotEmpty,
+    IsString,
+} from 'class-validator';
 import { RecordExists } from 'src/common/decorators/record_exists.decorator';
 import { roles } from 'src/modules/auth/roles';
 export class CreateUserDto {

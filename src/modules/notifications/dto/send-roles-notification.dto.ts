@@ -10,7 +10,7 @@ export class SendRoleNotificationDto extends SendNotificationDto {
         items: {
             type: 'string',
         },
-        enum: Object.values(roles)
+        enum: Object.values(roles),
     })
     @IsNotEmpty()
     @IsArray()

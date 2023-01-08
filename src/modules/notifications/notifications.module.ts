@@ -69,6 +69,6 @@ import { OtpService } from './services/otp.service';
         SmsService,
         MailService,
         OtpService,
-    ]
+    ],
 })
 export class NotificationsModule {}

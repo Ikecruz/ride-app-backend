@@ -11,7 +11,7 @@ async function main() {
                 first_name: faker.name.firstName(),
                 last_name: faker.name.firstName(),
                 email: faker.internet.email(),
-                phone: faker.phone.number(),
+                phone: faker.phone.number('+234 80 #### ####'),
             },
         });
     });

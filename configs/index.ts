@@ -1,4 +1,4 @@
-import * as dotenv from 'dotenv'; // see https://github.com/motdotla/dotenv#how-do-i-use-dotenv-with-import
+import * as dotenv from 'dotenv';
 dotenv.config();
 
 export default () => ({
@@ -36,9 +36,10 @@ export default () => ({
     },
     mail: {
         host: process.env.EMAIL_HOST,
-        port: process.env.EMAIL_PORT,
+        port: parseInt(process.env.EMAIL_PORT, 10),
         user: process.env.EMAIL_USER,
         password: process.env.EMAIL_PASSWORD,
+        secure: Boolean(process.env.EMAIL_SECURE),
     },
     encryption: {
         password: process.env.ENCRYPTION_PASSWORD,

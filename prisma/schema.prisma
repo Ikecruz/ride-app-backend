@@ -5,6 +5,11 @@ generator client {
   provider = "prisma-client-js"
 }
 
+enum PaymentType {
+  percentage
+  amount
+}
+
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
@@ -92,11 +97,11 @@ model City {
   latitude  String?
   longitude String?
 
-  state State @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  state State   @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  promos Promo[]
 
   @@map("cities")
 }
-
 model User {
   id                Int                 @id @default(autoincrement())
   first_name        String?
@@ -189,19 +194,19 @@ model Otp {
 }
 
 model Vehicle {
-  id                  Int            @id @default(autoincrement())
-  user_id             Int
-  model               String
-  color               String
-  frsc_number         String
-  images              String[]
-  verification        Verification   @default(pending)
-  vehicle_brand_id    Int
-  created_at          DateTime       @default(now()) @db.Timestamptz(3)
-  updated_at          DateTime?      @updatedAt
-  
-  vehicle_brand       VehicleBrand   @relation(fields: [vehicle_brand_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  user                User           @relation(fields: [user_id], references: [id])
+  id               Int          @id @default(autoincrement())
+  user_id          Int
+  vehicle_brand_id Int
+  model            String
+  color            String
+  frsc_number      String
+  images           String[]
+  verification     Verification @default(pending)
+  created_at       DateTime     @default(now()) @db.Timestamptz(3)
+  updated_at       DateTime?    @updatedAt
+
+  user             User         @relation(fields: [user_id], references: [id])
+  vehicle_brand    VehicleBrand @relation(fields: [vehicle_brand_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@map("vehicles")
 }
@@ -271,6 +276,23 @@ model Setting {
   @@map("settings")
 }
 
+model Promo {
+  id              Int              @id @default(autoincrement())
+  amount          Int
+  code            String           @unique
+  city_id         Int
+  expiry          String
+  is_active       Boolean          @default(true)
+  payment_type    PaymentType      @default(amount)
+  description     String?
+  number_of_rides Int?
+  created_at      DateTime         @default(now()) @db.Timestamptz(3)
+  updated_at      DateTime?        @updatedAt
+  
+  city            City             @relation(fields: [city_id], references: [id])
+
+  @@map("promos")
+}
 model Fare {
   id                 Int        @id @default(autoincrement())
   location           String
@@ -284,13 +306,14 @@ model Fare {
   waiting_charges    Int
   apply_peak_fare    Boolean    @default(false)
   apply_fares        Boolean    @default(false)
+  created_at       DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at       DateTime? @updatedAt
   
   night_fare         NightFare?
   peak_fares         PeakFare[]
 
   @@map("fares")
 }
-
 model NightFare {
   id         Int     @id @default(autoincrement())
   fare_id    Int     @unique
@@ -357,6 +380,15 @@ model VehicleBrand {
 
   @@map("vehicle_brands")
 }
+model Faq {
+  id          Int @id @default(autoincrement())
+  question    String @unique
+  answer      String
+  created_at  DateTime @default(now()) @db.Timestamptz(3)
+  updated_at  DateTime @updatedAt
+  
+  @@map("faqs")
+}
 
 model Notification {
   id          Int        @id @default(autoincrement())
@@ -367,7 +399,7 @@ model Notification {
   created_at  DateTime   @default(now()) @db.Timestamptz(3)
   updated_at  DateTime?  @updatedAt
 
-  users   UserNotifications[]
+  users       UserNotifications[]
   
   @@map("notifications")
 }
@@ -385,14 +417,4 @@ model UserNotifications {
 
   @@id([user_id, notification_id])
   @@map("user_notifications")
-}
-
-model Faq {
-  id         Int      @id @default(autoincrement())
-  question   String   @unique
-  answer     String
-  created_at DateTime @default(now()) @db.Timestamptz(3)
-  updated_at DateTime? @updatedAt
-
-  @@map("faqs")
 }

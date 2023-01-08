@@ -66,6 +66,13 @@ export const permissions = {
         UPDATE: 'update-faqs',
         DELETE: 'delete-faqs',
     },
+    PROMO: {
+        CREATE: 'create-promos',
+        BROWSE: 'browse-promos',
+        READ: 'read-promos',
+        UPDATE: 'update-promos',
+        DELETE: 'delete-promos',
+    },
     VEHICLE_BRANDS: {
         CREATE: 'create-vehicle-brands',
         BROWSE: 'browse-vehicle-brands',

@@ -22,6 +22,7 @@ import { LocationModule } from './modules/location/location.module';
 import { FaqModule } from './modules/faq/faq.module';
 import { FareModule } from './modules/fare/fare.module';
 import { IncentivesModule } from './modules/incentives/incentives.module';
+import { PromoModule } from './modules/promo/promo.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { CronModule } from './modules/cron/cron.module';
 
@@ -45,6 +46,7 @@ import { CronModule } from './modules/cron/cron.module';
         CancelReasonModule,
         IncentivesModule,
         LocationModule,
+        PromoModule,
         FaqModule,
         NotificationsModule,
         CronModule,

@@ -6,6 +6,8 @@ import {
     Param,
     Patch,
     Delete,
+    HttpCode,
+    HttpStatus,
 } from '@nestjs/common';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { CreatePromoDto } from '../dto/create-promo.dto';
@@ -17,12 +19,14 @@ export class PromoController {
     constructor(private readonly promoService: PromoService) {}
 
     @Get()
+    @HttpCode(HttpStatus.OK)
     @Permissions('browse-promos')
     list() {
         return this.promoService.list();
     }
 
     @Post()
+    @HttpCode(HttpStatus.CREATED)
     @Permissions('create-promos')
     create(@Body() createPromoDto: CreatePromoDto) {
         return this.promoService.create(createPromoDto);
@@ -35,6 +39,7 @@ export class PromoController {
     }
 
     @Patch(':id')
+    @HttpCode(HttpStatus.CREATED)
     @Permissions('update-promos')
     update(
         @Body() updatePromoDto: UpdatePromoDto,
@@ -44,6 +49,7 @@ export class PromoController {
     }
 
     @Delete(':id')
+    @HttpCode(HttpStatus.OK)
     @Permissions('delete-promos')
     delete(@Param('id') id: string) {
         return this.promoService.remove(+id);

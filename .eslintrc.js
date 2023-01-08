@@ -204,7 +204,7 @@ module.exports = {
         selector: 'memberLike',
         modifiers: ['private'],
         format: ['camelCase'],
-        leadingUnderdeductible_score: 'forbid',
+        leadingUnderscore: 'forbid',
       },
       {
         selector: 'variable',

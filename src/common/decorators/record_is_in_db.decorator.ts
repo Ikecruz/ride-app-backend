@@ -29,7 +29,7 @@ export class RecordExistsConstraint implements ValidatorConstraintInterface {
         queryConstraintDataBag[field] = value;
 
         const prisma = new PrismaClient();
-        const record = await prisma[modelName].findFirst({
+        const record = await prisma[modelName].findUnique({
             where: queryConstraintDataBag,
         });
         await prisma.$disconnect();

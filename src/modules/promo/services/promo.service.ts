@@ -7,8 +7,42 @@ import { UpdatePromoDto } from '../dto/update-promo.dto';
 @Injectable()
 export class PromoService {
     constructor(private readonly ormService: OrmService) {}
+    
     async list() {
-        return this.ormService.promo.findMany();
+        return this.ormService.promo.findMany({
+            select: {
+                code: true,
+                amount: true,
+                expiry: true,
+                is_active: true,
+                description: true,
+                number_of_rides: true,
+                payment_type: true,
+                created_at: true,
+                updated_at: true,
+                city_id: true,
+                city: {
+                    select: {
+                        id: true,
+                        name: true,
+                        state: {
+                            select: {
+                                id: true,
+                                name: true,
+                                country: {
+                                    select: {
+                                        id: true,
+                                        name: true,
+                                        currency: true,
+                                        currency_symbol: true
+                                    }
+                                }
+                            }
+                        }
+                    },
+                },
+            }
+        });
     }
 
     async create(dto: CreatePromoDto) {
@@ -18,10 +52,10 @@ export class PromoService {
                 amount: dto.amount,
                 city_id: dto.city_id,
                 expiry: moment(dto.expiry).format(),
-                active: dto.active,
-                description: dto.description || undefined,
-                number_of_rides: dto.number_of_rides || undefined,
-                payment_type: dto.promo_payment_type || undefined,
+                is_active: dto.is_active,
+                description: dto.description,
+                number_of_rides: dto.number_of_rides,
+                payment_type: dto.promo_payment_type,
             },
         });
         return promo;
@@ -49,6 +83,7 @@ export class PromoService {
                                     select: {
                                         name: true,
                                         currency: true,
+                                        currency_symbol: true,
                                         latitude: true,
                                         longitude: true,
                                     },
@@ -88,10 +123,10 @@ export class PromoService {
                 amount: dto.amount,
                 city_id: dto.city_id,
                 expiry: moment(dto.expiry).format(),
-                active: dto.active,
-                description: dto.description || undefined,
-                number_of_rides: dto.number_of_rides || undefined,
-                payment_type: dto.promo_payment_type || undefined,
+                is_active: dto.is_active,
+                description: dto.description,
+                number_of_rides: dto.number_of_rides,
+                payment_type: dto.promo_payment_type,
             },
         });
     }

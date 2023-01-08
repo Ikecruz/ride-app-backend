@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { PromoPaymentType } from '@prisma/client';
+import { PaymentType } from '@prisma/client';
 import {
     IsBoolean,
     IsEnum,
@@ -22,6 +22,14 @@ export class CreatePromoDto {
     code: string;
 
     @ApiProperty({
+        description: 'Choose type of promo payment amount or percentage',
+        example: 'amount',
+    })
+    @IsOptional()
+    @IsEnum(PaymentType)
+    promo_payment_type: PaymentType;
+
+    @ApiProperty({
         description: 'Amount for the promo',
         example: '1000',
     })
@@ -35,7 +43,6 @@ export class CreatePromoDto {
     })
     @IsNotEmpty()
     @IsNumber()
-    @RecordExists('promo.city_id')
     @RecordIsInDb('city.id')
     city_id: number;
 
@@ -53,15 +60,7 @@ export class CreatePromoDto {
     })
     @IsNotEmpty()
     @IsBoolean()
-    active: boolean;
-
-    @ApiProperty({
-        description: 'Choose type of promo payment amount or percentage',
-        example: 'amount',
-    })
-    @IsOptional()
-    @IsEnum(PromoPaymentType)
-    promo_payment_type: PromoPaymentType;
+    is_active: boolean;
 
     @ApiProperty({
         description: 'Description of the promo',

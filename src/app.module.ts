@@ -10,7 +10,6 @@ import { APP_GUARD } from '@nestjs/core';
 import { JwtGuard } from './modules/auth/guards/jwt.guard';
 import { DatabaseModule } from './database/database.module';
 import { PermissionsGuard } from './modules/auth/guards/permission.guard';
-import { SmsModule } from './modules/sms/sms.module';
 import { VerificationGuard } from './modules/auth/guards/verification.guard';
 import { VehicleModule } from './modules/vehicle/vehicle.module';
 import { LicenseModule } from './modules/license/license.module';
@@ -23,6 +22,8 @@ import { LocationModule } from './modules/location/location.module';
 import { FareModule } from './modules/fare/fare.module';
 import { IncentivesModule } from './modules/incentives/incentives.module';
 import { FaqModule } from './modules/faq/faq.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
+import { CronModule } from './modules/cron/cron.module';
 
 @Module({
     imports: [
@@ -34,7 +35,6 @@ import { FaqModule } from './modules/faq/faq.module';
         AuthModule,
         HealthModule,
         DatabaseModule,
-        SmsModule,
         VehicleModule,
         LicenseModule,
         PaymentModule,
@@ -45,7 +45,9 @@ import { FaqModule } from './modules/faq/faq.module';
         CancelReasonModule,
         IncentivesModule,
         LocationModule,
-        FaqModule
+        FaqModule,
+        NotificationsModule,
+        CronModule,
     ],
     controllers: [AppController],
     providers: [

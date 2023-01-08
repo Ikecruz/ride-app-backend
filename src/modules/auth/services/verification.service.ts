@@ -3,9 +3,9 @@ import { HttpStatus } from '@nestjs/common/enums';
 import { HttpException } from '@nestjs/common/exceptions';
 import { ConfigService } from '@nestjs/config';
 import { OtpType, Provider } from '@prisma/client';
-import { MailService } from '../../mail/mail.service';
-import { OtpService } from '../../otp/otp.service';
-import { SmsService } from '../../sms/sms.service';
+import { MailService } from '../../notifications/services/mail.service';
+import { OtpService } from '../../notifications/services/otp.service';
+import { SmsService } from '../../notifications/services/sms.service';
 import { UsersService } from '../../users/users.service';
 import { VerifyOtpDto } from '../dto/verify-otp.dto';
 

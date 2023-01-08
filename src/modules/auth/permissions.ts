@@ -72,5 +72,12 @@ export const permissions = {
         READ: 'read-faqs',
         UPDATE: 'update-faqs',
         DELETE: 'delete-faqs',
-    }
+    },
+    NOTIFICATIONS: {
+        CREATE: 'create-notifications',
+        BROWSE: 'browse-notifications',
+        READ: 'read-notifications',
+        UPDATE: 'update-notifications',
+        DELETE: 'delete-notifications',
+    },
 };

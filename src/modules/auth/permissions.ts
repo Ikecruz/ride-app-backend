@@ -72,6 +72,7 @@ export const permissions = {
         READ: 'read-vehicle-brands',
         UPDATE: 'update-vehicle-brands',
         DELETE: 'delete-vehicle-brands',
+    },
     NOTIFICATIONS: {
         CREATE: 'create-notifications',
         BROWSE: 'browse-notifications',

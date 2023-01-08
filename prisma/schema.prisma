@@ -201,7 +201,7 @@ model Vehicle {
   updated_at          DateTime?      @updatedAt
   
   vehicle_brand       VehicleBrand   @relation(fields: [vehicle_brand_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  user                User          @relation(fields: [user_id], references: [id])
+  user                User           @relation(fields: [user_id], references: [id])
 
   @@map("vehicles")
 }
@@ -346,6 +346,18 @@ model Incentive {
   @@map("incentives")
 }
 
+model VehicleBrand {
+  id         Int       @id @default(autoincrement())
+  name       String    @unique
+  is_active  Boolean   @default(false)
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
+
+  vehicles   Vehicle[]
+
+  @@map("vehicle_brands")
+}
+
 model Notification {
   id          Int        @id @default(autoincrement())
   subject     String
@@ -373,4 +385,14 @@ model UserNotifications {
 
   @@id([user_id, notification_id])
   @@map("user_notifications")
+}
+
+model Faq {
+  id         Int      @id @default(autoincrement())
+  question   String   @unique
+  answer     String
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
+
+  @@map("faqs")
 }

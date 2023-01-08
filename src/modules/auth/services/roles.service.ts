@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { OrmService } from 'src/database/orm.service';
+import { QueryBag } from 'src/interfaces/query-bag.interface';
 import { CreateRoleDto } from '../dto/create-role.dto';
 import { UpdateRoleDto } from '../dto/update-role.dto';
 
@@ -83,17 +84,7 @@ export class RolesService {
         return role;
     }
 
-    async findMany(
-        conditions: object,
-        select: object = {},
-    ): Promise<object | any> {
-        const query = {};
-        if (conditions) {
-            query['where'] = conditions;
-        }
-        if (select) {
-            query['select'] = select;
-        }
+    async findMany(query: QueryBag): Promise<object | any> {
         return await this.ormService.role.findMany(query);
     }
 

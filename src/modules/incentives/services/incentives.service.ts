@@ -116,7 +116,7 @@ export class IncentivesService {
                 );
             }
         }
-        
+
         if (updateIncentivesDto.previous_tier_id) {
             // Finds Incentive with previous_tier_id as id and Throws Http Exception if none is found
             await this.findOne(

@@ -10,7 +10,6 @@ import { APP_GUARD } from '@nestjs/core';
 import { JwtGuard } from './modules/auth/guards/jwt.guard';
 import { DatabaseModule } from './database/database.module';
 import { PermissionsGuard } from './modules/auth/guards/permission.guard';
-import { SmsModule } from './modules/sms/sms.module';
 import { VerificationGuard } from './modules/auth/guards/verification.guard';
 import { VehicleModule } from './modules/vehicle/vehicle.module';
 import { LicenseModule } from './modules/license/license.module';
@@ -18,11 +17,14 @@ import { PaymentModule } from './modules/payment/payment.module';
 // import { ReferralModule } from './modules/referral/referral.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { AccountManagerModule } from './modules/account-manager/account-manager.module';
-import { FareModule } from './modules/fare/fare.module';
 import { CancelReasonModule } from './modules/cancel-reason/cancel-reason.module';
-import { IncentivesModule } from './modules/incentives/incentives.module';
 import { LocationModule } from './modules/location/location.module';
 import { PromoModule } from './modules/promo/promo.module';
+import { FareModule } from './modules/fare/fare.module';
+import { IncentivesModule } from './modules/incentives/incentives.module';
+import { FaqModule } from './modules/faq/faq.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
+import { CronModule } from './modules/cron/cron.module';
 
 @Module({
     imports: [
@@ -34,7 +36,6 @@ import { PromoModule } from './modules/promo/promo.module';
         AuthModule,
         HealthModule,
         DatabaseModule,
-        SmsModule,
         VehicleModule,
         LicenseModule,
         PaymentModule,
@@ -45,7 +46,10 @@ import { PromoModule } from './modules/promo/promo.module';
         CancelReasonModule,
         IncentivesModule,
         LocationModule,
-        PromoModule
+        PromoModule,
+        FaqModule,
+        NotificationsModule,
+        CronModule,
     ],
     controllers: [AppController],
     providers: [

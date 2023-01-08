@@ -1,5 +1,5 @@
 -- CreateEnum
-CREATE TYPE "PromoPaymentType" AS ENUM ('percentage', 'amount');
+CREATE TYPE "PaymentType" AS ENUM ('percentage', 'amount');
 
 -- CreateTable
 CREATE TABLE "Promo" (
@@ -10,7 +10,7 @@ CREATE TABLE "Promo" (
     "city" TEXT NOT NULL,
     "expiry" TEXT NOT NULL,
     "active" BOOLEAN NOT NULL DEFAULT true,
-    "payment_type" "PromoPaymentType" NOT NULL DEFAULT 'amount',
+    "payment_type" "PaymentType" NOT NULL DEFAULT 'amount',
     "description" TEXT,
     "number_of_rides" INTEGER,
 

@@ -5,23 +5,24 @@ import { CronJob } from 'cron';
 @Injectable()
 export class CronService {
     constructor(private schedulerRegistry: SchedulerRegistry) {}
-    async addCronJob(
+
+    async addJob(
         name: string,
         date: Date,
         onTick: () => void,
         onComplete?: () => void,
     ) {
-        const job = new CronJob(date,  onTick, onComplete);
+        const job = new CronJob(date, onTick, onComplete);
         this.schedulerRegistry.addCronJob(name, job);
         job.start();
     }
-    getCrons() {
+    getJobs() {
         const jobs = this.schedulerRegistry.getCronJobs();
         const keys = Object.keys(jobs);
         return keys.map((key) => jobs.get(key));
     }
 
-    deleteCron(name: string) {
+    deleteJob(name: string) {
         this.schedulerRegistry.deleteCronJob(name);
     }
 }

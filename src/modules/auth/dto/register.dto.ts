@@ -1,12 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
     IsEmail,
+    IsIn,
     IsNotEmpty,
-    IsPhoneNumber,
     IsString,
-    Length,
 } from 'class-validator';
 import { RecordExists } from 'src/common/decorators/record_exists.decorator';
+import { PUBLIC_ROLES } from '../roles';
 
 export class RegisterDto {
     @ApiProperty({
@@ -56,4 +56,13 @@ export class RegisterDto {
     })
     @IsNotEmpty()
     gender: string;
+
+    @ApiProperty({
+        description: 'roles',
+        example: 'rider',
+        enum: Object.values(PUBLIC_ROLES),
+    })
+    @IsNotEmpty()
+    @IsIn(Object.values(PUBLIC_ROLES))
+    role: string
 }

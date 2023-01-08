@@ -23,7 +23,7 @@ export const AuthUser = createParamDecorator(
                 updated_at: true,
                 provider: true,
                 referral_code: true,
-                last_login:true,
+                last_login: true,
                 roles: {
                     select: {
                         role: true,

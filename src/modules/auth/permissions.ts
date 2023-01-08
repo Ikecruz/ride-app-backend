@@ -59,11 +59,11 @@ export const permissions = {
         UPDATE: 'update-incentives',
         DELETE: 'delete-incentives',
     },
-    NOTIFICATIONS:{
+    NOTIFICATIONS: {
         CREATE: 'create-notifications',
         BROWSE: 'browse-notifications',
         READ: 'read-notifications',
         UPDATE: 'update-notifications',
         DELETE: 'delete-notifications',
-    }
+    },
 };

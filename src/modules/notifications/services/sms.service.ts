@@ -18,8 +18,6 @@ export class SmsService {
             });
             return smsObject;
         } catch (error) {
-    
-            
             throw new HttpException(
                 'Error occurred sending sms',
                 HttpStatus.BAD_REQUEST,
@@ -29,7 +27,7 @@ export class SmsService {
     async sendMany(numbers: string[], body: string) {
         const promises = numbers.map((email) => this.send(email, body));
         console.log(promises.length);
-        
+
         return Promise.all(promises);
     }
 }

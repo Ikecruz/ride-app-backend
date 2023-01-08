@@ -13,8 +13,7 @@ import { RegisterDto } from '../dto/register.dto';
 import { PasswordHash } from '../password.hash';
 import configuration from '../../../../configs';
 import { LoginDto } from '../dto/login.dto';
-import { OtpService } from 'src/modules/otp/otp.service';
-import { SmsService } from 'src/modules/sms/sms.service';
+import { OtpService } from 'src/modules/notifications/services/otp.service';
 import { OtpType } from '@prisma/client';
 import { VerificationService } from './verification.service';
 import { ConfigService } from '@nestjs/config';
@@ -28,7 +27,6 @@ export class AuthService {
         @Inject(forwardRef(() => UsersService))
         private readonly usersService: UsersService,
         private readonly otpService: OtpService,
-        private readonly smsService: SmsService,
         private readonly verificationService: VerificationService,
         private readonly configService: ConfigService,
     ) {}

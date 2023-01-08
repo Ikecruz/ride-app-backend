@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsNotEmpty, IsString, Length } from 'class-validator';
+import { ArrayContains, IsArray, IsEmail, IsIn, IsNotEmpty, IsString } from 'class-validator';
 import { RecordExists } from 'src/common/decorators/record_exists.decorator';
-import { Match } from '../../../common/decorators/match.decorator';
+import { roles } from 'src/modules/auth/roles';
 export class CreateUserDto {
     @ApiProperty({
         description: 'First name of the user',
@@ -54,6 +54,8 @@ export class CreateUserDto {
     @ApiProperty({
         description: 'user roles',
         example: "['admin', 'staff']",
+        enum: Object.values(roles),
     })
+    @IsArray()
     roles: string[];
 }

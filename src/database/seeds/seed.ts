@@ -81,10 +81,10 @@ async function main() {
 
     console.info(`----Starting admin user----`);
     const userData = {
-        first_name: 'John',
-        last_name: 'Doe',
+        first_name: 'Anonymous',
+        last_name: 'Anonymous',
         email: 'dev@example.com',
-        phone: '+2348000000000',
+        phone: '+2348000000001',
     };
 
     await prisma.user.upsert({
@@ -99,6 +99,7 @@ async function main() {
             phone: userData.phone,
             provider: 'phone',
             phone_verified: true,
+            email_verified: true,
             roles: {
                 create: [
                     {

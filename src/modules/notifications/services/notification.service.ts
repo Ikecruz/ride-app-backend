@@ -1,15 +1,20 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { OrmService } from 'src/database/orm.service';
 import { SendNotificationDto } from '../dto/send-notification.dto';
-import { MailService } from 'src/modules/mail/mail.service';
-import { SmsService } from 'src/modules/sms/sms.service';
+import { MailService } from 'src/modules/notifications/services/mail.service';
+import { SmsService } from 'src/modules/notifications/services/sms.service';
 import { SendPartialNotificationDto } from '../dto/send-partail-notification.dto';
-import { Channel, User } from '@prisma/client';
+import { Channel, Role, User } from '@prisma/client';
 import { SendRoleNotificationDto } from '../dto/send-roles-notification.dto';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
 import * as moment from 'moment';
-import { throws } from 'assert';
 import { CronService } from 'src/modules/cron/services/cron.service';
+import { UserNotifiable } from 'src/interfaces/user-notifiable.interface';
+import { UsersService } from 'src/modules/users/users.service';
+import { RolesService } from 'src/modules/auth/services/roles.service';
+import { CreateNotification } from 'src/interfaces/create-notification.interface';
+import { IsEmail } from 'class-validator';
+import { roles } from 'src/modules/auth/roles';
 
 @Injectable()
 export class NotificationService {
@@ -19,170 +24,160 @@ export class NotificationService {
         private readonly smsService: SmsService,
         private readonly settingsService: SettingsService,
         private readonly cronService: CronService,
+        private readonly usersService: UsersService,
+        private readonly rolesService: RolesService,
     ) {}
-    async send(channel: Channel, users: User[], subject: string, body: string, tags:string[]) {
-        switch (channel) {
-            case 'mail': {
-                const all_emails = users.map((user) => user.email);
-                await this.ormService.notification.create({
-                    data: {
-                        subject: subject,
-                        body: body,
-                        channel: 'mail',
-                        tags,
-                        users: {
-                            createMany: {
-                                data: users.map((user) => {
-                                    return { user_id: user.id };
-                                }),
-                            },
-                        },
-                    },
-                });
-                return this.mailService.sendMany(all_emails, subject, body);
-            }
-            case 'sms': {
-                const phone_numbers = users.map((user) => user.phone);
-                await this.ormService.notification.create({
-                    data: {
-                        subject: subject,
-                        body: body,
-                        channel: 'sms',
-                        tags,
-                        users: {
-                            createMany: {
-                                data: users.map((user) => {
-                                    return { user_id: user.id };
-                                }),
-                            },
-                        },
-                    },
-                });
-                return this.smsService.sendMany(phone_numbers, body);
-            }
-            default:
-                throw new HttpException(
-                    'Invalid Channel',
-                    HttpStatus.BAD_REQUEST,
-                );
-        }
-    }
-    sendBackground(
+
+    /*
+    Notification Utilities
+    */
+    async send(
         channel: Channel,
-        users: User[],
+        users: UserNotifiable[],
         subject: string,
         body: string,
-        tags:string[]
+        tags: string[],
     ) {
-        switch (channel) {
-            case 'mail': {
-                const all_emails = users.map((user) => user.email);
-                this.ormService.notification
-                    .create({
-                        data: {
-                            subject: subject,
-                            body: body,
-                            channel: 'mail',
-                            tags,
-                            users: {
-                                createMany: {
-                                    data: users.map((user) => {
-                                        return { user_id: user.id };
-                                    }),
-                                },
-                            },
-                        },
-                    })
-                    .then();
-                this.mailService
-                    .sendMany(all_emails, subject, body)
-                    .then()
-                    .catch((e) => {});
-                    break
+        const userIds = users.map((user) => ({ user_id: user.id }));
+        const notificationChannels = {
+            mail: async () => {
+                try {
+                    const emails = users.map((user) => user.email);
+                    return await this.mailService.sendMany(
+                        emails,
+                        subject,
+                        body,
+                    );
+                } catch (error) {
+                    console.log(error);
+                }
+            },
+            sms: async () => {
+                try {
+                    const phoneNumbers = users.map((user) => user.phone);
+                    return await this.smsService.sendMany(phoneNumbers, body);
+                } catch (error) {
+                    console.log(error);
+                }
+            },
+        };
+        const invocable = notificationChannels[channel];
+        if (invocable) {
+            await invocable();
+            try {
+                return await this.create({
+                    subject,
+                    body,
+                    channel,
+                    tags,
+                    users: userIds,
+                });
+            } catch (error) {
+                console.log(error);
             }
-            case 'sms': {
-                const phone_numbers = users.map((user) => user.phone);
-                this.ormService.notification
-                    .create({
-                        data: {
-                            subject: subject,
-                            body: body,
-                            channel: 'sms',
-                            tags,
-                            users: {
-                                createMany: {
-                                    data: users.map((user) => {
-                                        return { user_id: user.id };
-                                    }),
-                                },
-                            },
-                        },
-                    })
-                    .then()
-                    .catch((e) => {});
-                this.smsService
-                    .sendMany(phone_numbers, body)
-                    .then()
-                    .catch((e) => {});
-                    break }
-            default:
-                throw new HttpException(
-                    'Invalid Channel',
-                    HttpStatus.BAD_REQUEST,
-                );
         }
+        throw new HttpException('Invalid Channel', HttpStatus.BAD_REQUEST);
     }
-    async sendToAllUsers(dto: SendNotificationDto) {
-        const users = await this.ormService.user.findMany({});
-        if (dto.schedule) {
-            const date = moment(dto.schedule);
-            const name = `mail-sending-on-${date.format('MM/DD/YYYY')}`;
-            this.cronService.addCronJob(name, date.toDate(), () =>
-                this.sendBackground(dto.channel, users, dto.subject, dto.body,['All users']),
+
+    async sendNotification(
+        channel: Channel,
+        users: UserNotifiable[],
+        subject: string,
+        body: string,
+        tags: string[],
+        schedule?: string,
+    ) {
+        if (schedule) {
+            const date = moment(schedule);
+            const name = `mail-sending-on-${date.format('MM-DD-YYYY')}`;
+            this.cronService.addJob(name, date.toDate(), () =>
+                this.send(channel, users, subject, body, tags),
             );
             return {
                 success: true,
                 message: 'Notification queued',
             };
+        } else {
+            return await this.send(channel, users, subject, body, tags);
         }
-        return this.send(dto.channel, users, dto.subject, dto.body,['All users']);
+    }
+
+    /*
+    Notification helpers
+    */
+    async sendToAllUsers(dto: SendNotificationDto) {
+        const users = await this.usersService.findMany({
+            select: {
+                id: true,
+                email: true,
+                phone: true,
+            },
+        });
+        return await this.sendNotification(
+            dto.channel,
+            users,
+            dto.subject,
+            dto.body,
+            ['All users'],
+            dto.schedule,
+        );
     }
 
     async sendToSpecificUsers(dto: SendPartialNotificationDto) {
-        const users = await Promise.all(
-            dto.emails.map((email) =>
-                this.ormService.user.findFirst({
-                    where: {
-                        email,
-                    },
-                }),
-            ),
-        );
-         if (dto.schedule) {
-            const date = moment(dto.schedule);
-            const name = `mail-sending-on-${date.format('MM/DD/YYYY')}`;
-            this.cronService.addCronJob(name, date.toDate(), () =>
-                this.sendBackground(dto.channel, users, dto.subject, dto.body,[`To specific users with emails`+users.map((user)=>user.email).join(', ')]),
-            );
-            return {
-                success: true,
-                message: 'Notification queued',
-            };
+        const usersQueryOperation = {
+            mail: async () => {
+                try {
+                    const validEMails = dto.emails.filter((email) => IsEmail(email));
+                    return await this.usersService.findMany({
+                        where: {
+                            email: {
+                                in: validEMails,
+                            },
+                        },
+                    });
+                } catch (error) {
+                    console.log(error);
+                }
+            },
+            sms: async () => {
+                try {
+                    return await this.usersService.findMany({
+                        where: {
+                            phone: {
+                                in: dto.phone_numbers,
+                            },
+                        },
+                    });
+                } catch (error) {
+                    console.log(error);
+                }
+            },
         }
-        return this.send(dto.channel, users, dto.subject, dto.body,[`To specific users with emails`+users.map((user)=>user.email).join(', ')]);
+        let queryUsers = usersQueryOperation[dto.channel]
+        const users = await queryUsers()
+        const tags = ['To specific users'];
+        return this.sendNotification(
+            dto.channel,
+            users,
+            dto.subject,
+            dto.body,
+            tags,
+            dto.schedule,
+        );
     }
 
     async sendToUsersWithRole(dto: SendRoleNotificationDto) {
+        const validRoles = dto.roles.filter(role => Object.values(roles).includes(role));
         const rolesId = (
-            await this.ormService.role.findMany({
+            await this.rolesService.findMany({
                 where: {
                     name: {
-                        in: dto.roles,
+                        in: validRoles,
                     },
                 },
             })
         ).map((role) => role.id);
-        const users = await this.ormService.user.findMany({
+        const users = await this.usersService.findMany({
             where: {
                 roles: {
                     some: {
@@ -193,103 +188,152 @@ export class NotificationService {
                 },
             },
         });
-        if (dto.schedule) {
-            const date = moment(dto.schedule);
-            const name = `mail-sending-on-${date.format('MM/DD/YYYY')}`;
-            this.cronService.addCronJob(name, date.toDate(), () =>
-                this.sendBackground(dto.channel, users, dto.subject, dto.body,['To users with roles'+dto.roles.join(', ')]),
-            );
-            return {
-                success: true,
-                message: 'Notification queued',
-            };
-        }
-        return this.send(dto.channel, users, dto.subject, dto.body,['To users with roles'+dto.roles.join(', ')]);
+        return this.sendNotification(
+            dto.channel,
+            users,
+            dto.subject,
+            dto.body,
+            ['To users with roles: ' + dto.roles.join(', ')],
+            dto.schedule,
+        );
     }
+
     async sendToInactiveUsers(dto: SendNotificationDto) {
-        const wait_time = parseInt(
-            (await this.settingsService.get('INACTIVE_USER_WAIT')).value,
+        const waitTime = parseInt((await this.settingsService.get('INACTIVE_USER_WAIT')).value);
+        const users = await this.usersService.findMany({
+            where: {
+                last_login: {
+                    lte: moment().add(waitTime, 'week').format()
+                },
+            },
+        })
+        return this.sendNotification(
+            dto.channel,
+            users,
+            dto.subject,
+            dto.body,
+            ['To all inactive users'],
         );
-        const users = (await this.ormService.user.findMany({})).filter((user) =>
-            moment(user.last_login).isBefore(
-                moment(user.last_login).add(wait_time, 'week'),
-            ),
-        );
-        if (dto.schedule) {
-            const date = moment(dto.schedule);
-            const name = `mail-sending-on-${date.format('MM/DD/YYYY')}`;
-            this.cronService.addCronJob(name, date.toDate(), () =>
-                this.sendBackground(dto.channel, users, dto.subject, dto.body,['To inactive users']),
-            );
-            return {
-                success: true,
-                message: 'Notification queued',
-            };
-        }
-        return this.send(dto.channel, users, dto.subject, dto.body,['To inactive users']);
     }
+
     async sendToInactiveUsersWithRoles(dto: SendRoleNotificationDto) {
-        const wait_time = parseInt(
-            (await this.settingsService.get('INACTIVE_USER_WAIT')).value,
-        );
-        const roles_id = (
-            await this.ormService.role.findMany({
+        const waitTime = parseInt((await this.settingsService.get('INACTIVE_USER_WAIT')).value);
+        const rolesId = (
+            await this.rolesService.findMany({
                 where: {
                     name: {
                         in: dto.roles,
                     },
                 },
             })
-        ).map((role) => role.id);
-        const users = (
-            await this.ormService.user.findMany({
-                where: {
-                    roles: {
-                        some: {
-                            role_id: {
-                                in: roles_id,
-                            },
+        ).map((role: Role) => role.id);
+
+        const users = await this.usersService.findMany({
+            where: {
+                roles: {
+                    some: {
+                        role_id: {
+                            in: rolesId,
                         },
                     },
                 },
-            })
-        ).filter((user) =>
-            moment(user.last_login).isBefore(
-                moment(user.last_login).add(wait_time, 'week'),
-            ),
-        ); if (dto.schedule) {
-            const date = moment(dto.schedule);
-            const name = `mail-sending-on-${date.format('MM/DD/YYYY')}`;
-            this.cronService.addCronJob(name, date.toDate(), () =>
-                this.sendBackground(dto.channel, users, dto.subject, dto.body,['To inactive users with roles'+dto.roles.join(', ')]),
-            );
-            return {
-                success: true,
-                message: 'Notification queued',
-            };
-        }
-        return this.send(dto.channel, users, dto.subject, dto.body,['To inactive users with roles'+dto.roles.join(', ')]);
+                last_login: {
+                    lte: moment().add(waitTime, 'week').format()
+                },
+            },
+        })
+        return this.sendNotification(
+            dto.channel,
+            users,
+            dto.subject,
+            dto.body,
+            ['To all inactive users with roles: ' + dto.roles.join(', ')],
+        );
     }
-    async get(id: number) {
-        const notication = this.ormService.notification.findFirst({
+
+    /*
+    CRUD Operations
+    */
+    async list() {
+        return await this.ormService.notification.findMany({
+            select: {
+                id: true,
+                subject: true,
+                body: true,
+                channel: true,
+                tags: true,
+                users: {
+                    select: {
+                        user_id: true,
+                        notification_id: true,
+                        status: true,
+                        retry_count: true,
+                    },
+                },
+                created_at: true,
+                updated_at: true,
+            }
+        });
+    }
+
+    async create(dto: CreateNotification) {
+        return await this.ormService.notification.create({
+            data: {
+                subject: dto.subject,
+                body: dto.body,
+                channel: dto.channel,
+                tags: dto.tags,
+                users: {
+                    createMany: {
+                        data: dto.users,
+                    },
+                },
+            },
+            select: {
+                subject: true,
+                body: true,
+                channel: true,
+                tags: true,
+                users: true,
+                created_at: true,
+                updated_at: true,
+            }
+        });
+    }
+
+    async find(id: number) {
+        const notification = this.ormService.notification.findFirst({
             where: {
                 id,
             },
+            select: {
+                id: true,
+                subject: true,
+                body: true,
+                channel: true,
+                tags: true,
+                users: {
+                    select: {
+                        status: true,
+                        retry_count: true,
+                        user: true,
+                    },
+                },
+                created_at: true,
+                updated_at: true,
+            }
         });
-        if (!notication) {
+        if (!notification) {
             throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
         }
-        return notication;
+        return notification;
     }
     async delete(id: number) {
-        await this.get(id);
+        await this.find(id);
         return this.ormService.notification.delete({
             where: {
                 id,
             },
         });
-    }
-    async list() {
-        return this.ormService.notification.findMany({});
     }
 }

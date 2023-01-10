@@ -5,6 +5,7 @@ import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { OrmService } from './database/orm.service';
 import { ValidationPipe } from '@nestjs/common';
 import { json, urlencoded } from 'express';
+import { SocketIOAdapter } from './modules/socket/adapters/socket-io.adapter';
 
 declare const module: any;
 
@@ -30,6 +31,7 @@ async function bootstrap() {
             disableErrorMessages: false,
         }),
     );
+    app.useWebSocketAdapter(new SocketIOAdapter(app,configService))
 
     const port = configService.get<number>('app.port');
     await app.listen(port);

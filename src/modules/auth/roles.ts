@@ -1,7 +1,12 @@
-export const roles = {
+export const PUBLIC_ROLES = {
+    RIDER: 'rider',
+    DRIVER: 'driver',
+};
+
+export const PRIVATE_ROLES = {
     SUPER_ADMIN: 'super-admin',
     ADMIN: 'admin',
-    DRIVER: 'driver',
-    RIDER: 'rider',
     ACCOUNT_OFFICER: 'account-officer',
 };
+
+export const roles = Object.assign({}, PUBLIC_ROLES, PRIVATE_ROLES);

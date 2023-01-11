@@ -10,6 +10,6 @@ import { StatesService } from './services/states.service';
 @Module({
     controllers: [CountriesController, StatesController, CitiesController],
     providers: [CountriesService, StatesService, CitiesService],
-    exports: [ CountriesService, StatesService, CitiesService ],
+    exports: [CountriesService, StatesService, CitiesService],
 })
 export class LocationModule {}

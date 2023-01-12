@@ -1,24 +1,35 @@
-import { UseFilters } from "@nestjs/common";
-import { WebSocketGateway } from "@nestjs/websockets";
-import { OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit } from "@nestjs/websockets/interfaces";
-import { Socket } from "socket.io";
-import { AuthService } from "src/modules/auth/services/auth.service";
-import { WsCatchAllFilter } from "../exceptions/ws-catch-all.filter";
-import { SocketWithAuth } from "src/common/types/socketWithAuth.type";
+import { UseFilters } from '@nestjs/common';
+import { WebSocketGateway } from '@nestjs/websockets';
+import {
+    OnGatewayConnection,
+    OnGatewayDisconnect,
+    OnGatewayInit,
+} from '@nestjs/websockets/interfaces';
+import { Socket } from 'socket.io';
+import { AuthService } from 'src/modules/auth/services/auth.service';
+import { WsCatchAllFilter } from '../exceptions/ws-catch-all.filter';
+import { SocketWithAuth } from 'src/common/types/socketWithAuth.type';
+import { User } from '@prisma/client';
+import { RolesService } from 'src/modules/auth/services/roles.service';
+import { UsersService } from 'src/modules/users/users.service';
+import { PUBLIC_ROLES } from 'src/modules/auth/roles';
+import { RidesGatewayService } from '../services/ride.gateway.service';
+
 @UseFilters(new WsCatchAllFilter())
 @WebSocketGateway({
-    namespace:'rides'
+    namespace: 'rides',
 })
-export class RidesGateway implements OnGatewayInit,OnGatewayDisconnect,OnGatewayConnection {
-    afterInit(server: any) {
-      
-    }
-    handleDisconnect(client: any) {
-      
-    }
-    async handleConnection(client:SocketWithAuth) {
-      console.log(client.user);
-      
-    }
+export class RidesGateway
+    implements OnGatewayInit, OnGatewayDisconnect, OnGatewayConnection
+{
+    constructor(private readonly ridesGatewayService:RidesGatewayService) {}
 
+    afterInit(server: any) {}
+    handleDisconnect(client: any) {
+      return this.ridesGatewayService.disconnect(client)
+    }
+    async handleConnection(client: SocketWithAuth) {
+
+       return this.ridesGatewayService.connect(client)   
+    }
 }

@@ -26,6 +26,7 @@ import { FaqModule } from './modules/faq/faq.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { CronModule } from './modules/cron/cron.module';
 import { SocketModule } from './modules/socket/socket.module';
+import { RedisRepositoryModule } from './modules/redis/redis-repo.module';
 
 @Module({
     imports: [
@@ -49,9 +50,9 @@ import { SocketModule } from './modules/socket/socket.module';
         LocationModule,
         PromoModule,
         FaqModule,
+        SocketModule,RedisRepositoryModule,
         NotificationsModule,
         CronModule,
-        SocketModule
     ],
     controllers: [AppController],
     providers: [

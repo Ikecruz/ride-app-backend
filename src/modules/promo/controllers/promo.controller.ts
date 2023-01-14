@@ -8,7 +8,9 @@ import {
     Delete,
     HttpCode,
     HttpStatus,
+    Query,
 } from '@nestjs/common';
+import { ApiQuery } from '@nestjs/swagger';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { CreatePromoDto } from '../dto/create-promo.dto';
 import { UpdatePromoDto } from '../dto/update-promo.dto';
@@ -21,8 +23,20 @@ export class PromoController {
     @Get()
     @HttpCode(HttpStatus.OK)
     @Permissions('browse-promos')
-    list() {
-        return this.promoService.list();
+    @ApiQuery({
+        name: 'next_cursor',
+    })
+    @ApiQuery({
+        name: 'sort',
+    })
+    @ApiQuery({
+        name: 'direction',
+    })
+    @ApiQuery({
+        name: 'filter'
+    })
+    list(@Query() query) {
+        return this.promoService.list(query);
     }
 
     @Post()

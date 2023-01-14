@@ -15,9 +15,11 @@ import { RolesService } from 'src/modules/auth/services/roles.service';
 import { CreateNotification } from 'src/interfaces/create-notification.interface';
 import { IsEmail } from 'class-validator';
 import { roles } from 'src/modules/auth/roles';
+import { PaginationService } from 'src/database/pagination.service';
 
 @Injectable()
 export class NotificationService {
+    model: string = 'notification';
     constructor(
         private readonly ormService: OrmService,
         private readonly mailService: MailService,
@@ -26,6 +28,7 @@ export class NotificationService {
         private readonly cronService: CronService,
         private readonly usersService: UsersService,
         private readonly rolesService: RolesService,
+        private readonly paginationService: PaginationService
     ) {}
 
     /*
@@ -277,25 +280,23 @@ export class NotificationService {
     /*
     CRUD Operations
     */
-    async list() {
-        return await this.ormService.notification.findMany({
-            select: {
-                id: true,
-                subject: true,
-                body: true,
-                channel: true,
-                tags: true,
-                users: {
-                    select: {
-                        user_id: true,
-                        notification_id: true,
-                        status: true,
-                        retry_count: true,
-                    },
+    async list(query: any) {
+        return this.paginationService.paginate(this.model, query, {
+            id: true,
+            subject: true,
+            body: true,
+            channel: true,
+            tags: true,
+            users: {
+                select: {
+                    user_id: true,
+                    notification_id: true,
+                    status: true,
+                    retry_count: true,
                 },
-                created_at: true,
-                updated_at: true,
             },
+            created_at: true,
+            updated_at: true,
         });
     }
 

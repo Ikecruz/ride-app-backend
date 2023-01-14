@@ -15,15 +15,18 @@ import { Gender, OtpType, Provider } from '@prisma/client';
 import { VerificationService } from '../auth/services/verification.service';
 import * as randomstring from 'randomstring';
 import { QueryBag } from 'src/interfaces/query-bag.interface';
+import { PaginationService } from 'src/database/pagination.service';
 
 @Injectable()
 export class UsersService {
+    model: string = 'user';
     constructor(
         private ormService: OrmService,
         @Inject(forwardRef(() => VerificationService))
         private verificationService: VerificationService,
         @Inject(forwardRef(() => PasswordHash))
         private passwordHash: PasswordHash,
+        private readonly paginationService: PaginationService
     ) {}
 
     async create(dto: RegisterDto | CreateUserDto): Promise<object | any> {
@@ -58,22 +61,17 @@ export class UsersService {
         };
     }
 
-    async list() {
-        return await this.findMany({
-            select: {
-                id: true,
-                first_name: true,
-                last_name: true,
-                email: true,
-                phone: true,
-                gender: true,
-                created_at: true,
-                updated_at: true,
-                roles: true,
-            },
-            orderBy: {
-                created_at: 'desc',
-            },
+    async list(query: any) {
+        return this.paginationService.paginate(this.model, query, {
+            id: true,
+            first_name: true,
+            last_name: true,
+            email: true,
+            phone: true,
+            gender: true,
+            created_at: true,
+            updated_at: true,
+            roles: true,
         });
     }
 

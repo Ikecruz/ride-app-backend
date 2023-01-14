@@ -10,84 +10,104 @@ export class PaginationService {
         private settingsService: SettingsService,
         private ormService: OrmService,
         private readonly configService: ConfigService
-    ) {}
+    ) { }
 
-    private prepareQueryParameters(query: any, select: any): PaginationQueryParams {
-        let { next_cursor = null, sort = "created_at,desc", direction = "next", ...params } = query;
+    private preparePaginationQuery(query: any, select: any): PaginationQueryParams {
+        // Destructure query object
+        const { next_cursor = null, sort = "created_at,desc", direction = "next", ...params } = query;
 
-        const [key, value] = sort.split(",")
+        // Split sort string into key and value
+        const [ key, value ] = sort.split(",");
 
-
-        if (! ["desc", "asc"].includes(value)) {
-            throw new HttpException(`sort param ${value} is not recognized`, HttpStatus.BAD_REQUEST);
+        // Validate value of sort
+        if (![ "desc", "asc" ].includes(value)) {
+            throw new HttpException(`Invalid sort value: ${value}. Allowed values are 'asc' and 'desc'.`, HttpStatus.BAD_REQUEST);
         }
 
+        // Validate key of sort
         if (!select.hasOwnProperty(key)) {
-            throw new HttpException(`sort key ${key} is not recognized`, HttpStatus.BAD_REQUEST);
+            throw new HttpException(`Invalid sort key: ${key}.`, HttpStatus.BAD_REQUEST);
         }
 
+        // Validate direction
         if (![ "next", "previous" ].includes(direction)) {
-            throw new HttpException(`${direction} is not recognized. allowed valuea are: next, previous`, HttpStatus.BAD_REQUEST);
+            throw new HttpException(`Invalid direction: ${direction}. Allowed values are 'next' and 'previous'.`, HttpStatus.BAD_REQUEST);
         }
 
-        const orderBy = new Object()
-        orderBy[key] = value
+        // Create orderBy object
+        const orderBy = { [ key ]: value };
 
+        // Return pagination query parameters
         return {
-            nextCursor: next_cursor, sort: orderBy, direction, filter: params
-        }
+            nextCursor: next_cursor,
+            sort: orderBy,
+            direction,
+            filter: params
+        };
     }
+    
+    async paginate(
+        model: string,
+        query: any,
+        select: any
+    ): Promise<PaginationResultInterface> {
+        // Prepare pagination query parameters
+        const params: PaginationQueryParams = this.preparePaginationQuery(query, select);
+        const { nextCursor, filter, sort, direction } = params;
 
-    async paginate(model: string, query: any, select: any): Promise<PaginationResultInterface> {
-        const params: PaginationQueryParams  = this.prepareQueryParameters(query, select)
-        const pageSizeSetting = await this.settingsService.get("PAGE_SIZE")
-        const { nextCursor , filter, sort, direction } = params;
+        // Get page size setting
+        const pageSizeSetting = await this.settingsService.get("PAGE_SIZE");
+        let recordsToTake = Math.abs(Number(pageSizeSetting.value));
 
+        // Initialize cursor data
         let cursorData: any;
-        let rows: any[];
-        let recordsTotake: number;
-        let skip: number = 1
-        recordsTotake = Math.abs(Number(pageSizeSetting.value))
 
+        // If next cursor is provided
         if (nextCursor) {
             cursorData = this.decodeCursor(nextCursor);
         } else {
-            const recordCount = await this.ormService[ model ].count({
+            // If next cursor is not provided, count total records
+            const recordsCount = await this.ormService[ model ].count({
                 where: filter,
                 orderBy: sort
-            })
+            });
             cursorData = {
-                recordsCount: recordCount,
+                recordsCount,
                 cursor: null,
                 pageCount: 0
-            }
+            };
         }
 
+        let rows: any[];
+        let skip = 1;
+        // If cursor is not null
         if (cursorData.cursor !== null) {
-            if (direction == 'previous') {
-                recordsTotake = -Math.abs(Number(pageSizeSetting.value))
+            // If direction is 'previous'
+            if (direction == 'previous' && cursorData.pageCount !== 0) {
+                recordsToTake = -Math.abs(Number(pageSizeSetting.value));
                 skip = 0;
             }
-            console.log(recordsTotake)
             rows = await this.ormService[ model ].findMany({
                 where: filter,
                 skip,
-                take: recordsTotake,
+                take: recordsToTake,
                 cursor: {
                     id: cursorData.cursor
                 },
                 orderBy: sort,
                 select
-            })
+            });
         } else {
+            // If cursor is null
             rows = await this.ormService[ model ].findMany({
                 where: filter,
-                take: recordsTotake,
+                take: recordsToTake,
                 orderBy: sort,
                 select
-            })
-
+            });
         }
+
+        // If no rows are returned
         if (!rows.length) {
             return {
                 data: rows,
@@ -96,34 +116,47 @@ export class PaginationService {
                 total_records: 0,
                 next_cursor: null,
                 page_count: 0,
-                page_size:0
-            }
+                page_size: 0
+            };
         }
-        const lastItem = Object.values(rows).pop()
-        cursorData.cursor = lastItem.id
-        cursorData.pageCount = cursorData.pageCount + 1
 
-        // compute the new cursor
-        const encodedCursor = this.encodeCursor(cursorData);
+        // Encode cursor
+        let encodedCursor = null;
 
-        const nextPage = new URL(this.configService.get('app.url'));
-        nextPage.searchParams.append('next_cursor', encodedCursor)
-        nextPage.searchParams.append('direction', 'next')
+        // Create URLs for next and previous pages
+        let nextPage = null;
+        let previousPage = null;
+        
+        if (rows.length > Number(pageSizeSetting.value)) {
+            // Update cursor data
+            const lastItem = Object.values(rows).pop();
+            cursorData.cursor = lastItem.id;
+            cursorData.pageCount = cursorData.pageCount + 1;
+            encodedCursor = this.encodeCursor(cursorData)
 
-        const previousPage = new URL(this.configService.get('app.url'));
-        previousPage.searchParams.append('next_cursor', encodedCursor)
-        previousPage.searchParams.append('direction', 'previous')
+            nextPage = new URL(this.configService.get("app.url"));
+            nextPage.searchParams.append("next_cursor", encodedCursor);
+            nextPage.searchParams.append("direction", "next");
+            nextPage.toString()
 
+            previousPage = new URL(this.configService.get("app.url"));
+            previousPage.searchParams.append("next_cursor", encodedCursor);
+            previousPage.searchParams.append("direction", "previous");
+            previousPage.toString()
+        }
+
+        // Return pagination result
         return {
             data: rows,
-            next_page: nextPage.toString(),
-            previous_page: previousPage.toString(),
+            next_page: nextPage,
+            previous_page: previousPage,
             total_records: cursorData.recordsCount,
             next_cursor: encodedCursor,
             page_count: cursorData.pageCount,
             page_size: Math.abs(Number(pageSizeSetting.value))
         }
     }
+
 
     private decodeCursor(cursor: string) {
         return JSON.parse(Buffer.from(cursor, 'base64').toString('utf8'));

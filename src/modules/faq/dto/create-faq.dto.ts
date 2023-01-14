@@ -5,20 +5,20 @@ import { RecordExists } from "src/common/decorators/record_exists.decorator";
 export class CreateFaqDto {
     @ApiProperty({
         description:'The faq question',
-        example:'How much do you charge for a ride'
+        example:'How much do you charge for a ride',
+        type: String
     })
     @IsNotEmpty()
     @IsString()
     @RecordExists('faq.question')
-    question:string
+    question: string
 
     @ApiProperty({
         description:'The faq answer',
-        example:'It varies'
+        example:'It varies',
+        type: String
     })
     @IsNotEmpty()
     @IsString()
-    answer:string
-
-
+    answer: string
 }

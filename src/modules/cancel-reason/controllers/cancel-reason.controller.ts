@@ -8,7 +8,10 @@ import {
     Param,
     Patch,
     Post,
+    Query,
 } from '@nestjs/common';
+import { ApiQuery } from '@nestjs/swagger';
+import { query } from 'express';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { CreateCancelReasonDto } from '../dto/create-cancel-reason.dto';
 import { UpdateCancelReasonDto } from '../dto/update-cancel-reason.dto';
@@ -21,8 +24,20 @@ export class CancelReasonController {
     @Get()
     @HttpCode(HttpStatus.OK)
     @Permissions('browse-cancel-reasons')
-    list() {
-        return this.cancelReasonService.list();
+    @ApiQuery({ 
+        name: 'next_cursor',
+    })
+    @ApiQuery({
+        name: 'sort',
+    })
+    @ApiQuery({
+        name: 'direction',
+    })
+    @ApiQuery({
+        name: 'filter'
+    })
+    list(@Query() query) {
+        return this.cancelReasonService.list(query);
     }
 
     @Get(':id')

@@ -8,7 +8,9 @@ import {
     Param,
     Patch,
     Post,
+    Query,
 } from '@nestjs/common';
+import { ApiQuery } from '@nestjs/swagger';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { CreateNightFareDto } from '../dto/create-night-fare.dto';
 import { UpdateNightFareDto } from '../dto/update-night-fare.dto';
@@ -28,8 +30,20 @@ export class NightFareController {
     @Get()
     @Permissions('browse-fares')
     @HttpCode(HttpStatus.OK)
-    list() {
-        return this.nightFareService.list();
+    @ApiQuery({
+        name: 'next_cursor',
+    })
+    @ApiQuery({
+        name: 'sort',
+    })
+    @ApiQuery({
+        name: 'direction',
+    })
+    @ApiQuery({
+        name: 'filter'
+    })
+    list(@Query() query) {
+        return this.nightFareService.list(query);
     }
 
     @Get(':id')

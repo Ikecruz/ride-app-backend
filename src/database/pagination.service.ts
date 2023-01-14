@@ -134,10 +134,12 @@ export class PaginationService {
             cursorData.pageCount = cursorData.pageCount + 1;
             encodedCursor = this.encodeCursor(cursorData)
 
-            nextPage = new URL(this.configService.get("app.url"));
-            nextPage.searchParams.append("next_cursor", encodedCursor);
-            nextPage.searchParams.append("direction", "next");
-            nextPage.toString()
+            if (Number(pageSizeSetting.value) * cursorData.pageCount < rows.length ) {
+                nextPage = new URL(this.configService.get("app.url"));
+                nextPage.searchParams.append("next_cursor", encodedCursor);
+                nextPage.searchParams.append("direction", "next");
+                nextPage.toString()
+            }
 
             previousPage = new URL(this.configService.get("app.url"));
             previousPage.searchParams.append("next_cursor", encodedCursor);

@@ -28,17 +28,17 @@ export class CancelReasonService {
     }
 
     async create(dto: CreateCancelReasonDto) {
-        const invalidGroups = dto.groups.filter(async (element) => {
-            const rolesExists = await this.rolesService.findByName(element);
-            return !rolesExists;
-        });
+        // const invalidGroups = dto.groups.filter(async (element) => {
+        //     const rolesExists = await this.rolesService.findByName(element);
+        //     return !rolesExists;
+        // });
 
-        if (invalidGroups.length) {
-            throw new HttpException(
-                `[${invalidGroups.join(', ').toString()}] are not valid groups`,
-                HttpStatus.BAD_REQUEST,
-            );
-        }
+        // if (invalidGroups.length) {
+        //     throw new HttpException(
+        //         `[${invalidGroups.join(', ').toString()}] are not valid groups`,
+        //         HttpStatus.BAD_REQUEST,
+        //     );
+        // }
         const exists = await this.ormService.cancelReason.findFirst({
             where: {
                 reason: dto.reason,

@@ -1,3 +1,5 @@
+import { PermissionsController } from './controllers/permissions.controller';
+import { PermissionsService } from './services/permissions.service';
 import { Global, Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { AuthService } from './services/auth.service';
@@ -20,8 +22,9 @@ import { NotificationsModule } from '../notifications/notifications.module';
 
         RolesService,
         VerificationService,
+        PermissionsService
     ],
     exports: [AuthService, PasswordHash, VerificationService, RolesService],
-    controllers: [AuthController, RolesController, VerificationController],
+    controllers: [AuthController, RolesController, VerificationController,PermissionsController],
 })
 export class AuthModule {}

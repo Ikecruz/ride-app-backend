@@ -135,6 +135,7 @@ model User {
   last_login          DateTime? @default(now())
   provider            Provider  @default(phone)
   max_pickup_distance Int?
+  paystack_recipient_code String?
 
   otps                Otp[]
   roles               UserRoles[]

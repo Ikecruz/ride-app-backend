@@ -1,3 +1,4 @@
+import { PERMISSION } from './decorators/permission.decorator';
 export const permissions = {
     USERS: {
         CREATE: 'create-users',
@@ -90,5 +91,8 @@ export const permissions = {
     TRANSACTIONS:{
         CREATE: 'create-transactions',
         BROWSE: 'browse-transactions',
+    },
+    PERMISSION:{
+        BROWSE: 'browse-permissions', 
     }
 };

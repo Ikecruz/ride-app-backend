@@ -1,47 +1,47 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import * as moment from 'moment';
 import { OrmService } from 'src/database/orm.service';
+import { PaginationService } from 'src/database/pagination.service';
 import { CreatePromoDto } from '../dto/create-promo.dto';
 import { UpdatePromoDto } from '../dto/update-promo.dto';
 
 @Injectable()
 export class PromoService {
-    constructor(private readonly ormService: OrmService) {}
+    model: string = 'promo';
+    constructor(private readonly ormService: OrmService, private readonly paginationService: PaginationService) {}
     
-    async list() {
-        return this.ormService.promo.findMany({
-            select: {
-                code: true,
-                amount: true,
-                expiry: true,
-                is_active: true,
-                description: true,
-                number_of_rides: true,
-                payment_type: true,
-                created_at: true,
-                updated_at: true,
-                city_id: true,
-                city: {
-                    select: {
-                        id: true,
-                        name: true,
-                        state: {
-                            select: {
-                                id: true,
-                                name: true,
-                                country: {
-                                    select: {
-                                        id: true,
-                                        name: true,
-                                        currency: true,
-                                        currency_symbol: true
-                                    }
+    async list(query: any) {
+        return this.paginationService.paginate(this.model, query, {
+            code: true,
+            amount: true,
+            expiry: true,
+            is_active: true,
+            description: true,
+            number_of_rides: true,
+            payment_type: true,
+            created_at: true,
+            updated_at: true,
+            city_id: true,
+            city: {
+                select: {
+                    id: true,
+                    name: true,
+                    state: {
+                        select: {
+                            id: true,
+                            name: true,
+                            country: {
+                                select: {
+                                    id: true,
+                                    name: true,
+                                    currency: true,
+                                    currency_symbol: true
                                 }
                             }
                         }
-                    },
+                    }
                 },
-            }
+            },
         });
     }
 

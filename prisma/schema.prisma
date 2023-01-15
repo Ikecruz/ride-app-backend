@@ -315,24 +315,28 @@ model Fare {
   @@map("fares")
 }
 model NightFare {
-  id         Int     @id @default(autoincrement())
-  fare_id    Int     @unique
-  start_time String
-  end_time   String
-  multiplier Decimal
+  id              Int       @id @default(autoincrement())
+  fare_id         Int       @unique
+  start_time      String
+  end_time        String
+  multiplier      Decimal
+  created_at      DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at      DateTime? @updatedAt
 
-  fare       Fare    @relation(fields: [fare_id], references: [id])
+  fare            Fare      @relation(fields: [fare_id], references: [id])
 
   @@map("night_fares")
 }
 
 model PeakFare {
-  id         Int     @id @default(autoincrement())
-  fare_id    Int
-  day        String
-  start_time String
-  end_time   String
-  multiplier Decimal
+  id            Int       @id @default(autoincrement())
+  fare_id       Int
+  day           String
+  start_time    String
+  end_time      String
+  multiplier    Decimal
+  created_at    DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at    DateTime? @updatedAt
 
   fare       Fare    @relation(fields: [fare_id], references: [id])
 

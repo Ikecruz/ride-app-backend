@@ -1,31 +1,31 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { OrmService } from 'src/database/orm.service';
+import { PaginationService } from 'src/database/pagination.service';
 import { CreateIncentivesDto } from '../dto/create-incentives.dto';
 import { UpdateIncentivesDto } from '../dto/update-incentives.dto';
 
 @Injectable()
 export class IncentivesService {
-    constructor(private readonly ormService: OrmService) {}
+    model: string = 'incentive'
+    constructor(
+        private readonly ormService: OrmService,
+        private readonly paginationService: PaginationService
+    ) {}
 
-    async list() {
-        return await this.ormService.incentive.findMany({
-            select: {
-                id: true,
-                name: true,
-                description: true,
-                duration: true,
-                reward: true,
-                rides: true,
-                previous_tier_id: true,
-                is_active: true,
-                created_at: true,
-                updated_at: true,
-                previous_tier: true,
-                next_tier: true,
-            },
-            orderBy: {
-                created_at: 'asc',
-            },
+    async list(query: any) {
+        return this.paginationService.paginate(this.model, query, {
+            id: true,
+            name: true,
+            description: true,
+            duration: true,
+            reward: true,
+            rides: true,
+            previous_tier_id: true,
+            is_active: true,
+            created_at: true,
+            updated_at: true,
+            previous_tier: true,
+            next_tier: true,
         });
     }
 

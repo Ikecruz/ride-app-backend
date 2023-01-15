@@ -10,6 +10,7 @@ export default () => ({
         port: parseInt(process.env.APP_PORT, 10) || 3000,
         host: 'localhost',
         name: process.env.APP_NAME || 'Ride App',
+        url: process.env.APP_URL
     },
     db: {
         default: {

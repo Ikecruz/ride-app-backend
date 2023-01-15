@@ -12,9 +12,11 @@ import {
 } from '@nestjs/common';
 import {
     Param,
+    Query,
     UploadedFiles,
 } from '@nestjs/common/decorators/http/route-params.decorator';
 import { FilesInterceptor } from '@nestjs/platform-express';
+import { ApiQuery } from '@nestjs/swagger';
 import { diskStorage } from 'multer';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 
@@ -29,8 +31,20 @@ export class LicenseController {
     @Get()
     @HttpCode(HttpStatus.OK)
     @Permissions('browse-licenses')
-    list() {
-        return this.licenseService.list();
+    @ApiQuery({
+        name: 'next_cursor',
+    })
+    @ApiQuery({
+        name: 'sort',
+    })
+    @ApiQuery({
+        name: 'direction',
+    })
+    @ApiQuery({
+        name: 'filter'
+    })
+    list(@Query() query) {
+        return this.licenseService.list(query);
     }
 
     @Post()

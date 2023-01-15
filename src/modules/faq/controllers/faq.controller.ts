@@ -1,4 +1,6 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Query } from '@nestjs/common';
+import { ApiQuery } from '@nestjs/swagger';
+import { PaginationQueryParams } from 'src/interfaces/pagination.interface';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { CreateFaqDto } from '../dto/create-faq.dto';
 import { UpdateFaqDto } from '../dto/update-faq.dto';
@@ -11,8 +13,20 @@ export class FaqController {
     @Get()
     @HttpCode(HttpStatus.OK)
     @Permissions('browse-faqs')
-    async list(){
-        return this.faqService.list()
+    @ApiQuery({
+        name: 'next_cursor',
+    })
+    @ApiQuery({
+        name: 'sort',
+    })
+    @ApiQuery({
+        name: 'direction',
+    })
+    @ApiQuery({
+        name: 'filter'
+    })
+    async list(@Query() query){
+        return this.faqService.list(query)
     }
 
     @Post()

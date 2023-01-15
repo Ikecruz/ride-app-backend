@@ -1,14 +1,28 @@
 import { BadRequestException, HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { OrmService } from 'src/database/orm.service';
+import { PaginationService } from 'src/database/pagination.service';
+import { SettingsService } from 'src/modules/settings/services/settings.service';
 import { CreateFaqDto } from '../dto/create-faq.dto';
 import { UpdateFaqDto } from '../dto/update-faq.dto';
 
 @Injectable()
 export class FaqService {
-    constructor(private readonly ormService:OrmService){}
+    model: string = 'faq';
+    constructor(
+        private readonly ormService:OrmService,
+        private settingsService: SettingsService,
+        private readonly paginationService: PaginationService
+    ){
+    }
     
-    async list() {
-        return this.ormService.faq.findMany({})
+    async list(query: any) {
+        return this.paginationService.paginate(this.model, query, {
+            id: true,
+            question: true,
+            answer: true,
+            created_at: true,
+            updated_at: true
+        })
     }
     
     async create(dto:CreateFaqDto){

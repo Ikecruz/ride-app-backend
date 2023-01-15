@@ -117,6 +117,11 @@ export class UsersService {
                 create: this.prepareUserQuery(dto['roles']),
             };
         }
+        if (dto.hasOwnProperty('role')) {
+            userData[ 'roles' ] = {
+                create: this.prepareUserQuery(dto[ 'role' ]),
+            };
+        }
         return await this.ormService.user.update({
             where: {
                 id: user.id,

@@ -14,15 +14,19 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { Gender, OtpType, Provider } from '@prisma/client';
 import { VerificationService } from '../auth/services/verification.service';
 import * as randomstring from 'randomstring';
+import { QueryBag } from 'src/interfaces/query-bag.interface';
+import { PaginationService } from 'src/database/pagination.service';
 
 @Injectable()
 export class UsersService {
+    model: string = 'user';
     constructor(
         private ormService: OrmService,
         @Inject(forwardRef(() => VerificationService))
         private verificationService: VerificationService,
         @Inject(forwardRef(() => PasswordHash))
         private passwordHash: PasswordHash,
+        private readonly paginationService: PaginationService
     ) {}
 
     async create(dto: RegisterDto | CreateUserDto): Promise<object | any> {
@@ -57,22 +61,18 @@ export class UsersService {
         };
     }
 
-    async list() {
-        return await this.ormService.user.findMany({
-            select: {
-                id: true,
-                first_name: true,
-                last_name: true,
-                email: true,
-                phone: true,
-                gender: true,
-                created_at: true,
-                updated_at: true,
-                roles: true,
-            },
-            orderBy: {
-                created_at: 'desc',
-            },
+    async list(query: any) {
+        return this.paginationService.paginate(this.model, query, {
+            id: true,
+            first_name: true,
+            last_name: true,
+            email: true,
+            phone: true,
+            gender: true,
+            created_at: true,
+            updated_at: true,
+            roles: true,
+            max_pickup_distance: true
         });
     }
 
@@ -112,10 +112,16 @@ export class UsersService {
             email: dto.email,
             phone: dto.phone,
             gender: <Gender>dto.gender,
+            max_pickup_distance: dto.max_pickup_distance
         };
         if (dto.hasOwnProperty('roles')) {
             userData['roles'] = {
                 create: this.prepareUserQuery(dto['roles']),
+            };
+        }
+        if (dto.hasOwnProperty('role')) {
+            userData[ 'roles' ] = {
+                create: this.prepareUserQuery(dto[ 'role' ]),
             };
         }
         return await this.ormService.user.update({
@@ -166,6 +172,10 @@ export class UsersService {
             return null;
         }
         return user;
+    }
+
+    async findMany(query: QueryBag): Promise<object | any> {
+        return await this.ormService.user.findMany(query);
     }
 
     async selectRelated(

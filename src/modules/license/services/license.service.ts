@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { Verification } from '@prisma/client';
 import { OrmService } from 'src/database/orm.service';
+import { PaginationService } from 'src/database/pagination.service';
 import { MediaService } from '../../media/media.service';
 import { UsersService } from '../../users/users.service';
 import { CreateLicenseDto } from '../dto/create-license.dto';
@@ -13,27 +14,24 @@ import { UpdateLicenseDto } from '../dto/update-license.dto';
 
 @Injectable()
 export class LicenseService {
+    model: string = 'license'
     constructor(
         private readonly ormService: OrmService,
         private readonly userService: UsersService,
         private readonly mediaService: MediaService,
+        private readonly paginationService: PaginationService
     ) {}
 
-    async list() {
-        return await this.ormService.license.findMany({
-            select: {
-                id: true,
-                license_number: true,
-                front_image: true,
-                back_image: true,
-                verification: true,
-                created_at: true,
-                updated_at: true,
-                user: true,
-            },
-            orderBy: {
-                created_at: 'desc',
-            },
+    async list(query: any) {
+        return this.paginationService.paginate(this.model, query, {
+            id: true,
+            license_number: true,
+            front_image: true,
+            back_image: true,
+            verification: true,
+            created_at: true,
+            updated_at: true,
+            user: true,
         });
     }
 
@@ -115,10 +113,7 @@ export class LicenseService {
         });
 
         if (!license) {
-            throw new HttpException(
-                'Record not found',
-                HttpStatus.NOT_FOUND
-            );
+            throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
         }
 
         return license;

@@ -6,7 +6,7 @@ import { settingsKey } from '../settings';
 @Injectable()
 export class SettingsService {
     get(key: settingsKey) {
-        const setting = this.ormService.setting.findFirst({
+        const setting = this.ormService.setting.findUnique({
             where: {
                 key,
             },

@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+  app:
+    build:
+      context: ./
+      dockerfile: ./Dockerfile
+      args:
+        - APP_PORT=${APP_PORT}
+    restart: always
+    depends_on:
+      - nginx
+    environment:
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=${DB_PORT}
+      - DB_NAME=${DB_NAME}
+      - DB_USER=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DATABASE_URL=${DATABASE_URL}
+      - APP_PORT=${APP_PORT}
+      - APP_ENV=${APP_ENV}
+      - AP_NAME=${AP_NAME}
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_EXPIRES_IN_SECONDS=${JWT_EXPIRES_IN_SECONDS}
+    command: yarn run prisma db seed && yarn run prisma migrate deploy
+    volumes:
+      - static:/static
+    ports:
+      - 3010:3010
+    networks:
+      - ride
+  nginx:
+    build:
+      context: ./nginx
+      dockerfile: ./Dockerfile
+    volumes:
+      - static:/static
+    ports:
+      - 80:80
+    networks:
+      - ride
+volumes:
+  static:
+networks:
+    ride:
+        driver: bridge

@@ -15,6 +15,7 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { Permissions } from '../auth/decorators/permission.decorator';
 import { ApiQuery } from '@nestjs/swagger';
+import { parsePhoneNumber } from 'libphonenumber-js';
 
 @Controller('users')
 export class UsersController {
@@ -42,8 +43,13 @@ export class UsersController {
     @ApiQuery({
         name: 'filter'
     })
-    list(@Query() query) {
-        return this.usersService.list(query);
+    async list(@Query() query) {
+        const a = await this.usersService.list(query);
+        console.log(a.data)
+        a.data.forEach(user => {
+            console.log(parsePhoneNumber(user.phone, "NG").number)
+        })
+        return a;
     }
 
     @Get(':id')

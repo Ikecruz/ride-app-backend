@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsIn, IsNotEmpty, IsString } from 'class-validator';
+import { IsEmail, IsIn, IsMobilePhone, IsNotEmpty, IsPhoneNumber, IsString } from 'class-validator';
+import { IsInternationalFormat } from 'src/common/decorators/is_international_format.decorator';
 import { RecordExists } from 'src/common/decorators/record_exists.decorator';
 import { PUBLIC_ROLES } from '../roles';
 
@@ -36,6 +37,8 @@ export class RegisterDto {
     })
     @IsNotEmpty()
     @RecordExists('user.phone')
+    @IsPhoneNumber('NG')
+    @IsInternationalFormat()
     phone: string;
 
     @ApiProperty({

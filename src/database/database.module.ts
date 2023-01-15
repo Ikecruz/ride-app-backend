@@ -1,10 +1,11 @@
 import { Global, Module } from '@nestjs/common';
 import { OrmService } from './orm.service';
+import { PaginationService } from './pagination.service';
 
 @Global()
 @Module({
-    providers: [OrmService],
+    providers: [OrmService, PaginationService],
     imports: [],
-    exports: [OrmService],
+    exports: [OrmService, PaginationService],
 })
 export class DatabaseModule {}

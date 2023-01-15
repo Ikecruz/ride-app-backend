@@ -8,7 +8,9 @@ import {
     Param,
     Patch,
     Post,
+    Query,
 } from '@nestjs/common';
+import { ApiQuery } from '@nestjs/swagger';
 import { identity } from 'rxjs';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { CreateFareDto } from '../dto/create-fare.dto';
@@ -30,8 +32,20 @@ export class FareController {
     @Get()
     @Permissions('browse-fares')
     @HttpCode(HttpStatus.OK)
-    list() {
-        return this.fareService.list();
+    @ApiQuery({
+        name: 'next_cursor',
+    })
+    @ApiQuery({
+        name: 'sort',
+    })
+    @ApiQuery({
+        name: 'direction',
+    })
+    @ApiQuery({
+        name: 'filter'
+    })
+    list(@Query() query) {
+        return this.fareService.list(query);
     }
 
     @Get(':id')

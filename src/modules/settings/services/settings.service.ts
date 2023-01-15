@@ -1,3 +1,5 @@
+import { settings } from './../settings';
+import { UpdateManySettings } from './../dto/update-many-settings.dto';
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { Setting } from '@prisma/client';
 import { OrmService } from 'src/database/orm.service';
@@ -41,5 +43,15 @@ export class SettingsService {
                 value: dto.value,
             },
         });
+    }
+
+    async updateMany(dto:UpdateManySettings){
+        const promises = dto.keys.map((key,index)=>this.ormService.setting.update({   where: {
+            key
+        },
+        data: {
+            value: dto.values[index],
+        },}))
+        return Promise.all(promises)
     }
 }

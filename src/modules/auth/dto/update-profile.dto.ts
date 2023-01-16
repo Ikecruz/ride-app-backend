@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { Gender, Provider } from "@prisma/client";
-import { IsEmail, IsNotEmpty, IsPhoneNumber, IsString } from "class-validator";
+import { IsEmail, IsNotEmpty, IsNumber, IsOptional, IsPhoneNumber, IsPositive, IsString } from "class-validator";
 import { IsInternationalFormat } from "src/common/decorators/is_international_format.decorator";
 import { RecordExists } from "src/common/decorators/record_exists.decorator";
 
@@ -10,7 +10,7 @@ export class UpdateProfileDto {
         description: 'First name of the user',
         example: 'John',
     })
-    @IsNotEmpty()
+    @IsOptional()
     @IsString()
     first_name: string;
 
@@ -18,7 +18,7 @@ export class UpdateProfileDto {
         description: 'Last name of the user',
         example: 'Doe',
     })
-    @IsNotEmpty()
+    @IsOptional()
     @IsString()
     last_name: string;
 
@@ -26,7 +26,7 @@ export class UpdateProfileDto {
         description: 'Email address of the user',
         example: 'example@mail.com',
     })
-    @IsNotEmpty()
+    @IsOptional()
     @IsEmail()
     @IsString()
     @RecordExists('user.email')
@@ -36,7 +36,7 @@ export class UpdateProfileDto {
         description: 'Phone number',
         example: '08000000001',
     })
-    @IsNotEmpty()
+    @IsOptional()
     @RecordExists('user.phone')
     @IsPhoneNumber('NG')
     @IsInternationalFormat()
@@ -46,13 +46,22 @@ export class UpdateProfileDto {
         description: 'This is the login provider for the user',
         example: 'email',
     })
-    @IsNotEmpty()
+    @IsOptional()
     provider: Provider;
 
     @ApiProperty({
         description: 'user gender',
         example: 'female',
     })
-    @IsNotEmpty()
+    @IsOptional()
     gender: Gender;
+
+    @ApiProperty({
+        description: "Max pickup distance for drivers (KM)",
+        example: 10
+    })
+    @IsOptional()
+    @IsPositive()
+    @IsNumber()
+    max_pickup_distance: number;
 }

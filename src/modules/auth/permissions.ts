@@ -65,5 +65,33 @@ export const permissions = {
         READ: 'read-locations',
         UPDATE: 'update-locations',
         DELETE: 'delete-locations',
-    }
+    },
+    PROMO: {
+        CREATE: 'create-promos',
+        BROWSE: 'browse-promos',
+        READ: 'read-promos',
+        UPDATE: 'update-promos',
+        DELETE: 'delete-promos',
+    },
+    VEHICLE_BRANDS: {
+        CREATE: 'create-vehicle-brands',
+        BROWSE: 'browse-vehicle-brands',
+        READ: 'read-vehicle-brands',
+        UPDATE: 'update-vehicle-brands',
+        DELETE: 'delete-vehicle-brands',
+    },
+    FAQS:{
+        CREATE: 'create-faqs',
+        BROWSE: 'browse-faqs',
+        READ: 'read-faqs',
+        UPDATE: 'update-faqs',
+        DELETE: 'delete-faqs',
+    },
+    NOTIFICATIONS: {
+        CREATE: 'create-notifications',
+        BROWSE: 'browse-notifications',
+        READ: 'read-notifications',
+        UPDATE: 'update-notifications',
+        DELETE: 'delete-notifications',
+    },
 };

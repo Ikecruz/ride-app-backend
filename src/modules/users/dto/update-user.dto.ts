@@ -1,4 +1,17 @@
 import { PartialType } from '@nestjs/mapped-types';
+import { ApiProperty } from '@nestjs/swagger';
+import { IsNumber, IsOptional, IsPositive } from 'class-validator';
 import { CreateUserDto } from './create-user.dto';
 
-export class UpdateUserDto extends PartialType(CreateUserDto) {}
+export class UpdateUserDto extends PartialType(CreateUserDto) {
+
+    @ApiProperty({
+        description: "Max pickup distance for drivers (KM)",
+        example: 10
+    })
+    @IsOptional()
+    @IsPositive()
+    @IsNumber()
+    max_pickup_distance: number;
+
+}

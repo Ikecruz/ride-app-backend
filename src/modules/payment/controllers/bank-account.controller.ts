@@ -8,8 +8,10 @@ import {
     Param,
     Patch,
     Post,
+    Query,
     Req,
 } from '@nestjs/common';
+import { ApiQuery } from '@nestjs/swagger';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { CreateBankAccountDto } from '../dto/create-bank-account.dto';
 import { UpdateBankAccountDto } from '../dto/update-bank-account.dto';
@@ -22,8 +24,20 @@ export class BankAccountController {
     @Get()
     @HttpCode(HttpStatus.OK)
     @Permissions('browse-bank-accounts')
-    list() {
-        return this.bankAccountService.list();
+    @ApiQuery({
+        name: 'next_cursor',
+    })
+    @ApiQuery({
+        name: 'sort',
+    })
+    @ApiQuery({
+        name: 'direction',
+    })
+    @ApiQuery({
+        name: 'filter'
+    })
+    list(@Query() query) {
+        return this.bankAccountService.list(query);
     }
 
     @Post()

@@ -5,48 +5,80 @@ import { SocketWithAuth } from 'src/common/types/socketWithAuth.type';
 import { PUBLIC_ROLES } from 'src/modules/auth/roles';
 import { RedisRepositoryService } from 'src/modules/redis/services/redis-repository.service';
 import { UsersService } from 'src/modules/users/users.service';
+import { UpdateUsersLocationDto } from '../gateways/rides/dto/update-location.dto';
 
 @Injectable()
 export class RidesGatewayService {
-    constructor(private readonly usersService: UsersService,private readonly redisRepository:RedisRepositoryService) {}
-    async connect(client: SocketWithAuth) {
-        const user = await this.usersService.selectRelated(
-            { id: client.user.id },
-            {
-                roles: {
-                    include: {
-                        role: true,
-                    },
-                },
-            },
-        );
+  
+    constructor(
+        private readonly usersService: UsersService,
+        private readonly redisRepository: RedisRepositoryService,
+    ) {}
 
-        const userRoles: string[] = user.roles.map((r) => r.role.name);
-        
-        const isPublicUser =
-            userRoles.includes(PUBLIC_ROLES.DRIVER) ||
-            userRoles.includes(PUBLIC_ROLES.RIDER);
-        if (!isPublicUser) {
+    async updateLocation(id: number, data: UpdateUsersLocationDto) {
+        const join = {
+            id,
+            ...data,
+        };
+        const role = await this.whichRole(id)
+        if(role=="DRIVER"){
+           return await this.redisRepository.update("driversOnline",join,"id",id)
+            
+        }     
+        return await this.redisRepository.update("ridersOnline",join,"id",id)
+         
+    }
+    async connect(client: SocketWithAuth) {
+        const role = await this.whichRole(client.user.id);
+        if (role == 'NONE') {
             client.disconnect(true);
         }
-        const data:SocketConnectedUser = {
-            user:client.user,
-            latitude:'',
-            longtitude:'',
-        }
 
-       
-        
-      if(userRoles.includes(PUBLIC_ROLES.DRIVER)){
-        await this.redisRepository.set("driversOnline",data)
-        return
-      }
-      await this.redisRepository.set("ridersOnline",data)
-      return
+        const data: SocketConnectedUser = {
+            id: client.user.id,
+            latitude: client.data.latitude || '',
+            longtitude: client.data.longtitude || '',
+        };
+
+        if (role == 'DRIVER') {
+            await this.redisRepository.set('driversOnline', data, 'id');
+            return;
+        }
+        await this.redisRepository.set('ridersOnline', data, 'id');
+        return;
     }
     async disconnect(client: SocketWithAuth) {
+        const role = await this.whichRole(client.user.id);
+
+        if (role == 'DRIVER') {
+            const data: SocketConnectedUser[] = await this.redisRepository.get(
+                'driversOnline',
+            );
+       
+            const deleted =
+                await this.redisRepository.delete<SocketConnectedUser>(
+                    'driversOnline',
+                    'id',
+                    client.user.id,
+                );
+        
+        }
+        const data: SocketConnectedUser[] = await this.redisRepository.get(
+            'ridersOnline',
+        );
+    
+        const deleted = await this.redisRepository.delete<SocketConnectedUser>(
+            'ridersOnline',
+            'id',
+            client.user.id,
+        );
+  
+        return;
+    }
+
+    async whichRole(id: number) {
         const user = await this.usersService.selectRelated(
-            { id: client.user.id },
+            { id },
             {
                 roles: {
                     include: {
@@ -57,15 +89,12 @@ export class RidesGatewayService {
         );
 
         const userRoles: string[] = user.roles.map((r) => r.role.name);
-        if(userRoles.includes(PUBLIC_ROLES.DRIVER)){
-          const data:SocketConnectedUser[] = await this.redisRepository.get("driversOnline")
-          console.log(data)
-          const deleted = await this.redisRepository.delete<SocketConnectedUser>("driversOnline",(value)=>value.user.id!==user.id)
-          }
-          const data:SocketConnectedUser[] = await this.redisRepository.get("ridersOnline")
-          console.log(data)
-          const deleted = await this.redisRepository.delete<SocketConnectedUser>("ridersOnline",(value)=>value.user.id!==user.id)
-          return
+        const isPublic =
+            userRoles.includes(PUBLIC_ROLES.DRIVER) ||
+            userRoles.includes(PUBLIC_ROLES.RIDER);
+        if (!isPublic) {
+            return 'NONE';
         }
-    
+        return userRoles.includes(PUBLIC_ROLES.DRIVER) ? 'DRIVER' : 'RIDER';
+    }
 }

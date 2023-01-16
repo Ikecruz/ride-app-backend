@@ -1,7 +1,7 @@
-import { User } from "@prisma/client";
+
 
 export type SocketConnectedUser = {
-    user:User,
+    id:number,
     latitude?:string,
     longtitude?:string
     

@@ -48,7 +48,7 @@ export class RegisterDto {
     })
     @IsOptional()
     @IsIn(Object.values(Provider))
-    provider: string;
+    provider: Provider;
 
     @ApiProperty({
         description: 'user gender',
@@ -56,7 +56,7 @@ export class RegisterDto {
     })
     @IsOptional()
     @IsIn(Object.values(Gender))
-    gender: string;
+    gender: Gender;
 
     @ApiProperty({
         description: 'roles',

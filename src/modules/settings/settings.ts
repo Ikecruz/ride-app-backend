@@ -3,6 +3,7 @@ export const settings = {
     INACTIVE_USER_WAIT: '2', // in weeks
     PAGE_SIZE: '100',
     DEFAULT_DRIVERS_MAX_PICKUP_DISTANCE: '6', // in Kilometer
+    DEFAULT_DRIVERS_CREDIBILITY_SCORE: '100', // Number
 };
 
 export type settingsKey = keyof typeof settings;

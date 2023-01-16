@@ -16,6 +16,7 @@ import { VerificationService } from '../auth/services/verification.service';
 import * as randomstring from 'randomstring';
 import { QueryBag } from 'src/interfaces/query-bag.interface';
 import { PaginationService } from 'src/database/pagination.service';
+import { SettingsService } from '../settings/services/settings.service';
 
 @Injectable()
 export class UsersService {
@@ -26,12 +27,17 @@ export class UsersService {
         private verificationService: VerificationService,
         @Inject(forwardRef(() => PasswordHash))
         private passwordHash: PasswordHash,
-        private readonly paginationService: PaginationService
+        private readonly paginationService: PaginationService,
+        private readonly settingService:SettingsService,
     ) {}
 
     async create(dto: RegisterDto | CreateUserDto): Promise<object | any> {
         // const code = await this.createReferralCode();
         // const referral = `example.com/referral/?ref=${code}`;
+
+        const credibilityScore = await this.settingService.get("DEFAULT_DRIVERS_CREDIBILITY_SCORE")
+        const maxPickupDistance = await this.settingService.get("DEFAULT_DRIVERS_MAX_PICKUP_DISTANCE")
+
         let userData = {
             first_name: dto.first_name || undefined,
             last_name: dto.last_name || undefined,
@@ -41,6 +47,8 @@ export class UsersService {
             phone: dto.phone,
             gender: <Gender>dto.gender || undefined,
             provider: <Provider>dto.provider || undefined,
+            max_pickup_distance: +maxPickupDistance.value,
+            credibility_score: +credibilityScore.value
         };
         if (dto.hasOwnProperty('roles')) {
             userData['roles'] = {

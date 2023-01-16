@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Gender, Provider } from '@prisma/client';
 import {
     ArrayContains,
     IsArray,
@@ -53,14 +54,14 @@ export class CreateUserDto {
         example: 'email',
     })
     @IsNotEmpty()
-    provider: string;
+    provider: Provider;
 
     @ApiProperty({
         description: 'user gender',
         example: 'female',
     })
     @IsNotEmpty()
-    gender: string;
+    gender: Gender;
 
     @ApiProperty({
         description: 'user roles',

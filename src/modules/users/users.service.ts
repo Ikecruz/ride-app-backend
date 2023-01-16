@@ -11,11 +11,12 @@ import { OrmService } from 'src/database/orm.service';
 import { PasswordHash } from '../auth/password.hash';
 import { RegisterDto } from '../auth/dto/register.dto';
 import { CreateUserDto } from './dto/create-user.dto';
-import { Gender, OtpType, Provider } from '@prisma/client';
+import { OtpType, Prisma } from '@prisma/client';
 import { VerificationService } from '../auth/services/verification.service';
 import * as randomstring from 'randomstring';
 import { QueryBag } from 'src/interfaces/query-bag.interface';
 import { PaginationService } from 'src/database/pagination.service';
+import { UpdateProfileDto } from '../auth/dto/update-profile.dto';
 
 @Injectable()
 export class UsersService {
@@ -25,26 +26,30 @@ export class UsersService {
         @Inject(forwardRef(() => VerificationService))
         private verificationService: VerificationService,
         @Inject(forwardRef(() => PasswordHash))
-        private passwordHash: PasswordHash,
         private readonly paginationService: PaginationService
     ) {}
 
     async create(dto: RegisterDto | CreateUserDto): Promise<object | any> {
         // const code = await this.createReferralCode();
         // const referral = `example.com/referral/?ref=${code}`;
-        let userData = {
-            first_name: dto.first_name || undefined,
-            last_name: dto.last_name || undefined,
+        let userData: Prisma.UserUncheckedCreateInput = {
+            first_name: dto.first_name,
+            last_name: dto.last_name,
             // referralLink: referral,
             // referral_code: code,
-            email: dto.email || undefined,
+            email: dto.email,
             phone: dto.phone,
-            gender: <Gender>dto.gender || undefined,
-            provider: <Provider>dto.provider || undefined,
+            gender: dto.gender,
+            provider: dto.provider,
         };
         if (dto.hasOwnProperty('roles')) {
             userData['roles'] = {
                 create: this.prepareUserQuery(dto['roles']),
+            };
+        }
+        if (dto.hasOwnProperty('role')) {
+            userData[ 'roles' ] = {
+                create: this.prepareUserQuery(dto[ 'role' ]),
             };
         }
         const user = await this.ormService.user.create({
@@ -101,17 +106,18 @@ export class UsersService {
         });
     }
 
-    async update(id: number, dto: UpdateUserDto): Promise<any> {
+    async update(id: number, dto: UpdateUserDto | UpdateProfileDto ): Promise<any> {
         const user = await this.findOne(id);
         if (!user) {
-            throw new BadRequestException(`Record not found`);
+            throw new HttpException(`Record not found`, HttpStatus.NOT_FOUND);
         }
-        let userData = {
+        let userData: Prisma.UserUncheckedUpdateInput = {
             first_name: dto.first_name,
             last_name: dto.last_name,
             email: dto.email,
             phone: dto.phone,
-            gender: <Gender>dto.gender,
+            gender: dto.gender,
+            provider: dto.provider
             max_pickup_distance: dto.max_pickup_distance
         };
         if (dto.hasOwnProperty('roles')) {
@@ -124,6 +130,14 @@ export class UsersService {
                 create: this.prepareUserQuery(dto[ 'role' ]),
             };
         }
+
+        if (dto.hasOwnProperty('email') && user.email !== dto.email) {
+            userData[ 'email_verified' ] = false;
+        }
+        if (dto.hasOwnProperty('phone') && user.phone !== dto.phone) {
+            userData[ 'phone_verified' ] = false;
+        }
+        
         return await this.ormService.user.update({
             where: {
                 id: user.id,

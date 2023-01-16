@@ -77,6 +77,7 @@ export class UsersService {
             created_at: true,
             updated_at: true,
             roles: true,
+            max_pickup_distance: true
         });
     }
 
@@ -117,6 +118,7 @@ export class UsersService {
             phone: dto.phone,
             gender: dto.gender,
             provider: dto.provider
+            max_pickup_distance: dto.max_pickup_distance
         };
         if (dto.hasOwnProperty('roles')) {
             userData['roles'] = {

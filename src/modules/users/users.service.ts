@@ -117,7 +117,7 @@ export class UsersService {
             email: dto.email,
             phone: dto.phone,
             gender: dto.gender,
-            provider: dto.provider
+            provider: dto.provider,
             max_pickup_distance: dto.max_pickup_distance
         };
         if (dto.hasOwnProperty('roles')) {

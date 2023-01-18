@@ -11,7 +11,7 @@ export class PromoService {
     constructor(private readonly ormService: OrmService, private readonly paginationService: PaginationService) {}
     
     async list(query: any) {
-        return this.paginationService.paginate(this.model, query, {
+        return await this.paginationService.paginate(this.model, query, {
             code: true,
             amount: true,
             expiry: true,

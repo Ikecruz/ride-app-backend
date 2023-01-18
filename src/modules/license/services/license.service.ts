@@ -23,7 +23,7 @@ export class LicenseService {
     ) {}
 
     async list(query: any) {
-        return this.paginationService.paginate(this.model, query, {
+        return await this.paginationService.paginate(this.model, query, {
             id: true,
             license_number: true,
             front_image: true,

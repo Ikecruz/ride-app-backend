@@ -44,7 +44,7 @@ export class UsersController {
         name: 'filter'
     })
     async list(@Query() query) {
-        return await this.usersService.list(query);
+        return this.usersService.list(query);
     }
 
     @Get(':id')

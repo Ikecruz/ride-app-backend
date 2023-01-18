@@ -45,4 +45,8 @@ export default () => ({
     encryption: {
         password: process.env.ENCRYPTION_PASSWORD,
     },
+    cors: {
+        origin: process.env.CORS_ORIGIN || "*",
+        methods: process.env.CORS_METHODS || "GET,HEAD"
+    }
 });

@@ -16,7 +16,7 @@ export class CancelReasonService {
     ) {}
 
     async list(query: any) {
-        return this.paginationService.paginate(this.model, query, {
+        return await this.paginationService.paginate(this.model, query, {
             id: true,
             reason: true,
             groups: true,

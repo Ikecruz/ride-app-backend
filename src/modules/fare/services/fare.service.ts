@@ -32,7 +32,7 @@ export class FareService {
     }
 
     async list(query: any) {
-        return this.paginationService.paginate(this.model, query, {
+        return await this.paginationService.paginate(this.model, query, {
             id: true,
             apply_fares: true,
             apply_peak_fare: true,

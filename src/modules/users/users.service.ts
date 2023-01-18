@@ -25,7 +25,6 @@ export class UsersService {
         private ormService: OrmService,
         @Inject(forwardRef(() => VerificationService))
         private verificationService: VerificationService,
-        @Inject(forwardRef(() => PasswordHash))
         private readonly paginationService: PaginationService
     ) {}
 
@@ -67,7 +66,7 @@ export class UsersService {
     }
 
     async list(query: any) {
-        return this.paginationService.paginate(this.model, query, {
+        return await this.paginationService.paginate(this.model, query, {
             id: true,
             first_name: true,
             last_name: true,

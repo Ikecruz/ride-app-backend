@@ -44,12 +44,7 @@ export class UsersController {
         name: 'filter'
     })
     async list(@Query() query) {
-        const a = await this.usersService.list(query);
-        console.log(a.data)
-        a.data.forEach(user => {
-            console.log(parsePhoneNumber(user.phone, "NG").number)
-        })
-        return a;
+        return this.usersService.list(query);
     }
 
     @Get(':id')

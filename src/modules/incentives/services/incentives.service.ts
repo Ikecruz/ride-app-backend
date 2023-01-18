@@ -13,7 +13,7 @@ export class IncentivesService {
     ) {}
 
     async list(query: any) {
-        return this.paginationService.paginate(this.model, query, {
+        return await this.paginationService.paginate(this.model, query, {
             id: true,
             name: true,
             description: true,

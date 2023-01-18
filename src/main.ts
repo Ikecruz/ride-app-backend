@@ -32,6 +32,12 @@ async function bootstrap() {
     );
 
     const port = configService.get<number>('app.port');
+    app.enableCors({
+        "origin": configService.get('cors.origin'),
+        "methods": configService.get('cors.methods'),
+        "preflightContinue": false,
+        "optionsSuccessStatus": 204
+    });
     await app.listen(port);
 
     if (module.hot) {

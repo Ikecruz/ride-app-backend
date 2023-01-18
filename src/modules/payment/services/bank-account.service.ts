@@ -15,7 +15,7 @@ export class BankAccountService {
     constructor(private readonly ormService: OrmService, private readonly paginationService: PaginationService) {}
 
     async list(query: any) {
-        return this.paginationService.paginate(this.model, query, {
+        return await this.paginationService.paginate(this.model, query, {
             id: true,
             account_name: true,
             account_number: true,

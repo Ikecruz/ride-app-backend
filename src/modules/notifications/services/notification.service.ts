@@ -4,7 +4,7 @@ import { SendNotificationDto } from '../dto/send-notification.dto';
 import { MailService } from 'src/modules/notifications/services/mail.service';
 import { SmsService } from 'src/modules/notifications/services/sms.service';
 import { SendPartialNotificationDto } from '../dto/send-partail-notification.dto';
-import { Channel, Role, User } from '@prisma/client';
+import { Channel, Role } from '@prisma/client';
 import { SendRoleNotificationDto } from '../dto/send-roles-notification.dto';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
 import * as moment from 'moment';
@@ -281,7 +281,7 @@ export class NotificationService {
     CRUD Operations
     */
     async list(query: any) {
-        return this.paginationService.paginate(this.model, query, {
+        return await this.paginationService.paginate(this.model, query, {
             id: true,
             subject: true,
             body: true,

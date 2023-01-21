@@ -11,7 +11,7 @@ import { OrmService } from 'src/database/orm.service';
 import { PasswordHash } from '../auth/password.hash';
 import { RegisterDto } from '../auth/dto/register.dto';
 import { CreateUserDto } from './dto/create-user.dto';
-import { OtpType, Prisma } from '@prisma/client';
+import { OtpType, Prisma, User } from '@prisma/client';
 import { VerificationService } from '../auth/services/verification.service';
 import * as randomstring from 'randomstring';
 import { QueryBag } from 'src/interfaces/query-bag.interface';
@@ -106,7 +106,7 @@ export class UsersService {
         });
     }
 
-    async update(id: number, dto: UpdateUserDto | UpdateProfileDto ): Promise<any> {
+    async update(id: number, dto: UpdateUserDto | UpdateProfileDto ): Promise<User> {
         const user = await this.findOne(id);
         if (!user) {
             throw new HttpException(`Record not found`, HttpStatus.NOT_FOUND);
@@ -118,7 +118,7 @@ export class UsersService {
             phone: dto.phone,
             gender: dto.gender,
             provider: dto.provider,
-            max_pickup_distance: dto.max_pickup_distance
+            max_pickup_distance: dto.max_pickup_distance,
         };
         if (dto.hasOwnProperty('roles')) {
             userData['roles'] = {

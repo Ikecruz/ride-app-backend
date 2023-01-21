@@ -25,7 +25,7 @@ export const AuthUser = createParamDecorator(
                 referral_code: true,
                 last_login: true,
                 max_pickup_distance: true,
-                balance: true,
+                account_balance: true,
                 roles: {
                     select: {
                         role: true,

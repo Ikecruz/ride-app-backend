@@ -117,7 +117,7 @@ model User {
   last_login          DateTime? @default(now())
   provider            Provider  @default(phone)
   max_pickup_distance Int?
-  balance             Decimal   @default(0.00)
+  account_balance     Decimal?   @default(0.00)
 
   otps              Otp[]
   roles             UserRoles[]

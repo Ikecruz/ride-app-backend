@@ -4,7 +4,7 @@ export const settings = {
     PAGE_SIZE: '100',
     DEFAULT_DRIVERS_MAX_PICKUP_DISTANCE: '6', // in Kilometer
     // Highest amount a driver can owe the company before (Driver gets barred from picking ride)
-    MAXIMUM_OWNED_AMOUNT: '10000'
+    MAXIMUM_OWED_AMOUNT: '10000'
 };
 
 export type settingsKey = keyof typeof settings;

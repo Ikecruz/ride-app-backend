@@ -14,4 +14,13 @@ export class UpdateUserDto extends PartialType(CreateUserDto) {
     @IsNumber()
     max_pickup_distance: number;
 
+    @ApiProperty({
+        description: "Account Balanace",
+        example: 10
+    })
+    @IsOptional()
+    @IsPositive()
+    @IsNumber()
+    account_balanace: number;
+
 }

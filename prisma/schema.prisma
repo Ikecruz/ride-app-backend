@@ -118,6 +118,7 @@ model User {
   provider            Provider  @default(phone)
   max_pickup_distance Int?
   account_balance     Decimal?   @default(0.00)
+  credibility_score   Int?
 
   otps              Otp[]
   roles             UserRoles[]

@@ -1,12 +1,16 @@
 import {
+    Body,
     Controller,
     Get,
     HttpCode,
     HttpException,
     HttpStatus,
+    Param,
+    Patch,
     Query,
 } from '@nestjs/common';
 import { ApiQuery } from '@nestjs/swagger';
+import { UpdateLocationStatusDto } from '../dto/update-location-status.dto';
 import { CitiesService } from '../services/cities.service';
 
 @Controller('cities')
@@ -43,5 +47,14 @@ export class CitiesController {
     })
     listPaginated(@Query() query){
         return this.citiesService.listPaginated(query)
+    }
+
+    @Patch(':id')
+    @HttpCode(HttpStatus.CREATED)
+    update (
+        @Param('id') id: string,
+        @Body() updateLocationStatusDto:UpdateLocationStatusDto
+    ) {
+        return this.citiesService.update(+id, updateLocationStatusDto)
     }
 }

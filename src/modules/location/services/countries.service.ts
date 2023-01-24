@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
+import { UpdateLocationStatusDto } from '../dto/update-location-status.dto';
 
 @Injectable()
 export class CountriesService {
@@ -39,5 +40,52 @@ export class CountriesService {
                 created_at: true
             }
         )
+    }
+
+    async update ( id: number, updateLocationStatusDto: UpdateLocationStatusDto ) {
+        const country = await this.ormService.country.findUnique({
+            where: {
+                id: id
+            }
+        })
+
+        if (!country) {
+            throw new BadRequestException('Record Not Found')
+        }
+
+        if (!updateLocationStatusDto.is_active) {
+            
+            //  MAKE ALL STATES UNDER COUNTRY INACTIVE
+            await this.ormService.state.updateMany({
+                where: {
+                    country_id: id
+                },
+                data: {
+                    is_active: false
+                }
+            })
+
+            // MAKE ALL CITIES UNDER COUNTRY INACTIVE
+            await this.ormService.city.updateMany({
+                where: {
+                    state: {
+                        country_id: id
+                    }
+                },
+                data: {
+                    is_active: false
+                }
+            })
+
+        }
+
+        return this.ormService.country.update({
+            where: {
+                id: id
+            },
+            data: {
+                is_active: updateLocationStatusDto.is_active
+            }
+        })
     }
 }

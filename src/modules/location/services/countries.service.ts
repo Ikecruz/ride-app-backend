@@ -1,11 +1,43 @@
 import { Injectable } from '@nestjs/common';
 import { OrmService } from 'src/database/orm.service';
+import { PaginationService } from 'src/database/pagination.service';
 
 @Injectable()
 export class CountriesService {
-    constructor(private readonly ormService: OrmService) {}
+    model: string = "country";
+
+    constructor(
+        private readonly ormService: OrmService,
+        private readonly paginationService: PaginationService
+    ) { }
 
     async list() {
         return await this.ormService.country.findMany({});
+    }
+
+    async listPaginated(query: any) {
+        return await this.paginationService.paginate(
+            this.model,
+            query,
+            {
+                name: true,
+                iso3: true,
+                iso2: true,
+                numeric_code: true,
+                phone_code: true,
+                capital: true,
+                currency: true,
+                currency_name: true,
+                currency_symbol: true,
+                region: true,
+                subregion: true,
+                timezones: true,
+                emoji: true,
+                latitude: true,
+                longitude: true,
+                is_active: true,
+                created_at: true
+            }
+        )
     }
 }

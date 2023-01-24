@@ -26,4 +26,22 @@ export class CitiesController {
         console.log(query);
         return this.citiesService.list(query);
     }
+
+    @Get("/paginated")
+    @HttpCode(HttpStatus.OK)
+    @ApiQuery({
+        name: 'next_cursor',
+    })
+    @ApiQuery({
+        name: 'sort',
+    })
+    @ApiQuery({
+        name: 'direction',
+    })
+    @ApiQuery({
+        name: 'filter'
+    })
+    listPaginated(@Query() query){
+        return this.citiesService.listPaginated(query)
+    }
 }

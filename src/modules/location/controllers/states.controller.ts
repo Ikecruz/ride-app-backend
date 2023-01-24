@@ -25,4 +25,22 @@ export class StatesController {
         }
         return this.statesService.list(query);
     }
+
+    @Get("/paginated")
+    @HttpCode(HttpStatus.OK)
+    @ApiQuery({
+        name: 'next_cursor',
+    })
+    @ApiQuery({
+        name: 'sort',
+    })
+    @ApiQuery({
+        name: 'direction',
+    })
+    @ApiQuery({
+        name: 'filter'
+    })
+    listPaginated(@Query() query){
+        return this.statesService.listPaginated(query)
+    }
 }

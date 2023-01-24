@@ -35,8 +35,9 @@ async function bootstrap() {
     app.enableCors({
         "origin": configService.get('cors.origin'),
         "methods": configService.get('cors.methods'),
-        "preflightContinue": true,
-        "optionsSuccessStatus": 200
+        "preflightContinue": false,
+        "optionsSuccessStatus": 200,
+        "allowedHeaders":[configService.get('cors.headers')],
     });
     await app.listen(port);
 

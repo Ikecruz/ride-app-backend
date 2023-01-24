@@ -19,7 +19,7 @@ services:
       - DATABASE_URL=${DATABASE_URL}
       - APP_PORT=${APP_PORT}
       - APP_ENV=${APP_ENV}
-      - AP_NAME=${AP_NAME}
+      - APP_NAME=${APP_NAME}
       - JWT_SECRET=${JWT_SECRET}
       - JWT_EXPIRES_IN_SECONDS=${JWT_EXPIRES_IN_SECONDS}
     # command: bash -c "yarn run prisma migrate deploy && yarn run prisma db seed"

@@ -71,6 +71,7 @@ model Country {
   longitude       String?
   is_active       Boolean @default(false)
   created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
 
   states State[]
 
@@ -86,6 +87,7 @@ model State {
   longitude  String?
   is_active  Boolean @default(false)
   created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
 
   cities  City[]
   country Country @relation(fields: [country_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
@@ -101,6 +103,7 @@ model City {
   longitude String?
   is_active Boolean @default(false)
   created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
 
   state  State   @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   promos Promo[]

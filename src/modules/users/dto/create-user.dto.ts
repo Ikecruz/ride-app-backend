@@ -1,7 +1,17 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsNotEmpty, IsString, Length } from 'class-validator';
+import { Gender, Provider } from '@prisma/client';
+import {
+    ArrayContains,
+    IsArray,
+    IsEmail,
+    IsIn,
+    IsNotEmpty,
+    IsPhoneNumber,
+    IsString,
+} from 'class-validator';
+import { IsInternationalFormat } from 'src/common/decorators/is_international_format.decorator';
 import { RecordExists } from 'src/common/decorators/record_exists.decorator';
-import { Match } from '../../../common/decorators/match.decorator';
+import { roles } from 'src/modules/auth/roles';
 export class CreateUserDto {
     @ApiProperty({
         description: 'First name of the user',
@@ -35,6 +45,8 @@ export class CreateUserDto {
     })
     @IsNotEmpty()
     @RecordExists('user.phone')
+    @IsPhoneNumber('NG')
+    @IsInternationalFormat()
     phone: string;
 
     @ApiProperty({
@@ -42,18 +54,20 @@ export class CreateUserDto {
         example: 'email',
     })
     @IsNotEmpty()
-    provider: string;
+    provider: Provider;
 
     @ApiProperty({
         description: 'user gender',
         example: 'female',
     })
     @IsNotEmpty()
-    gender: string;
+    gender: Gender;
 
     @ApiProperty({
         description: 'user roles',
         example: "['admin', 'staff']",
+        enum: Object.values(roles),
     })
+    @IsArray()
     roles: string[];
 }

@@ -1,5 +1,5 @@
-import * as dotenv from 'dotenv' // see https://github.com/motdotla/dotenv#how-do-i-use-dotenv-with-import
-dotenv.config()
+import * as dotenv from 'dotenv';
+dotenv.config();
 
 export default () => ({
     app: {
@@ -10,6 +10,7 @@ export default () => ({
         port: parseInt(process.env.APP_PORT, 10) || 3000,
         host: 'localhost',
         name: process.env.APP_NAME || 'Ride App',
+        url: process.env.APP_URL
     },
     db: {
         default: {
@@ -36,11 +37,16 @@ export default () => ({
     },
     mail: {
         host: process.env.EMAIL_HOST,
-        port: process.env.EMAIL_PORT,
+        port: parseInt(process.env.EMAIL_PORT, 10),
         user: process.env.EMAIL_USER,
         password: process.env.EMAIL_PASSWORD,
+        secure: Boolean(process.env.EMAIL_SECURE),
     },
     encryption: {
         password: process.env.ENCRYPTION_PASSWORD,
     },
+    cors: {
+        origin: process.env.CORS_ORIGIN || "*",
+        methods: process.env.CORS_METHODS || "GET,HEAD"
+    }
 });

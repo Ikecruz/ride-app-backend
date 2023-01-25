@@ -1,8 +1,5 @@
 import { Global, Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
-import { MailModule } from '../mail/mail.module';
-import { OtpModule } from '../otp/otp.module';
-import { SmsModule } from '../sms/sms.module';
 import { AuthService } from './services/auth.service';
 import { RolesController } from './controllers/role.controller';
 import { PasswordHash } from './password.hash';
@@ -11,10 +8,11 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 import { VerificationService } from './services/verification.service';
 import { AuthController } from './controllers/auth.controller';
 import { VerificationController } from './controllers/verification.controller';
+import { NotificationsModule } from '../notifications/notifications.module';
 
 @Global()
 @Module({
-    imports: [JwtModule.register({}), OtpModule, MailModule, SmsModule],
+    imports: [JwtModule.register({}), NotificationsModule],
     providers: [
         AuthService,
         JwtStrategy,

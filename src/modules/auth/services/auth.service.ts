@@ -13,11 +13,11 @@ import { RegisterDto } from '../dto/register.dto';
 import { PasswordHash } from '../password.hash';
 import configuration from '../../../../configs';
 import { LoginDto } from '../dto/login.dto';
-import { OtpService } from 'src/modules/otp/otp.service';
-import { SmsService } from 'src/modules/sms/sms.service';
-import { OtpType } from '@prisma/client';
+import { OtpService } from 'src/modules/notifications/services/otp.service';
+import { OtpType, Provider } from '@prisma/client';
 import { VerificationService } from './verification.service';
 import { ConfigService } from '@nestjs/config';
+import * as moment from 'moment';
 
 @Injectable()
 export class AuthService {
@@ -27,7 +27,6 @@ export class AuthService {
         @Inject(forwardRef(() => UsersService))
         private readonly usersService: UsersService,
         private readonly otpService: OtpService,
-        private readonly smsService: SmsService,
         private readonly verificationService: VerificationService,
         private readonly configService: ConfigService,
     ) {}
@@ -110,6 +109,9 @@ export class AuthService {
             throw new HttpException(message, HttpStatus.BAD_REQUEST);
         }
         await this.otpService.verify(user.id, loginDto.otp, OtpType.login);
+        await this.usersService.updateFields(user.id, {
+            last_login: moment().toDate(),
+        });
         const token = await this.generateNewToken(user.id, user.email);
 
         return {
@@ -123,14 +125,8 @@ export class AuthService {
         return user;
     }
 
-    async isProviderVerification(id: number): Promise<boolean> {
+    async isProviderVerified(id: number): Promise<boolean> {
         const user = await this.usersService.findOne(id);
-        if (user.provider == 'email') {
-            return user.email_verified;
-        }
-        if (user.provider == 'phone') {
-            return user.phone_verified;
-        }
-        return false;
+        return user.provider === Provider.email ? user.email_verified : (user.provider === Provider.phone ? user.phone_verified : false)
     }
 }

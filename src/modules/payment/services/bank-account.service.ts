@@ -5,26 +5,23 @@ import {
     Injectable,
 } from '@nestjs/common';
 import { OrmService } from 'src/database/orm.service';
+import { PaginationService } from 'src/database/pagination.service';
 import { CreateBankAccountDto } from '../dto/create-bank-account.dto';
 import { UpdateBankAccountDto } from '../dto/update-bank-account.dto';
 
 @Injectable()
 export class BankAccountService {
-    constructor(private readonly ormService: OrmService) {}
+    model: string = 'bankAccount';
+    constructor(private readonly ormService: OrmService, private readonly paginationService: PaginationService) {}
 
-    async list() {
-        return await this.ormService.bankAccount.findMany({
-            select: {
-                id: true,
-                account_name: true,
-                account_number: true,
-                user_id: true,
-                created_at: true,
-                updated_at: true,
-            },
-            orderBy: {
-                created_at: 'desc',
-            },
+    async list(query: any) {
+        return await this.paginationService.paginate(this.model, query, {
+            id: true,
+            account_name: true,
+            account_number: true,
+            user_id: true,
+            created_at: true,
+            updated_at: true,
         });
     }
 

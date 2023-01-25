@@ -1,7 +1,7 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { OrmService } from 'src/database/orm.service';
 import * as moment from 'moment';
-import { OtpType, Provider } from '@prisma/client';
+import { OtpType } from '@prisma/client';
 
 @Injectable()
 export class OtpService {

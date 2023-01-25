@@ -1,4 +1,5 @@
 export interface QueryBag {
-    where: object;
+    where?: object;
     select?: object;
+    orderBy?: object;
 }

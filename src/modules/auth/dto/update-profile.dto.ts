@@ -1,0 +1,67 @@
+import { ApiProperty } from "@nestjs/swagger";
+import { Gender, Provider } from "@prisma/client";
+import { IsEmail, IsNotEmpty, IsNumber, IsOptional, IsPhoneNumber, IsPositive, IsString } from "class-validator";
+import { IsInternationalFormat } from "src/common/decorators/is_international_format.decorator";
+import { RecordExists } from "src/common/decorators/record_exists.decorator";
+
+
+export class UpdateProfileDto {
+    @ApiProperty({
+        description: 'First name of the user',
+        example: 'John',
+    })
+    @IsOptional()
+    @IsString()
+    first_name: string;
+
+    @ApiProperty({
+        description: 'Last name of the user',
+        example: 'Doe',
+    })
+    @IsOptional()
+    @IsString()
+    last_name: string;
+
+    @ApiProperty({
+        description: 'Email address of the user',
+        example: 'example@mail.com',
+    })
+    @IsOptional()
+    @IsEmail()
+    @IsString()
+    @RecordExists('user.email')
+    email: string;
+
+    @ApiProperty({
+        description: 'Phone number',
+        example: '08000000001',
+    })
+    @IsOptional()
+    @RecordExists('user.phone')
+    @IsPhoneNumber('NG')
+    @IsInternationalFormat()
+    phone: string;
+
+    @ApiProperty({
+        description: 'This is the login provider for the user',
+        example: 'email',
+    })
+    @IsOptional()
+    provider: Provider;
+
+    @ApiProperty({
+        description: 'user gender',
+        example: 'female',
+    })
+    @IsOptional()
+    gender: Gender;
+
+    @ApiProperty({
+        description: "Max pickup distance for drivers (KM)",
+        example: 10
+    })
+    @IsOptional()
+    @IsPositive()
+    @IsNumber()
+    max_pickup_distance: number;
+}

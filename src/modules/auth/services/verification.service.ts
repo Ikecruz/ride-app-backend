@@ -3,9 +3,9 @@ import { HttpStatus } from '@nestjs/common/enums';
 import { HttpException } from '@nestjs/common/exceptions';
 import { ConfigService } from '@nestjs/config';
 import { OtpType, Provider } from '@prisma/client';
-import { MailService } from '../../mail/mail.service';
-import { OtpService } from '../../otp/otp.service';
-import { SmsService } from '../../sms/sms.service';
+import { MailService } from '../../notifications/services/mail.service';
+import { OtpService } from '../../notifications/services/otp.service';
+import { SmsService } from '../../notifications/services/sms.service';
 import { UsersService } from '../../users/users.service';
 import { VerifyOtpDto } from '../dto/verify-otp.dto';
 
@@ -32,7 +32,7 @@ export class VerificationService {
                     message: 'Verification code successfully sent',
                 };
             }
-            if (user.provider == 'email') {
+            if (user.provider == Provider.email) {
                 await this.mailService.send(
                     user.email,
                     'OTP Verification',
@@ -44,7 +44,7 @@ export class VerificationService {
                 );
             }
 
-            if (user.provider == 'phone') {
+            if (user.provider == Provider.phone) {
                 const user = await this.userService.findOne(userId);
                 const body = `Your OTP for ${type.toUpperCase()} is ${token}`;
                 const smsObject = await this.smsService.send(user.phone, body);
@@ -88,10 +88,10 @@ export class VerificationService {
         ) {
             const data = new Object();
             switch (user.provider) {
-                case <Provider>'phone':
+                case Provider.phone:
                     data['phone_verified'] = true;
                     break;
-                case <Provider>'email':
+                case Provider.email:
                     data['email_verified'] = true;
                 default:
                     break;

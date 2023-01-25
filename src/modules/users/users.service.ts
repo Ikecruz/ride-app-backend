@@ -11,38 +11,52 @@ import { OrmService } from 'src/database/orm.service';
 import { PasswordHash } from '../auth/password.hash';
 import { RegisterDto } from '../auth/dto/register.dto';
 import { CreateUserDto } from './dto/create-user.dto';
-import { Gender, OtpType, Provider } from '@prisma/client';
+import { OtpType, Prisma, User } from '@prisma/client';
 import { VerificationService } from '../auth/services/verification.service';
 import * as randomstring from 'randomstring';
-import { OtpModule } from '../otp/otp.module';
 import { QueryBag } from 'src/interfaces/query-bag.interface';
+import { PaginationService } from 'src/database/pagination.service';
+import { UpdateProfileDto } from '../auth/dto/update-profile.dto';
+import { SettingsService } from '../settings/services/settings.service';
 
 @Injectable()
 export class UsersService {
+    model: string = 'user';
     constructor(
         private ormService: OrmService,
         @Inject(forwardRef(() => VerificationService))
         private verificationService: VerificationService,
-        @Inject(forwardRef(() => PasswordHash))
-        private passwordHash: PasswordHash,
+        private readonly paginationService: PaginationService,
+        private readonly settingService:SettingsService,
     ) {}
 
     async create(dto: RegisterDto | CreateUserDto): Promise<object | any> {
         // const code = await this.createReferralCode();
         // const referral = `example.com/referral/?ref=${code}`;
+
+        const credibilityScore = await this.settingService.get("DEFAULT_DRIVERS_CREDIBILITY_SCORE")
+        const maxPickupDistance = await this.settingService.get("DEFAULT_DRIVERS_MAX_PICKUP_DISTANCE")
+
         let userData = {
-            first_name: dto.first_name || undefined,
-            last_name: dto.last_name || undefined,
+            first_name: dto.first_name,
+            last_name: dto.last_name,
             // referralLink: referral,
             // referral_code: code,
-            email: dto.email || undefined,
+            email: dto.email,
             phone: dto.phone,
-            gender: <Gender>dto.gender || undefined,
-            provider: <Provider>dto.provider || undefined,
+            gender: dto.gender,
+            provider: dto.provider,
+            max_pickup_distance: +maxPickupDistance.value,
+            credibility_score: +credibilityScore.value
         };
         if (dto.hasOwnProperty('roles')) {
             userData['roles'] = {
                 create: this.prepareUserQuery(dto['roles']),
+            };
+        }
+        if (dto.hasOwnProperty('role')) {
+            userData[ 'roles' ] = {
+                create: this.prepareUserQuery(dto[ 'role' ]),
             };
         }
         const user = await this.ormService.user.create({
@@ -59,22 +73,18 @@ export class UsersService {
         };
     }
 
-    async list() {
-        return await this.ormService.user.findMany({
-            select: {
-                id: true,
-                first_name: true,
-                last_name: true,
-                email: true,
-                phone: true,
-                gender: true,
-                created_at: true,
-                updated_at: true,
-                roles: true,
-            },
-            orderBy: {
-                created_at: 'desc',
-            },
+    async list(query: any) {
+        return await this.paginationService.paginate(this.model, query, {
+            id: true,
+            first_name: true,
+            last_name: true,
+            email: true,
+            phone: true,
+            gender: true,
+            created_at: true,
+            updated_at: true,
+            roles: true,
+            max_pickup_distance: true
         });
     }
 
@@ -103,23 +113,38 @@ export class UsersService {
         });
     }
 
-    async update(id: number, dto: UpdateUserDto): Promise<any> {
+    async update(id: number, dto: UpdateUserDto | UpdateProfileDto ): Promise<User> {
         const user = await this.findOne(id);
         if (!user) {
-            throw new BadRequestException(`Record not found`);
+            throw new HttpException(`Record not found`, HttpStatus.NOT_FOUND);
         }
-        let userData = {
+        let userData: Prisma.UserUncheckedUpdateInput = {
             first_name: dto.first_name,
             last_name: dto.last_name,
             email: dto.email,
             phone: dto.phone,
-            gender: <Gender>dto.gender,
+            gender: dto.gender,
+            provider: dto.provider,
+            max_pickup_distance: dto.max_pickup_distance,
         };
         if (dto.hasOwnProperty('roles')) {
             userData['roles'] = {
                 create: this.prepareUserQuery(dto['roles']),
             };
         }
+        if (dto.hasOwnProperty('role')) {
+            userData[ 'roles' ] = {
+                create: this.prepareUserQuery(dto[ 'role' ]),
+            };
+        }
+
+        if (dto.hasOwnProperty('email') && user.email !== dto.email) {
+            userData[ 'email_verified' ] = false;
+        }
+        if (dto.hasOwnProperty('phone') && user.phone !== dto.phone) {
+            userData[ 'phone_verified' ] = false;
+        }
+        
         return await this.ormService.user.update({
             where: {
                 id: user.id,
@@ -171,7 +196,7 @@ export class UsersService {
     }
 
     async findMany(query: QueryBag): Promise<object | any> {
-        return await this.ormService.user.findUnique(query);
+        return await this.ormService.user.findMany(query);
     }
 
     async selectRelated(

@@ -61,6 +61,40 @@ export class UsersService {
         }
         const user = await this.ormService.user.create({
             data: userData,
+            select:{
+                id: true,
+                first_name: true,
+                last_name: true,
+                email: true,
+                phone: true,
+                gender: true,
+                email_verified: true,
+                phone_verified: true,
+                created_at: true,
+                updated_at: true,
+                provider: true,
+                referral_code: true,
+                last_login: true,
+                max_pickup_distance: true,
+                account_balance: true,
+                credibility_score: true,
+                roles: {
+                    select: {
+                        role: {
+                        select:{
+                            id:true,
+                            name:true,
+                        }
+                        },
+                    },
+                },
+                state:{
+                    select:{
+                        name:true,
+                        id:true
+                    }
+                }
+            }
         });
         if (!user) return null;
         const { sent, message } = await this.verificationService.sendOtp(
@@ -139,6 +173,40 @@ export class UsersService {
                 id: user.id,
             },
             data: data,
+            select:{
+                id: true,
+                first_name: true,
+                last_name: true,
+                email: true,
+                phone: true,
+                gender: true,
+                email_verified: true,
+                phone_verified: true,
+                created_at: true,
+                updated_at: true,
+                provider: true,
+                referral_code: true,
+                last_login: true,
+                max_pickup_distance: true,
+                account_balance: true,
+                credibility_score: true,
+                roles: {
+                    select: {
+                        role: {
+                        select:{
+                            id:true,
+                            name:true,
+                        }
+                        },
+                    },
+                },
+                state:{
+                    select:{
+                        name:true,
+                        id:true
+                    }
+                }
+            }
         });
     }
 
@@ -180,6 +248,41 @@ export class UsersService {
                 id: user.id,
             },
             data: userData,
+            select:{
+                id: true,
+                first_name: true,
+                last_name: true,
+                email: true,
+                phone: true,
+                gender: true,
+                email_verified: true,
+                phone_verified: true,
+                created_at: true,
+                updated_at: true,
+                provider: true,
+                referral_code: true,
+                last_login: true,
+                max_pickup_distance: true,
+                account_balance: true,
+                credibility_score: true,
+                roles: {
+                    select: {
+                        role: {
+                        select:{
+                            id:true,
+                            name:true,
+                        }
+                        },
+                    },
+                },
+                state_id:true,
+                state:{
+                    select:{
+                        name:true,
+                        id:true
+                    }
+                }
+            }
         });
     }
 
@@ -199,6 +302,7 @@ export class UsersService {
             where: {
                 id: id,
             },
+            
         });
     }
 
@@ -226,7 +330,12 @@ export class UsersService {
                 credibility_score: true,
                 roles: {
                     select: {
-                        role: true,
+                        role: {
+                        select:{
+                            id:true,
+                            name:true,
+                        }
+                        },
                     },
                 },
                 state:{
@@ -266,7 +375,12 @@ export class UsersService {
                 credibility_score: true,
                 roles: {
                     select: {
-                        role: true,
+                        role: {
+                        select:{
+                            id:true,
+                            name:true,
+                        }
+                        },
                     },
                 },
                 state:{

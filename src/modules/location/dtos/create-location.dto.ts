@@ -1,16 +1,16 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { Type } from "class-transformer";
-import { ArrayMinSize, ArrayNotEmpty, IsArray, IsBoolean, IsNotEmpty, IsNumber, IsString, ValidateNested } from "class-validator";
+import { ArrayMinSize, ArrayNotEmpty, IsArray, IsBoolean, IsLatitude, IsNotEmpty, IsNumber, IsString, ValidateNested } from "class-validator";
 import { IsNonPrimitiveArray } from "src/common/decorators/is-non-primitive-array.decorator";
 
-class Coordinate {
+export class Coordinate {
     @IsNotEmpty()
-    @IsNumber()
-    latitude: number;
+    @IsLatitude()
+    latitude: string;
 
     @IsNotEmpty()
-    @IsNumber()
-    longitude: number;
+    @IsLatitude()
+    longitude: string;
 }
 
 export class CreateLocationDto {

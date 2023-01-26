@@ -93,6 +93,35 @@ export class UsersService {
             where: {
                 id: id,
             },
+            select:{
+                id: true,
+                first_name: true,
+                last_name: true,
+                email: true,
+                phone: true,
+                gender: true,
+                email_verified: true,
+                phone_verified: true,
+                created_at: true,
+                updated_at: true,
+                provider: true,
+                referral_code: true,
+                last_login: true,
+                max_pickup_distance: true,
+                account_balance: true,
+                credibility_score: true,
+                state:{
+                    select:{
+                        name:true,
+                        id:true
+                    }
+                },
+                roles: {
+                    select: {
+                        role: true,
+                    },
+                },
+            }
         });
         if (!user) {
             throw new BadRequestException(`Record not found`);
@@ -125,6 +154,7 @@ export class UsersService {
             phone: dto.phone,
             gender: dto.gender,
             provider: dto.provider,
+            state_id:dto.state_id,
             max_pickup_distance: dto.max_pickup_distance,
         };
         if (dto.hasOwnProperty('roles')) {
@@ -177,6 +207,35 @@ export class UsersService {
             where: {
                 email: email,
             },
+            select:{
+                id: true,
+                first_name: true,
+                last_name: true,
+                email: true,
+                phone: true,
+                gender: true,
+                email_verified: true,
+                phone_verified: true,
+                created_at: true,
+                updated_at: true,
+                provider: true,
+                referral_code: true,
+                last_login: true,
+                max_pickup_distance: true,
+                account_balance: true,
+                credibility_score: true,
+                roles: {
+                    select: {
+                        role: true,
+                    },
+                },
+                state:{
+                    select:{
+                        name:true,
+                        id:true
+                    }
+                }
+            }
         });
         if (!user) {
             return null;
@@ -188,6 +247,35 @@ export class UsersService {
             where: {
                 phone: phone,
             },
+            select:{
+                id: true,
+                first_name: true,
+                last_name: true,
+                email: true,
+                phone: true,
+                gender: true,
+                email_verified: true,
+                phone_verified: true,
+                created_at: true,
+                updated_at: true,
+                provider: true,
+                referral_code: true,
+                last_login: true,
+                max_pickup_distance: true,
+                account_balance: true,
+                credibility_score: true,
+                roles: {
+                    select: {
+                        role: true,
+                    },
+                },
+                state:{
+                    select:{
+                        name:true,
+                        id:true
+                    }
+                }
+            }
         });
         if (!user) {
             return null;

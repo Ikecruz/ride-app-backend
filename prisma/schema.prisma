@@ -69,6 +69,9 @@ model Country {
   emoji           String
   latitude        String?
   longitude       String?
+  is_active       Boolean @default(false)
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
 
   states State[]
 
@@ -82,9 +85,13 @@ model State {
   code       String
   latitude   String?
   longitude  String?
+  is_active  Boolean @default(false)
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
 
   cities  City[]
   country Country @relation(fields: [country_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  User    User[]
 
   @@map("states")
 }
@@ -95,6 +102,9 @@ model City {
   state_id  Int
   latitude  String?
   longitude String?
+  is_active Boolean @default(false)
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
 
   state  State   @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   promos Promo[]
@@ -116,8 +126,10 @@ model User {
   updated_at          DateTime? @updatedAt
   last_login          DateTime? @default(now())
   provider            Provider  @default(phone)
+  state_id            Int?
+  state               State?     @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   max_pickup_distance Int?
-  account_balance     Decimal?   @default(0.00)
+  account_balance     Decimal?  @default(0.00)
   credibility_score   Int?
 
   otps              Otp[]
@@ -130,6 +142,7 @@ model User {
   drivers           AccountManagement[] @relation("drivers")
   manager           AccountManagement?  @relation("manager")
   UserNotifications UserNotifications[]
+
 
   @@map("users")
 }

@@ -16,6 +16,7 @@ import { CreateNotification } from 'src/interfaces/create-notification.interface
 import { IsEmail } from 'class-validator';
 import { roles } from 'src/modules/auth/roles';
 import { PaginationService } from 'src/database/pagination.service';
+import { Request } from 'express';
 
 @Injectable()
 export class NotificationService {
@@ -280,8 +281,8 @@ export class NotificationService {
     /*
     CRUD Operations
     */
-    async list(query: any) {
-        return await this.paginationService.paginate(this.model, query, {
+    async list(query: any, request: Request) {
+        return await this.paginationService.paginate(request, this.model, query, {
             id: true,
             subject: true,
             body: true,

@@ -8,8 +8,10 @@ import {
     Param,
     Patch,
     Query,
+    Req,
 } from '@nestjs/common';
 import { ApiQuery } from '@nestjs/swagger';
+import { Request } from 'express';
 import { UpdateLocationStatusDto } from '../dto/update-location-status.dto';
 import { CitiesService } from '../services/cities.service';
 
@@ -45,8 +47,8 @@ export class CitiesController {
     @ApiQuery({
         name: 'filter'
     })
-    listPaginated(@Query() query){
-        return this.citiesService.listPaginated(query)
+    listPaginated(@Query() query, @Req() request: Request){
+        return this.citiesService.listPaginated(query, request)
     }
 
     @Patch(':id')

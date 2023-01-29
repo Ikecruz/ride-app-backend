@@ -41,7 +41,7 @@ export class PeakFareController {
         name: 'direction',
     })
     @ApiQuery({
-        name: 'filter'
+        name: 'filter',
     })
     list(@Query() query, @Req() request: Request) {
         return this.peakFareService.list(query, request);

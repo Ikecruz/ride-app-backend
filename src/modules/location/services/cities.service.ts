@@ -1,4 +1,10 @@
-import { BadRequestException, HttpException, HttpStatus, Injectable, Query } from '@nestjs/common';
+import {
+    BadRequestException,
+    HttpException,
+    HttpStatus,
+    Injectable,
+    Query,
+} from '@nestjs/common';
 import { Request } from 'express';
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
@@ -6,11 +12,11 @@ import { UpdateLocationStatusDto } from '../dto/update-location-status.dto';
 
 @Injectable()
 export class CitiesService {
-    model: string = "city"
+    model: string = 'city';
 
     constructor(
         private readonly ormService: OrmService,
-        private readonly paginationSerive: PaginationService
+        private readonly paginationSerive: PaginationService,
     ) {}
 
     async list(query: any) {
@@ -19,7 +25,7 @@ export class CitiesService {
                 state_id: +query.state_id,
             },
             select: {
-                id:true,
+                id: true,
                 name: true,
                 latitude: true,
                 longitude: true,
@@ -29,7 +35,7 @@ export class CitiesService {
 
     async listPaginated(query: any, request: Request) {
         return await this.paginationSerive.paginate(
-            request, 
+            request,
             this.model,
             query,
             {
@@ -38,35 +44,34 @@ export class CitiesService {
                 latitude: true,
                 longitude: true,
                 is_active: true,
-                created_at: true
-            }
-        )
+                created_at: true,
+            },
+        );
     }
 
-    async update (id: number, updateLocationStatusDto: UpdateLocationStatusDto) {
-
+    async update(id: number, updateLocationStatusDto: UpdateLocationStatusDto) {
         const city = await this.ormService.city.findUnique({
             where: {
-                id: id
+                id: id,
             },
             select: {
                 id: true,
                 state: true,
-                state_id: true
-            }
-        })
+                state_id: true,
+            },
+        });
 
         if (!city) {
-            throw new BadRequestException('Record Not Found')
+            throw new BadRequestException('Record Not Found');
         }
 
         // GETS CITY'S COUNTRY ACTIVE STATUS
         const countryIsActive = await this.ormService.country.findFirst({
             where: {
                 id: city.state.country_id,
-                is_active: true
-            }
-        })
+                is_active: true,
+            },
+        });
 
         // THROWS HTTP EXCEPTION IF CITY'S COUNTRY IS INACTIVE
         if (!countryIsActive) {
@@ -80,26 +85,25 @@ export class CitiesService {
         const stateIsActive = await this.ormService.state.findFirst({
             where: {
                 id: city.state_id,
-                is_active: true
-            }
-        })
+                is_active: true,
+            },
+        });
 
         // THROWS HTTP EXCEPTION IF CITY'S STATE IS INACTIVE
         if (!stateIsActive) {
             throw new HttpException(
                 `City's state is inactive`,
-                HttpStatus.CONFLICT
-            )
+                HttpStatus.CONFLICT,
+            );
         }
 
         return this.ormService.city.update({
             where: {
-                id: id
-            }, 
+                id: id,
+            },
             data: {
-                is_active: updateLocationStatusDto.is_active
-            }
-        })
-
+                is_active: updateLocationStatusDto.is_active,
+            },
+        });
     }
 }

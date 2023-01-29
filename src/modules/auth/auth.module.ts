@@ -25,6 +25,11 @@ import { PermissionsController } from './controllers/permission.controller';
         VerificationService,
     ],
     exports: [AuthService, PasswordHash, VerificationService, RolesService],
-    controllers: [AuthController, RolesController, VerificationController, PermissionsController],
+    controllers: [
+        AuthController,
+        RolesController,
+        VerificationController,
+        PermissionsController,
+    ],
 })
 export class AuthModule {}

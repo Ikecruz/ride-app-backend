@@ -35,7 +35,7 @@ export class IncentivesController {
         name: 'direction',
     })
     @ApiQuery({
-        name: 'filter'
+        name: 'filter',
     })
     list(@Query() query, @Req() request: Request) {
         return this.incentivesService.list(query, request);

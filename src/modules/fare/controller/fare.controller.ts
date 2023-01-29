@@ -42,7 +42,7 @@ export class FareController {
         name: 'direction',
     })
     @ApiQuery({
-        name: 'filter'
+        name: 'filter',
     })
     list(@Query() query, @Req() request: Request) {
         return this.fareService.list(query, request);

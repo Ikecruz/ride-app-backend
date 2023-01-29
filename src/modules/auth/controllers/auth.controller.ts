@@ -63,7 +63,7 @@ export class AuthController {
     @BypassVerification()
     @Post('refresh')
     @HttpCode(HttpStatus.CREATED)
-    async refreshToken(@Body() refreshTokenDto:RefreshTokenDto){
-        return await this.authService.refreshToken(refreshTokenDto)
+    async refreshToken(@Body() refreshTokenDto: RefreshTokenDto) {
+        return await this.authService.refreshToken(refreshTokenDto);
     }
 }

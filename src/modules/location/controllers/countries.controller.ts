@@ -1,4 +1,14 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Query, Req } from '@nestjs/common';
+import {
+    Body,
+    Controller,
+    Get,
+    HttpCode,
+    HttpStatus,
+    Param,
+    Patch,
+    Query,
+    Req,
+} from '@nestjs/common';
 import { ApiQuery } from '@nestjs/swagger';
 import { Request } from 'express';
 import { UpdateLocationStatusDto } from '../dto/update-location-status.dto';
@@ -14,7 +24,7 @@ export class CountriesController {
         return this.countriesService.list();
     }
 
-    @Get("/paginated")
+    @Get('/paginated')
     @HttpCode(HttpStatus.OK)
     @ApiQuery({
         name: 'next_cursor',
@@ -26,18 +36,18 @@ export class CountriesController {
         name: 'direction',
     })
     @ApiQuery({
-        name: 'filter'
+        name: 'filter',
     })
-    listPaginated(@Query() query, @Req() request: Request){
-        return this.countriesService.listPaginated(query, request)
+    listPaginated(@Query() query, @Req() request: Request) {
+        return this.countriesService.listPaginated(query, request);
     }
 
     @Patch(':id')
     @HttpCode(HttpStatus.CREATED)
-    update (
+    update(
         @Param('id') id: string,
-        @Body() updateLocationStatusDto:UpdateLocationStatusDto
+        @Body() updateLocationStatusDto: UpdateLocationStatusDto,
     ) {
-        return this.countriesService.update(+id, updateLocationStatusDto)
+        return this.countriesService.update(+id, updateLocationStatusDto);
     }
 }

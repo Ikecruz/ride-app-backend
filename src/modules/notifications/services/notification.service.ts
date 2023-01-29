@@ -29,7 +29,7 @@ export class NotificationService {
         private readonly cronService: CronService,
         private readonly usersService: UsersService,
         private readonly rolesService: RolesService,
-        private readonly paginationService: PaginationService
+        private readonly paginationService: PaginationService,
     ) {}
 
     /*
@@ -100,11 +100,10 @@ export class NotificationService {
             if (date.isSameOrBefore(moment().format())) {
                 throw new HttpException(
                     'Schedule is in the past',
-                    HttpStatus.BAD_REQUEST
+                    HttpStatus.BAD_REQUEST,
                 );
             }
             try {
-               
                 const name = `mail-sending-on-${date.format('MM-DD-YYYY')}`;
                 this.cronService.addJob(name, date.toDate(), () =>
                     this.send(channel, users, subject, body, tags),
@@ -282,23 +281,28 @@ export class NotificationService {
     CRUD Operations
     */
     async list(query: any, request: Request) {
-        return await this.paginationService.paginate(request, this.model, query, {
-            id: true,
-            subject: true,
-            body: true,
-            channel: true,
-            tags: true,
-            users: {
-                select: {
-                    user_id: true,
-                    notification_id: true,
-                    status: true,
-                    retry_count: true,
+        return await this.paginationService.paginate(
+            request,
+            this.model,
+            query,
+            {
+                id: true,
+                subject: true,
+                body: true,
+                channel: true,
+                tags: true,
+                users: {
+                    select: {
+                        user_id: true,
+                        notification_id: true,
+                        status: true,
+                        retry_count: true,
+                    },
                 },
+                created_at: true,
+                updated_at: true,
             },
-            created_at: true,
-            updated_at: true,
-        });
+        );
     }
 
     async create(dto: CreateNotification) {

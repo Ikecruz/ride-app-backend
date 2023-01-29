@@ -15,7 +15,7 @@ import {
     UploadedFiles,
 } from '@nestjs/common';
 // import {
-    
+
 // } from '@nestjs/common/decorators/http/route-params.decorator';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { ApiQuery } from '@nestjs/swagger';
@@ -44,7 +44,7 @@ export class LicenseController {
         name: 'direction',
     })
     @ApiQuery({
-        name: 'filter'
+        name: 'filter',
     })
     list(@Query() query, @Req() request: Request) {
         return this.licenseService.list(query, request);

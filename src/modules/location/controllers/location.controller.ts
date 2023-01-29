@@ -1,26 +1,35 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post } from "@nestjs/common";
-import { Permissions } from "src/modules/auth/decorators/permission.decorator";
-import { CreateLocationDto } from "../dtos/create-location.dto";
-import { UpdateLocationDto } from "../dtos/update-location.dto";
-import { LocationServices } from "../services/location.service";
+import {
+    Body,
+    Controller,
+    Delete,
+    Get,
+    HttpCode,
+    HttpStatus,
+    Param,
+    Patch,
+    Post,
+} from '@nestjs/common';
+import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
+import { CreateLocationDto } from '../dtos/create-location.dto';
+import { UpdateLocationDto } from '../dtos/update-location.dto';
+import { LocationServices } from '../services/location.service';
 
 @Controller('locations')
 export class LocationController {
-
-    constructor(private locationService: LocationServices){}
+    constructor(private locationService: LocationServices) {}
 
     @Get()
     @HttpCode(HttpStatus.OK)
     @Permissions('browse-locations')
-    list(){
-        return this.locationService.list()
+    list() {
+        return this.locationService.list();
     }
 
     @Post()
     @HttpCode(HttpStatus.CREATED)
     @Permissions('create-locations')
-    create(@Body() createLocationDto: CreateLocationDto){
-        return this.locationService.create(createLocationDto)
+    create(@Body() createLocationDto: CreateLocationDto) {
+        return this.locationService.create(createLocationDto);
     }
 
     @Get(':id')
@@ -39,7 +48,6 @@ export class LocationController {
     ) {
         return this.locationService.update(+id, updateLocationDto);
     }
-
 
     @Delete(':id')
     @HttpCode(HttpStatus.OK)

@@ -13,7 +13,7 @@ export class PeakFareService {
     constructor(
         private readonly ormService: OrmService,
         private readonly fareServices: FareService,
-        private readonly paginationService: PaginationService
+        private readonly paginationService: PaginationService,
     ) {}
 
     async create(dto: CreatePeakFareDto) {
@@ -46,17 +46,22 @@ export class PeakFareService {
     }
 
     async list(query: any, request: Request) {
-        return await this.paginationService.paginate(request, this.model, query, {
-            id: true,
-            fare_id: true,
-            day: true,
-            start_time: true,
-            end_time: true,
-            multiplier: true,
-            created_at: true,
-            updated_at: true,
-            fare: true
-        });
+        return await this.paginationService.paginate(
+            request,
+            this.model,
+            query,
+            {
+                id: true,
+                fare_id: true,
+                day: true,
+                start_time: true,
+                end_time: true,
+                multiplier: true,
+                created_at: true,
+                updated_at: true,
+                fare: true,
+            },
+        );
     }
 
     async findOne(id: number) {

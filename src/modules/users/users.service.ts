@@ -18,6 +18,7 @@ import { PaginationService } from 'src/database/pagination.service';
 import { UpdateProfileDto } from '../auth/dto/update-profile.dto';
 import { SettingsService } from '../settings/services/settings.service';
 import { Request } from 'express';
+
 @Injectable()
 export class UsersService {
     model: string = 'user';

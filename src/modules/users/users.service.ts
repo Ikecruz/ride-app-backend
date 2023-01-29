@@ -8,7 +8,6 @@ import {
 } from '@nestjs/common';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { OrmService } from 'src/database/orm.service';
-import { PasswordHash } from '../auth/password.hash';
 import { RegisterDto } from '../auth/dto/register.dto';
 import { CreateUserDto } from './dto/create-user.dto';
 import { OtpType, Prisma } from '@prisma/client';
@@ -17,7 +16,6 @@ import * as randomstring from 'randomstring';
 import { QueryBag } from 'src/interfaces/query-bag.interface';
 import { PaginationService } from 'src/database/pagination.service';
 import { UpdateProfileDto } from '../auth/dto/update-profile.dto';
-import { SettingsService } from '../settings/services/settings.service';
 import { Request } from 'express';
 
 @Injectable()

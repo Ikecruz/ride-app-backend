@@ -91,6 +91,7 @@ model State {
 
   cities  City[]
   country Country @relation(fields: [country_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  User    User[]
 
   @@map("states")
 }
@@ -125,6 +126,8 @@ model User {
   updated_at          DateTime? @updatedAt
   last_login          DateTime? @default(now())
   provider            Provider  @default(phone)
+  state_id            Int?
+  state               State?     @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   max_pickup_distance Int?
   account_balance     Decimal?  @default(0.00)
   credibility_score   Int?
@@ -139,6 +142,7 @@ model User {
   drivers           AccountManagement[] @relation("drivers")
   manager           AccountManagement?  @relation("manager")
   UserNotifications UserNotifications[]
+
 
   @@map("users")
 }

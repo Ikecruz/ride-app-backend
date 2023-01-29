@@ -1,10 +1,10 @@
 import {
-    BadRequestException,
     HttpException,
     HttpStatus,
     Injectable,
 } from '@nestjs/common';
 import { Verification } from '@prisma/client';
+import { Request } from 'express';
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
 import { MediaService } from '../../media/media.service';
@@ -22,8 +22,8 @@ export class LicenseService {
         private readonly paginationService: PaginationService
     ) {}
 
-    async list(query: any) {
-        return await this.paginationService.paginate(this.model, query, {
+    async list(query: any, request: Request) {
+        return await this.paginationService.paginate(request, this.model, query, {
             id: true,
             license_number: true,
             front_image: true,

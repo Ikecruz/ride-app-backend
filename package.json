@@ -113,6 +113,6 @@
   "engines": {
     "npm": "please-use-yarn",
     "yarn": ">=1.22.0",
-    "node": ">=18.13.0"
+    "node": ">=16.18.1"
   }
 }

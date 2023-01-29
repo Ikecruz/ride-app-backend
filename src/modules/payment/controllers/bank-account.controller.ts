@@ -1,3 +1,4 @@
+import { Request } from 'express';
 import {
     Body,
     Controller,
@@ -36,8 +37,8 @@ export class BankAccountController {
     @ApiQuery({
         name: 'filter'
     })
-    list(@Query() query) {
-        return this.bankAccountService.list(query);
+    list(@Query() query, @Req() request: Request) {
+        return this.bankAccountService.list(query, request);
     }
 
     @Post()

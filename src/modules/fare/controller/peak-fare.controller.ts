@@ -1,8 +1,10 @@
+import { Request } from 'express';
 import {
     Body,
     Controller,
     Delete,
     Get,
+    Req,
     HttpCode,
     HttpStatus,
     Param,
@@ -41,8 +43,8 @@ export class PeakFareController {
     @ApiQuery({
         name: 'filter'
     })
-    list(@Query() query) {
-        return this.peakFareService.list(query);
+    list(@Query() query, @Req() request: Request) {
+        return this.peakFareService.list(query, request);
     }
 
     @Get(':id')

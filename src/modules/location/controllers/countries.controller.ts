@@ -1,5 +1,6 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Query, Req } from '@nestjs/common';
 import { ApiQuery } from '@nestjs/swagger';
+import { Request } from 'express';
 import { UpdateLocationStatusDto } from '../dto/update-location-status.dto';
 import { CountriesService } from '../services/countries.service';
 
@@ -10,7 +11,6 @@ export class CountriesController {
     @Get()
     @HttpCode(HttpStatus.OK)
     list(@Query() query) {
-        console.log(query);
         return this.countriesService.list();
     }
 
@@ -28,8 +28,8 @@ export class CountriesController {
     @ApiQuery({
         name: 'filter'
     })
-    listPaginated(@Query() query){
-        return this.countriesService.listPaginated(query)
+    listPaginated(@Query() query, @Req() request: Request){
+        return this.countriesService.listPaginated(query, request)
     }
 
     @Patch(':id')

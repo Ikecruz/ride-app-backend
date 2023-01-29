@@ -1,4 +1,5 @@
 import { BadRequestException, HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { Request } from 'express';
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
 import { UpdateLocationStatusDto } from '../dto/update-location-status.dto';
@@ -27,8 +28,9 @@ export class StatesService {
         });
     }
 
-    async listPaginated(query: any) {
+    async listPaginated(query: any, request: Request) {
         return await this.paginationService.paginate(
+            request,
             this.model,
             query,
             {

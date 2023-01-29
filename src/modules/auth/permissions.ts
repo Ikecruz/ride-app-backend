@@ -13,6 +13,9 @@ export const permissions = {
         UPDATE: 'update-roles',
         DELETE: 'delete-roles',
     },
+    PERMISSIONS: {
+        BROWSE: 'browse-permissions',
+    },
     LICENSES: {
         CREATE: 'create-licenses',
         BROWSE: 'browse-licenses',

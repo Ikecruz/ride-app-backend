@@ -1,8 +1,4 @@
-import {
-    HttpException,
-    HttpStatus,
-    Injectable,
-} from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { Verification } from '@prisma/client';
 import { Request } from 'express';
 import { OrmService } from 'src/database/orm.service';
@@ -14,25 +10,30 @@ import { UpdateLicenseDto } from '../dto/update-license.dto';
 
 @Injectable()
 export class LicenseService {
-    model: string = 'license'
+    model: string = 'license';
     constructor(
         private readonly ormService: OrmService,
         private readonly userService: UsersService,
         private readonly mediaService: MediaService,
-        private readonly paginationService: PaginationService
+        private readonly paginationService: PaginationService,
     ) {}
 
     async list(query: any, request: Request) {
-        return await this.paginationService.paginate(request, this.model, query, {
-            id: true,
-            license_number: true,
-            front_image: true,
-            back_image: true,
-            verification: true,
-            created_at: true,
-            updated_at: true,
-            user: true,
-        });
+        return await this.paginationService.paginate(
+            request,
+            this.model,
+            query,
+            {
+                id: true,
+                license_number: true,
+                front_image: true,
+                back_image: true,
+                verification: true,
+                created_at: true,
+                updated_at: true,
+                user: true,
+            },
+        );
     }
 
     async create(dto: CreateLicenseDto, images: Array<Express.Multer.File>) {

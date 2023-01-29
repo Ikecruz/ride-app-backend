@@ -1,6 +1,4 @@
-import { PartialType } from "@nestjs/mapped-types";
-import { CreatePromoDto } from "./create-promo.dto";
+import { PartialType } from '@nestjs/mapped-types';
+import { CreatePromoDto } from './create-promo.dto';
 
-export class UpdatePromoDto extends PartialType(CreatePromoDto){
-    
-}
+export class UpdatePromoDto extends PartialType(CreatePromoDto) {}

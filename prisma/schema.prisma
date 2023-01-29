@@ -69,6 +69,9 @@ model Country {
   emoji           String
   latitude        String?
   longitude       String?
+  is_active       Boolean @default(false)
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
 
   states State[]
 
@@ -82,6 +85,9 @@ model State {
   code       String
   latitude   String?
   longitude  String?
+  is_active  Boolean @default(false)
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
 
   cities  City[]
   country Country @relation(fields: [country_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
@@ -96,6 +102,9 @@ model City {
   state_id  Int
   latitude  String?
   longitude String?
+  is_active Boolean @default(false)
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
 
   state  State   @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   promos Promo[]
@@ -430,4 +439,16 @@ model UserNotifications {
 
   @@id([user_id, notification_id])
   @@map("user_notifications")
+}
+
+model Location {
+  id            Int          @id @default(autoincrement())
+  name          String
+  is_active     Boolean      @default(false)
+  coordinates   Unsupported("geometry(Polygon, 4326)")
+  created_at    DateTime     @default(now()) @db.Timestamptz(3)
+  updated_at    DateTime?    @updatedAt
+
+  @@map("locations")
+  @@index([coordinates], name: "location_idx", type: Gist)
 }

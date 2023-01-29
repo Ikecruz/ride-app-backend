@@ -25,7 +25,7 @@ export class CancelReasonController {
     @Get()
     @HttpCode(HttpStatus.OK)
     @Permissions('browse-cancel-reasons')
-    @ApiQuery({ 
+    @ApiQuery({
         name: 'next_cursor',
     })
     @ApiQuery({
@@ -35,7 +35,7 @@ export class CancelReasonController {
         name: 'direction',
     })
     @ApiQuery({
-        name: 'filter'
+        name: 'filter',
     })
     list(@Query() query, @Req() request: Request) {
         return this.cancelReasonService.list(query, request);

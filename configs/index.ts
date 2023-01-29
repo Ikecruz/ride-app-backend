@@ -33,10 +33,10 @@ export default () => ({
         },
         refresh: {
             secret: process.env.JWT_SECRET,
-            signInOptions:{
-                expiresIn: process.env.JWT_REFRESH_EXPIRES_IN
-            }
-        }
+            signInOptions: {
+                expiresIn: process.env.JWT_REFRESH_EXPIRES_IN,
+            },
+        },
     },
     twilio: {
         auth_token: process.env.TWILIO_AUTH_TOKEN,
@@ -54,8 +54,8 @@ export default () => ({
         password: process.env.ENCRYPTION_PASSWORD,
     },
     cors: {
-        origin: process.env.CORS_ORIGIN || "*",
-        methods: process.env.CORS_METHODS || "GET,HEAD",
-        headers:process.env.CORS_HEADERS || "*"
-    }
+        origin: process.env.CORS_ORIGIN || '*',
+        methods: process.env.CORS_METHODS || 'GET,HEAD',
+        headers: process.env.CORS_HEADERS || '*',
+    },
 });

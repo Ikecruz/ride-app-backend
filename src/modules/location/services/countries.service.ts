@@ -6,12 +6,12 @@ import { UpdateLocationStatusDto } from '../dto/update-location-status.dto';
 
 @Injectable()
 export class CountriesService {
-    model: string = "country";
+    model: string = 'country';
 
     constructor(
         private readonly ormService: OrmService,
-        private readonly paginationService: PaginationService
-    ) { }
+        private readonly paginationService: PaginationService,
+    ) {}
 
     async list() {
         return await this.ormService.country.findMany({});
@@ -39,55 +39,53 @@ export class CountriesService {
                 latitude: true,
                 longitude: true,
                 is_active: true,
-                created_at: true
-            }
-        )
+                created_at: true,
+            },
+        );
     }
 
-    async update ( id: number, updateLocationStatusDto: UpdateLocationStatusDto ) {
+    async update(id: number, updateLocationStatusDto: UpdateLocationStatusDto) {
         const country = await this.ormService.country.findUnique({
             where: {
-                id: id
-            }
-        })
+                id: id,
+            },
+        });
 
         if (!country) {
-            throw new BadRequestException('Record Not Found')
+            throw new BadRequestException('Record Not Found');
         }
 
         if (!updateLocationStatusDto.is_active) {
-            
             //  MAKE ALL STATES UNDER COUNTRY INACTIVE
             await this.ormService.state.updateMany({
                 where: {
-                    country_id: id
+                    country_id: id,
                 },
                 data: {
-                    is_active: false
-                }
-            })
+                    is_active: false,
+                },
+            });
 
             // MAKE ALL CITIES UNDER COUNTRY INACTIVE
             await this.ormService.city.updateMany({
                 where: {
                     state: {
-                        country_id: id
-                    }
+                        country_id: id,
+                    },
                 },
                 data: {
-                    is_active: false
-                }
-            })
-
+                    is_active: false,
+                },
+            });
         }
 
         return this.ormService.country.update({
             where: {
-                id: id
+                id: id,
             },
             data: {
-                is_active: updateLocationStatusDto.is_active
-            }
-        })
+                is_active: updateLocationStatusDto.is_active,
+            },
+        });
     }
 }

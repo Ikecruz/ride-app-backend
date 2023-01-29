@@ -9,7 +9,7 @@ import {
     HttpCode,
     HttpStatus,
     Query,
-    Req
+    Req,
 } from '@nestjs/common';
 import { ApiQuery } from '@nestjs/swagger';
 import { Request } from 'express';
@@ -35,7 +35,7 @@ export class PromoController {
         name: 'direction',
     })
     @ApiQuery({
-        name: 'filter'
+        name: 'filter',
     })
     list(@Query() query, @Req() request: Request) {
         return this.promoService.list(query, request);
@@ -57,10 +57,7 @@ export class PromoController {
     @Patch(':id')
     @HttpCode(HttpStatus.CREATED)
     @Permissions('update-promos')
-    update(
-        @Body() updatePromoDto: UpdatePromoDto,
-        @Param('id') id: string,
-    ) {
+    update(@Body() updatePromoDto: UpdatePromoDto, @Param('id') id: string) {
         return this.promoService.update(+id, updatePromoDto);
     }
 

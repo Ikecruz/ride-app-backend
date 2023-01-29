@@ -76,7 +76,7 @@ export const permissions = {
         UPDATE: 'update-vehicle-brands',
         DELETE: 'delete-vehicle-brands',
     },
-    FAQS:{
+    FAQS: {
         CREATE: 'create-faqs',
         BROWSE: 'browse-faqs',
         READ: 'read-faqs',
@@ -89,5 +89,12 @@ export const permissions = {
         READ: 'read-notifications',
         UPDATE: 'update-notifications',
         DELETE: 'delete-notifications',
+    },
+    LOCATIONS: {
+        CREATE: 'create-locations',
+        BROWSE: 'browse-locations',
+        READ: 'read-locations',
+        UPDATE: 'update-locations',
+        DELETE: 'delete-locations',
     },
 };

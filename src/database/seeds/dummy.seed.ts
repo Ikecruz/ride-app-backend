@@ -9,7 +9,7 @@ async function main() {
         await prisma.faq.create({
             data: {
                 answer: faker.lorem.paragraph(),
-                question: faker.lorem.sentences()
+                question: faker.lorem.sentences(),
             },
         });
     });

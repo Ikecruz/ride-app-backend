@@ -35,7 +35,7 @@ export class BankAccountController {
         name: 'direction',
     })
     @ApiQuery({
-        name: 'filter'
+        name: 'filter',
     })
     list(@Query() query, @Req() request: Request) {
         return this.bankAccountService.list(query, request);

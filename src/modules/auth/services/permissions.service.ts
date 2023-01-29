@@ -6,12 +6,15 @@ export class PermissionsService {
     constructor(private ormService: OrmService) {}
 
     async list() {
-        const permissions =  await this.ormService.permission.findMany({
+        const permissions = await this.ormService.permission.findMany({
             select: {
                 name: true,
             },
         });
 
-        return permissions.reduce((acc, permission) => acc.concat(permission.name), [])
+        return permissions.reduce(
+            (acc, permission) => acc.concat(permission.name),
+            [],
+        );
     }
 }

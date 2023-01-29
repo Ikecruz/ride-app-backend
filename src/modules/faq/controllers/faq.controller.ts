@@ -1,6 +1,6 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Req, HttpCode, HttpStatus, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiQuery } from '@nestjs/swagger';
-import { PaginationQueryParams } from 'src/interfaces/pagination.interface';
+import { Request } from 'express';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { CreateFaqDto } from '../dto/create-faq.dto';
 import { UpdateFaqDto } from '../dto/update-faq.dto';
@@ -25,8 +25,8 @@ export class FaqController {
     @ApiQuery({
         name: 'filter'
     })
-    async list(@Query() query){
-        return this.faqService.list(query)
+    async list(@Query() query, @Req() request: Request){
+        return this.faqService.list(query, request)
     }
 
     @Post()

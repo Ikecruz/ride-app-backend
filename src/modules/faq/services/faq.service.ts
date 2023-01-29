@@ -1,4 +1,5 @@
-import { BadRequestException, HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { Request } from 'express';
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
@@ -15,8 +16,8 @@ export class FaqService {
     ){
     }
     
-    async list(query: any) {
-        return await this.paginationService.paginate(this.model, query, {
+    async list(query: any, request: Request) {
+        return await this.paginationService.paginate(request, this.model, query, {
             id: true,
             question: true,
             answer: true,

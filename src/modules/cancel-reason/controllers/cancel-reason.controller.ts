@@ -1,8 +1,10 @@
+import { Request } from 'express';
 import {
     Body,
     Controller,
     Delete,
     Get,
+    Req,
     HttpCode,
     HttpStatus,
     Param,
@@ -11,7 +13,6 @@ import {
     Query,
 } from '@nestjs/common';
 import { ApiQuery } from '@nestjs/swagger';
-import { query } from 'express';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { CreateCancelReasonDto } from '../dto/create-cancel-reason.dto';
 import { UpdateCancelReasonDto } from '../dto/update-cancel-reason.dto';
@@ -36,8 +37,8 @@ export class CancelReasonController {
     @ApiQuery({
         name: 'filter'
     })
-    list(@Query() query) {
-        return this.cancelReasonService.list(query);
+    list(@Query() query, @Req() request: Request) {
+        return this.cancelReasonService.list(query, request);
     }
 
     @Get(':id')

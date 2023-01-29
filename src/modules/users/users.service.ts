@@ -8,7 +8,6 @@ import {
 } from '@nestjs/common';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { OrmService } from 'src/database/orm.service';
-import { PasswordHash } from '../auth/password.hash';
 import { RegisterDto } from '../auth/dto/register.dto';
 import { CreateUserDto } from './dto/create-user.dto';
 import { OtpType, Prisma, User } from '@prisma/client';
@@ -18,6 +17,7 @@ import { QueryBag } from 'src/interfaces/query-bag.interface';
 import { PaginationService } from 'src/database/pagination.service';
 import { UpdateProfileDto } from '../auth/dto/update-profile.dto';
 import { SettingsService } from '../settings/services/settings.service';
+import { Request } from 'express';
 
 @Injectable()
 export class UsersService {
@@ -73,8 +73,8 @@ export class UsersService {
         };
     }
 
-    async list(query: any) {
-        return await this.paginationService.paginate(this.model, query, {
+    async list(query: any, request: Request) {
+        return await this.paginationService.paginate(request, this.model, query, {
             id: true,
             first_name: true,
             last_name: true,

@@ -1,5 +1,6 @@
 import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { Request } from "express";
 import { PaginationQueryParams, PaginationResultInterface } from "src/interfaces/pagination.interface";
 import { SettingsService } from "src/modules/settings/services/settings.service";
 import { OrmService } from "./orm.service";
@@ -9,7 +10,7 @@ export class PaginationService {
     constructor(
         private settingsService: SettingsService,
         private ormService: OrmService,
-        private readonly configService: ConfigService
+        private readonly configService: ConfigService,
     ) { }
 
     private preparePaginationQuery(query: any, select: any): PaginationQueryParams {
@@ -47,9 +48,10 @@ export class PaginationService {
     }
     
     async paginate(
+        request: Request,
         model: string,
         query: any,
-        select: any
+        select: any,
     ): Promise<PaginationResultInterface> {
         // Prepare pagination query parameters
         const params: PaginationQueryParams = this.preparePaginationQuery(query, select);
@@ -126,22 +128,21 @@ export class PaginationService {
         // Create URLs for next and previous pages
         let nextPage = null;
         let previousPage = null;
-        
-        if (rows.length > Number(pageSizeSetting.value)) {
+        if (cursorData.recordsCount > Number(pageSizeSetting.value)) {
             // Update cursor data
             const lastItem = Object.values(rows).pop();
             cursorData.cursor = lastItem.id;
             cursorData.pageCount = cursorData.pageCount + 1;
             encodedCursor = this.encodeCursor(cursorData)
 
-            if (Number(pageSizeSetting.value) * cursorData.pageCount < rows.length ) {
-                nextPage = new URL(this.configService.get("app.url"));
+            if (Number(pageSizeSetting.value) * cursorData.pageCount < cursorData.recordsCount ) {
+                nextPage = new URL(request.originalUrl, this.configService.get("app.full_url"))
                 nextPage.searchParams.append("next_cursor", encodedCursor);
                 nextPage.searchParams.append("direction", "next");
                 nextPage.toString()
             }
 
-            previousPage = new URL(this.configService.get("app.url"));
+            previousPage = new URL(request.originalUrl, this.configService.get("app.full_url"))
             previousPage.searchParams.append("next_cursor", encodedCursor);
             previousPage.searchParams.append("direction", "previous");
             previousPage.toString()

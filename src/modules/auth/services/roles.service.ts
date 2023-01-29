@@ -14,11 +14,11 @@ export class RolesService {
                 permission: {
                     select: {
                         name: true,
-                    }
-                }
-            }
-        }
-    }
+                    },
+                },
+            },
+        },
+    };
 
     constructor(private ormService: OrmService) {}
 
@@ -73,12 +73,12 @@ export class RolesService {
 
         return {
             ...role,
-            permissions
-        }
+            permissions,
+        };
     }
 
     async update(id: number, dto: UpdateRoleDto): Promise<any> {
-        const role= await this.findOne(id);
+        const role = await this.findOne(id);
         if (!role) {
             throw new BadRequestException(`Record not found`);
         }
@@ -123,8 +123,8 @@ export class RolesService {
 
         return {
             ...role,
-            permissions
-        }
+            permissions,
+        };
     }
 
     async findMany(query: QueryBag): Promise<object | any> {

@@ -9,41 +9,49 @@ import { UpdatePromoDto } from '../dto/update-promo.dto';
 @Injectable()
 export class PromoService {
     model: string = 'promo';
-    constructor(private readonly ormService: OrmService, private readonly paginationService: PaginationService) {}
-    
+    constructor(
+        private readonly ormService: OrmService,
+        private readonly paginationService: PaginationService,
+    ) {}
+
     async list(query: any, request: Request) {
-        return await this.paginationService.paginate(request, this.model, query, {
-            code: true,
-            amount: true,
-            expiry: true,
-            is_active: true,
-            description: true,
-            number_of_rides: true,
-            payment_type: true,
-            created_at: true,
-            updated_at: true,
-            city_id: true,
-            city: {
-                select: {
-                    id: true,
-                    name: true,
-                    state: {
-                        select: {
-                            id: true,
-                            name: true,
-                            country: {
-                                select: {
-                                    id: true,
-                                    name: true,
-                                    currency: true,
-                                    currency_symbol: true
-                                }
-                            }
-                        }
-                    }
+        return await this.paginationService.paginate(
+            request,
+            this.model,
+            query,
+            {
+                code: true,
+                amount: true,
+                expiry: true,
+                is_active: true,
+                description: true,
+                number_of_rides: true,
+                payment_type: true,
+                created_at: true,
+                updated_at: true,
+                city_id: true,
+                city: {
+                    select: {
+                        id: true,
+                        name: true,
+                        state: {
+                            select: {
+                                id: true,
+                                name: true,
+                                country: {
+                                    select: {
+                                        id: true,
+                                        name: true,
+                                        currency: true,
+                                        currency_symbol: true,
+                                    },
+                                },
+                            },
+                        },
+                    },
                 },
             },
-        });
+        );
     }
 
     async create(dto: CreatePromoDto) {

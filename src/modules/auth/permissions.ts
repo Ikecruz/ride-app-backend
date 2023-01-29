@@ -90,4 +90,11 @@ export const permissions = {
         UPDATE: 'update-notifications',
         DELETE: 'delete-notifications',
     },
+    LOCATIONS: {
+        CREATE: 'create-locations',
+        BROWSE: 'browse-locations',
+        READ: 'read-locations',
+        UPDATE: 'update-locations',
+        DELETE: 'delete-locations',
+    },
 };

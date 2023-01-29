@@ -12,20 +12,24 @@ export class CancelReasonService {
     constructor(
         private readonly ormService: OrmService,
         private readonly rolesService: RolesService,
-        private readonly paginationService: PaginationService
-
+        private readonly paginationService: PaginationService,
     ) {}
 
     async list(query: any, request: Request) {
-        return await this.paginationService.paginate(request, this.model, query, {
-            id: true,
-            reason: true,
-            groups: true,
-            is_active: true,
-            deductible_score: true,
-            created_at: true,
-            updated_at: true
-        })
+        return await this.paginationService.paginate(
+            request,
+            this.model,
+            query,
+            {
+                id: true,
+                reason: true,
+                groups: true,
+                is_active: true,
+                deductible_score: true,
+                created_at: true,
+                updated_at: true,
+            },
+        );
     }
 
     async create(dto: CreateCancelReasonDto) {

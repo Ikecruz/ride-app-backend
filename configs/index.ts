@@ -33,10 +33,10 @@ export default () => ({
         },
         refresh: {
             secret: process.env.JWT_SECRET,
-            signInOptions:{
-                expiresIn: process.env.JWT_REFRESH_EXPIRES_IN
-            }
-        }
+            signInOptions: {
+                expiresIn: process.env.JWT_REFRESH_EXPIRES_IN,
+            },
+        },
     },
     twilio: {
         auth_token: process.env.TWILIO_AUTH_TOKEN,

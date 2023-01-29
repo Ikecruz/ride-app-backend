@@ -33,7 +33,7 @@ export class CitiesController {
         return this.citiesService.list(query);
     }
 
-    @Get("/paginated")
+    @Get('/paginated')
     @HttpCode(HttpStatus.OK)
     @ApiQuery({
         name: 'next_cursor',
@@ -45,18 +45,18 @@ export class CitiesController {
         name: 'direction',
     })
     @ApiQuery({
-        name: 'filter'
+        name: 'filter',
     })
-    listPaginated(@Query() query, @Req() request: Request){
-        return this.citiesService.listPaginated(query, request)
+    listPaginated(@Query() query, @Req() request: Request) {
+        return this.citiesService.listPaginated(query, request);
     }
 
     @Patch(':id')
     @HttpCode(HttpStatus.CREATED)
-    update (
+    update(
         @Param('id') id: string,
-        @Body() updateLocationStatusDto:UpdateLocationStatusDto
+        @Body() updateLocationStatusDto: UpdateLocationStatusDto,
     ) {
-        return this.citiesService.update(+id, updateLocationStatusDto)
+        return this.citiesService.update(+id, updateLocationStatusDto);
     }
 }

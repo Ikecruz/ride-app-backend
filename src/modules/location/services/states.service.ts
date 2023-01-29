@@ -1,4 +1,9 @@
-import { BadRequestException, HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import {
+    BadRequestException,
+    HttpException,
+    HttpStatus,
+    Injectable,
+} from '@nestjs/common';
 import { Request } from 'express';
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
@@ -6,11 +11,11 @@ import { UpdateLocationStatusDto } from '../dto/update-location-status.dto';
 
 @Injectable()
 export class StatesService {
-    model: string = "state"
+    model: string = 'state';
 
     constructor(
         private readonly ormService: OrmService,
-        private readonly paginationService: PaginationService
+        private readonly paginationService: PaginationService,
     ) {}
 
     async list(query: any) {
@@ -40,29 +45,29 @@ export class StatesService {
                 latitude: true,
                 longitude: true,
                 is_active: true,
-                created_at: true
-            }
-        )
+                created_at: true,
+            },
+        );
     }
 
-    async update ( id: number, updateLocationStatusDto: UpdateLocationStatusDto ) {
+    async update(id: number, updateLocationStatusDto: UpdateLocationStatusDto) {
         const state = await this.ormService.state.findUnique({
             where: {
-                id: id
-            }
-        })
+                id: id,
+            },
+        });
 
         if (!state) {
-            throw new BadRequestException('Record Not Found')
+            throw new BadRequestException('Record Not Found');
         }
 
         // GETS STATE'S COUNTRY ACTIVE STATUS
         const countryIsActive = await this.ormService.country.findFirst({
             where: {
                 id: state.country_id,
-                is_active: true
-            }
-        })
+                is_active: true,
+            },
+        });
 
         // THROWS HTTP EXCEPTION IF COUNTRY IS INACTIVE
         if (!countryIsActive) {
@@ -72,27 +77,25 @@ export class StatesService {
             );
         }
 
-        if (!updateLocationStatusDto.is_active){
-
+        if (!updateLocationStatusDto.is_active) {
             // MAKE ALL CITIES UNDER STATE INACTIVE
             await this.ormService.city.updateMany({
                 where: {
                     state_id: id,
                 },
                 data: {
-                    is_active: false
-                }
-            })
-
+                    is_active: false,
+                },
+            });
         }
 
         return this.ormService.state.update({
             where: {
-                id: id
+                id: id,
             },
             data: {
-                is_active: updateLocationStatusDto.is_active
-            }
-        })
+                is_active: updateLocationStatusDto.is_active,
+            },
+        });
     }
 }

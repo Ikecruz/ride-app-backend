@@ -9,7 +9,7 @@ import {
     HttpStatus,
     HttpCode,
     Query,
-    Req
+    Req,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -42,7 +42,7 @@ export class UsersController {
         name: 'direction',
     })
     @ApiQuery({
-        name: 'filter'
+        name: 'filter',
     })
     async list(@Query() query, @Req() request: Request) {
         return this.usersService.list(query, request);

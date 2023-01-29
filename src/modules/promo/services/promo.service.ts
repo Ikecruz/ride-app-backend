@@ -1,4 +1,5 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { Request } from 'express';
 import * as moment from 'moment';
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
@@ -10,8 +11,8 @@ export class PromoService {
     model: string = 'promo';
     constructor(private readonly ormService: OrmService, private readonly paginationService: PaginationService) {}
     
-    async list(query: any) {
-        return await this.paginationService.paginate(this.model, query, {
+    async list(query: any, request: Request) {
+        return await this.paginationService.paginate(request, this.model, query, {
             code: true,
             amount: true,
             expiry: true,

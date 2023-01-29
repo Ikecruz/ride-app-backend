@@ -1,4 +1,4 @@
-import { Injectable, Query } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { OrmService } from 'src/database/orm.service';
 
 @Injectable()

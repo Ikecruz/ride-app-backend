@@ -1,9 +1,9 @@
 import {
-    BadRequestException,
     HttpException,
     HttpStatus,
     Injectable,
 } from '@nestjs/common';
+import { Request } from 'express';
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
 import { CreateBankAccountDto } from '../dto/create-bank-account.dto';
@@ -14,8 +14,8 @@ export class BankAccountService {
     model: string = 'bankAccount';
     constructor(private readonly ormService: OrmService, private readonly paginationService: PaginationService) {}
 
-    async list(query: any) {
-        return await this.paginationService.paginate(this.model, query, {
+    async list(query: any, request: Request) {
+        return await this.paginationService.paginate(request, this.model, query, {
             id: true,
             account_name: true,
             account_number: true,

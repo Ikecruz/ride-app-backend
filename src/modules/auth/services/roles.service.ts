@@ -26,6 +26,7 @@ export class RolesService {
             select: {
                 id: true,
                 name: true,
+                permissions: true
             },
             orderBy: {
                 created_at: 'desc',

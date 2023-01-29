@@ -1,8 +1,10 @@
+import { Request } from 'express';
 import {
     Body,
     Controller,
     Delete,
     Get,
+    Req,
     HttpCode,
     HttpStatus,
     Param,
@@ -42,8 +44,8 @@ export class NightFareController {
     @ApiQuery({
         name: 'filter'
     })
-    list(@Query() query) {
-        return this.nightFareService.list(query);
+    list(@Query() query, @Req() request: Request) {
+        return this.nightFareService.list(query, request);
     }
 
     @Get(':id')

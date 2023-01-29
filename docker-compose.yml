@@ -21,7 +21,8 @@ services:
       - APP_ENV=${APP_ENV}
       - APP_NAME=${APP_NAME}
       - JWT_SECRET=${JWT_SECRET}
-      - JWT_EXPIRES_IN_SECONDS=${JWT_EXPIRES_IN_SECONDS}
+      - JWT_ACCEESS_EXPIRES_IN=${JWT_ACCEESS_EXPIRES_IN}
+      - JWT_REFRESH_EXPIRES_IN=${JWT_REFRESH_EXPIRES_IN}
     # command: bash -c "yarn run prisma migrate deploy && yarn run prisma db seed"
     volumes:
       - static:/static

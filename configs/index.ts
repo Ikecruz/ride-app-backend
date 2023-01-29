@@ -26,13 +26,13 @@ export default () => ({
         access: {
             secret: process.env.JWT_SECRET,
             signInOptions: {
-                expiresIn: process.env.JWT_EXPIRES_IN_SECONDS,
+                expiresIn: process.env.JWT_ACCEESS_EXPIRES_IN,
             },
         },
         refresh: {
             secret: process.env.JWT_SECRET,
             signInOptions:{
-                expiresIn: process.env.REFRESH_JWT_EXPIRES_IN_DAYS
+                expiresIn: process.env.JWT_REFRESH_EXPIRES_IN
             }
         }
     },

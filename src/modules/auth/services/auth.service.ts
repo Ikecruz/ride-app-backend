@@ -60,16 +60,15 @@ export class AuthService {
     }
 
     async generateNewToken(userId: string, email: string ,type:'access'|'refresh'): Promise<string> {
-        const options = {
-            secret: type == 'access' ? <string>configuration().jwt.access.secret : configuration().jwt.refresh.secret,
-            expiresIn: type == 'access' ? configuration().jwt.access.signInOptions.expiresIn : configuration().jwt.refresh.signInOptions.expiresIn
-        }
         const token = await this.jwtService.signAsync(
             {
                 email,
                 sub: userId,
             },
-           options,
+            {
+                secret: <string>configuration().jwt[type].secret,
+                expiresIn: configuration().jwt[type].signInOptions.expiresIn
+            },
         );
         return token;
     }

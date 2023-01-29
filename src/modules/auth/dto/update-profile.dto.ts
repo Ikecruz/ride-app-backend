@@ -3,6 +3,7 @@ import { Gender, Provider } from "@prisma/client";
 import { IsEmail, IsNotEmpty, IsNumber, IsOptional, IsPhoneNumber, IsPositive, IsString } from "class-validator";
 import { IsInternationalFormat } from "src/common/decorators/is_international_format.decorator";
 import { RecordExists } from "src/common/decorators/record_exists.decorator";
+import { RecordIsInDb } from "src/common/decorators/record_is_in_db.decorator";
 
 
 export class UpdateProfileDto {
@@ -64,4 +65,14 @@ export class UpdateProfileDto {
     @IsPositive()
     @IsNumber()
     max_pickup_distance: number;
+
+   @ApiProperty({
+    description:'',
+    example:1
+   }) 
+   @IsOptional()
+   @IsPositive()
+   @IsNumber()
+   @RecordIsInDb('states.id')
+   state_id:number
 }

@@ -7,6 +7,10 @@ import {
     HttpCode,
     HttpStatus,
     Patch,
+    UploadedFile,
+    UseInterceptors,
+    HttpException,
+    BadRequestException,
 } from '@nestjs/common';
 import { AuthService } from '../services/auth.service';
 import { Guest } from '../decorators/public.decorator';
@@ -16,6 +20,9 @@ import { BypassVerification } from '../decorators/bypass-verification.decorator'
 import { UsersService } from 'src/modules/users/users.service';
 import { UpdateUserDto } from 'src/modules/users/dto/update-user.dto';
 import { UpdateProfileDto } from '../dto/update-profile.dto';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { diskStorage } from 'multer';
+import { extname } from 'path';
 
 @Controller('auth')
 export class AuthController {
@@ -56,5 +63,41 @@ export class AuthController {
     ): Promise<any> {
         const { sub, ..._ }: { sub: number; _: any } = request.user;
         return await this.usersService.update(+sub, updateProfileDto);
+    }
+    @BypassVerification()
+    @Patch('picture')
+    @HttpCode(HttpStatus.CREATED)
+    @UseInterceptors(
+        FileInterceptor('image', {
+            storage: diskStorage({
+                destination: './uploads',
+                filename: (_req, _file, callback) => {
+                    callback(null, 'photo' + Date.now() + '.png');
+                },
+            }),
+            fileFilter: (req: any, file: any, cb: any) => {
+                if (file.mimetype.match(/\/(jpg|jpeg|png|gif)$/)) {
+                    // Allow storage of file
+                    cb(null, true);
+                } else {
+                    // Reject file
+                    cb(new HttpException(`Unsupported file type ${extname(file.originalname)}`, HttpStatus.BAD_REQUEST), false);
+                }
+            }
+                  
+        }),
+    )
+    async updatePicture(
+        @Req() req,
+        @UploadedFile() image: Express.Multer.File,
+    ) {
+        const { sub, ..._ }: { sub: number; _: any } = req.user;
+        if (req.fileValidationError) {
+            throw new BadRequestException(req.fileValidationError);
+        }
+        if (!image) {
+            throw new BadRequestException('invalid file');
+        }
+        return await this.authService.uploadPhoto(sub, image);
     }
 }

@@ -18,9 +18,20 @@ import { OtpType, Provider } from '@prisma/client';
 import { VerificationService } from './verification.service';
 import { ConfigService } from '@nestjs/config';
 import * as moment from 'moment';
+import { MediaService } from 'src/modules/media/media.service';
 
 @Injectable()
 export class AuthService {
+    async uploadPhoto(id: number, image: Express.Multer.File) {
+      const {url} = await this.mediaService.uploadImage(image,'images/users')
+      if(!url){
+        throw new HttpException('Image upload failed',HttpStatus.NOT_MODIFIED)
+      }
+      const updated = await this.usersService.updateFields(id,{
+        profile_picture:url
+      })
+      return updated
+    }
     constructor(
         private readonly jwtService: JwtService,
         private readonly passwordHash: PasswordHash,
@@ -29,6 +40,7 @@ export class AuthService {
         private readonly otpService: OtpService,
         private readonly verificationService: VerificationService,
         private readonly configService: ConfigService,
+        private readonly mediaService:MediaService
     ) {}
 
     async isAccountInformationComplete(sub: number) {

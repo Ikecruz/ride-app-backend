@@ -116,6 +116,7 @@ model User {
   updated_at          DateTime? @updatedAt
   last_login          DateTime? @default(now())
   provider            Provider  @default(phone)
+  profile_picture     String?
   max_pickup_distance Int?
   account_balance     Decimal?   @default(0.00)
   credibility_score   Int?

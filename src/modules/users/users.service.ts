@@ -61,6 +61,35 @@ export class UsersService {
         }
         const user = await this.ormService.user.create({
             data: userData,
+            select:{
+                id: true,
+                first_name: true,
+                last_name: true,
+                email: true,
+                phone: true,
+                gender: true,
+                email_verified: true,
+                phone_verified: true,
+                created_at: true,
+                updated_at: true,
+                provider: true,
+                referral_code: true,
+                last_login: true,
+                max_pickup_distance: true,
+                account_balance: true,
+                credibility_score: true,
+                roles: {
+                    select: {
+                        role: {
+                        select:{
+                            id:true,
+                            name:true,
+                        }
+                        },
+                    },
+                },
+              profile_picture:true
+            }
         });
         if (!user) return null;
         const { sent, message } = await this.verificationService.sendOtp(
@@ -84,7 +113,8 @@ export class UsersService {
             created_at: true,
             updated_at: true,
             roles: true,
-            max_pickup_distance: true
+            max_pickup_distance: true,
+            profile_picture:true
         });
     }
 
@@ -110,7 +140,35 @@ export class UsersService {
                 id: user.id,
             },
             data: data,
-        });
+            select:{
+                id: true,
+                first_name: true,
+                last_name: true,
+                email: true,
+                phone: true,
+                gender: true,
+                email_verified: true,
+                phone_verified: true,
+                created_at: true,
+                updated_at: true,
+                provider: true,
+                referral_code: true,
+                last_login: true,
+                max_pickup_distance: true,
+                account_balance: true,
+                credibility_score: true,
+                roles: {
+                    select: {
+                        role: {
+                        select:{
+                            id:true,
+                            name:true,
+                        }
+                        },
+                    },
+                },
+              profile_picture:true,
+        }});
     }
 
     async update(id: number, dto: UpdateUserDto | UpdateProfileDto ): Promise<User> {
@@ -150,6 +208,34 @@ export class UsersService {
                 id: user.id,
             },
             data: userData,
+            select:{
+                id: true,
+                first_name: true,
+                last_name: true,
+                email: true,
+                phone: true,
+                gender: true,
+                email_verified: true,
+                phone_verified: true,
+                created_at: true,
+                updated_at: true,
+                provider: true,
+                referral_code: true,
+                last_login: true,
+                max_pickup_distance: true,
+                account_balance: true,
+                credibility_score: true,
+                roles: {
+                    select: {
+                        role: {
+                        select:{
+                            id:true,
+                            name:true,
+                        }
+                        },
+                    },
+                },
+              profile_picture:true}
         });
     }
 
@@ -177,6 +263,34 @@ export class UsersService {
             where: {
                 email: email,
             },
+            select:{
+                id: true,
+                first_name: true,
+                last_name: true,
+                email: true,
+                phone: true,
+                gender: true,
+                email_verified: true,
+                phone_verified: true,
+                created_at: true,
+                updated_at: true,
+                provider: true,
+                referral_code: true,
+                last_login: true,
+                max_pickup_distance: true,
+                account_balance: true,
+                credibility_score: true,
+                roles: {
+                    select: {
+                        role: {
+                        select:{
+                            id:true,
+                            name:true,
+                        }
+                        },
+                    },
+                },
+              profile_picture:true}
         });
         if (!user) {
             return null;

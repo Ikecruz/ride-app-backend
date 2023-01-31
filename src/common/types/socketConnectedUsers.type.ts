@@ -2,7 +2,9 @@
 
 export type SocketConnectedUser = {
     id:number,
-    latitude?:string,
-    longtitude?:string
-    
+    location?:{
+      latitude:number,
+      longitude:number
+    }
+    role:'rider'|'driver'
   };

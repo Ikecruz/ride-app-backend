@@ -1,15 +1,16 @@
+import { RidesHelpers } from './../../rides/helpers/rides.helpers';
 import { Injectable } from '@nestjs/common';
-import { User } from '@prisma/client';
 import { SocketConnectedUser } from 'src/common/types/socketConnectedUsers.type';
 import { SocketWithAuth } from 'src/common/types/socketWithAuth.type';
 import { PUBLIC_ROLES } from 'src/modules/auth/roles';
 import { RedisRepositoryService } from 'src/modules/redis/services/redis-repository.service';
 import { UsersService } from 'src/modules/users/users.service';
 import { UpdateUsersLocationDto } from '../gateways/rides/dto/update-location.dto';
+import { Search } from 'redis-om';
+import { UsersOnline } from 'src/modules/redis/repository/user.repository';
 
 @Injectable()
 export class RidesGatewayService {
-  
     constructor(
         private readonly usersService: UsersService,
         private readonly redisRepository: RedisRepositoryService,
@@ -20,13 +21,17 @@ export class RidesGatewayService {
             id,
             ...data,
         };
-        const role = await this.whichRole(id)
-        if(role=="DRIVER"){
-           return await this.redisRepository.update("driversOnline",join,"id",id)
-            
-        }     
-        return await this.redisRepository.update("ridersOnline",join,"id",id)
-         
+        console.log(join);
+        
+        const userOnline = await this.redisRepository
+            .getUserRepository()
+            .search()
+            .where('id')
+            .equals(id)
+            .first();
+        await this.redisRepository
+            .getUserRepository()
+            .createAndSave({ ...userOnline, ...join });
     }
     async connect(client: SocketWithAuth) {
         const role = await this.whichRole(client.user.id);
@@ -36,46 +41,70 @@ export class RidesGatewayService {
 
         const data: SocketConnectedUser = {
             id: client.user.id,
-            latitude: client.data.latitude || '',
-            longtitude: client.data.longtitude || '',
+            location: {
+                latitude: client.data.latitude || 0,
+                longitude: client.data.longtitude || 0,
+            },
+            role: role == 'DRIVER' ? 'driver' : 'rider',
         };
-
-        if (role == 'DRIVER') {
-            await this.redisRepository.set('driversOnline', data, 'id');
-            return;
-        }
-        await this.redisRepository.set('ridersOnline', data, 'id');
+        const user = this.redisRepository
+            .getUserRepository()
+            .createAndSave(data);
         return;
     }
     async disconnect(client: SocketWithAuth) {
         const role = await this.whichRole(client.user.id);
-
-        if (role == 'DRIVER') {
-            const data: SocketConnectedUser[] = await this.redisRepository.get(
-                'driversOnline',
-            );
-       
-            const deleted =
-                await this.redisRepository.delete<SocketConnectedUser>(
-                    'driversOnline',
-                    'id',
-                    client.user.id,
-                );
-        
-        }
-        const data: SocketConnectedUser[] = await this.redisRepository.get(
-            'ridersOnline',
-        );
-    
-        const deleted = await this.redisRepository.delete<SocketConnectedUser>(
-            'ridersOnline',
-            'id',
-            client.user.id,
-        );
-  
+        const userOnline = await this.redisRepository
+            .getUserRepository()
+            .search()
+            .where('id')
+            .equals(client.user.id)
+            .first();
+        await this.redisRepository
+            .getUserRepository()
+            .remove(userOnline.entityId);
         return;
     }
 
+ 
+ 
+    
+    /**
+     * It finds the closest driver to the rider.
+     * </code>
+     * @param {SocketWithAuth} client - SocketWithAuth - this is the client that is requesting the
+     * driver
+     * @returns The closest driver to the rider.
+     */
+    async findDriver(client: SocketWithAuth) {
+        const rider = await this.redisRepository
+            .getUserRepository()
+            .search()
+            .where('id')
+            .equals(client.user.id)
+            .first();
+        const usersRepo = await this.redisRepository.getUserRepository();
+        const closest = await usersRepo
+            .search()
+            .where((t) =>
+                t.where((t) =>
+                    t
+                        .where('location')
+                        .inCircle((circle) =>
+                            circle.origin(rider.toJSON().location).radius(2),
+                        ),
+                ),
+            )
+            .all();
+        const results = closest.map((result) => {
+            const distance = RidesHelpers.distance(
+                rider.toJSON().location,
+                result.toJSON().location,
+            );
+            return  {...rider.toJSON(),distance} ;
+        });
+       return results.sort((a, b) => a.distance - b.distance)[0];
+    }
     async whichRole(id: number) {
         const user = await this.usersService.selectRelated(
             { id },

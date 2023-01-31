@@ -31,12 +31,16 @@ export class RidesGateway
       return this.ridesGatewayService.disconnect(client)
     }
     async handleConnection(client: SocketWithAuth) {
-
        return this.ridesGatewayService.connect(client)   
     }
 
     @SubscribeMessage('updateLocation')
     handleUpdateLocation(@MessageBody() data:UpdateUsersLocationDto,@ConnectedSocket() client:SocketWithAuth){
         return this.ridesGatewayService.updateLocation(client.user.id,data)
+    }
+
+    @SubscribeMessage('getClosestDriver')
+    handleRequestLocation(@MessageBody() Data,@ConnectedSocket() client:SocketWithAuth){
+        return this.ridesGatewayService.findDriver(client)
     }
 }

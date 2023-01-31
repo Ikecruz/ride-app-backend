@@ -50,7 +50,7 @@ export class LicenseController {
         @Body() createVehicleDto: CreateLicenseDto,
         @UploadedFiles() images,
     ) {
-        if (images.length < 2) {
+        if (images && images.length < 2) {
             throw new HttpException('Images not found', HttpStatus.BAD_REQUEST);
         }
         return this.licenseService.create(createVehicleDto, images);

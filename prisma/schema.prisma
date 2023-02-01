@@ -53,8 +53,8 @@ enum Status {
 // models List
 
 model Country {
-  id              Int     @id @default(autoincrement())
-  name            String  @unique
+  id              Int       @id @default(autoincrement())
+  name            String    @unique
   iso3            String
   iso2            String
   numeric_code    String
@@ -69,9 +69,9 @@ model Country {
   emoji           String
   latitude        String?
   longitude       String?
-  is_active       Boolean @default(false)
-  created_at DateTime  @default(now()) @db.Timestamptz(3)
-  updated_at DateTime? @updatedAt
+  is_active       Boolean   @default(false)
+  created_at      DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at      DateTime? @updatedAt
 
   states State[]
 
@@ -79,13 +79,13 @@ model Country {
 }
 
 model State {
-  id         Int     @id @default(autoincrement())
-  name       String  @unique
+  id         Int       @id @default(autoincrement())
+  name       String    @unique
   country_id Int
   code       String
   latitude   String?
   longitude  String?
-  is_active  Boolean @default(false)
+  is_active  Boolean   @default(false)
   created_at DateTime  @default(now()) @db.Timestamptz(3)
   updated_at DateTime? @updatedAt
 
@@ -97,12 +97,12 @@ model State {
 }
 
 model City {
-  id        Int     @id @default(autoincrement())
-  name      String  @unique
-  state_id  Int
-  latitude  String?
-  longitude String?
-  is_active Boolean @default(false)
+  id         Int       @id @default(autoincrement())
+  name       String    @unique
+  state_id   Int
+  latitude   String?
+  longitude  String?
+  is_active  Boolean   @default(false)
   created_at DateTime  @default(now()) @db.Timestamptz(3)
   updated_at DateTime? @updatedAt
 
@@ -127,7 +127,7 @@ model User {
   last_login          DateTime? @default(now())
   provider            Provider  @default(phone)
   state_id            Int?
-  state               State?     @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  state               State?    @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   max_pickup_distance Int?
   account_balance     Decimal?  @default(0.00)
   credibility_score   Int?
@@ -142,7 +142,6 @@ model User {
   drivers           AccountManagement[] @relation("drivers")
   manager           AccountManagement?  @relation("manager")
   UserNotifications UserNotifications[]
-
 
   @@map("users")
 }
@@ -311,7 +310,7 @@ model Promo {
 
 model Fare {
   id                 Int       @id @default(autoincrement())
-  location           String
+  location_id        Int       @unique
   vehicle_type       String
   base_fare          Int
   capacity           Int
@@ -324,6 +323,7 @@ model Fare {
   apply_fares        Boolean   @default(false)
   created_at         DateTime  @default(now()) @db.Timestamptz(3)
   updated_at         DateTime? @updatedAt
+  location           Location? @relation(fields: [location_id], references: [id])
 
   night_fare NightFare?
   peak_fares PeakFare[]
@@ -442,13 +442,14 @@ model UserNotifications {
 }
 
 model Location {
-  id            Int          @id @default(autoincrement())
-  name          String
-  is_active     Boolean      @default(false)
-  coordinates   Unsupported("geometry(Polygon, 4326)")
-  created_at    DateTime     @default(now()) @db.Timestamptz(3)
-  updated_at    DateTime?    @updatedAt
+  id          Int                                    @id @default(autoincrement())
+  name        String
+  is_active   Boolean                                @default(false)
+  coordinates Unsupported("geometry(Polygon, 4326)")
+  created_at  DateTime                               @default(now()) @db.Timestamptz(3)
+  updated_at  DateTime?                              @updatedAt
+  fare        Fare?
 
-  @@map("locations")
   @@index([coordinates], name: "location_idx", type: Gist)
+  @@map("locations")
 }

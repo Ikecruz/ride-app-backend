@@ -19,7 +19,7 @@ export class FareService {
             data: {
                 capacity: dto.capacity,
                 base_fare: dto.base_fare,
-                location: dto.location,
+                location_id: dto.location_id,
                 minimum_fare: dto.minimum_fare,
                 per_kilometer: dto.per_kilometer,
                 per_minute: dto.per_minutes,
@@ -94,7 +94,7 @@ export class FareService {
                 id,
             },
             data: {
-                location: dto.location,
+                location_id: dto.location_id,
                 capacity: dto.capacity,
                 base_fare: dto.base_fare,
                 minimum_fare: dto.minimum_fare,

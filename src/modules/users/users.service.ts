@@ -39,6 +39,7 @@ export class UsersService {
         max_pickup_distance: true,
         account_balance: true,
         credibility_score: true,
+        is_active:true,
         roles: {
             select: {
                 role: {
@@ -197,6 +198,7 @@ export class UsersService {
             provider: dto.provider,
             state_id: dto.state_id,
             max_pickup_distance: dto.max_pickup_distance,
+            is_active:dto['is_active']
         };
         if (dto.hasOwnProperty('roles')) {
             userData['roles'] = {

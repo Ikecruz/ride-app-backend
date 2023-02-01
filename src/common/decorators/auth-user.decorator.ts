@@ -28,6 +28,7 @@ export const AuthUser = createParamDecorator(
                 account_balance: true,
                 credibility_score: true,
                 state_id: true,
+                is_active:true,
                 state: {
                     select: {
                         name: true,

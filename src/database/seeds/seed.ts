@@ -85,6 +85,7 @@ async function main() {
         last_name: 'Anonymous',
         email: 'dev@example.com',
         phone: '+2348000000001',
+        is_active:true
     };
 
     await prisma.user.upsert({
@@ -98,6 +99,7 @@ async function main() {
             email: userData.email,
             phone: userData.phone,
             provider: 'phone',
+            is_active:userData.is_active,
             phone_verified: true,
             email_verified: true,
             roles: {

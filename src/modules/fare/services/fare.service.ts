@@ -1,8 +1,11 @@
+import { LatLng } from '@googlemaps/google-maps-services-js';
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { Fare } from '@prisma/client';
+import configs from 'configs';
 import { Request } from 'express';
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
+import { GoogleMapsApiService } from 'src/modules/google-maps-api/services/google-maps-api/google-maps-api.service';
 import { CreateFareDto } from '../dto/create-fare.dto';
 import { UpdateFareDto } from '../dto/update-fare.dto';
 
@@ -12,6 +15,7 @@ export class FareService {
     constructor(
         private readonly ormService: OrmService,
         private readonly paginationService: PaginationService,
+        private readonly googleMapsApi:GoogleMapsApiService
     ) {}
 
     async create(dto: CreateFareDto) {
@@ -115,5 +119,23 @@ export class FareService {
                 id,
             },
         });
+    }
+
+    async  calculateFares(driverLocation: LatLng,riderLocation: LatLng){
+        const distanceMatrix =  (await this.googleMapsApi.getClient().distancematrix({
+           params:{
+            destinations:[driverLocation],
+            origins:[riderLocation],
+            client_id:configs().google.id,
+            client_secret:configs().google.secret
+           } 
+        })).data
+        if(!(distanceMatrix.status === "OK")){ 
+            return null
+        }
+       const time = distanceMatrix.rows[0].elements[0].duration
+       const timeInTraffic = distanceMatrix.rows[0].elements[0].duration_in_traffic
+       const distance = distanceMatrix.rows[0].elements[0].distance
+       
     }
 }

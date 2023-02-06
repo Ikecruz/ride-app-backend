@@ -1,7 +1,9 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { Request } from 'express';
+import moment from 'moment';
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
+import { SettingsService } from 'src/modules/settings/services/settings.service';
 import { CreateNightFareDto } from '../dto/create-night-fare.dto';
 import { UpdateNightFareDto } from '../dto/update-night-fare.dto';
 import { FareService } from './fare.service';
@@ -13,9 +15,27 @@ export class NightFareService {
         private readonly ormService: OrmService,
         private readonly fareService: FareService,
         private readonly paginationService: PaginationService,
+        private readonly settingsService: SettingsService,
     ) {}
 
     async create(dto: CreateNightFareDto) {
+        const startRange = (
+            await this.settingsService.get('DEFAULT_NIGHT_START_TIME')
+        ).value;
+        const endRange = (
+            await this.settingsService.get('DEFAULT_NIGHT_END_TIME')
+        ).value;
+        const start = moment(startRange, ['h:mm A']);
+        const end = moment(endRange, ['h:mm A']);
+        if (
+            !moment(dto.start_time).isBetween(start, end) ||
+            !moment(dto.end_time).isBetween(start, end)
+        ) {
+            throw new HttpException(
+                'Night fares must be betweens speciified range',
+                HttpStatus.CONFLICT,
+            );
+        }
         const fare = await this.fareService.findOne(dto.fare_id);
         if (fare.night_fare) {
             throw new HttpException(

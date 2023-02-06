@@ -32,7 +32,7 @@ export class CreateCancelReasonDto {
     })
     @IsNotEmpty()
     @IsArray()
-    @IsIn(Object.values(roles))
+    @IsIn(Object.values(roles), { each: true })
     groups: string[];
 
     @ApiProperty({

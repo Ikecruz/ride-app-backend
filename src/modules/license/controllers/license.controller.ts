@@ -64,13 +64,13 @@ export class LicenseController {
         }),
     )
     async create(
-        @Body() createVehicleDto: CreateLicenseDto,
+        @Body() createLicenseDto: CreateLicenseDto,
         @UploadedFiles() images,
     ) {
-        if (images.length < 2) {
+        if (!images || images.length < 2) {
             throw new HttpException('Images not found', HttpStatus.BAD_REQUEST);
         }
-        return this.licenseService.create(createVehicleDto, images);
+        return this.licenseService.create(createLicenseDto, images);
     }
 
     @Get(':id')
@@ -95,11 +95,11 @@ export class LicenseController {
     )
     update(
         @Param('id') id: string,
-        @Body() updateVehicleDto: UpdateLicenseDto,
+        @Body() updateLicenseDto: UpdateLicenseDto,
         @UploadedFiles() images,
     ) {
         console.log('saada');
-        return this.licenseService.update(updateVehicleDto, +id, images);
+        return this.licenseService.update(updateLicenseDto, +id, images);
     }
 
     @Delete(':id')

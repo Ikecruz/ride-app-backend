@@ -50,7 +50,7 @@ export class VehicleController {
         @Body() createVehicleDto: CreateVehicleDto,
         @UploadedFiles() images,
     ) {
-        if (images.length < 3) {
+        if (!images || images.length < 3) {
             throw new HttpException('Images not found', HttpStatus.BAD_REQUEST);
         }
         return this.vehicleService.create(createVehicleDto, images);

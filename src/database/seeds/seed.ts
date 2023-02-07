@@ -133,14 +133,28 @@ async function main() {
     console.info(`----Driver Permissions done----`);
 
     console.info(`----Starting admin user----`);
-    const userData = {
+    const admins = [
+      {
         first_name: 'Anonymous',
         last_name: 'Anonymous',
         email: 'dev@example.com',
         phone: '+2348000000001',
-    };
+    },
+    {
+        first_name: 'Anonymous',
+        last_name: 'Michael',
+        email: 'dev@example.com',
+        phone: '+2348000000002',
+    },{
+        first_name: 'Anonymous',
+        last_name: 'Noble',
+        email: 'dev@example.com',
+        phone: '+2348000000003',
+    }
+    ]
 
-    await prisma.user.upsert({
+   admins.forEach(async (userData)=>{
+     await prisma.user.upsert({
         where: {
             email: userData.email,
         },
@@ -166,6 +180,7 @@ async function main() {
             },
         },
     });
+   })
 
     console.info(`----Admin user done----`);
 

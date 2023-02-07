@@ -9,14 +9,17 @@ import {
     HttpStatus,
     HttpCode,
     Delete,
-} from '@nestjs/common';
-import {
     Param,
     Query,
+    Req,
     UploadedFiles,
-} from '@nestjs/common/decorators/http/route-params.decorator';
+} from '@nestjs/common';
+// import {
+
+// } from '@nestjs/common/decorators/http/route-params.decorator';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { ApiQuery } from '@nestjs/swagger';
+import { Request } from 'express';
 import { diskStorage } from 'multer';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 
@@ -41,10 +44,10 @@ export class LicenseController {
         name: 'direction',
     })
     @ApiQuery({
-        name: 'filter'
+        name: 'filter',
     })
-    list(@Query() query) {
-        return this.licenseService.list(query);
+    list(@Query() query, @Req() request: Request) {
+        return this.licenseService.list(query, request);
     }
 
     @Post()
@@ -61,13 +64,13 @@ export class LicenseController {
         }),
     )
     async create(
-        @Body() createVehicleDto: CreateLicenseDto,
+        @Body() createLicenseDto: CreateLicenseDto,
         @UploadedFiles() images,
     ) {
-        if (images.length < 2) {
+        if (!images || images.length < 2) {
             throw new HttpException('Images not found', HttpStatus.BAD_REQUEST);
         }
-        return this.licenseService.create(createVehicleDto, images);
+        return this.licenseService.create(createLicenseDto, images);
     }
 
     @Get(':id')
@@ -92,11 +95,11 @@ export class LicenseController {
     )
     update(
         @Param('id') id: string,
-        @Body() updateVehicleDto: UpdateLicenseDto,
+        @Body() updateLicenseDto: UpdateLicenseDto,
         @UploadedFiles() images,
     ) {
         console.log('saada');
-        return this.licenseService.update(updateVehicleDto, +id, images);
+        return this.licenseService.update(updateLicenseDto, +id, images);
     }
 
     @Delete(':id')

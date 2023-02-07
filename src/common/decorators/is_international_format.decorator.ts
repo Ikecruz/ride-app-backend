@@ -7,9 +7,7 @@ import {
 } from 'class-validator';
 import { parsePhoneNumber } from 'libphonenumber-js';
 
-export function IsInternationalFormat(
-    validationOptions?: ValidationOptions,
-) {
+export function IsInternationalFormat(validationOptions?: ValidationOptions) {
     return (object: any, propertyName: string) => {
         registerDecorator({
             target: object.constructor,
@@ -21,9 +19,11 @@ export function IsInternationalFormat(
     };
 }
 @ValidatorConstraint({ name: 'IsInternationalFormat' })
-export class IsInternationalFormatConstraint implements ValidatorConstraintInterface {
+export class IsInternationalFormatConstraint
+    implements ValidatorConstraintInterface
+{
     async validate(phoneNumber: any, args: ValidationArguments) {
-        let validatedPhoneNumber = parsePhoneNumber(phoneNumber, "NG")
+        let validatedPhoneNumber = parsePhoneNumber(phoneNumber, 'NG');
         if (validatedPhoneNumber.number !== phoneNumber) {
             return false;
         }

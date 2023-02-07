@@ -9,13 +9,14 @@ import {
     HttpStatus,
     HttpCode,
     Query,
+    Req,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { Permissions } from '../auth/decorators/permission.decorator';
 import { ApiQuery } from '@nestjs/swagger';
-import { parsePhoneNumber } from 'libphonenumber-js';
+import { Request } from 'express';
 
 @Controller('users')
 export class UsersController {
@@ -41,10 +42,10 @@ export class UsersController {
         name: 'direction',
     })
     @ApiQuery({
-        name: 'filter'
+        name: 'filter',
     })
-    async list(@Query() query) {
-        return this.usersService.list(query);
+    async list(@Query() query, @Req() request: Request) {
+        return this.usersService.list(query, request);
     }
 
     @Get(':id')

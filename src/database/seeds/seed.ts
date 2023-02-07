@@ -1,6 +1,6 @@
 import { PrismaClient, Prisma } from '@prisma/client';
 import { permissions } from './../../modules/auth/permissions';
-import { roles } from './../../modules/auth/roles';
+import {  roles } from './../../modules/auth/roles';
 import { settings } from './../../modules/settings/settings';
 const prisma = new PrismaClient();
 
@@ -40,6 +40,8 @@ async function main() {
     });
     console.info(`----Roles Done----`);
 
+
+
     const adminRole = await prisma.role.upsert({
         where: {
             name: roles.SUPER_ADMIN,
@@ -52,6 +54,7 @@ async function main() {
 
     // create permissions
     console.info(`----Starting permissions----`);
+
 
     Object.keys(permissions).forEach((entity, index) => {
         Object.keys(permissions[entity]).forEach(async (permission, index) => {
@@ -78,6 +81,56 @@ async function main() {
         });
     });
     console.info(`----Permissions done----`);
+    const driverPermissions = Object.assign({},{'BANK_ACCOUNTS':permissions.BANK_ACCOUNTS,'LICENSES':permissions.LICENSES,'VEHICLES':permissions.VEHICLES})
+    const driverRole = await prisma.role.upsert({
+        where: {
+            name: roles.DRIVER,
+        },
+        update: {},
+        create: {
+            name: roles.DRIVER,
+        },
+    });
+   
+    console.info(`----Driver Permissions started----`);
+    Object.keys(driverPermissions).forEach((entity, index) => {
+        Object.keys(permissions[entity]).forEach(async (permission, index) => {
+            await prisma.permission.upsert({
+                where: {
+                    name: permissions[entity][permission],
+                },
+                update: {
+                    name: permissions[entity][permission],
+                    roles: {
+                        create: [
+                            {
+                                role: {
+                                    connect: {
+                                        id: driverRole.id,
+                                    },
+                                },
+                            },
+                        ],
+                    },
+                },
+                create: {
+                    name: permissions[entity][permission],
+                    roles: {
+                        create: [
+                            {
+                                role: {
+                                    connect: {
+                                        id: driverRole.id,
+                                    },
+                                },
+                            },
+                        ],
+                    },
+                },
+            });
+        });
+    });
+    console.info(`----Driver Permissions done----`);
 
     console.info(`----Starting admin user----`);
     const userData = {

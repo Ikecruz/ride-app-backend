@@ -5,18 +5,18 @@ export interface PaginationResultInterface {
     total_records: number;
     next_cursor: string;
     page_count: number;
-    page_size: number
+    page_size: number;
 }
 
 export interface PaginationQueryParams {
-    nextCursor: string,
-    filter: object,
-    sort: object,
-    direction: string,
+    nextCursor: string;
+    filter: object;
+    sort: object;
+    direction: string;
 }
 
 export interface PaginationBuilder {
-    model: string,
-    
-    direction: string,
+    model: string;
+
+    direction: string;
 }

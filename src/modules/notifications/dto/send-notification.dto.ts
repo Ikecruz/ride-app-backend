@@ -10,7 +10,7 @@ import {
 import * as moment from 'moment';
 import { MinDate } from 'src/common/decorators/custom-min-date.decorator';
 
-const date = moment().add(1, "hour");
+const date = moment().add(1, 'hour');
 
 export class SendNotificationDto {
     @ApiProperty({

@@ -1,8 +1,10 @@
+import { Request } from 'express';
 import {
     Body,
     Controller,
     Delete,
     Get,
+    Req,
     HttpCode,
     HttpStatus,
     Param,
@@ -33,10 +35,10 @@ export class IncentivesController {
         name: 'direction',
     })
     @ApiQuery({
-        name: 'filter'
+        name: 'filter',
     })
-    list(@Query() query) {
-        return this.incentivesService.list(query);
+    list(@Query() query, @Req() request: Request) {
+        return this.incentivesService.list(query, request);
     }
 
     @Post()

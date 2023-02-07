@@ -1,3 +1,4 @@
+import { RefreshTokenDto } from './../dto/refresh-token.dto';
 import {
     Controller,
     Post,
@@ -56,5 +57,13 @@ export class AuthController {
     ): Promise<any> {
         const { sub, ..._ }: { sub: number; _: any } = request.user;
         return await this.usersService.update(+sub, updateProfileDto);
+    }
+
+    @Guest()
+    @BypassVerification()
+    @Post('refresh')
+    @HttpCode(HttpStatus.CREATED)
+    async refreshToken(@Body() refreshTokenDto: RefreshTokenDto) {
+        return await this.authService.refreshToken(refreshTokenDto);
     }
 }

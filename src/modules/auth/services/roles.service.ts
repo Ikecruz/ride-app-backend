@@ -6,6 +6,20 @@ import { UpdateRoleDto } from '../dto/update-role.dto';
 
 @Injectable()
 export class RolesService {
+    selectFields = {
+        id: true,
+        name: true,
+        permissions: {
+            select: {
+                permission: {
+                    select: {
+                        name: true,
+                    },
+                },
+            },
+        },
+    };
+
     constructor(private ormService: OrmService) {}
 
     async create(dto: CreateRoleDto): Promise<object | any> {
@@ -22,14 +36,21 @@ export class RolesService {
     }
 
     async list() {
-        return await this.ormService.role.findMany({
-            select: {
-                id: true,
-                name: true,
-            },
+        const roles = await this.ormService.role.findMany({
+            select: this.selectFields,
             orderBy: {
                 created_at: 'desc',
             },
+        });
+
+        return roles.map((role) => {
+            return {
+                id: role.id,
+                name: role.name,
+                permisions: role.permissions.map((permission) => {
+                    return permission.permission.name;
+                }),
+            };
         });
     }
 
@@ -38,11 +59,22 @@ export class RolesService {
             where: {
                 id: id,
             },
+            select: this.selectFields,
         });
         if (!role) {
             throw new BadRequestException(`Record not found`);
         }
-        return role;
+
+        const permissions = role.permissions.map((permission) => {
+            return permission.permission.name;
+        });
+
+        delete role.permissions;
+
+        return {
+            ...role,
+            permissions,
+        };
     }
 
     async update(id: number, dto: UpdateRoleDto): Promise<any> {
@@ -57,6 +89,7 @@ export class RolesService {
             data: {
                 name: dto.name,
             },
+            select: this.selectFields,
         });
     }
 
@@ -77,11 +110,21 @@ export class RolesService {
             where: {
                 name: name,
             },
+            select: this.selectFields,
         });
         if (!role) {
             return null;
         }
-        return role;
+        const permissions = role.permissions.map((permission) => {
+            return permission.permission.name;
+        });
+
+        delete role.permissions;
+
+        return {
+            ...role,
+            permissions,
+        };
     }
 
     async findMany(query: QueryBag): Promise<object | any> {

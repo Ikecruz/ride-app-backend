@@ -13,6 +13,9 @@ export const permissions = {
         UPDATE: 'update-roles',
         DELETE: 'delete-roles',
     },
+    PERMISSIONS: {
+        BROWSE: 'browse-permissions',
+    },
     LICENSES: {
         CREATE: 'create-licenses',
         BROWSE: 'browse-licenses',
@@ -86,5 +89,12 @@ export const permissions = {
         READ: 'read-notifications',
         UPDATE: 'update-notifications',
         DELETE: 'delete-notifications',
+    },
+    LOCATIONS: {
+        CREATE: 'create-locations',
+        BROWSE: 'browse-locations',
+        READ: 'read-locations',
+        UPDATE: 'update-locations',
+        DELETE: 'delete-locations',
     },
 };

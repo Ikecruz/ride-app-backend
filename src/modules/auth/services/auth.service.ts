@@ -1,3 +1,4 @@
+import { JwtPayload } from './../../../common/types/jwtPayload.type';
 import {
     BadRequestException,
     ForbiddenException,
@@ -18,9 +19,45 @@ import { OtpType, Provider } from '@prisma/client';
 import { VerificationService } from './verification.service';
 import { ConfigService } from '@nestjs/config';
 import * as moment from 'moment';
+import { RefreshTokenDto } from '../dto/refresh-token.dto';
 
 @Injectable()
 export class AuthService {
+    async refreshToken(refreshTokenDto: RefreshTokenDto) {
+        try {
+            const { sub } = this.jwtService.verify<JwtPayload>(
+                refreshTokenDto.refreshToken,
+                {
+                    secret: configuration().jwt.refresh.secret,
+                },
+            );
+            const user: any = await this.usersService.findOne(sub);
+            await this.usersService.updateFields(user.id, {
+                last_login: moment().toDate(),
+            });
+            const accessToken = await this.generateNewToken(
+                user.id,
+                user.email,
+                'access',
+            );
+            const refreshToken = await this.generateNewToken(
+                user.id,
+                user.email,
+                'refresh',
+            );
+
+            return {
+                user,
+                accessToken,
+                refreshToken,
+            };
+        } catch (e) {
+            throw new HttpException(
+                'Verification failed' + e,
+                HttpStatus.FORBIDDEN,
+            );
+        }
+    }
     constructor(
         private readonly jwtService: JwtService,
         private readonly passwordHash: PasswordHash,
@@ -36,15 +73,19 @@ export class AuthService {
         return !(user && user.first_name && user.last_name && user.gender);
     }
 
-    async generateNewToken(userId: string, email: string): Promise<string> {
+    async generateNewToken(
+        userId: string,
+        email: string,
+        type: 'access' | 'refresh',
+    ): Promise<string> {
         const token = await this.jwtService.signAsync(
             {
                 email,
                 sub: userId,
             },
             {
-                secret: <string>configuration().jwt.access.secret,
-                expiresIn: configuration().jwt.access.signInOptions.expiresIn,
+                secret: <string>configuration().jwt[type].secret,
+                expiresIn: configuration().jwt[type].signInOptions.expiresIn,
             },
         );
         return token;
@@ -72,11 +113,21 @@ export class AuthService {
         if (!user) {
             throw new BadRequestException(`Registration failed`);
         }
-        const token = await this.generateNewToken(user.id, user.email);
+        const accessToken = await this.generateNewToken(
+            user.id,
+            user.email,
+            'access',
+        );
+        const refreshToken = await this.generateNewToken(
+            user.id,
+            user.email,
+            'refresh',
+        );
 
         return {
             user,
-            token,
+            accessToken,
+            refreshToken,
             message,
         };
     }
@@ -112,11 +163,21 @@ export class AuthService {
         await this.usersService.updateFields(user.id, {
             last_login: moment().toDate(),
         });
-        const token = await this.generateNewToken(user.id, user.email);
+        const accessToken = await this.generateNewToken(
+            user.id,
+            user.email,
+            'access',
+        );
+        const refreshToken = await this.generateNewToken(
+            user.id,
+            user.email,
+            'refresh',
+        );
 
         return {
             user,
-            token,
+            accessToken,
+            refreshToken,
         };
     }
 
@@ -127,6 +188,10 @@ export class AuthService {
 
     async isProviderVerified(id: number): Promise<boolean> {
         const user = await this.usersService.findOne(id);
-        return user.provider === Provider.email ? user.email_verified : (user.provider === Provider.phone ? user.phone_verified : false)
+        return user.provider === Provider.email
+            ? user.email_verified
+            : user.provider === Provider.phone
+            ? user.phone_verified
+            : false;
     }
 }

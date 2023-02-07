@@ -1,6 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Provider, Gender } from '@prisma/client';
-import { IsEmail, IsIn, IsOptional, IsPhoneNumber, IsString } from 'class-validator';
+import {
+    IsEmail,
+    IsIn,
+    IsOptional,
+    IsPhoneNumber,
+    IsString,
+} from 'class-validator';
 import { IsInternationalFormat } from 'src/common/decorators/is_international_format.decorator';
 import { RecordExists } from 'src/common/decorators/record_exists.decorator';
 import { PUBLIC_ROLES } from '../roles';

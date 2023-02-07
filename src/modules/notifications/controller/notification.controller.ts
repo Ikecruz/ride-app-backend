@@ -1,10 +1,22 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Query } from '@nestjs/common';
+import {
+    Body,
+    Controller,
+    Delete,
+    Get,
+    Req,
+    HttpCode,
+    HttpStatus,
+    Param,
+    Post,
+    Query,
+} from '@nestjs/common';
 import { SendNotificationDto } from '../dto/send-notification.dto';
 import { NotificationService } from '../services/notification.service';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { SendRoleNotificationDto } from '../dto/send-roles-notification.dto';
 import { SendPartialNotificationDto } from '../dto/send-partail-notification.dto';
 import { ApiQuery } from '@nestjs/swagger';
+import { Request } from 'express';
 
 @Controller('notifications')
 export class NotificationController {
@@ -59,10 +71,10 @@ export class NotificationController {
         name: 'direction',
     })
     @ApiQuery({
-        name: 'filter'
+        name: 'filter',
     })
-    list(@Query() query) {
-        return this.notificationService.list(query);
+    list(@Query() query, @Req() request: Request) {
+        return this.notificationService.list(query, request);
     }
 
     @Get(':id')

@@ -1,6 +1,6 @@
 import { PrismaClient, Prisma } from '@prisma/client';
 import { permissions } from './../../modules/auth/permissions';
-import {  roles } from './../../modules/auth/roles';
+import { roles } from './../../modules/auth/roles';
 import { settings } from './../../modules/settings/settings';
 const prisma = new PrismaClient();
 
@@ -40,8 +40,6 @@ async function main() {
     });
     console.info(`----Roles Done----`);
 
-
-
     const adminRole = await prisma.role.upsert({
         where: {
             name: roles.SUPER_ADMIN,
@@ -54,7 +52,6 @@ async function main() {
 
     // create permissions
     console.info(`----Starting permissions----`);
-
 
     Object.keys(permissions).forEach((entity, index) => {
         Object.keys(permissions[entity]).forEach(async (permission, index) => {
@@ -81,7 +78,18 @@ async function main() {
         });
     });
     console.info(`----Permissions done----`);
-    const driverPermissions = Object.assign({},{'BANK_ACCOUNTS':permissions.BANK_ACCOUNTS,'LICENSES':permissions.LICENSES,'VEHICLES':permissions.VEHICLES})
+    const driverPermissions = Object.assign(
+        {},
+        {
+            BANK_ACCOUNTS: permissions.BANK_ACCOUNTS,
+            LICENSES: permissions.LICENSES,
+            VEHICLES: permissions.VEHICLES,
+            VEHICLE_BRAND: {
+                BROWSE: permissions.VEHICLE_BRANDS.BROWSE,
+                READ: permissions.VEHICLE_BRANDS.READ,
+            },
+        },
+    );
     const driverRole = await prisma.role.upsert({
         where: {
             name: roles.DRIVER,
@@ -91,7 +99,7 @@ async function main() {
             name: roles.DRIVER,
         },
     });
-   
+
     console.info(`----Driver Permissions started----`);
     Object.keys(driverPermissions).forEach((entity, index) => {
         Object.keys(permissions[entity]).forEach(async (permission, index) => {

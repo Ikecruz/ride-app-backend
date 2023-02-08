@@ -234,6 +234,7 @@ model License {
   front_image    String
   back_image     String
   verification   Verification @default(pending)
+  expiry         DateTime
   created_at     DateTime     @default(now()) @db.Timestamptz(3)
   updated_at     DateTime?    @updatedAt
 

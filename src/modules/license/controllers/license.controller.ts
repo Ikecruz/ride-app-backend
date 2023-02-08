@@ -79,6 +79,13 @@ export class LicenseController {
     find(@Param('id') id: string) {
         return this.licenseService.findOne(+id);
     }
+    @Get('/user')
+    @HttpCode(HttpStatus.OK)
+    @Permissions('read-licenses')
+    findByUser(@Req() request) {
+        const { sub, ..._ }: { sub: number; _: any } = request.user
+        return this.licenseService.findByUser(+sub);
+    }
 
     @Patch(':id')
     @HttpCode(HttpStatus.CREATED)

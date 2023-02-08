@@ -128,6 +128,19 @@ export class LicenseService {
         return license;
     }
 
+    async findByUser(id:number){
+        const license = await this.ormService.license.findUnique({
+            where: {
+                user_id: +id,
+            },
+        });
+
+        if (!license) {
+            throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
+        }
+
+        return license; 
+    }
     async remove(id: number) {
         await this.findOne(id);
         return await this.ormService.license.delete({

@@ -1,6 +1,7 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { Verification } from '@prisma/client';
 import { Request } from 'express';
+import moment from 'moment';
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
 import { MediaService } from '../../media/media.service';
@@ -58,6 +59,12 @@ export class LicenseService {
                 HttpStatus.BAD_REQUEST,
             );
         }
+        if (moment(dto.expiry).isSameOrBefore(moment())) {
+            throw new HttpException(
+                'License has already expired',
+                HttpStatus.BAD_REQUEST,
+            );
+        }
         const uploadedImages = (
             await this.mediaService.uploadManyImages(images, 'images/license')
         ).map((val) => val.url);
@@ -65,6 +72,7 @@ export class LicenseService {
             data: {
                 user_id: +dto.user_id,
                 license_number: dto.license_number,
+                expiry: moment(dto.expiry).toDate(),
                 front_image: uploadedImages[0],
                 back_image: uploadedImages[1],
             },

@@ -89,7 +89,7 @@ async function main() {
                 READ: permissions.VEHICLE_BRANDS.READ,
             },
         },
-    );
+    );    
     const driverRole = await prisma.role.upsert({
         where: {
             name: roles.DRIVER,
@@ -102,13 +102,13 @@ async function main() {
 
     console.info(`----Driver Permissions started----`);
     Object.keys(driverPermissions).forEach((entity, index) => {
-        Object.keys(permissions[entity]).forEach(async (permission, index) => {
+        Object.keys(driverPermissions[entity]).forEach(async (permission, index) => {
             await prisma.permission.upsert({
                 where: {
-                    name: permissions[entity][permission],
+                    name: driverPermissions[entity][permission],
                 },
                 update: {
-                    name: permissions[entity][permission],
+                    name: driverPermissions[entity][permission],
                     roles: {
                         create: [
                             {
@@ -122,7 +122,7 @@ async function main() {
                     },
                 },
                 create: {
-                    name: permissions[entity][permission],
+                    name: driverPermissions[entity][permission],
                     roles: {
                         create: [
                             {

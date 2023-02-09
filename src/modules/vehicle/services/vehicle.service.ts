@@ -123,6 +123,20 @@ export class VehicleService {
         return vehicle;
     }
 
+    async findByUser(id: number) {
+        const vehicle = await this.ormService.vehicle.findFirst({
+            where: {
+                user_id: id,
+            },
+        });
+
+        if (!vehicle) {
+            throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
+        }
+
+        return vehicle;
+    }
+
     async remove(id: number) {
         await this.findOne(id);
         return await this.ormService.vehicle.delete({

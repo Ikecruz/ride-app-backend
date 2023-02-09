@@ -103,39 +103,54 @@ async function main() {
     console.info(`----Driver Permissions started----`);
     Object.keys(driverPermissions).forEach((entity, index) => {
         Object.keys(driverPermissions[entity]).forEach(async (permission, index) => {
-            await prisma.permission.upsert({
-                where: {
-                    name: driverPermissions[entity][permission],
-                },
-                update: {
-                    name: driverPermissions[entity][permission],
-                    roles: {
-                        create: [
-                            {
-                                role: {
-                                    connect: {
-                                        id: driverRole.id,
+          // add unique contraint check for try and catch
+          try{
+                await prisma.permission.upsert({
+                    where: {
+                        name: driverPermissions[ entity ][ permission ],
+                    },
+                    update: {
+                        name: driverPermissions[ entity ][ permission ],
+                        roles: {
+                            create: [
+                                {
+                                    role: {
+                                        connect: {
+                                            id: driverRole.id,
+                                        },
                                     },
                                 },
-                            },
-                        ],
+                            ],
+                        },
                     },
-                },
-                create: {
-                    name: driverPermissions[entity][permission],
-                    roles: {
-                        create: [
-                            {
-                                role: {
-                                    connect: {
-                                        id: driverRole.id,
+                    create: {
+                        name: driverPermissions[ entity ][ permission ],
+                        roles: {
+                            create: [
+                                {
+                                    role: {
+                                        connect: {
+                                            id: driverRole.id,
+                                        },
                                     },
                                 },
-                            },
-                        ],
+                            ],
+                        },
                     },
-                },
-            });
+                });
+            } catch (error) {
+                if (
+                    error instanceof
+                    Prisma.PrismaClientKnownRequestError
+                ) {
+                    // The .code property can be accessed in a type-safe manner
+                    if (error.code === 'P2002') {
+                        console.log(
+                            `There is a unique constraint violation`,
+                        );
+                    }
+                }
+            }
         });
     });
     console.info(`----Driver Permissions done----`);

@@ -1,4 +1,15 @@
 import { PartialType } from '@nestjs/mapped-types';
+import { ApiProperty } from '@nestjs/swagger';
+import { IsNotEmpty, IsArray, ArrayNotEmpty, IsOptional } from 'class-validator';
 import { CreatePromoDto } from './create-promo.dto';
 
-export class UpdatePromoDto extends PartialType(CreatePromoDto) {}
+export class UpdatePromoDto extends PartialType(CreatePromoDto) {
+    @ApiProperty({
+        description:'Id of users who can use the promo',
+        example:[1,45,23,12],
+    })
+    @IsNotEmpty()
+    @IsOptional()
+    @IsArray()
+    user_ids:number[]
+}

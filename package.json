@@ -43,6 +43,7 @@
     "class-validator": "^0.13.2",
     "cloudinary": "^1.32.0",
     "dotenv": "^16.0.3",
+    "global": "^4.4.0",
     "handlebars": "^4.7.7",
     "libphonenumber-js": "^1.10.18",
     "lodash": "^4.17.21",
@@ -62,7 +63,7 @@
   },
   "devDependencies": {
     "@faker-js/faker": "^7.5.0",
-    "@nestjs/cli": "^9.0.0",
+    "@nestjs/cli": "^9.2.0",
     "@nestjs/schematics": "^9.0.0",
     "@nestjs/testing": "^9.0.0",
     "@types/buffer-to-stream": "^1.0.0",

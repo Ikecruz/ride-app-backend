@@ -112,7 +112,7 @@ export class VehicleService {
     async findOne(id: number) {
         const vehicle = await this.ormService.vehicle.findUnique({
             where: {
-                id: id,
+                id: +id,
             },
         });
 
@@ -126,7 +126,7 @@ export class VehicleService {
     async findByUser(id: number) {
         const vehicle = await this.ormService.vehicle.findFirst({
             where: {
-                user_id: id,
+                user_id: +id,
             },
         });
 

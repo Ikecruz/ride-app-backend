@@ -15,6 +15,7 @@ import { ApiQuery } from '@nestjs/swagger';
 import { Request } from 'express';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { CreatePromoDto } from '../dto/create-promo.dto';
+import { CreateSpecificPromoDto } from '../dto/create-specific-promo.dto';
 import { UpdatePromoDto } from '../dto/update-promo.dto';
 import { PromoService } from '../services/promo.service';
 
@@ -45,7 +46,14 @@ export class PromoController {
     @HttpCode(HttpStatus.CREATED)
     @Permissions('create-promos')
     create(@Body() createPromoDto: CreatePromoDto) {
-        return this.promoService.create(createPromoDto);
+        return this.promoService.createForAll(createPromoDto);
+    }
+
+    @Post('specific')
+    @HttpCode(HttpStatus.CREATED)
+    @Permissions('create-promos')
+    createSpecific(@Body() createPromoDto: CreateSpecificPromoDto) {
+        return this.promoService.createForSpecific(createPromoDto);
     }
 
     @Get(':id')

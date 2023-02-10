@@ -53,8 +53,8 @@ enum Status {
 // models List
 
 model Country {
-  id              Int     @id @default(autoincrement())
-  name            String  @unique
+  id              Int       @id @default(autoincrement())
+  name            String    @unique
   iso3            String
   iso2            String
   numeric_code    String
@@ -69,9 +69,9 @@ model Country {
   emoji           String
   latitude        String?
   longitude       String?
-  is_active       Boolean @default(false)
-  created_at DateTime  @default(now()) @db.Timestamptz(3)
-  updated_at DateTime? @updatedAt
+  is_active       Boolean   @default(false)
+  created_at      DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at      DateTime? @updatedAt
 
   states State[]
 
@@ -79,13 +79,13 @@ model Country {
 }
 
 model State {
-  id         Int     @id @default(autoincrement())
-  name       String  @unique
+  id         Int       @id @default(autoincrement())
+  name       String    @unique
   country_id Int
   code       String
   latitude   String?
   longitude  String?
-  is_active  Boolean @default(false)
+  is_active  Boolean   @default(false)
   created_at DateTime  @default(now()) @db.Timestamptz(3)
   updated_at DateTime? @updatedAt
 
@@ -97,12 +97,12 @@ model State {
 }
 
 model City {
-  id        Int     @id @default(autoincrement())
-  name      String  @unique
-  state_id  Int
-  latitude  String?
-  longitude String?
-  is_active Boolean @default(false)
+  id         Int       @id @default(autoincrement())
+  name       String    @unique
+  state_id   Int
+  latitude   String?
+  longitude  String?
+  is_active  Boolean   @default(false)
   created_at DateTime  @default(now()) @db.Timestamptz(3)
   updated_at DateTime? @updatedAt
 
@@ -127,7 +127,7 @@ model User {
   last_login          DateTime? @default(now())
   provider            Provider  @default(phone)
   state_id            Int?
-  state               State?     @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  state               State?    @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   max_pickup_distance Int?
   account_balance     Decimal?  @default(0.00)
   credibility_score   Int?
@@ -141,8 +141,9 @@ model User {
   referrer          Referral?           @relation(name: "referrer")
   drivers           AccountManagement[] @relation("drivers")
   manager           AccountManagement?  @relation("manager")
+  account_managers  Supervisor[]        @relation("account_managers")
+  supervisor        Supervisor?         @relation("supervisor")
   UserNotifications UserNotifications[]
-
 
   @@map("users")
 }
@@ -280,6 +281,19 @@ model AccountManagement {
   driver  User @relation("manager", fields: [user_id], references: [id])
 
   @@map("account_managements")
+}
+
+model Supervisor {
+  id            Int       @id @default(autoincrement())
+  manager_id    Int       @unique
+  supervisor_id Int
+  created_at    DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at    DateTime? @updatedAt
+
+  supervisor       User @relation("account_managers", fields: [supervisor_id], references: [id])
+  account_manager User @relation("supervisor", fields: [manager_id], references: [id])
+
+  @@map("supervisors")
 }
 
 model Setting {
@@ -442,13 +456,13 @@ model UserNotifications {
 }
 
 model Location {
-  id            Int          @id @default(autoincrement())
-  name          String
-  is_active     Boolean      @default(false)
-  coordinates   Unsupported("geometry(Polygon, 4326)")
-  created_at    DateTime     @default(now()) @db.Timestamptz(3)
-  updated_at    DateTime?    @updatedAt
+  id          Int                                    @id @default(autoincrement())
+  name        String
+  is_active   Boolean                                @default(false)
+  coordinates Unsupported("geometry(Polygon, 4326)")
+  created_at  DateTime                               @default(now()) @db.Timestamptz(3)
+  updated_at  DateTime?                              @updatedAt
 
-  @@map("locations")
   @@index([coordinates], name: "location_idx", type: Gist)
+  @@map("locations")
 }

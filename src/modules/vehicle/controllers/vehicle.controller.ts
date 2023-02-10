@@ -63,13 +63,15 @@ export class VehicleController {
     find(@Param('id') id: string) {
         return this.vehicleService.findOne(+id);
     }
-    @Get('/user')
+
+    @Get('find/user')
     @HttpCode(HttpStatus.OK)
     @Permissions('read-vehicles')
     findByUser(@Req() request) {
         const { sub, ..._ }: { sub: number; _: any } = request.user
         return this.vehicleService.findByUser(+sub);
     }
+
     @Patch(':id')
     @HttpCode(HttpStatus.OK)
     @Permissions('update-vehicles')

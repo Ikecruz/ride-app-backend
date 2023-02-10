@@ -79,7 +79,7 @@ export class LicenseController {
     find(@Param('id') id: string) {
         return this.licenseService.findOne(+id);
     }
-    @Get('/user')
+    @Get('find/user')
     @HttpCode(HttpStatus.OK)
     @Permissions('read-licenses')
     findByUser(@Req() request) {

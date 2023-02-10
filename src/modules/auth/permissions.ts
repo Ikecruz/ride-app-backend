@@ -97,4 +97,8 @@ export const permissions = {
         UPDATE: 'update-locations',
         DELETE: 'delete-locations',
     },
+    SUPERVISORS: {
+        BROWSE: 'browse-supervisors',
+        UPDATE: 'update-supervisors'
+    }
 };

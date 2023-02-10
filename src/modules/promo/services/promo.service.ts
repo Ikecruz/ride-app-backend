@@ -64,6 +64,9 @@ export class PromoService {
     }
 
     async createForAll(dto: CreatePromoDto) {
+        if (moment(dto.expiry).isSameOrBefore(moment())) {
+            throw new BadRequestException('Expiry must be greater than date');
+        }
         const users = (
             await this.ormService.user.findMany({
                 select: {
@@ -89,11 +92,21 @@ export class PromoService {
                     },
                 },
             },
+            include: {
+                users: {
+                    select: {
+                        user: true,
+                    },
+                },
+            },
         });
         return promo;
     }
 
     async createForSpecific(dto: CreateSpecificPromoDto) {
+        if (moment(dto.expiry).isSameOrBefore(moment())) {
+            throw new BadRequestException('Expiry must be greater than date');
+        }
         const users = (
             await this.ormService.user.findMany({
                 where: {
@@ -127,6 +140,13 @@ export class PromoService {
                     },
                 },
             },
+            include: {
+                users: {
+                    select: {
+                        user: true,
+                    },
+                },
+            },
         });
         return promo;
     }
@@ -137,6 +157,11 @@ export class PromoService {
                 id: id,
             },
             include: {
+                users: {
+                    select: {
+                        user: true,
+                    },
+                },
                 city: {
                     select: {
                         id: true,
@@ -175,33 +200,74 @@ export class PromoService {
             where: {
                 code,
             },
+            include: {
+                users: {
+                    select: {
+                        user: true,
+                    },
+                },
+            },
         });
         if (!promo) {
             throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
         }
         return promo;
     }
-
     async update(id: number, dto: UpdatePromoDto) {
-        await this.find(id);
-        let users = [];
-        if (dto.user_ids) {
-            users = (
-                await this.ormService.user.findMany({
-                    where: {
-                        id: {
-                            in: dto.user_ids,
-                        },
+        if (dto.expiry && moment(dto.expiry).isSameOrBefore(moment())) {
+            throw new BadRequestException('Expiry must be greater than date');
+        }
+        const ids = dto.user_ids || [];
+        const promo = await this.find(id);
+        const savedUsers = await this.ormService.promoUsers.findMany({
+            where: {
+                promo_id: promo.id,
+            },
+        });
+
+        const savedUserIds = savedUsers.map((user) => user.user_id);
+        const newUserIds = ids.filter(
+            (userId) => !savedUserIds.includes(userId),
+        );
+        const removedUserIds = savedUserIds.filter(
+            (savedUserId) => !ids.includes(savedUserId),
+        );
+
+        if (newUserIds.length > 0) {
+            const users = await this.ormService.user.findMany({
+                where: {
+                    id: {
+                        in: newUserIds,
                     },
-                    select: {
-                        id: true,
-                    },
-                })
-            ).map((user) => {
-                return { user_id: user.id };
+                },
+            });
+            const promoUsers = users.map((user) => {
+                return {
+                    promo_id: promo.id,
+                    user_id: user.id,
+                };
+            });
+            await this.ormService.promoUsers.createMany({
+                data: promoUsers,
             });
         }
 
+        if (removedUserIds.length > 0) {
+            await this.ormService.promoUsers.deleteMany({
+                where: {
+                    AND: [
+                        {
+                            promo_id: promo.id,
+                        },
+                        {
+                            user_id: {
+                                in: removedUserIds,
+                            },
+                        },
+                    ],
+                },
+            });
+        }
         return await this.ormService.promo.update({
             where: {
                 id,
@@ -215,17 +281,15 @@ export class PromoService {
                 description: dto.description,
                 number_of_rides: dto.number_of_rides,
                 payment_type: dto.promo_payment_type,
-                users: {
-                    updateMany: {
-                        where: {
-                            user_id: {
-                                in: users.map((val) => val.user_id),
-                            },
-                        },
-                        data: users,
-                    },
-                },
             },
+            include:{
+             users:{
+                include:{
+                    user:true
+                    
+                }
+             }   
+            }
         });
     }
 

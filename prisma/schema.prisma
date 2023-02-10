@@ -314,8 +314,8 @@ model Promo {
 model PromoUsers {
   promo_id Int
   user_id  Int
-  user     User  @relation(fields: [user_id], references: [id])
-  promo    Promo @relation(fields: [promo_id], references: [id])
+  user     User  @relation(fields: [user_id], references: [id],onDelete: Cascade,onUpdate: Cascade)
+  promo    Promo @relation(fields: [promo_id], references: [id],onDelete: Cascade,onUpdate: Cascade)
 
   @@id([promo_id, user_id])
   @@map("promo_users")

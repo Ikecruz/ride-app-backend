@@ -21,6 +21,7 @@ import { FilesInterceptor } from '@nestjs/platform-express';
 import { ApiQuery } from '@nestjs/swagger';
 import { Request } from 'express';
 import { diskStorage } from 'multer';
+import { extname } from 'path';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 
 import { CreateLicenseDto } from '../dto/create-license.dto';
@@ -55,7 +56,17 @@ export class LicenseController {
     @Permissions('create-licenses')
     @UseInterceptors(
         FilesInterceptor('images', 2, {
+            fileFilter: (req: any, file: any, cb: any) => {
+                if (file.mimetype.match(/\/(jpg|jpeg|png|gif)$/)) {
+                    // Allow storage of file
+                    cb(null, true);
+                } else {
+                    // Reject file
+                    cb(new HttpException(`Unsupported file type ${extname(file.originalname)}`, HttpStatus.BAD_REQUEST), false);
+                }
+            },
             storage: diskStorage({
+                
                 destination: './uploads',
                 filename: (_req, _file, callback) => {
                     callback(null, 'photo' + Date.now() + '.png');
@@ -92,6 +103,15 @@ export class LicenseController {
     @Permissions('update-licenses')
     @UseInterceptors(
         FilesInterceptor('images', 2, {
+            fileFilter: (req: any, file: any, cb: any) => {
+                if (file.mimetype.match(/\/(jpg|jpeg|png|gif)$/)) {
+                    // Allow storage of file
+                    cb(null, true);
+                } else {
+                    // Reject file
+                    cb(new HttpException(`Unsupported file type ${extname(file.originalname)}`, HttpStatus.BAD_REQUEST), false);
+                }
+            },
             storage: diskStorage({
                 destination: './uploads',
                 filename: (_req, _file, callback) => {

@@ -13,7 +13,7 @@ export class SupervisorController {
 
     @Get()
     @HttpCode(HttpStatus.OK)
-    // @Permissions("browse-supervisors")
+    @Permissions("browse-supervisors")
     list () {
         return this.supervisorService.list()
     }
@@ -21,7 +21,7 @@ export class SupervisorController {
     
     @Post("assign-all")
     @HttpCode(HttpStatus.CREATED)
-    // @Permissions("update-supervisors")
+    @Permissions("update-supervisors")
     assignAll (
         @Body() dto: AssignAllManagersDto
     ) {
@@ -30,7 +30,7 @@ export class SupervisorController {
 
     @Post("assign-specific")
     @HttpCode(HttpStatus.CREATED)
-    // @Permissions("update-supervisors")
+    @Permissions("update-supervisors")
     assignSpecificUser (
         @Body() dto: AssignSpecificManagersDto
     ) {

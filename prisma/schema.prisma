@@ -141,6 +141,8 @@ model User {
   referrer          Referral?           @relation(name: "referrer")
   drivers           AccountManagement[] @relation("drivers")
   manager           AccountManagement?  @relation("manager")
+  account_managers  Supervisor[]        @relation("account_managers")
+  supervisor        Supervisor?         @relation("supervisor")
   UserNotifications UserNotifications[]
   promos        PromoUsers[]
 
@@ -281,6 +283,19 @@ model AccountManagement {
   driver  User @relation("manager", fields: [user_id], references: [id])
 
   @@map("account_managements")
+}
+
+model Supervisor {
+  id            Int       @id @default(autoincrement())
+  manager_id    Int       @unique
+  supervisor_id Int
+  created_at    DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at    DateTime? @updatedAt
+
+  supervisor       User @relation("account_managers", fields: [supervisor_id], references: [id])
+  account_manager User @relation("supervisor", fields: [manager_id], references: [id])
+
+  @@map("supervisors")
 }
 
 model Setting {

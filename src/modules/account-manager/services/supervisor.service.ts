@@ -73,7 +73,7 @@ export class SupervisorService {
         return supervisor;
     }
 
-    async assignManagers(users: User[], supervisor_id: number) {
+    private async assign(users: User[], supervisor_id: number) {
         const promises = users.map((user) =>
             this.ormService.supervisor.upsert({
                 where: {
@@ -91,7 +91,7 @@ export class SupervisorService {
         return Promise.all(promises);
     }
 
-    async assignAllManagers(dto: AssignManagersDto) {
+    async assignManagers(dto: AssignManagersDto) {
         await this.findOne(dto.supervisor_id);
 
         const role: Role = await this.roleService.findByName(
@@ -117,9 +117,12 @@ export class SupervisorService {
         const users: User[] = await this.userService.findMany(query);
 
         if (users.length === 0) {
-            throw new NotFoundException('Records not found');
+            throw new HttpException(
+                'Record not found',
+                HttpStatus.NOT_FOUND,
+            );
         }
 
-        return await this.assignManagers(users, dto.supervisor_id);
+        return await this.assign(users, dto.supervisor_id);
     }
 }

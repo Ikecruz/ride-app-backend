@@ -12,7 +12,7 @@ import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { AssignManagersDto } from '../dtos/assign-managers.dto';
 import { SupervisorService } from '../services/supervisor.service';
 
-@Controller('supervisor')
+@Controller('supervisors')
 export class SupervisorController {
     constructor(private readonly supervisorService: SupervisorService) {}
 
@@ -27,6 +27,6 @@ export class SupervisorController {
     @HttpCode(HttpStatus.CREATED)
     @Permissions('update-supervisors')
     assign(@Body() dto: AssignManagersDto) {
-        return this.supervisorService.assignAllManagers(dto);
+        return this.supervisorService.assignManagers(dto);
     }
 }

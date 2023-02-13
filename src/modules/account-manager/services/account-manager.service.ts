@@ -30,9 +30,9 @@ export class AccountManagerService {
 
         if (
             filter['with-supervisors'] &&
-            Boolean(filter['with-supervisors']) === false
+            String(filter['with-supervisors']) === 'false'
         ) {
-            query['AND'] = {
+            query.where['AND'] = {
                 supervisor: {
                     is: null,
                 },

@@ -13,37 +13,33 @@ export class AccountManagerService {
         private readonly usersService: UsersService,
     ) {}
 
-    async list (): Promise<User[]> {
-        const role: Role = await this.roleService.findByName(roles.ACCOUNT_OFFICER)
+    async list(filter: any): Promise<User[]> {
+        const role: Role = await this.roleService.findByName(
+            roles.ACCOUNT_OFFICER,
+        );
 
-        return await this.ormService.user.findMany({
+        const query = {
             where: {
                 roles: {
                     some: {
-                        role_id: role.id
-                    }
-                }
-            }
-        })
-    }
-
-    async managerWithoutSupervisor (): Promise<User[]> {
-        const role: Role = await this.roleService.findByName(roles.ACCOUNT_OFFICER)
-
-        return await this.ormService.user.findMany({
-            where: {
-                roles: {
-                    some: {
-                        role_id: role.id
-                    }
+                        role_id: role.id,
+                    },
                 },
-                AND: {
-                    supervisor: {
-                        is: null
-                    }
-                }
-            }
-        })
+            },
+        };
+
+        if (
+            filter['with-supervisors'] &&
+            Boolean(filter['with-supervisors']) === false
+        ) {
+            query['AND'] = {
+                supervisor: {
+                    is: null,
+                },
+            };
+        }
+
+        return await this.usersService.findMany(query);
     }
 
     async assignToUser(userId: number) {

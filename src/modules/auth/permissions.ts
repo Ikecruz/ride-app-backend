@@ -99,9 +99,9 @@ export const permissions = {
     },
     SUPERVISORS: {
         BROWSE: 'browse-supervisors',
-        UPDATE: 'update-supervisors'
+        UPDATE: 'update-supervisors',
     },
     ACCOUNT_MANAGER: {
         BROWSE: 'browse-account-manager',
-    }
+    },
 };

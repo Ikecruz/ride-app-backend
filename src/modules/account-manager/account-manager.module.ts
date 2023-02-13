@@ -9,6 +9,6 @@ import { SupervisorService } from './services/supervisor.service';
     exports: [AccountManagerService],
     providers: [AccountManagerService, SupervisorService],
     imports: [AuthModule],
-    controllers: [SupervisorController, AccountManagerController]
+    controllers: [SupervisorController, AccountManagerController],
 })
 export class AccountManagerModule {}

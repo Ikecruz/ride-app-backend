@@ -1,4 +1,5 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { Role, User } from '@prisma/client';
 import { OrmService } from 'src/database/orm.service';
 import { roles } from 'src/modules/auth/roles';
 import { RolesService } from 'src/modules/auth/services/roles.service';
@@ -11,6 +12,40 @@ export class AccountManagerService {
         private readonly roleService: RolesService,
         private readonly usersService: UsersService,
     ) {}
+
+    async list (): Promise<User[]> {
+        const role: Role = await this.roleService.findByName(roles.ACCOUNT_OFFICER)
+
+        return await this.ormService.user.findMany({
+            where: {
+                roles: {
+                    some: {
+                        role_id: role.id
+                    }
+                }
+            }
+        })
+    }
+
+    async managerWithoutSupervisor (): Promise<User[]> {
+        const role: Role = await this.roleService.findByName(roles.ACCOUNT_OFFICER)
+
+        return await this.ormService.user.findMany({
+            where: {
+                roles: {
+                    some: {
+                        role_id: role.id
+                    }
+                },
+                AND: {
+                    supervisor: {
+                        is: null
+                    }
+                }
+            }
+        })
+    }
+
     async assignToUser(userId: number) {
         const role = await this.roleService.findByName(roles.ACCOUNT_OFFICER);
         const managers = await this.usersService.findMany({

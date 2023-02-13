@@ -1,7 +1,7 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { Verification } from '@prisma/client';
 import { Request } from 'express';
-import moment from 'moment';
+import * as  moment from 'moment';
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
 import { MediaService } from '../../media/media.service';

@@ -2,10 +2,12 @@ import { ApiProperty } from '@nestjs/swagger';
 import {
     IsArray,
     IsBoolean,
+    IsIn,
     IsNotEmpty,
     IsNumber,
     IsString,
 } from 'class-validator';
+import { roles } from 'src/modules/auth/roles';
 
 export class CreateCancelReasonDto {
     @ApiProperty({
@@ -30,6 +32,7 @@ export class CreateCancelReasonDto {
     })
     @IsNotEmpty()
     @IsArray()
+    @IsIn(Object.values(roles), { each: true })
     groups: string[];
 
     @ApiProperty({

@@ -1,6 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { PaymentType } from '@prisma/client';
 import {
+    ArrayNotEmpty,
+    IsArray,
     IsBoolean,
     IsEnum,
     IsNotEmpty,
@@ -77,4 +79,13 @@ export class CreatePromoDto {
     @IsOptional()
     @IsNumber()
     number_of_rides: number;
+
+    @ApiProperty({
+        description: 'Id of users who can use the promo',
+        example: [ 1, 45, 23, 12 ],
+    })
+    @IsOptional()
+    @IsArray()
+    @ArrayNotEmpty()
+    user_ids: number[]
 }

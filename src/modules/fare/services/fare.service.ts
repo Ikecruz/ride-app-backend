@@ -1,12 +1,18 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { Fare } from '@prisma/client';
+import { Request } from 'express';
 import { OrmService } from 'src/database/orm.service';
+import { PaginationService } from 'src/database/pagination.service';
 import { CreateFareDto } from '../dto/create-fare.dto';
 import { UpdateFareDto } from '../dto/update-fare.dto';
 
 @Injectable()
 export class FareService {
-    constructor(private readonly ormService: OrmService) {}
+    model: string = 'fare';
+    constructor(
+        private readonly ormService: OrmService,
+        private readonly paginationService: PaginationService,
+    ) {}
 
     async create(dto: CreateFareDto) {
         return await this.ormService.fare.create({
@@ -26,9 +32,12 @@ export class FareService {
         });
     }
 
-    async list() {
-        return await this.ormService.fare.findMany({
-            select: {
+    async list(query: any, request: Request) {
+        return await this.paginationService.paginate(
+            request,
+            this.model,
+            query,
+            {
                 id: true,
                 apply_fares: true,
                 apply_peak_fare: true,
@@ -43,8 +52,10 @@ export class FareService {
                 waiting_time_limit: true,
                 night_fare: true,
                 peak_fares: true,
+                created_at: true,
+                updated_at: true,
             },
-        });
+        );
     }
 
     async findOne(id: number): Promise<Fare | any> {

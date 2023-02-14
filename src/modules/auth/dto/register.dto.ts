@@ -1,5 +1,13 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsIn, IsNotEmpty, IsString } from 'class-validator';
+import { Provider, Gender } from '@prisma/client';
+import {
+    IsEmail,
+    IsIn,
+    IsOptional,
+    IsPhoneNumber,
+    IsString,
+} from 'class-validator';
+import { IsInternationalFormat } from 'src/common/decorators/is_international_format.decorator';
 import { RecordExists } from 'src/common/decorators/record_exists.decorator';
 import { PUBLIC_ROLES } from '../roles';
 
@@ -8,7 +16,7 @@ export class RegisterDto {
         description: 'First name of the user',
         example: 'John',
     })
-    @IsNotEmpty()
+    @IsOptional()
     @IsString()
     first_name: string;
 
@@ -16,7 +24,7 @@ export class RegisterDto {
         description: 'Last name of the user',
         example: 'Doe',
     })
-    @IsNotEmpty()
+    @IsOptional()
     @IsString()
     last_name: string;
 
@@ -24,7 +32,7 @@ export class RegisterDto {
         description: 'Email address of the user',
         example: 'example@mail.com',
     })
-    @IsNotEmpty()
+    @IsOptional()
     @IsEmail()
     @IsString()
     @RecordExists('user.email')
@@ -34,30 +42,34 @@ export class RegisterDto {
         description: 'Phone number',
         example: '08000000001',
     })
-    @IsNotEmpty()
+    @IsOptional()
     @RecordExists('user.phone')
+    @IsPhoneNumber('NG')
+    @IsInternationalFormat()
     phone: string;
 
     @ApiProperty({
         description: 'This is the login provider for the user',
         example: 'email',
     })
-    @IsNotEmpty()
-    provider: string;
+    @IsOptional()
+    @IsIn(Object.values(Provider))
+    provider: Provider;
 
     @ApiProperty({
         description: 'user gender',
         example: 'female',
     })
-    @IsNotEmpty()
-    gender: string;
+    @IsOptional()
+    @IsIn(Object.values(Gender))
+    gender: Gender;
 
     @ApiProperty({
         description: 'roles',
         example: 'rider',
         enum: Object.values(PUBLIC_ROLES),
     })
-    @IsNotEmpty()
+    @IsOptional()
     @IsIn(Object.values(PUBLIC_ROLES))
     role: string;
 }

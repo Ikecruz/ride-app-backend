@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsNumber, IsString } from 'class-validator';
 import { RecordIsActive } from 'src/common/decorators/record_active.decorator';
+import { RecordExists } from 'src/common/decorators/record_exists.decorator';
 export class CreateVehicleDto {
     @ApiProperty({
         description: 'Vehicle Brand Id',

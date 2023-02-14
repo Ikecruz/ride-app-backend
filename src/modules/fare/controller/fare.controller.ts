@@ -1,18 +1,20 @@
+import { Request } from 'express';
 import {
     Body,
     Controller,
     Delete,
     Get,
+    Req,
     HttpCode,
     HttpStatus,
     Param,
     Patch,
     Post,
+    Query,
 } from '@nestjs/common';
-import { identity } from 'rxjs';
+import { ApiQuery } from '@nestjs/swagger';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { CreateFareDto } from '../dto/create-fare.dto';
-import { CreatePeakFareDto } from '../dto/create-peak-fare.dto';
 import { UpdateFareDto } from '../dto/update-fare.dto';
 import { FareService } from '../services/fare.service';
 
@@ -30,8 +32,20 @@ export class FareController {
     @Get()
     @Permissions('browse-fares')
     @HttpCode(HttpStatus.OK)
-    list() {
-        return this.fareService.list();
+    @ApiQuery({
+        name: 'next_cursor',
+    })
+    @ApiQuery({
+        name: 'sort',
+    })
+    @ApiQuery({
+        name: 'direction',
+    })
+    @ApiQuery({
+        name: 'filter',
+    })
+    list(@Query() query, @Req() request: Request) {
+        return this.fareService.list(query, request);
     }
 
     @Get(':id')

@@ -1,36 +1,71 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
+import {
+    Body,
+    Controller,
+    Delete,
+    Get,
+    Req,
+    HttpCode,
+    HttpStatus,
+    Param,
+    Patch,
+    Post,
+    Query,
+} from '@nestjs/common';
+import { ApiQuery } from '@nestjs/swagger';
+import { Request } from 'express';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { CreateFaqDto } from '../dto/create-faq.dto';
 import { UpdateFaqDto } from '../dto/update-faq.dto';
 import { FaqService } from '../services/faq.service';
 
-@Controller('faq')
+@Controller('faqs')
 export class FaqController {
-    constructor(private readonly faqService:FaqService){}
-    @Post()
-    @Permissions('create-faqs')
-    async create(@Body() createFaqDto:CreateFaqDto){
-        return this.faqService.add(createFaqDto)
-    }
-    @Get(':id')
-    @Permissions('read-faqs')
-    async get(@Param('id') id:string){
-        return this.faqService.get(+id)
-    }
+    constructor(private readonly faqService: FaqService) {}
+
     @Get()
+    @HttpCode(HttpStatus.OK)
     @Permissions('browse-faqs')
-    async list(){
-        return this.faqService.list()
+    @ApiQuery({
+        name: 'next_cursor',
+    })
+    @ApiQuery({
+        name: 'sort',
+    })
+    @ApiQuery({
+        name: 'direction',
+    })
+    @ApiQuery({
+        name: 'filter',
+    })
+    async list(@Query() query, @Req() request: Request) {
+        return this.faqService.list(query, request);
+    }
+
+    @Post()
+    @HttpCode(HttpStatus.CREATED)
+    @Permissions('create-faqs')
+    async create(@Body() createFaqDto: CreateFaqDto) {
+        return this.faqService.create(createFaqDto);
+    }
+
+    @Get(':id')
+    @HttpCode(HttpStatus.OK)
+    @Permissions('read-faqs')
+    async find(@Param('id') id: string) {
+        return this.faqService.findOne(+id);
     }
 
     @Patch(':id')
+    @HttpCode(HttpStatus.CREATED)
     @Permissions('update-faqs')
-    async update(@Param('id') id:string,@Body() updateFaqDto:UpdateFaqDto){
-        return this.faqService.update(+id,updateFaqDto)
+    async update(@Param('id') id: string, @Body() updateFaqDto: UpdateFaqDto) {
+        return this.faqService.update(+id, updateFaqDto);
     }
 
     @Delete(':id')
-    async delete(@Param('id') id:string){
-        return this.faqService.delete(+id)
+    @HttpCode(HttpStatus.OK)
+    @Permissions('delete-faqs')
+    async delete(@Param('id') id: string) {
+        return this.faqService.delete(+id);
     }
 }

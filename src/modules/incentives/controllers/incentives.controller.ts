@@ -1,14 +1,18 @@
+import { Request } from 'express';
 import {
     Body,
     Controller,
     Delete,
     Get,
+    Req,
     HttpCode,
     HttpStatus,
     Param,
     Patch,
     Post,
+    Query,
 } from '@nestjs/common';
+import { ApiQuery } from '@nestjs/swagger';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { CreateIncentivesDto } from '../dto/create-incentives.dto';
 import { UpdateIncentivesDto } from '../dto/update-incentives.dto';
@@ -21,8 +25,20 @@ export class IncentivesController {
     @Get()
     @HttpCode(HttpStatus.OK)
     @Permissions('browse-incentives')
-    list() {
-        return this.incentivesService.list();
+    @ApiQuery({
+        name: 'next_cursor',
+    })
+    @ApiQuery({
+        name: 'sort',
+    })
+    @ApiQuery({
+        name: 'direction',
+    })
+    @ApiQuery({
+        name: 'filter',
+    })
+    list(@Query() query, @Req() request: Request) {
+        return this.incentivesService.list(query, request);
     }
 
     @Post()

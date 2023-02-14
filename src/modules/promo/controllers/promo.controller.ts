@@ -8,7 +8,11 @@ import {
     Delete,
     HttpCode,
     HttpStatus,
+    Query,
+    Req,
 } from '@nestjs/common';
+import { ApiQuery } from '@nestjs/swagger';
+import { Request } from 'express';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { CreatePromoDto } from '../dto/create-promo.dto';
 import { UpdatePromoDto } from '../dto/update-promo.dto';
@@ -21,8 +25,20 @@ export class PromoController {
     @Get()
     @HttpCode(HttpStatus.OK)
     @Permissions('browse-promos')
-    list() {
-        return this.promoService.list();
+    @ApiQuery({
+        name: 'next_cursor',
+    })
+    @ApiQuery({
+        name: 'sort',
+    })
+    @ApiQuery({
+        name: 'direction',
+    })
+    @ApiQuery({
+        name: 'filter',
+    })
+    list(@Query() query, @Req() request: Request) {
+        return this.promoService.list(query, request);
     }
 
     @Post()
@@ -41,10 +57,7 @@ export class PromoController {
     @Patch(':id')
     @HttpCode(HttpStatus.CREATED)
     @Permissions('update-promos')
-    update(
-        @Body() updatePromoDto: UpdatePromoDto,
-        @Param('id') id: string,
-    ) {
+    update(@Body() updatePromoDto: UpdatePromoDto, @Param('id') id: string) {
         return this.promoService.update(+id, updatePromoDto);
     }
 

@@ -4,7 +4,7 @@ import { SendNotificationDto } from '../dto/send-notification.dto';
 import { MailService } from 'src/modules/notifications/services/mail.service';
 import { SmsService } from 'src/modules/notifications/services/sms.service';
 import { SendPartialNotificationDto } from '../dto/send-partail-notification.dto';
-import { Channel, Role, User } from '@prisma/client';
+import { Channel, Role } from '@prisma/client';
 import { SendRoleNotificationDto } from '../dto/send-roles-notification.dto';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
 import * as moment from 'moment';
@@ -15,9 +15,12 @@ import { RolesService } from 'src/modules/auth/services/roles.service';
 import { CreateNotification } from 'src/interfaces/create-notification.interface';
 import { IsEmail } from 'class-validator';
 import { roles } from 'src/modules/auth/roles';
+import { PaginationService } from 'src/database/pagination.service';
+import { Request } from 'express';
 
 @Injectable()
 export class NotificationService {
+    model: string = 'notification';
     constructor(
         private readonly ormService: OrmService,
         private readonly mailService: MailService,
@@ -26,6 +29,7 @@ export class NotificationService {
         private readonly cronService: CronService,
         private readonly usersService: UsersService,
         private readonly rolesService: RolesService,
+        private readonly paginationService: PaginationService,
     ) {}
 
     /*
@@ -96,11 +100,10 @@ export class NotificationService {
             if (date.isSameOrBefore(moment().format())) {
                 throw new HttpException(
                     'Schedule is in the past',
-                    HttpStatus.BAD_REQUEST
+                    HttpStatus.BAD_REQUEST,
                 );
             }
             try {
-               
                 const name = `mail-sending-on-${date.format('MM-DD-YYYY')}`;
                 this.cronService.addJob(name, date.toDate(), () =>
                     this.send(channel, users, subject, body, tags),
@@ -277,9 +280,12 @@ export class NotificationService {
     /*
     CRUD Operations
     */
-    async list() {
-        return await this.ormService.notification.findMany({
-            select: {
+    async list(query: any, request: Request) {
+        return await this.paginationService.paginate(
+            request,
+            this.model,
+            query,
+            {
                 id: true,
                 subject: true,
                 body: true,
@@ -296,7 +302,7 @@ export class NotificationService {
                 created_at: true,
                 updated_at: true,
             },
-        });
+        );
     }
 
     async create(dto: CreateNotification) {

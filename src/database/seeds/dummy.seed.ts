@@ -5,13 +5,11 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main() {
-    await _.times(10, async () => {
-        await prisma.user.create({
+    await _.times(500, async () => {
+        await prisma.faq.create({
             data: {
-                first_name: faker.name.firstName(),
-                last_name: faker.name.firstName(),
-                email: faker.internet.email(),
-                phone: faker.phone.number('+234 80 #### ####'),
+                answer: faker.lorem.paragraph(),
+                question: faker.lorem.sentences(),
             },
         });
     });

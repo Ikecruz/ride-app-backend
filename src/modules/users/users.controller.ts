@@ -8,11 +8,15 @@ import {
     Delete,
     HttpStatus,
     HttpCode,
+    Query,
+    Req,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { Permissions } from '../auth/decorators/permission.decorator';
+import { ApiQuery } from '@nestjs/swagger';
+import { Request } from 'express';
 
 @Controller('users')
 export class UsersController {
@@ -28,8 +32,20 @@ export class UsersController {
     @Get()
     @HttpCode(HttpStatus.OK)
     @Permissions('browse-users')
-    list() {
-        return this.usersService.list();
+    @ApiQuery({
+        name: 'next_cursor',
+    })
+    @ApiQuery({
+        name: 'sort',
+    })
+    @ApiQuery({
+        name: 'direction',
+    })
+    @ApiQuery({
+        name: 'filter',
+    })
+    async list(@Query() query, @Req() request: Request) {
+        return this.usersService.list(query, request);
     }
 
     @Get(':id')

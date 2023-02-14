@@ -10,6 +10,9 @@ export default () => ({
         port: parseInt(process.env.APP_PORT, 10) || 3000,
         host: 'localhost',
         name: process.env.APP_NAME || 'Ride App',
+        url: process.env.APP_URL,
+        global_url_prefix: process.env.GLOBAL_URL_PREFIX || 'api/v1',
+        full_url: `${process.env.APP_URL}/${process.env.GLOBAL_URL_PREFIX}`,
     },
     db: {
         default: {
@@ -25,7 +28,13 @@ export default () => ({
         access: {
             secret: process.env.JWT_SECRET,
             signInOptions: {
-                expiresIn: process.env.JWT_EXPIRES_IN_SECONDS,
+                expiresIn: process.env.JWT_ACCEESS_EXPIRES_IN,
+            },
+        },
+        refresh: {
+            secret: process.env.JWT_SECRET,
+            signInOptions: {
+                expiresIn: process.env.JWT_REFRESH_EXPIRES_IN,
             },
         },
     },
@@ -44,6 +53,10 @@ export default () => ({
     encryption: {
         password: process.env.ENCRYPTION_PASSWORD,
     },
+    cors: {
+        origin: process.env.CORS_ORIGN || '*',
+        methods: process.env.CORS_METHODS || "GET,HEAD",
+    }
     redis:{
     name:'base',
     host: process.env.REDIS_HOST,

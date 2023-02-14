@@ -25,8 +25,9 @@ export class VerificationGuard implements CanActivate {
         }
 
         const { user } = context.switchToHttp().getRequest();
-        const hasBeenVerification =
-            await this.authService.isProviderVerification(user.sub);
+        const hasBeenVerification = await this.authService.isProviderVerified(
+            user.sub,
+        );
         if (hasBeenVerification) {
             return true;
         }

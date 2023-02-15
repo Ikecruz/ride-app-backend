@@ -1,4 +1,5 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { Request } from 'express';
 import * as moment from 'moment';
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
@@ -12,7 +13,7 @@ export class PeakFareService {
     constructor(
         private readonly ormService: OrmService,
         private readonly fareServices: FareService,
-        private readonly paginationService: PaginationService
+        private readonly paginationService: PaginationService,
     ) {}
 
     async create(dto: CreatePeakFareDto) {
@@ -44,18 +45,23 @@ export class PeakFareService {
         return peak_fare;
     }
 
-    async list(query: any) {
-        return this.paginationService.paginate(this.model, query, {
-            id: true,
-            fare_id: true,
-            day: true,
-            start_time: true,
-            end_time: true,
-            multiplier: true,
-            created_at: true,
-            updated_at: true,
-            fare: true
-        });
+    async list(query: any, request: Request) {
+        return await this.paginationService.paginate(
+            request,
+            this.model,
+            query,
+            {
+                id: true,
+                fare_id: true,
+                day: true,
+                start_time: true,
+                end_time: true,
+                multiplier: true,
+                created_at: true,
+                updated_at: true,
+                fare: true,
+            },
+        );
     }
 
     async findOne(id: number) {

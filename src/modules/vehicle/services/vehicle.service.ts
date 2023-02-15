@@ -46,6 +46,7 @@ export class VehicleService {
         const brand = await this.vehicleBrandService.findOne(
             +dto.vehicle_brand_id,
         );
+       await this.userService.findOne(+dto.user_id)
         if (!brand) {
             throw new HttpException(
                 'Vehicle brand not found',
@@ -62,7 +63,7 @@ export class VehicleService {
         const info = await this.ormService.vehicle.create({
             data: {
                 user_id: +dto.user_id,
-                vehicle_brand_id: +dto.vehicle_brand_id,
+                vehicle_brand_id: brand.id,
                 color: dto.color,
                 frsc_number: dto.frsc_number,
                 model: dto.model,
@@ -111,7 +112,21 @@ export class VehicleService {
     async findOne(id: number) {
         const vehicle = await this.ormService.vehicle.findUnique({
             where: {
-                id: id,
+                id: +id,
+            },
+        });
+
+        if (!vehicle) {
+            throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
+        }
+
+        return vehicle;
+    }
+
+    async findByUser(id: number) {
+        const vehicle = await this.ormService.vehicle.findFirst({
+            where: {
+                user_id: +id,
             },
         });
 

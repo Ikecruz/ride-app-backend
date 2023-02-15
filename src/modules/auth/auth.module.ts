@@ -11,6 +11,8 @@ import { VerificationService } from './services/verification.service';
 import { AuthController } from './controllers/auth.controller';
 import { VerificationController } from './controllers/verification.controller';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { PermissionsService } from './services/permissions.service';
+import { PermissionsController } from './controllers/permission.controller';
 
 @Global()
 @Module({
@@ -21,10 +23,16 @@ import { NotificationsModule } from '../notifications/notifications.module';
         PasswordHash,
 
         RolesService,
+        PermissionsService,
         VerificationService,
         PermissionsService
     ],
     exports: [AuthService, PasswordHash, VerificationService, RolesService],
-    controllers: [AuthController, RolesController, VerificationController,PermissionsController],
+    controllers: [
+        AuthController,
+        RolesController,
+        VerificationController,
+        PermissionsController,
+    ],
 })
 export class AuthModule {}

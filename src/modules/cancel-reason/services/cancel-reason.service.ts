@@ -1,4 +1,5 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { Request } from 'express';
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
 import { RolesService } from 'src/modules/auth/services/roles.service';
@@ -11,20 +12,24 @@ export class CancelReasonService {
     constructor(
         private readonly ormService: OrmService,
         private readonly rolesService: RolesService,
-        private readonly paginationService: PaginationService
-
+        private readonly paginationService: PaginationService,
     ) {}
 
-    async list(query: any) {
-        return this.paginationService.paginate(this.model, query, {
-            id: true,
-            reason: true,
-            groups: true,
-            is_active: true,
-            deductible_score: true,
-            created_at: true,
-            updated_at: true
-        })
+    async list(query: any, request: Request) {
+        return await this.paginationService.paginate(
+            request,
+            this.model,
+            query,
+            {
+                id: true,
+                reason: true,
+                groups: true,
+                is_active: true,
+                deductible_score: true,
+                created_at: true,
+                updated_at: true,
+            },
+        );
     }
 
     async create(dto: CreateCancelReasonDto) {

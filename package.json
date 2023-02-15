@@ -44,6 +44,7 @@
     "cloudinary": "^1.32.0",
     "dotenv": "^16.0.3",
     "handlebars": "^4.7.7",
+    "libphonenumber-js": "^1.10.18",
     "lodash": "^4.17.21",
     "moment": "^2.29.4",
     "nestjs-twilio": "^3.1.0",
@@ -63,7 +64,7 @@
   },
   "devDependencies": {
     "@faker-js/faker": "^7.5.0",
-    "@nestjs/cli": "^9.0.0",
+    "@nestjs/cli": "^9.2.0",
     "@nestjs/schematics": "^9.0.0",
     "@nestjs/testing": "^9.0.0",
     "@types/buffer-to-stream": "^1.0.0",
@@ -110,5 +111,10 @@
     ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node"
+  },
+  "engines": {
+    "npm": "please-use-yarn",
+    "yarn": ">=1.22.0",
+    "node": ">=16.18.1"
   }
 }

@@ -1,11 +1,23 @@
-import { PaginationService } from './../../../database/pagination.service';
+import { Injectable } from '@nestjs/common';
 import { OrmService } from 'src/database/orm.service';
-import { Injectable } from "@nestjs/common";
 
 @Injectable()
 export class PermissionsService {
-    model:string = "permission"
-constructor(private readonly paginationService:PaginationService){}
+    constructor(private ormService: OrmService) {}
+
+    async list() {
+        const permissions = await this.ormService.permission.findMany({
+            select: {
+                name: true,
+            },
+        });
+
+        return permissions.reduce(
+            (acc, permission) => acc.concat(permission.name),
+            [],
+        );
+    }
+}
 
 async list(query:any){
     return this.paginationService.paginate(this.model, query, {

@@ -1,3 +1,4 @@
+import { RefreshTokenDto } from './../dto/refresh-token.dto';
 import {
     Controller,
     Post,
@@ -15,6 +16,7 @@ import { RegisterDto } from '../dto/register.dto';
 import { BypassVerification } from '../decorators/bypass-verification.decorator';
 import { UsersService } from 'src/modules/users/users.service';
 import { UpdateUserDto } from 'src/modules/users/dto/update-user.dto';
+import { UpdateProfileDto } from '../dto/update-profile.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -51,9 +53,17 @@ export class AuthController {
     @HttpCode(HttpStatus.CREATED)
     async updateInfo(
         @Req() request,
-        @Body() updateUserDto: UpdateUserDto,
+        @Body() updateProfileDto: UpdateProfileDto,
     ): Promise<any> {
         const { sub, ..._ }: { sub: number; _: any } = request.user;
-        return await this.usersService.update(+sub, updateUserDto);
+        return await this.usersService.update(+sub, updateProfileDto);
+    }
+
+    @Guest()
+    @BypassVerification()
+    @Post('refresh')
+    @HttpCode(HttpStatus.CREATED)
+    async refreshToken(@Body() refreshTokenDto: RefreshTokenDto) {
+        return await this.authService.refreshToken(refreshTokenDto);
     }
 }

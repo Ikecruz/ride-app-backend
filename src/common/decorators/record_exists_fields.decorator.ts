@@ -27,6 +27,7 @@ export class RecordExistsFieldsConstraint
     implements ValidatorConstraintInterface
 {
     async validate(value: any, args?: ValidationArguments) {
+        if(!value) return false
         const [first, ...rest] = args.constraints;
         const [modelName, field] = String(first).split('.');
         const queryConstraintDataBag = new Object();

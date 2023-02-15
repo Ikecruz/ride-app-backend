@@ -11,7 +11,7 @@ declare const module: any;
 async function bootstrap() {
     const app = await NestFactory.create(AppModule);
     const configService = app.get(ConfigService);
-    app.setGlobalPrefix('api/v1');
+    app.setGlobalPrefix(configService.get('app.global_url_prefix'));
     app.use(json({ limit: '50mb' }));
     app.use(urlencoded({ limit: '50mb', extended: true }));
     const config = new DocumentBuilder()
@@ -32,6 +32,10 @@ async function bootstrap() {
     );
 
     const port = configService.get<number>('app.port');
+    app.enableCors({
+        "origin": configService.get('cors.origin'),
+        "methods": configService.get('cors.methods'),
+    });
     await app.listen(port);
 
     if (module.hot) {

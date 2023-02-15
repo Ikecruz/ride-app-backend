@@ -26,6 +26,14 @@ export const AuthUser = createParamDecorator(
                 last_login: true,
                 max_pickup_distance: true,
                 paystack_recipient_code:true,
+                account_balance: true,
+                credibility_score: true,
+                state_id: true,
+                state: {
+                    select: {
+                        name: true,
+                    },
+                },
                 roles: {
                     select: {
                         role: true,

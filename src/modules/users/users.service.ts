@@ -276,6 +276,10 @@ export class UsersService {
         return await this.ormService.user.findMany(query);
     }
 
+    async findOneByQuery(query: QueryBag): Promise<object | any> {
+        return await this.ormService.user.findFirst(query);
+    }
+
     async selectRelated(
         conditions: object,
         select: object = {},

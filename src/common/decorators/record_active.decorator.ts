@@ -24,6 +24,7 @@ export function RecordIsActive(
 @ValidatorConstraint({ name: 'RecordIsActive' })
 export class RecordIsActiveConstraint implements ValidatorConstraintInterface {
     async validate(value: any, args: ValidationArguments) {
+        if(!value) return false
         const [modelName, field] = String(args.constraints).split('.');
         const queryConstraintDataBag = new Object();
         queryConstraintDataBag[field] = true;

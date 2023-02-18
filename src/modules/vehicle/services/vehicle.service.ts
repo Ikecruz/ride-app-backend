@@ -6,6 +6,7 @@ import {
     Injectable,
 } from '@nestjs/common';
 import { Verification } from '@prisma/client';
+import * as  moment from 'moment';
 import { OrmService } from 'src/database/orm.service';
 import { MediaService } from '../../media/media.service';
 import { UsersService } from '../../users/users.service';
@@ -27,10 +28,13 @@ export class VehicleService {
             select: {
                 id: true,
                 vehicle_brand_id: true,
+                manufacture_date:true,
+                verification:true,
                 model: true,
                 color: true,
                 frsc_number: true,
                 user_id: true,
+                user:true,
                 images: true,
                 vehicle_brand: true,
                 created_at: true,
@@ -53,6 +57,9 @@ export class VehicleService {
                 HttpStatus.BAD_REQUEST,
             );
         }
+        if(moment(dto.manufacture_date).isSameOrAfter(moment())){
+            throw new BadRequestException('Date must be less than now')
+        }
         const uploadedImages = (
             await this.cloudinaryService.uploadManyImages(
                 images,
@@ -67,8 +74,13 @@ export class VehicleService {
                 color: dto.color,
                 frsc_number: dto.frsc_number,
                 model: dto.model,
+                manufacture_date:dto.manufacture_date,
                 images: uploadedImages,
             },
+            include:{
+                vehicle_brand:true,
+                user:true,
+            }
         });
         return info;
     }
@@ -84,11 +96,15 @@ export class VehicleService {
                 HttpStatus.CONFLICT,
             );
         }
+        if(dto.manufacture_date && moment(dto.manufacture_date).isSameOrAfter(moment())){
+            throw new BadRequestException('Date must be less than now')
+        }
         let data = {
             vehicle_brand_id: dto.vehicle_brand_id,
             color: dto.color,
             frsc_number: dto.frsc_number,
             model: dto.model,
+            manufacture_date:dto.manufacture_date
         };
 
         if (images.length) {
@@ -106,6 +122,10 @@ export class VehicleService {
                 id: +id,
             },
             data: data,
+            include:{
+                vehicle_brand:true,
+                user:true,
+            }
         });
     }
 
@@ -114,6 +134,10 @@ export class VehicleService {
             where: {
                 id: +id,
             },
+            include:{
+                vehicle_brand:true,
+                user:true,
+            }
         });
 
         if (!vehicle) {
@@ -128,6 +152,10 @@ export class VehicleService {
             where: {
                 user_id: +id,
             },
+            include:{
+                vehicle_brand:true,
+                user:true,
+            }
         });
 
         if (!vehicle) {
@@ -143,6 +171,7 @@ export class VehicleService {
             where: {
                 id: id,
             },
+
         });
     }
 }

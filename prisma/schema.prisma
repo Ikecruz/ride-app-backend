@@ -219,6 +219,7 @@ model Vehicle {
   model            String
   color            String
   frsc_number      String
+  manufacture_date DateTime
   images           String[]
   verification     Verification @default(pending)
   created_at       DateTime     @default(now()) @db.Timestamptz(3)

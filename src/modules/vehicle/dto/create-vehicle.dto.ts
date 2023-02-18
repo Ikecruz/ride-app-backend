@@ -29,6 +29,14 @@ export class CreateVehicleDto {
     @IsNotEmpty()
     @IsString()
     color: string;
+     @ApiProperty({
+        description: 'Date  of the manufacture of the vehicle',
+        example: '2004-12-05',
+        type: String,
+    })
+    @IsNotEmpty()
+    @IsString()
+    manufacture_date: string;
 
     @ApiProperty({
         description:

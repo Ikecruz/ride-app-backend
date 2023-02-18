@@ -131,6 +131,7 @@ model User {
   max_pickup_distance Int?
   account_balance     Decimal?  @default(0.00)
   credibility_score   Int?
+  is_active           Boolean    @default(false)
 
   otps              Otp[]
   roles             UserRoles[]

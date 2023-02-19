@@ -27,6 +27,7 @@ export class PromoService {
             this.model,
             query,
             {
+                id:true,
                 code: true,
                 amount: true,
                 expiry: true,

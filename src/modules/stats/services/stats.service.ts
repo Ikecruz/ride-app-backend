@@ -12,22 +12,8 @@ export class StatsService {
         private readonly roleService: RolesService
     ){}
 
-    private async totalRiders () {
-        const role: Role = await this.roleService.findByName(roles.RIDER)
-
-        return await this.ormService.user.count({
-            where: {
-                roles: {
-                    some: {
-                        role_id: role.id
-                    }
-                }
-            }
-        })
-    }
-    
-    private async totalDrivers () {
-        const role: Role = await this.roleService.findByName(roles.DRIVER)
+    private async countByRole ( roleName: string ) {
+        const role: Role = await this.roleService.findByName(roleName)
 
         return await this.ormService.user.count({
             where: {
@@ -40,36 +26,8 @@ export class StatsService {
         })
     }
 
-    private async totalAdmins () {
-        const role: Role = await this.roleService.findByName(roles.ADMIN)
-
-        return await this.ormService.user.count({
-            where: {
-                roles: {
-                    some: {
-                        role_id: role.id
-                    }
-                }
-            }
-        })
-    }
-
-    private async totalAccountOfficers () {
-        const role: Role = await this.roleService.findByName(roles.ACCOUNT_OFFICER)
-
-        return await this.ormService.user.count({
-            where: {
-                roles: {
-                    some: {
-                        role_id: role.id
-                    }
-                }
-            }
-        })
-    }
-
-    private async driverByStatus (status: boolean) {
-        const role: Role = await this.roleService.findByName(roles.DRIVER)
+    private async countByStatus (status: boolean, roleName: string) {
+        const role: Role = await this.roleService.findByName(roleName)
 
         return await this.ormService.user.count({
             where: {
@@ -78,22 +36,31 @@ export class StatsService {
                         role_id: role.id
                     }
                 },
+                is_active: status
             }
         })
     }
 
     async list () {
 
-        const total_riders = await this.totalRiders();
-        const total_drivers = await this.totalDrivers();
-        const total_admins = await this.totalAdmins();
-        const total_account_officer = await this.totalAccountOfficers();
+        const total_riders = await this.countByRole(roles.RIDER);
+        const total_drivers = await this.countByRole(roles.DRIVER);
+        const total_admins = await this.countByRole(roles.ADMIN);
+        const total_account_officer = await this.countByRole(roles.ACCOUNT_OFFICER);
+        const active_drivers = await this.countByStatus(true, roles.DRIVER);
+        const inactive_drivers = await this.countByStatus(false, roles.DRIVER);
+        const active_riders = await this.countByStatus(true, roles.RIDER);
+        const inactive_riders= await this.countByStatus(false, roles.RIDER);
 
         return {
             total_riders,
             total_drivers,
             total_admins,
-            total_account_officer
+            total_account_officer, 
+            active_drivers,
+            inactive_drivers,
+            active_riders,
+            inactive_riders
         }
 
     }

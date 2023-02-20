@@ -74,7 +74,7 @@ export class VehicleService {
                 color: dto.color,
                 frsc_number: dto.frsc_number,
                 model: dto.model,
-                manufacture_date:dto.manufacture_date,
+                manufacture_date:moment(dto.manufacture_date).toDate(),
                 images: uploadedImages,
             },
             include:{
@@ -104,7 +104,7 @@ export class VehicleService {
             color: dto.color,
             frsc_number: dto.frsc_number,
             model: dto.model,
-            manufacture_date:dto.manufacture_date
+            manufacture_date:moment(dto.manufacture_date).toDate()
         };
 
         if (images.length) {

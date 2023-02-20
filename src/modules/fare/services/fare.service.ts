@@ -1,5 +1,6 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { Fare } from '@prisma/client';
+import { Request } from 'express';
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
 import { CreateFareDto } from '../dto/create-fare.dto';
@@ -7,10 +8,10 @@ import { UpdateFareDto } from '../dto/update-fare.dto';
 
 @Injectable()
 export class FareService {
-    model: string = 'fare'
+    model: string = 'fare';
     constructor(
         private readonly ormService: OrmService,
-        private readonly paginationService: PaginationService
+        private readonly paginationService: PaginationService,
     ) {}
 
     async create(dto: CreateFareDto) {
@@ -31,25 +32,30 @@ export class FareService {
         });
     }
 
-    async list(query: any) {
-        return await this.paginationService.paginate(this.model, query, {
-            id: true,
-            apply_fares: true,
-            apply_peak_fare: true,
-            base_fare: true,
-            capacity: true,
-            location: true,
-            minimum_fare: true,
-            per_kilometer: true,
-            per_minute: true,
-            vehicle_type: true,
-            waiting_charges: true,
-            waiting_time_limit: true,
-            night_fare: true,
-            peak_fares: true,
-            created_at: true,
-            updated_at: true
-        });
+    async list(query: any, request: Request) {
+        return await this.paginationService.paginate(
+            request,
+            this.model,
+            query,
+            {
+                id: true,
+                apply_fares: true,
+                apply_peak_fare: true,
+                base_fare: true,
+                capacity: true,
+                location: true,
+                minimum_fare: true,
+                per_kilometer: true,
+                per_minute: true,
+                vehicle_type: true,
+                waiting_charges: true,
+                waiting_time_limit: true,
+                night_fare: true,
+                peak_fares: true,
+                created_at: true,
+                updated_at: true,
+            },
+        );
     }
 
     async findOne(id: number): Promise<Fare | any> {

@@ -62,7 +62,7 @@
   },
   "devDependencies": {
     "@faker-js/faker": "^7.5.0",
-    "@nestjs/cli": "^9.0.0",
+    "@nestjs/cli": "^9.2.0",
     "@nestjs/schematics": "^9.0.0",
     "@nestjs/testing": "^9.0.0",
     "@types/buffer-to-stream": "^1.0.0",
@@ -113,6 +113,6 @@
   "engines": {
     "npm": "please-use-yarn",
     "yarn": ">=1.22.0",
-    "node": ">=18.13.0"
+    "node": ">=16.18.1"
   }
 }

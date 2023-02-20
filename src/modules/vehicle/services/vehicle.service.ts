@@ -6,6 +6,7 @@ import {
     Injectable,
 } from '@nestjs/common';
 import { Verification } from '@prisma/client';
+import * as  moment from 'moment';
 import { OrmService } from 'src/database/orm.service';
 import { MediaService } from '../../media/media.service';
 import { UsersService } from '../../users/users.service';
@@ -27,10 +28,13 @@ export class VehicleService {
             select: {
                 id: true,
                 vehicle_brand_id: true,
+                manufacture_date:true,
+                verification:true,
                 model: true,
                 color: true,
                 frsc_number: true,
                 user_id: true,
+                user:true,
                 images: true,
                 vehicle_brand: true,
                 created_at: true,
@@ -46,11 +50,15 @@ export class VehicleService {
         const brand = await this.vehicleBrandService.findOne(
             +dto.vehicle_brand_id,
         );
+       await this.userService.findOne(+dto.user_id)
         if (!brand) {
             throw new HttpException(
                 'Vehicle brand not found',
                 HttpStatus.BAD_REQUEST,
             );
+        }
+        if(moment(dto.manufacture_date).isSameOrAfter(moment())){
+            throw new BadRequestException('Date must be less than now')
         }
         const uploadedImages = (
             await this.cloudinaryService.uploadManyImages(
@@ -62,12 +70,17 @@ export class VehicleService {
         const info = await this.ormService.vehicle.create({
             data: {
                 user_id: +dto.user_id,
-                vehicle_brand_id: +dto.vehicle_brand_id,
+                vehicle_brand_id: brand.id,
                 color: dto.color,
                 frsc_number: dto.frsc_number,
                 model: dto.model,
+                manufacture_date:dto.manufacture_date,
                 images: uploadedImages,
             },
+            include:{
+                vehicle_brand:true,
+                user:true,
+            }
         });
         return info;
     }
@@ -83,11 +96,15 @@ export class VehicleService {
                 HttpStatus.CONFLICT,
             );
         }
+        if(dto.manufacture_date && moment(dto.manufacture_date).isSameOrAfter(moment())){
+            throw new BadRequestException('Date must be less than now')
+        }
         let data = {
             vehicle_brand_id: dto.vehicle_brand_id,
             color: dto.color,
             frsc_number: dto.frsc_number,
             model: dto.model,
+            manufacture_date:dto.manufacture_date
         };
 
         if (images.length) {
@@ -105,14 +122,45 @@ export class VehicleService {
                 id: +id,
             },
             data: data,
+            include:{
+                vehicle_brand:true,
+                user:true,
+            }
         });
     }
 
     async findOne(id: number) {
         const vehicle = await this.ormService.vehicle.findUnique({
             where: {
-                id: id,
+                id: +id,
             },
+            include:{
+                vehicle_brand:true,
+                user:true,
+            }
+        });
+
+        if (!vehicle) {
+            throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
+        }
+
+        return vehicle;
+    }
+
+    async findByUser(id: number) {
+        const vehicle = await this.ormService.vehicle.findFirst({
+            where: {
+                user_id: +id,
+            },
+            include:{
+                vehicle_brand: {
+                    select: {
+                        id: true,
+                        name: true
+                    }
+                },
+                user:true,
+            }
         });
 
         if (!vehicle) {
@@ -128,6 +176,7 @@ export class VehicleService {
             where: {
                 id: id,
             },
+
         });
     }
 }

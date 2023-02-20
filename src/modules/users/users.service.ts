@@ -73,7 +73,8 @@ export class UsersService {
             select: {
                 driver: true
             }
-        }
+        },
+        bank_account: true
     };
     constructor(
         private ormService: OrmService,

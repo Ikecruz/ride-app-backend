@@ -153,7 +153,12 @@ export class VehicleService {
                 user_id: +id,
             },
             include:{
-                vehicle_brand:true,
+                vehicle_brand: {
+                    select: {
+                        id: true,
+                        name: true
+                    }
+                },
                 user:true,
             }
         });

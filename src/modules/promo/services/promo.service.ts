@@ -39,10 +39,14 @@ export class PromoService {
                 city_id: true,
                 users: {
                     select: {
-                        user_id: true,
-                        first_name: true,
-                        last_name: true
-                    }
+                        user: {
+                            select: {
+                                id: true,
+                                first_name: true,
+                                last_name: true
+                            }
+                        },
+                    },
                 },
                 city: {
                     select: {

@@ -69,12 +69,58 @@ export class UsersService {
         },
         account_managers: {
             select: {
-                account_manager: true
+                account_manager: {
+                    include: {
+                        state: {
+                            select: {
+                                name: true,
+                                id: true,
+                            }
+                        }
+                    }
+                }
             }
         },
         drivers: {
             select: {
-                driver: true
+                driver: {
+                    include: {
+                        state: {
+                            select: {
+                                name: true,
+                                id: true,
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        supervisor: {
+            select: {
+                supervisor: {
+                    include: {
+                        state: {
+                            select: {
+                                name: true,
+                                id: true
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        manager: {
+            select: {
+                manager: {
+                    include: {
+                        state: {
+                            select: {
+                                name: true,
+                                id: true
+                            }
+                        }
+                    }
+                }
             }
         },
         bank_account: true
@@ -143,26 +189,7 @@ export class UsersService {
             request,
             this.model,
             query,
-            {
-                id: true,
-                first_name: true,
-                last_name: true,
-                email: true,
-                phone: true,
-                gender: true,
-                created_at: true,
-                updated_at: true,
-                roles: {
-                    select: {
-                        role: {
-                            select: {
-                                name: true,
-                            },
-                        },
-                    },
-                },
-                max_pickup_distance: true,
-            },
+            this.userFields,
         );
     }
 

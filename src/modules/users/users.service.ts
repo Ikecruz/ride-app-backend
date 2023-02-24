@@ -64,6 +64,63 @@ export class UsersService {
                 id: true,
             },
         },
+        account_managers: {
+            select: {
+                account_manager: {
+                    include: {
+                        state: {
+                            select: {
+                                name: true,
+                                id: true,
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        drivers: {
+            select: {
+                driver: {
+                    include: {
+                        state: {
+                            select: {
+                                name: true,
+                                id: true,
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        supervisor: {
+            select: {
+                supervisor: {
+                    include: {
+                        state: {
+                            select: {
+                                name: true,
+                                id: true
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        manager: {
+            select: {
+                manager: {
+                    include: {
+                        state: {
+                            select: {
+                                name: true,
+                                id: true
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        bank_account: true
     };
     constructor(
         private ormService: OrmService,
@@ -129,26 +186,7 @@ export class UsersService {
             request,
             this.model,
             query,
-            {
-                id: true,
-                first_name: true,
-                last_name: true,
-                email: true,
-                phone: true,
-                gender: true,
-                created_at: true,
-                updated_at: true,
-                roles: {
-                    select: {
-                        role: {
-                            select: {
-                                name: true,
-                            },
-                        },
-                    },
-                },
-                max_pickup_distance: true,
-            },
+            this.userFields,
         );
     }
 
@@ -272,6 +310,10 @@ export class UsersService {
 
     async findMany(query: QueryBag): Promise<object | any> {
         return await this.ormService.user.findMany(query);
+    }
+
+    async findOneByQuery(query: QueryBag): Promise<object | any> {
+        return await this.ormService.user.findFirst(query);
     }
 
     async selectRelated(

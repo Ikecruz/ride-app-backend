@@ -53,7 +53,7 @@ export class AuthService {
             };
         } catch (e) {
             throw new HttpException(
-                'Verification failed' + e,
+                'Verification failed' ,
                 HttpStatus.FORBIDDEN,
             );
         }

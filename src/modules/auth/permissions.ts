@@ -62,6 +62,13 @@ export const permissions = {
         UPDATE: 'update-incentives',
         DELETE: 'delete-incentives',
     },
+    FAQS:{
+        CREATE: 'create-faqs',
+        BROWSE: 'browse-faqs',
+        READ: 'read-faqs',
+        UPDATE: 'update-faqs',
+        DELETE: 'delete-faqs',
+    },
     PROMO: {
         CREATE: 'create-promos',
         BROWSE: 'browse-promos',
@@ -76,13 +83,6 @@ export const permissions = {
         UPDATE: 'update-vehicle-brands',
         DELETE: 'delete-vehicle-brands',
     },
-    FAQS: {
-        CREATE: 'create-faqs',
-        BROWSE: 'browse-faqs',
-        READ: 'read-faqs',
-        UPDATE: 'update-faqs',
-        DELETE: 'delete-faqs',
-    },
     NOTIFICATIONS: {
         CREATE: 'create-notifications',
         BROWSE: 'browse-notifications',
@@ -96,5 +96,12 @@ export const permissions = {
         READ: 'read-locations',
         UPDATE: 'update-locations',
         DELETE: 'delete-locations',
+    },
+    SUPERVISORS: {
+        BROWSE: 'browse-supervisors',
+        UPDATE: 'update-supervisors',
+    },
+    ACCOUNT_MANAGER: {
+        BROWSE: 'browse-account-manager',
     },
 };

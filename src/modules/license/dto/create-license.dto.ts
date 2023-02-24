@@ -16,4 +16,8 @@ export class CreateLicenseDto {
     })
     @IsNotEmpty()
     user_id: number;
+
+    @IsString()
+    @IsNotEmpty()
+    expiry:string
 }

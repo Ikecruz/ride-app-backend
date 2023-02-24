@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsNumber, IsString } from 'class-validator';
 import { RecordIsActive } from 'src/common/decorators/record_active.decorator';
+import { RecordExists } from 'src/common/decorators/record_exists.decorator';
 export class CreateVehicleDto {
     @ApiProperty({
         description: 'Vehicle Brand Id',
@@ -28,6 +29,14 @@ export class CreateVehicleDto {
     @IsNotEmpty()
     @IsString()
     color: string;
+     @ApiProperty({
+        description: 'Date  of the manufacture of the vehicle',
+        example: '2004-12-05',
+        type: String,
+    })
+    @IsNotEmpty()
+    @IsString()
+    manufacture_date: string;
 
     @ApiProperty({
         description:

@@ -19,6 +19,8 @@ import { UpdateProfileDto } from '../auth/dto/update-profile.dto';
 import { SettingsService } from '../settings/services/settings.service';
 import { Request } from 'express';
 
+type UserAdditionalFields = { roles: string[], role: string, is_active: boolean }
+
 @Injectable()
 export class UsersService {
     model: string = 'user';
@@ -39,6 +41,7 @@ export class UsersService {
         max_pickup_distance: true,
         account_balance: true,
         credibility_score: true,
+        is_active:true,
         roles: {
             select: {
                 role: {
@@ -220,44 +223,36 @@ export class UsersService {
 
     async update(
         id: number,
-        dto: UpdateUserDto | UpdateProfileDto,
+        dto: UpdateUserDto | UpdateProfileDto 
     ): Promise<User> {
         const user = await this.findOne(id);
         if (!user) {
             throw new HttpException(`Record not found`, HttpStatus.NOT_FOUND);
         }
-        let userData: Prisma.UserUncheckedUpdateInput = {
-            first_name: dto.first_name,
-            last_name: dto.last_name,
-            email: dto.email,
-            phone: dto.phone,
-            gender: dto.gender,
-            provider: dto.provider,
-            state_id: dto.state_id,
-            max_pickup_distance: dto.max_pickup_distance,
-        };
-        if (dto.hasOwnProperty('roles')) {
-            userData['roles'] = {
-                create: this.prepareUserQuery(dto['roles']),
-            };
-        }
-        if (dto.hasOwnProperty('role')) {
-            userData['roles'] = {
-                create: this.prepareUserQuery(dto['role']),
-            };
-        }
 
-        if (dto.hasOwnProperty('email') && user.email !== dto.email) {
-            userData['email_verified'] = false;
-        }
-        if (dto.hasOwnProperty('phone') && user.phone !== dto.phone) {
-            userData['phone_verified'] = false;
-        }
+        const { first_name, last_name, email, phone, gender, provider, state_id, max_pickup_distance } = dto;
+        const is_active = dto.hasOwnProperty('is_active') ? dto['is_active'] : undefined;
+        const roles = dto.hasOwnProperty('roles') ? dto['roles'] : dto.hasOwnProperty('role') ? [ dto['role'] ] : undefined;
+        const email_verified = dto.hasOwnProperty('email') && user.email !== dto.email ? false : undefined;
+        const phone_verified = dto.hasOwnProperty('phone') && user.phone !== dto.phone ? false : undefined;
+
+        const userData: Prisma.UserUncheckedUpdateInput & {is_active: boolean} = {
+            first_name,
+            last_name,
+            email,
+            phone,
+            gender,
+            provider,
+            state_id,
+            max_pickup_distance,
+            is_active,
+            email_verified,
+            phone_verified,
+            roles: roles ? { create: this.prepareUserQuery(roles) } : undefined,
+        };
 
         return await this.ormService.user.update({
-            where: {
-                id: user.id,
-            },
+            where: { id: user.id },
             data: userData,
             select: this.userFields,
         });

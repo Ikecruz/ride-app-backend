@@ -5,4 +5,4 @@
 
 */
 -- AlterTable
-ALTER TABLE "vehicles" ADD COLUMN     "manufacture_date" TIMESTAMP(3) NOT NULL;
+ALTER TABLE "vehicles" ADD COLUMN     "manufacture_date" TIMESTAMP(3);

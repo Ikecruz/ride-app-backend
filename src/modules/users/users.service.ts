@@ -92,6 +92,34 @@ export class UsersService {
                 }
             }
         },
+        supervisor: {
+            select: {
+                supervisor: {
+                    include: {
+                        state: {
+                            select: {
+                                name: true,
+                                id: true
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        manager: {
+            select: {
+                manager: {
+                    include: {
+                        state: {
+                            select: {
+                                name: true,
+                                id: true
+                            }
+                        }
+                    }
+                }
+            }
+        },
         bank_account: true
     };
     constructor(

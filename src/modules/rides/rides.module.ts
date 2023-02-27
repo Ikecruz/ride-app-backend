@@ -1,7 +1,11 @@
 import { Module } from '@nestjs/common';
-import { RidesService } from './services/rides.service';
+import { RedisRepositoryModule } from '../redis/redis-repo.module';
+import { RidesGateway } from './gateways/ride.gateway';
+import { RidesGatewayService } from './services/ride.gateway.service';
 
 @Module({
-  providers: [RidesService]
+  imports:[RedisRepositoryModule],
+  providers: [RidesGatewayService,RidesGateway]
+
 })
 export class RidesModule {}

@@ -56,7 +56,7 @@ export default () => ({
     cors: {
         origin: process.env.CORS_ORIGN || '*',
         methods: process.env.CORS_METHODS || "GET,HEAD",
-    }
+    },
     redis:{
     name:'base',
     host: process.env.REDIS_HOST,

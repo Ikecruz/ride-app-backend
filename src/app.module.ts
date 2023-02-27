@@ -25,8 +25,8 @@ import { IncentivesModule } from './modules/incentives/incentives.module';
 import { PromoModule } from './modules/promo/promo.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { CronModule } from './modules/cron/cron.module';
-import { SocketModule } from './modules/socket/socket.module';
 import { RedisRepositoryModule } from './modules/redis/redis-repo.module';
+import { RidesModule } from './modules/rides/rides.module';
 
 @Module({
     imports: [
@@ -50,9 +50,9 @@ import { RedisRepositoryModule } from './modules/redis/redis-repo.module';
         LocationModule,
         PromoModule,
         FaqModule,
-        SocketModule,RedisRepositoryModule,
+        RedisRepositoryModule,
         NotificationsModule,
-        CronModule,
+        CronModule,RidesModule
     ],
     controllers: [AppController],
     providers: [

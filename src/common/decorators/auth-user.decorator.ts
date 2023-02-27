@@ -33,7 +33,7 @@ export const AuthUser = createParamDecorator(
                         name: true,
                     },
                 },
-                profile_picture:true,
+                picture:true,
                 roles: {
                     select: {
                         role: true,

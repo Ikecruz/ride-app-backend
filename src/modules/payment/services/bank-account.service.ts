@@ -22,7 +22,6 @@ export class BankAccountService {
                 id: true,
                 account_name: true,
                 account_number: true,
-                bank_name:true,
                 user_id: true,
                 created_at: true,
                 updated_at: true,

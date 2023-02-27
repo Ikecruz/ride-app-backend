@@ -8,6 +8,9 @@ import {
     HttpCode,
     HttpStatus,
     Patch,
+    UploadedFile,
+    UseInterceptors,
+    BadRequestException,
 } from '@nestjs/common';
 import { AuthService } from '../services/auth.service';
 import { Guest } from '../decorators/public.decorator';
@@ -15,8 +18,9 @@ import { LoginDto } from '../dto/login.dto';
 import { RegisterDto } from '../dto/register.dto';
 import { BypassVerification } from '../decorators/bypass-verification.decorator';
 import { UsersService } from 'src/modules/users/users.service';
-import { UpdateUserDto } from 'src/modules/users/dto/update-user.dto';
 import { UpdateProfileDto } from '../dto/update-profile.dto';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { FileInterceptorConfig } from 'src/common/interceptors/file.interceptor.config';
 
 @Controller('auth')
 export class AuthController {
@@ -65,5 +69,19 @@ export class AuthController {
     @HttpCode(HttpStatus.CREATED)
     async refreshToken(@Body() refreshTokenDto: RefreshTokenDto) {
         return await this.authService.refreshToken(refreshTokenDto);
+    }
+    @BypassVerification()
+    @Patch('picture')
+    @HttpCode(HttpStatus.CREATED)
+    @UseInterceptors(FileInterceptor('image', (new FileInterceptorConfig('./uploads/profile-pictures')).createMulterOptions()))
+    async updatePicture(
+        @Req() req: any,
+        @UploadedFile() image: Express.Multer.File,
+    ) {
+        const { sub } = req.user;
+        if (!image) {
+            throw new BadRequestException('No file uploaded');
+        }
+        return await this.authService.uploadPhoto(sub, image);
     }
 }

@@ -15,49 +15,14 @@ import { PasswordHash } from '../password.hash';
 import configuration from '../../../../configs';
 import { LoginDto } from '../dto/login.dto';
 import { OtpService } from 'src/modules/notifications/services/otp.service';
-import { OtpType, Provider } from '@prisma/client';
+import { OtpType, Provider, User } from '@prisma/client';
 import { VerificationService } from './verification.service';
 import { ConfigService } from '@nestjs/config';
-import * as moment from 'moment';
 import { RefreshTokenDto } from '../dto/refresh-token.dto';
+import { MediaService } from 'src/modules/media/media.service';
 
 @Injectable()
 export class AuthService {
-    async refreshToken(refreshTokenDto: RefreshTokenDto) {
-        try {
-            const { sub } = this.jwtService.verify<JwtPayload>(
-                refreshTokenDto.refreshToken,
-                {
-                    secret: configuration().jwt.refresh.secret,
-                },
-            );
-            const user: any = await this.usersService.findOne(sub);
-            await this.usersService.updateFields(user.id, {
-                last_login: moment().toDate(),
-            });
-            const accessToken = await this.generateNewToken(
-                user.id,
-                user.email,
-                'access',
-            );
-            const refreshToken = await this.generateNewToken(
-                user.id,
-                user.email,
-                'refresh',
-            );
-
-            return {
-                user,
-                accessToken,
-                refreshToken,
-            };
-        } catch (e) {
-            throw new HttpException(
-                'Verification failed' ,
-                HttpStatus.FORBIDDEN,
-            );
-        }
-    }
     constructor(
         private readonly jwtService: JwtService,
         private readonly passwordHash: PasswordHash,
@@ -66,6 +31,7 @@ export class AuthService {
         private readonly otpService: OtpService,
         private readonly verificationService: VerificationService,
         private readonly configService: ConfigService,
+        private readonly mediaService:MediaService
     ) {}
 
     async isAccountInformationComplete(sub: number) {
@@ -74,7 +40,7 @@ export class AuthService {
     }
 
     async generateNewToken(
-        userId: string,
+        userId: number,
         email: string,
         type: 'access' | 'refresh',
     ): Promise<string> {
@@ -137,53 +103,66 @@ export class AuthService {
         if (!user) {
             throw new ForbiddenException('Invalid credentials');
         }
-        if (!loginDto.otp) {
-            const { sent, token, message } =
-                await this.verificationService.sendOtp(user.id, OtpType.login);
 
-            if (
-                sent &&
-                this.configService.get('app.environment') !== 'production'
-            ) {
-                throw new HttpException(
-                    `Login request has been submitted. Please use code:${token} to complete your login request`,
-                    HttpStatus.CREATED,
-                );
-            }
+        if (!loginDto.otp) {
+            const { sent, token, message } = await this.verificationService.sendOtp(user.id, OtpType.login);
 
             if (sent) {
-                throw new HttpException(
-                    `OTP has been sent to your ${user.provider.toUpperCase()}. Please re-login and submit the code to complete your login request`,
-                    HttpStatus.CREATED,
-                );
-            }
-            throw new HttpException(message, HttpStatus.BAD_REQUEST);
-        }
-        await this.otpService.verify(user.id, loginDto.otp, OtpType.login);
-        await this.usersService.updateFields(user.id, {
-            last_login: moment().toDate(),
-        });
-        const accessToken = await this.generateNewToken(
-            user.id,
-            user.email,
-            'access',
-        );
-        const refreshToken = await this.generateNewToken(
-            user.id,
-            user.email,
-            'refresh',
-        );
+                const responseMessage = `OTP has been sent to your ${user.provider.toUpperCase()}. Please re-login and submit the code to complete your login request`;
 
-        return {
-            user,
-            accessToken,
-            refreshToken,
-        };
+                if (this.configService.get('app.environment') !== 'production') {
+                    throw new HttpException(`Login request has been submitted. Please use code:${token} to complete your login request`, HttpStatus.CREATED);
+                } else {
+                    throw new HttpException(responseMessage, HttpStatus.CREATED);
+                }
+            } else {
+                throw new HttpException(message, HttpStatus.BAD_REQUEST);
+            }
+        }
+
+        await this.otpService.verify(user.id, loginDto.otp, OtpType.login);
+        await this.usersService.updateFields(user.id, { last_login: new Date() });
+
+        const [ accessToken, refreshToken ] = await Promise.all([
+            this.generateNewToken(user.id, user.email, 'access'),
+            this.generateNewToken(user.id, user.email, 'refresh'),
+        ]);
+
+        return { user, accessToken, refreshToken };
     }
+
 
     async profile(id: number): Promise<object> {
         const user = await this.usersService.findOne(id);
         return user;
+    }
+
+    async refreshToken(refreshTokenDto: RefreshTokenDto) {
+        const { sub } = this.jwtService.verify<JwtPayload>(
+            refreshTokenDto.refreshToken,
+            { secret: configuration().jwt.refresh.secret },
+        );
+
+        const user: User = await this.usersService.findOne(sub);
+        await this.usersService.updateFields(user.id, { last_login: new Date() });
+
+        const [ accessToken, refreshToken ] = await Promise.all([
+            this.generateNewToken(user.id, user.email, 'access'),
+            this.generateNewToken(user.id, user.email, 'refresh'),
+        ]);
+
+        return { user, accessToken, refreshToken };
+    }
+    
+    async uploadPhoto(id: number, image: Express.Multer.File) {
+        const { url } = await this.mediaService.uploadImage(image, 'images/users')
+        if (!url) {
+            throw new HttpException('Image upload failed', HttpStatus.NOT_MODIFIED)
+        }
+        const updated = await this.usersService.updateFields(id, {
+            picture: url
+        })
+        return updated
     }
 
     async isProviderVerified(id: number): Promise<boolean> {

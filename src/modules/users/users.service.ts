@@ -39,6 +39,7 @@ export class UsersService {
         max_pickup_distance: true,
         account_balance: true,
         credibility_score: true,
+        picture:true,
         roles: {
             select: {
                 role: {
@@ -64,6 +65,17 @@ export class UsersService {
                 id: true,
             },
         },
+        account_managers: {
+            select: {
+                account_manager: true
+            }
+        },
+        drivers: {
+            select: {
+                driver: true
+            }
+        },
+        bank_account: true
     };
     constructor(
         private ormService: OrmService,

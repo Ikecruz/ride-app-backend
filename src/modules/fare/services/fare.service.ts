@@ -9,7 +9,7 @@ import { PaginationService } from 'src/database/pagination.service';
 import { GoogleMapsApiService } from 'src/modules/google-maps-api/services/google-maps-api.service';
 import { Coordinate } from 'src/modules/location/dtos/create-location.dto';
 import { CreateFareDto } from '../dto/create-fare.dto';
-import { CheckFare } from '../dto/check-fare.dto';
+import { CalculateFareDto } from '../dto/calculate-fare.dto';
 import { UpdateFareDto } from '../dto/update-fare.dto';
 
 @Injectable()
@@ -204,7 +204,7 @@ export class FareService {
         }
     }
 
-    async calculateFare(dto: CheckFare) {
+    async calculate(dto: CalculateFareDto) {
         return await this.calculateDistanceFare(
             dto.pickup,
             dto.destination,

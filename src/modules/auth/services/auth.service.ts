@@ -86,7 +86,7 @@ export class AuthService {
                         registerDto.email,
                     );
                     if (emailInUse.id !== exist.id) {
-                        throw new BadRequestException('Email in use');
+                        throw new BadRequestException('Credentials in use');
                     }
                 }
                 const user = await this.usersService.update(exist.id, {

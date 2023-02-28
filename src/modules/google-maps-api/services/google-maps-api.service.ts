@@ -1,17 +1,12 @@
 import {
     Client,
-    DistanceMatrixResponse,
-    DistanceMatrixResponseData,
     LatLng,
     TravelMode,
-    TravelRestriction,
 } from '@googlemaps/google-maps-services-js';
-import { HttpService } from '@nestjs/axios';
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import axios, { AxiosInstance, AxiosResponse } from 'axios';
 import configs from 'configs';
-import { catchError, map, lastValueFrom } from 'rxjs';
+
 
 @Injectable()
 export class GoogleMapsApiService {
@@ -19,13 +14,15 @@ export class GoogleMapsApiService {
 
     async distanceMatrix(riderLocation: LatLng, driverLocation: LatLng) {
         try {
-            const client = new Client();
+            const client = new Client({
+            
+            });
             const res = await client.distancematrix({
                 params: {
                     destinations: [riderLocation],
                     origins: [driverLocation],
                     mode: TravelMode.driving,
-                    key: configs().google.api_key,
+                    key: 'redacted',
                 },
             });
             if (res.status == 200) {
@@ -33,7 +30,7 @@ export class GoogleMapsApiService {
             }
             return null;
         } catch (e) {
-            throw new HttpException(new Error(e),HttpStatus.BAD_REQUEST);
+            throw new HttpException('error occured',HttpStatus.BAD_REQUEST,{cause:e});
         }
     }
 }

@@ -11,7 +11,7 @@ import { Fare } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime';
 import configs from 'configs';
 import { Request } from 'express';
-import moment from 'moment';
+import * as  moment from 'moment';
 
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';

@@ -3,6 +3,8 @@ import {
     Distance,
     Duration,
     LatLng,
+    TravelMode,
+    TravelRestriction,
 } from '@googlemaps/google-maps-services-js';
 import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { Fare } from '@prisma/client';
@@ -10,9 +12,11 @@ import { Decimal } from '@prisma/client/runtime';
 import configs from 'configs';
 import { Request } from 'express';
 import moment from 'moment';
-import { GOOGLE_CLIENT } from 'src/common/constants/constants';
+
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
+import { GoogleMapsApiModule } from 'src/modules/google-maps-api/google-maps-api.module';
+import { GoogleMapsApiService } from 'src/modules/google-maps-api/services/google-maps-api.service';
 import { CreateFareDto } from '../dto/create-fare.dto';
 import { TestDto } from '../dto/test.dto';
 import { UpdateFareDto } from '../dto/update-fare.dto';
@@ -23,8 +27,7 @@ export class FareService {
     constructor(
         private readonly ormService: OrmService,
         private readonly paginationService: PaginationService,
-        @Inject(GOOGLE_CLIENT)
-        private readonly googleMapsApi:Client ,
+       private readonly googleMapsApi:GoogleMapsApiService ,
     ) {}
 
     async create(dto: CreateFareDto) {
@@ -159,13 +162,13 @@ export class FareService {
     }
 
     async calculateFare(
-        time: Duration,
+        time: number,
         distance: Distance,
         now: moment.Moment,
     ) {
         const fare = await this.findByLocation(1);
         let baseFare =
-            fare.base_fare * (time.value * fare.per_minute) +
+            fare.base_fare * (time * fare.per_minute) +
             distance.value * fare.per_kilometer;
 
         switch (true) {
@@ -201,26 +204,16 @@ export class FareService {
         riderLocation: LatLng,
         id: number,
     ) {
-        const distanceMatrix = (
-            await this.googleMapsApi.distancematrix({
-                params: {
-                    destinations: [driverLocation],
-                    origins: [riderLocation],
-                    client_id: configs().google.id,
-                    client_secret: configs().google.secret,
-                },
-            })
-        ).data;
-
-        if (distanceMatrix.status !== 'OK') {
-            return null;
-        }
-
-        const time = distanceMatrix.rows[0].elements[0].duration;
-        const distance = distanceMatrix.rows[0].elements[0].distance;
-        const now = moment();
-
-        return this.calculateFare(time, distance, now);
+       try {
+         const data= await this.googleMapsApi.distanceMatrix(driverLocation,riderLocation)
+         const time = Math.floor(data.rows[0].elements[0].duration.value * 0.0166667);
+         const distance = data.rows[0].elements[0].distance;
+         const now = moment();
+          return this.calculateFare(time, distance, now);
+       } catch (e) {
+        console.log(e);
+       throw new HttpException(e,HttpStatus.INTERNAL_SERVER_ERROR,)
+       }
     }
 
     async calculateTest(dto: TestDto) {

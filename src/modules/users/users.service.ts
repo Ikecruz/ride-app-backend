@@ -18,8 +18,13 @@ import { PaginationService } from 'src/database/pagination.service';
 import { UpdateProfileDto } from '../auth/dto/update-profile.dto';
 import { SettingsService } from '../settings/services/settings.service';
 import { Request } from 'express';
+import { RolesService } from '../auth/services/roles.service';
 
-type UserAdditionalFields = { roles: string[], role: string, is_active: boolean }
+type UserAdditionalFields = {
+    roles: string[];
+    role: string;
+    is_active: boolean;
+};
 
 @Injectable()
 export class UsersService {
@@ -41,8 +46,8 @@ export class UsersService {
         max_pickup_distance: true,
         account_balance: true,
         credibility_score: true,
-        picture:true,
-        is_active:true,
+        picture: true,
+        is_active: true,
         roles: {
             select: {
                 role: {
@@ -76,11 +81,11 @@ export class UsersService {
                             select: {
                                 name: true,
                                 id: true,
-                            }
-                        }
-                    }
-                }
-            }
+                            },
+                        },
+                    },
+                },
+            },
         },
         drivers: {
             select: {
@@ -90,11 +95,11 @@ export class UsersService {
                             select: {
                                 name: true,
                                 id: true,
-                            }
-                        }
-                    }
-                }
-            }
+                            },
+                        },
+                    },
+                },
+            },
         },
         supervisor: {
             select: {
@@ -103,12 +108,12 @@ export class UsersService {
                         state: {
                             select: {
                                 name: true,
-                                id: true
-                            }
-                        }
-                    }
-                }
-            }
+                                id: true,
+                            },
+                        },
+                    },
+                },
+            },
         },
         manager: {
             select: {
@@ -117,14 +122,14 @@ export class UsersService {
                         state: {
                             select: {
                                 name: true,
-                                id: true
-                            }
-                        }
-                    }
-                }
-            }
+                                id: true,
+                            },
+                        },
+                    },
+                },
+            },
         },
-        bank_account: true
+        bank_account: true,
     };
     constructor(
         private ormService: OrmService,
@@ -132,6 +137,7 @@ export class UsersService {
         private verificationService: VerificationService,
         private readonly paginationService: PaginationService,
         private readonly settingService: SettingsService,
+        private readonly rolesService:RolesService
     ) {}
 
     async create(dto: RegisterDto | CreateUserDto): Promise<object | any> {
@@ -221,23 +227,47 @@ export class UsersService {
             select: this.userFields,
         });
     }
+    async updateRoles() {}
 
     async update(
         id: number,
-        dto: UpdateUserDto | UpdateProfileDto 
+        dto: UpdateUserDto | UpdateProfileDto,
     ): Promise<User> {
         const user = await this.findOne(id);
         if (!user) {
             throw new HttpException(`Record not found`, HttpStatus.NOT_FOUND);
         }
 
-        const { first_name, last_name, email, phone, gender, provider, state_id, max_pickup_distance } = dto;
-        const is_active = dto.hasOwnProperty('is_active') ? dto['is_active'] : undefined;
-        const roles = dto.hasOwnProperty('roles') ? dto['roles'] : dto.hasOwnProperty('role') ? [ dto['role'] ] : undefined;
-        const email_verified = dto.hasOwnProperty('email') && user.email !== dto.email ? false : undefined;
-        const phone_verified = dto.hasOwnProperty('phone') && user.phone !== dto.phone ? false : undefined;
+        const {
+            first_name,
+            last_name,
+            email,
+            phone,
+            gender,
+            provider,
+            state_id,
+            max_pickup_distance,
+        } = dto;
+        const is_active = dto.hasOwnProperty('is_active')
+            ? dto['is_active']
+            : undefined;
+        const roles = dto.hasOwnProperty('roles')
+            ? dto['roles']
+            : dto.hasOwnProperty('role')
+            ? [dto['role']]
+            : undefined;
+        const email_verified =
+            dto.hasOwnProperty('email') && user.email !== dto.email
+                ? false
+                : undefined;
+        const phone_verified =
+            dto.hasOwnProperty('phone') && user.phone !== dto.phone
+                ? false
+                : undefined;
 
-        const userData: Prisma.UserUncheckedUpdateInput & {is_active: boolean} = {
+        const userData: Prisma.UserUncheckedUpdateInput & {
+            is_active: boolean;
+        } = {
             first_name,
             last_name,
             email,
@@ -252,11 +282,13 @@ export class UsersService {
             roles: roles ? { create: this.prepareUserQuery(roles) } : undefined,
         };
 
-        return await this.ormService.user.update({
-            where: { id: user.id },
-            data: userData,
-            select: this.userFields,
-        });
+        return this.cleanRolesAndPermissions(
+            await this.ormService.user.update({
+                where: { id: user.id },
+                data: userData,
+                select: this.userFields,
+            }),
+        );
     }
 
     async remove(id: number) {
@@ -301,9 +333,26 @@ export class UsersService {
         if (!user) {
             return null;
         }
+       
+        
         return this.cleanRolesAndPermissions(user);
     }
-
+    async hasRole(id:number,name:string){
+        const role = await this.rolesService.findByName(name)
+        const user = await this.ormService.user.findFirst({
+            where: {
+                id: id,
+                roles:{
+                    some:{
+                        role_id:role.id
+                    }
+                }
+            },
+            select: this.userFields,
+        })
+    
+       return Boolean(user)
+    }
     async findMany(query: QueryBag): Promise<object | any> {
         return await this.ormService.user.findMany(query);
     }
@@ -444,7 +493,6 @@ export class UsersService {
 
             return role.role.name;
         });
-
         // Get the permissions from the role
         const permissions = user.roles.map((role) => {
             // If the role has no name or permissions, return the role

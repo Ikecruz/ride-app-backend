@@ -20,6 +20,7 @@ import { VerificationService } from './verification.service';
 import { ConfigService } from '@nestjs/config';
 import { RefreshTokenDto } from '../dto/refresh-token.dto';
 import { MediaService } from 'src/modules/media/media.service';
+import { UpdateUserDto } from 'src/modules/users/dto/update-user.dto';
 
 @Injectable()
 export class AuthService {
@@ -31,7 +32,7 @@ export class AuthService {
         private readonly otpService: OtpService,
         private readonly verificationService: VerificationService,
         private readonly configService: ConfigService,
-        private readonly mediaService:MediaService
+        private readonly mediaService: MediaService,
     ) {}
 
     async isAccountInformationComplete(sub: number) {
@@ -75,6 +76,27 @@ export class AuthService {
     }
 
     async register(registerDto: RegisterDto): Promise<object> {
+        const exist = await this.usersService.findByPhone(registerDto.phone);
+        if (exist) {
+            if (
+               registerDto.role && !(await this.usersService.hasRole(exist.id, registerDto.role))
+            ) {
+                if (registerDto.email) {
+                    const emailInUse = await this.usersService.findByEmail(
+                        registerDto.email,
+                    );
+                    if (emailInUse.id !== exist.id) {
+                        throw new BadRequestException('Email in use');
+                    }
+                }
+                const user = await this.usersService.update(exist.id, {
+                    ...exist,
+                    roles: [registerDto.role],
+                } as UpdateUserDto);
+                return user;
+            }
+            throw new BadRequestException('Credentials in use');
+        }
         const { user, message } = await this.usersService.create(registerDto);
         if (!user) {
             throw new BadRequestException(`Registration failed`);
@@ -105,15 +127,24 @@ export class AuthService {
         }
 
         if (!loginDto.otp) {
-            const { sent, token, message } = await this.verificationService.sendOtp(user.id, OtpType.login);
+            const { sent, token, message } =
+                await this.verificationService.sendOtp(user.id, OtpType.login);
 
             if (sent) {
                 const responseMessage = `OTP has been sent to your ${user.provider.toUpperCase()}. Please re-login and submit the code to complete your login request`;
 
-                if (this.configService.get('app.environment') !== 'production') {
-                    throw new HttpException(`Login request has been submitted. Please use code:${token} to complete your login request`, HttpStatus.CREATED);
+                if (
+                    this.configService.get('app.environment') !== 'production'
+                ) {
+                    throw new HttpException(
+                        `Login request has been submitted. Please use code:${token} to complete your login request`,
+                        HttpStatus.CREATED,
+                    );
                 } else {
-                    throw new HttpException(responseMessage, HttpStatus.CREATED);
+                    throw new HttpException(
+                        responseMessage,
+                        HttpStatus.CREATED,
+                    );
                 }
             } else {
                 throw new HttpException(message, HttpStatus.BAD_REQUEST);
@@ -121,16 +152,17 @@ export class AuthService {
         }
 
         await this.otpService.verify(user.id, loginDto.otp, OtpType.login);
-        await this.usersService.updateFields(user.id, { last_login: new Date() });
+        await this.usersService.updateFields(user.id, {
+            last_login: new Date(),
+        });
 
-        const [ accessToken, refreshToken ] = await Promise.all([
+        const [accessToken, refreshToken] = await Promise.all([
             this.generateNewToken(user.id, user.email, 'access'),
             this.generateNewToken(user.id, user.email, 'refresh'),
         ]);
 
         return { user, accessToken, refreshToken };
     }
-
 
     async profile(id: number): Promise<object> {
         const user = await this.usersService.findOne(id);
@@ -144,25 +176,33 @@ export class AuthService {
         );
 
         const user: User = await this.usersService.findOne(sub);
-        await this.usersService.updateFields(user.id, { last_login: new Date() });
+        await this.usersService.updateFields(user.id, {
+            last_login: new Date(),
+        });
 
-        const [ accessToken, refreshToken ] = await Promise.all([
+        const [accessToken, refreshToken] = await Promise.all([
             this.generateNewToken(user.id, user.email, 'access'),
             this.generateNewToken(user.id, user.email, 'refresh'),
         ]);
 
         return { user, accessToken, refreshToken };
     }
-    
+
     async uploadPhoto(id: number, image: Express.Multer.File) {
-        const { url } = await this.mediaService.uploadImage(image, 'images/users')
+        const { url } = await this.mediaService.uploadImage(
+            image,
+            'images/users',
+        );
         if (!url) {
-            throw new HttpException('Image upload failed', HttpStatus.NOT_MODIFIED)
+            throw new HttpException(
+                'Image upload failed',
+                HttpStatus.NOT_MODIFIED,
+            );
         }
         const updated = await this.usersService.updateFields(id, {
-            picture: url
-        })
-        return updated
+            picture: url,
+        });
+        return updated;
     }
 
     async isProviderVerified(id: number): Promise<boolean> {

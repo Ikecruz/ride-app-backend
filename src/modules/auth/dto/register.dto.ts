@@ -35,7 +35,7 @@ export class RegisterDto {
     @IsOptional()
     @IsEmail()
     @IsString()
-    @RecordExists('user.email')
+   // @RecordExists('user.email')
     email: string;
 
     @ApiProperty({
@@ -43,7 +43,7 @@ export class RegisterDto {
         example: '08000000001',
     })
     @IsOptional()
-    @RecordExists('user.phone')
+    //@RecordExists('user.phone')
     @IsPhoneNumber('NG')
     @IsInternationalFormat()
     phone: string;

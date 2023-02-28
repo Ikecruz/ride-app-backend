@@ -8,5 +8,4 @@
         "**/Thumbs.db": true,
         "**/node_modules": true
     },
-    "dotenv.enableAutocloaking": false
 }

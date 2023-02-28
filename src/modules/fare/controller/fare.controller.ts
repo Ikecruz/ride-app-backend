@@ -17,6 +17,7 @@ import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { CreateFareDto } from '../dto/create-fare.dto';
 import { UpdateFareDto } from '../dto/update-fare.dto';
 import { FareService } from '../services/fare.service';
+import { CalculateFareDto } from '../dto/calculate-fare.dto';
 
 @Controller('fare')
 export class FareController {
@@ -67,5 +68,10 @@ export class FareController {
     @HttpCode(HttpStatus.GONE)
     delete(@Param('id') id: string) {
         return this.fareService.delete(+id);
+    }
+
+    @Post('/calculate')
+    calculate(@Body() dto:CalculateFareDto){
+        return this.fareService.calculate(dto)
     }
 }

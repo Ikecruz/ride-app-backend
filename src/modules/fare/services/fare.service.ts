@@ -208,8 +208,10 @@ export class FareService {
         location_id: number,
     ) {
          const data= await this.googleMapsApi.distanceMatrix(driverLocation,riderLocation)
-         const time = Math.floor(data.rows[0].elements[0].duration.value * 0.0166667);
-         const distance = Math.floor(data.rows[0].elements[0].distance.value*0.001);
+         const time = Math.ceil(data.rows[0].elements[0].duration.value * 0.0166667);
+         console.log(data.rows[0].elements[0].distance);
+         
+         const distance = Math.ceil(data.rows[0].elements[0].distance.value*0.001);
          const now = moment();
         const price = await this.calculatePrice(time, distance, now,location_id);
         return {

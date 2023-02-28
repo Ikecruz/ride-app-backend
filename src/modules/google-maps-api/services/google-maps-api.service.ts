@@ -1,42 +1,41 @@
-import {
-    Client,
-    LatLng,
-    TravelMode,
-} from '@googlemaps/google-maps-services-js';
+import { Client, LatLng, TravelMode } from '@googlemaps/google-maps-services-js';
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import configs from 'configs';
 import { Coordinate } from 'src/modules/location/dtos/create-location.dto';
 
 @Injectable()
 export class GoogleMapsApiService {
-    constructor(private readonly configService: ConfigService) {}
-   
+    private readonly client: Client;
+
+    constructor(private readonly configService: ConfigService) {
+        this.client = new Client({});
+    }
+
     async distanceMatrix(pickup: Coordinate, destination: Coordinate) {
         try {
-            const client = new Client({});
-            const res = await client.distancematrix({
+            const res = await this.client.distancematrix({
                 params: {
-                    destinations: [this.toNumber(pickup)],
-                    origins: [this.toNumber(destination)],
+                    origins: [ this.toLatLng(pickup) ],
+                    destinations: [ this.toLatLng(destination) ],
                     mode: TravelMode.driving,
-                    key: 'redacted',
+                    key: this.configService.get('google.api_key'),
                 },
             });
-            if (res.status == 200) {
+            if (res.status === 200) {
                 return res.data;
             }
             return null;
-        } catch (e) {
+        } catch (error) {
             throw new HttpException('error occured', HttpStatus.BAD_REQUEST, {
-                cause: e,
+                cause: error,
             });
         }
     }
-    toNumber(coords: Coordinate): LatLng {
+
+    toLatLng(coordinates: Coordinate): LatLng {
         return {
-            latitude: Number(coords.latitude),
-            longitude: Number(coords.longitude),
+            latitude: +coordinates.latitude,
+            longitude: +coordinates.longitude,
         };
     }
 }

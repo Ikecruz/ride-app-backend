@@ -6,21 +6,19 @@ import {
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import configs from 'configs';
-
+import { Coordinate } from 'src/modules/location/dtos/create-location.dto';
 
 @Injectable()
 export class GoogleMapsApiService {
     constructor(private readonly configService: ConfigService) {}
-
-    async distanceMatrix(riderLocation: LatLng, driverLocation: LatLng) {
+   
+    async distanceMatrix(pickup: Coordinate, destination: Coordinate) {
         try {
-            const client = new Client({
-            
-            });
+            const client = new Client({});
             const res = await client.distancematrix({
                 params: {
-                    destinations: [riderLocation],
-                    origins: [driverLocation],
+                    destinations: [this.toNumber(pickup)],
+                    origins: [this.toNumber(destination)],
                     mode: TravelMode.driving,
                     key: 'redacted',
                 },
@@ -30,7 +28,15 @@ export class GoogleMapsApiService {
             }
             return null;
         } catch (e) {
-            throw new HttpException('error occured',HttpStatus.BAD_REQUEST,{cause:e});
+            throw new HttpException('error occured', HttpStatus.BAD_REQUEST, {
+                cause: e,
+            });
         }
+    }
+    toNumber(coords: Coordinate): LatLng {
+        return {
+            latitude: Number(coords.latitude),
+            longitude: Number(coords.longitude),
+        };
     }
 }

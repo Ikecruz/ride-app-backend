@@ -1,18 +1,24 @@
 import { Type } from "class-transformer";
 import { IsLatLong, IsNotEmpty, IsNumber, IsObject, IsString } from "class-validator";
 import {  LatLng } from '@googlemaps/google-maps-services-js';
-export class TestDto {
+import { Coordinate } from "src/modules/location/dtos/create-location.dto";
+import { RecordExists } from "src/common/decorators/record_exists.decorator";
+import { RecordIsActive } from "src/common/decorators/record_active.decorator";
+export class CheckFare {
     @IsNotEmpty()
     @IsNumber()
+    @RecordIsActive('location.is_active','id')
     location_id:number
 
     @IsNotEmpty()
     @IsObject()
-    driverLocation:LatLng
+    @Type(()=>Coordinate)
+    pickup:Coordinate
 
     @IsNotEmpty()
     @IsObject()
-    riderLocation:LatLng
+    @Type(()=>Coordinate)
+    destination:Coordinate
 
    
 

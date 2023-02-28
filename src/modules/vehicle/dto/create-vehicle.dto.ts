@@ -8,7 +8,7 @@ export class CreateVehicleDto {
         type: Number,
     })
     @IsNotEmpty()
-    @RecordIsActive('vehicleBrand.is_active')
+    @RecordIsActive('vehicleBrand.is_active','id')
     vehicle_brand_id: number;
 
     @ApiProperty({

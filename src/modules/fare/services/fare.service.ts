@@ -17,8 +17,9 @@ import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
 import { GoogleMapsApiModule } from 'src/modules/google-maps-api/google-maps-api.module';
 import { GoogleMapsApiService } from 'src/modules/google-maps-api/services/google-maps-api.service';
+import { Coordinate } from 'src/modules/location/dtos/create-location.dto';
 import { CreateFareDto } from '../dto/create-fare.dto';
-import { TestDto } from '../dto/test.dto';
+import { CheckFare } from '../dto/test.dto';
 import { UpdateFareDto } from '../dto/update-fare.dto';
 
 @Injectable()
@@ -161,12 +162,13 @@ export class FareService {
         });
     }
 
-    async calculateFare(
+    async calculatePrice(
         time: number,
         distance: number,
         now: moment.Moment,
+        location_id:number
     ) {
-        const fare = await this.findByLocation(1);
+        const fare = await this.findByLocation(location_id);
         let baseFare =
             fare.base_fare * (time * fare.per_minute) +
             distance * fare.per_kilometer;
@@ -201,15 +203,15 @@ export class FareService {
     }
 
     async calculateDistanceFare(
-        driverLocation: LatLng,
-        riderLocation: LatLng,
-        id: number,
+        driverLocation: Coordinate,
+        riderLocation: Coordinate,
+        location_id: number,
     ) {
          const data= await this.googleMapsApi.distanceMatrix(driverLocation,riderLocation)
          const time = Math.floor(data.rows[0].elements[0].duration.value * 0.0166667);
          const distance = Math.floor(data.rows[0].elements[0].distance.value*0.001);
          const now = moment();
-        const price = await this.calculateFare(time, distance, now);
+        const price = await this.calculatePrice(time, distance, now,location_id);
         return {
             origin_address:data.origin_addresses[0],
             destination_address:data.destination_addresses[0],
@@ -220,10 +222,10 @@ export class FareService {
         }
     }
 
-    async calculateTest(dto: TestDto) {
+    async calculateTest(dto: CheckFare) {
         return this.calculateDistanceFare(
-            dto.driverLocation,
-            dto.riderLocation,
+            dto.pickup,
+            dto.destination,
             dto.location_id,
         );
     }

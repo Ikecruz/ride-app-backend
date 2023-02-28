@@ -163,13 +163,13 @@ export class FareService {
 
     async calculateFare(
         time: number,
-        distance: Distance,
+        distance: number,
         now: moment.Moment,
     ) {
         const fare = await this.findByLocation(1);
         let baseFare =
             fare.base_fare * (time * fare.per_minute) +
-            distance.value * fare.per_kilometer;
+            distance * fare.per_kilometer;
 
         switch (true) {
             case fare.night_fare &&
@@ -197,6 +197,7 @@ export class FareService {
         }
 
         return fare.minimum_fare > baseFare ? fare.minimum_fare : baseFare;
+        
     }
 
     async calculateDistanceFare(
@@ -204,16 +205,19 @@ export class FareService {
         riderLocation: LatLng,
         id: number,
     ) {
-       try {
          const data= await this.googleMapsApi.distanceMatrix(driverLocation,riderLocation)
          const time = Math.floor(data.rows[0].elements[0].duration.value * 0.0166667);
-         const distance = data.rows[0].elements[0].distance;
+         const distance = Math.floor(data.rows[0].elements[0].distance.value*0.001);
          const now = moment();
-          return this.calculateFare(time, distance, now);
-       } catch (e) {
-        console.log(e);
-       throw new HttpException(e,HttpStatus.INTERNAL_SERVER_ERROR,)
-       }
+        const price = await this.calculateFare(time, distance, now);
+        return {
+            origin_address:data.origin_addresses[0],
+            destination_address:data.destination_addresses[0],
+            duration_in_words:data.rows[0].elements[0].duration.text,
+            duration:time,
+            distance,
+            price
+        }
     }
 
     async calculateTest(dto: TestDto) {

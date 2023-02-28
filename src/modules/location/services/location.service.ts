@@ -1,5 +1,5 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import { Location, Prisma } from '@prisma/client';
+import { Location } from '@prisma/client';
 import { OrmService } from 'src/database/orm.service';
 import { Coordinate, CreateLocationDto } from '../dtos/create-location.dto';
 import { UpdateLocationDto } from '../dtos/update-location.dto';
@@ -81,32 +81,16 @@ export class LocationServices {
         return true;
     }
 
-    /**
-     * It takes a point and checks if it's within any of the polygons in the database
-     * @param {Coordinate} point - Coordinate - the point to validate
-     * @returns A boolean value.
-     */
-    async validatePoint(point: Coordinate) {
-        const pointMatch = await this.ormService.$queryRawUnsafe<Location[]>(
-            'SELECT id FROM locations WHERE ST_CoveredBy(ST_GeometryFromText($1, 4326), coordinates)',
-            'POINT(' + point.longitude + ' ' + point.latitude + ')',
-        );
-
-        if (pointMatch.length) {
-            return false;
-        }
-
-        return true;
-    }
-
-    async list() {
+    async list(): Promise<Location[] > {
         const locationsFromDb = (await this.ormService.$queryRawUnsafe(
-            'SELECT id, name, is_active, ST_AsText(coordinates) AS coordinates FROM locations',
+            'SELECT id, name, is_active, created_at, updated_at, ST_AsText(coordinates) AS coordinates FROM locations',
         )) as Array<{
             id: number;
             name: string;
             is_active: boolean;
             coordinates: string;
+            created_at: Date;
+            updated_at: Date | null
         }>;
 
         const locations = locationsFromDb.map((data) => {
@@ -179,13 +163,15 @@ export class LocationServices {
      */
     async findOne(id: number) {
         const locationsFromDb = (await this.ormService.$queryRawUnsafe(
-            'SELECT id, name, is_active, ST_AsText(coordinates) AS coordinates FROM locations WHERE id = $1',
+            'SELECT id, name, is_active, created_at, updated_at, ST_AsText(coordinates) AS coordinates FROM locations WHERE id = $1',
             id,
         )) as Array<{
             id: number;
             name: string;
             is_active: boolean;
             coordinates: string;
+            created_at: Date;
+            updated_at: Date | null;
         }>;
 
         const locations = locationsFromDb.map((data) => {
@@ -200,6 +186,24 @@ export class LocationServices {
         }
 
         return locations[0];
+    }
+    
+    /**
+     * It takes a point (longitude and latitude) and returns the location that contains that point
+     * @param {Coordinate} point - Coordinate - the point to search for
+     * @returns The location object.
+     */
+    async findByPoint(point: Coordinate): Promise<Location> {
+        const locations = await this.ormService.$queryRawUnsafe<Location[]>(
+            'SELECT id FROM locations WHERE ST_CoveredBy(ST_GeometryFromText($1, 4326), coordinates)',
+            'POINT(' + point.longitude + ' ' + point.latitude + ')',
+        );
+
+        if (!locations.length) {
+            return null;
+        }
+
+        return await this.findOne(locations[0].id);
     }
 
     async update(id: number, updateLocationDto: UpdateLocationDto) {

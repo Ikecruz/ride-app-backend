@@ -5,12 +5,12 @@ import { RecordExistsFields } from 'src/common/decorators/record_exists_fields.d
 
 export class CreateFareDto {
     @ApiProperty({
-        description: 'Location of the fare',
-        example: 'Lagos',
+        description: 'Location id of the fare',
+        example: '1 (representing Lagos)',
     })
     @IsNotEmpty()
-    @IsString()
-    location: string;
+    @IsNumber()
+    location_id: number;
 
     @ApiProperty({
         description: 'Vehicle Type',

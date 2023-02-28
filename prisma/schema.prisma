@@ -128,6 +128,7 @@ model User {
   provider            Provider  @default(phone)
   state_id            Int?
   state               State?    @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  picture             String?
   max_pickup_distance Int?
   account_balance     Decimal?  @default(0.00)
   credibility_score   Int?
@@ -145,7 +146,7 @@ model User {
   account_managers  Supervisor[]        @relation("account_managers")
   supervisor        Supervisor?         @relation("supervisor")
   UserNotifications UserNotifications[]
-  promos        PromoUsers[]
+  promos            PromoUsers[]
 
   @@map("users")
 }

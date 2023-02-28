@@ -1,28 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { UploadApiResponse, v2 } from 'cloudinary';
+
 @Injectable()
 export class MediaService {
-    async uploadImage(
-        file: Express.Multer.File,
-        folder: string,
-    ): Promise<UploadApiResponse> {
-        return new Promise((resolve, reject) => {
-            console.log(file.path);
-            return v2.uploader.upload(file.path, { folder }, (err, val) => {
-                if (err) reject(err);
-                resolve(val);
-            });
-        });
+    async uploadImage(file: Express.Multer.File, folder: string): Promise<UploadApiResponse> {
+        const result = await v2.uploader.upload(file.path, { folder });
+        return result;
     }
 
-    async uploadManyImages(
-        files: Array<Express.Multer.File>,
-        folder: string,
-    ): Promise<Array<UploadApiResponse>> {
-        let promises: Array<Promise<UploadApiResponse>> = [];
-        for (var i = 0; i < files.length; i++) {
-            promises.push(this.uploadImage(files[i], folder));
-        }
-        return Promise.all(promises);
+    async uploadManyImages(files: Array<Express.Multer.File>, folder: string): Promise<Array<UploadApiResponse>> {
+        return Promise.all(files.map((file) => this.uploadImage(file, folder)));
     }
 }

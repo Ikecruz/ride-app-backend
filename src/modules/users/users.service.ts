@@ -41,6 +41,7 @@ export class UsersService {
         max_pickup_distance: true,
         account_balance: true,
         credibility_score: true,
+        picture:true,
         is_active:true,
         roles: {
             select: {

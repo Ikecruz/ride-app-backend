@@ -9,7 +9,7 @@ import { PaginationService } from 'src/database/pagination.service';
 import { GoogleMapsApiService } from 'src/modules/google-maps-api/services/google-maps-api.service';
 import { Coordinate } from 'src/modules/location/dtos/create-location.dto';
 import { CreateFareDto } from '../dto/create-fare.dto';
-import { CheckFare } from '../dto/test.dto';
+import { CheckFare } from '../dto/check-fare.dto';
 import { UpdateFareDto } from '../dto/update-fare.dto';
 
 @Injectable()
@@ -18,7 +18,7 @@ export class FareService {
     constructor(
         private readonly ormService: OrmService,
         private readonly paginationService: PaginationService,
-       private readonly googleMapsApi:GoogleMapsApiService ,
+        private readonly googleMapsApi:GoogleMapsApiService ,
     ) {}
 
     async create(dto: CreateFareDto) {
@@ -159,7 +159,7 @@ export class FareService {
         locationId: number,
     ) {
         const fare = await this.findByLocation(locationId);
-        let baseFare = fare.base_fare + time * fare.per_minute + distance * fare.per_kilometer;
+        let baseFare = fare.base_fare + (time * fare.per_minute) + (distance * fare.per_kilometer);
 
         if (
             fare.night_fare && 
@@ -191,7 +191,7 @@ export class FareService {
         } = await this.googleMapsApi.distanceMatrix(driverLocation, riderLocation);
 
         const time = Math.ceil(duration.value * 0.0166667);
-        const distanceInKm = Math.ceil(distance.value * 0.001);
+        const distanceInKm = Math.ceil(distance.value / 1000);
         const price = await this.calculatePrice(time, distanceInKm, now, location_id);
 
         return {
@@ -204,7 +204,7 @@ export class FareService {
         }
     }
 
-    async calculateTest(dto: CheckFare) {
+    async calculateFare(dto: CheckFare) {
         return await this.calculateDistanceFare(
             dto.pickup,
             dto.destination,

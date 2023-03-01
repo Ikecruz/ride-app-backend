@@ -53,6 +53,9 @@ export default () => ({
     encryption: {
         password: process.env.ENCRYPTION_PASSWORD,
     },
+    google:{
+        api_key:process.env.GOOGLE_API_SECRET
+    },
     cors: {
         origin: process.env.CORS_ORIGN || '*',
         methods: process.env.CORS_METHODS || "GET,HEAD",

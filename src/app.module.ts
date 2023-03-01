@@ -27,6 +27,8 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { CronModule } from './modules/cron/cron.module';
 import { RedisRepositoryModule } from './modules/redis/redis-repo.module';
 import { RidesModule } from './modules/rides/rides.module';
+import { StatsModule } from './modules/stats/stats.module';
+import { GoogleMapsApiModule } from './modules/google-maps-api/google-maps-api.module';
 
 @Module({
     imports: [
@@ -53,6 +55,8 @@ import { RidesModule } from './modules/rides/rides.module';
         RedisRepositoryModule,
         NotificationsModule,
         CronModule,RidesModule
+        StatsModule
+        GoogleMapsApiModule,
     ],
     controllers: [AppController],
     providers: [

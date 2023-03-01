@@ -16,9 +16,8 @@ import {
     UploadedFiles,
 } from '@nestjs/common/decorators/http/route-params.decorator';
 import { FilesInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
-import { extname } from 'path';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
+import { FileInterceptorConfig } from 'src/common/interceptors/file.interceptor.config';
 
 import { CreateVehicleDto } from '../dto/create-vehicle.dto';
 import { UpdateVehicleDto } from '../dto/update-vehicle.dto';
@@ -38,25 +37,7 @@ export class VehicleController {
     @Post()
     @HttpCode(HttpStatus.CREATED)
     @Permissions('create-vehicles')
-    @UseInterceptors(
-        FilesInterceptor('images', 3, {
-            fileFilter: (req: any, file: any, cb: any) => {
-                if (file.mimetype.match(/\/(jpg|jpeg|png|gif)$/)) {
-                    // Allow storage of file
-                    cb(null, true);
-                } else {
-                    // Reject file
-                    cb(new HttpException(`Unsupported file type ${extname(file.originalname)}`, HttpStatus.BAD_REQUEST), false);
-                }
-            },
-            storage: diskStorage({
-                destination: './uploads',
-                filename: (_req, _file, callback) => {
-                    callback(null, 'photo' + Date.now() + '.png');
-                },
-            }),
-        }),
-    )
+    @UseInterceptors(FilesInterceptor('images', 3, (new FileInterceptorConfig('./uploads/vehicles').createMulterOptions())))
     async create(
         @Body() createVehicleDto: CreateVehicleDto,
         @UploadedFiles() images,
@@ -85,25 +66,7 @@ export class VehicleController {
     @Patch(':id')
     @HttpCode(HttpStatus.OK)
     @Permissions('update-vehicles')
-    @UseInterceptors(
-        FilesInterceptor('images', 3, {
-            fileFilter: (req: any, file: any, cb: any) => {
-                if (file.mimetype.match(/\/(jpg|jpeg|png|gif)$/)) {
-                    // Allow storage of file
-                    cb(null, true);
-                } else {
-                    // Reject file
-                    cb(new HttpException(`Unsupported file type ${extname(file.originalname)}`, HttpStatus.BAD_REQUEST), false);
-                }
-            },
-            storage: diskStorage({
-                destination: './uploads',
-                filename: (_req, _file, callback) => {
-                    callback(null, 'photo' + Date.now() + '.png');
-                },
-            }),
-        }),
-    )
+    @UseInterceptors(FilesInterceptor('images', 3, (new FileInterceptorConfig('./uploads/vehicles').createMulterOptions())))
     update(
         @Param('id') id: string,
         @Body() updateVehicleDto: UpdateVehicleDto,

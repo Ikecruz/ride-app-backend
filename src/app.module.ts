@@ -52,7 +52,7 @@ import { GoogleMapsApiModule } from './modules/google-maps-api/google-maps-api.m
         FaqModule,
         NotificationsModule,
         CronModule,
-        StatsModule
+        StatsModule,
         GoogleMapsApiModule,
     ],
     controllers: [AppController],

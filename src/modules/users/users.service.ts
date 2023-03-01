@@ -77,6 +77,11 @@ export class UsersService {
                                 name: true,
                                 id: true,
                             }
+                        },
+                        drivers: {
+                            select: {
+                                driver: true
+                            }
                         }
                     }
                 }

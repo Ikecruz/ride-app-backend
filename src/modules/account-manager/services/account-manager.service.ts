@@ -14,7 +14,7 @@ export class AccountManagerService {
     ) {}
 
     async list(filter: any): Promise<User[]> {
-        const role: Role = await this.roleService.findByName(
+        const role = await this.roleService.findByName(
             roles.ACCOUNT_OFFICER,
         );
 

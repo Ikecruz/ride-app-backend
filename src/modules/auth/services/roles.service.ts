@@ -105,7 +105,7 @@ export class RolesService {
         });
     }
 
-    async findByName(name: string): Promise<object | any> {
+    async findByName(name: string){
         const role = await this.ormService.role.findUnique({
             where: {
                 name: name,

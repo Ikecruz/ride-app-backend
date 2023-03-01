@@ -252,7 +252,7 @@ export class NotificationService {
                     },
                 },
             })
-        ).map((role: Role) => role.id);
+        ).map((role) => role.id);
 
         const users = await this.usersService.findMany({
             where: {

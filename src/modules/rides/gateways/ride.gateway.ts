@@ -23,6 +23,10 @@ import { PUBLIC_ROLES } from 'src/modules/auth/roles';
 import { RidesGatewayService } from '../services/ride.gateway.service';
 import { RideRequestDto } from './dto/ride-request.dto';
 import { SocketIOAdapter } from 'src/modules/socket/adapters/socket-io.adapter';
+import { FareService } from 'src/modules/fare/services/fare.service';
+import { LocationServices } from 'src/modules/location/services/location.service';
+import { MapStore } from '../helpers/map.store';
+import { SocketUsers } from 'src/common/types/socketConnectedUsers.type';
 
 @UseFilters(new BadRequestTransformationFilter())
 @UsePipes(new ValidationPipe())
@@ -37,12 +41,15 @@ import { SocketIOAdapter } from 'src/modules/socket/adapters/socket-io.adapter';
 export class RidesGateway
     implements OnGatewayInit, OnGatewayDisconnect, OnGatewayConnection
 {
-    constructor(private readonly ridesGatewayService: RidesGatewayService) {}
+    constructor(
+        private readonly ridesGatewayService: RidesGatewayService,
+        private readonly faresService: FareService,
+        private readonly locationService: LocationServices,
+        private readonly mapStore: MapStore<SocketUsers>,
+    ) {}
     @WebSocketServer()
     io: Namespace;
-    afterInit(server: any) {
-        
-    }
+    afterInit(server: any) {}
     handleDisconnect(client: any) {
         return this.ridesGatewayService.disconnect(client);
     }
@@ -64,26 +71,75 @@ export class RidesGateway
 
     @SubscribeMessage('requestRides')
     async handleRequestLocation(
-        @MessageBody() data: any,
+        @MessageBody() data: RideRequestDto,
         @ConnectedSocket() client: SocketWithAuth,
     ) {
         const rider = client.user;
-        const waitTimeInS = 10;
-        const drivers = await this.ridesGatewayService.findDriver(client);
+        const drivers = await this.ridesGatewayService.findDriver(data);
         //await this.ridesGatewayService.deleteRoom(rider.id);
         // const room = await this.ridesGatewayService.createRoom(
         //     rider.id,
         //     drivers,
         // );
+        console.log(drivers);
         const roomId = rider.id + '';
         client.join(roomId);
-  
-        
-        const response = await this.ridesGatewayService.informDrivers(
+        const location = await this.locationService.findByPoint(data.pickup);
+        const id = location ? location.id : 1;
+        const info = await this.faresService.calculateDistanceFare(
+            data.pickup,
+            data.dropoff,
+            id,
+        );
+        await this.mapStore.set(roomId, new Set(drivers));
+        const current_driver = await this.mapStore.pop(roomId);
+        if (current_driver == null) {
+            this.io.to(roomId).emit('connectFailed', {
+                data: {
+                    message: 'No drivers available',
+                },
+            });
+            return
+        }
+        await this.ridesGatewayService.informDriver(
             roomId,
             this.io,
-            drivers,
+            current_driver,
+            { origin_address: info.origin_address },
         );
-        return response;
+        return;
+    }
+
+    @SubscribeMessage('ridesResponse')
+    async handleRespondToRides(
+        @MessageBody() data: any,
+        @ConnectedSocket() client: SocketWithAuth,
+    ) {
+        console.log(data);
+        
+        const accept = Boolean(data.accept);
+        const roomId = data.room_id;
+        if (accept) {
+            client.join(roomId);
+            this.io.to(roomId).emit('connectSuccess');
+            return;
+        }
+        client.disconnect();
+        const current_driver = await this.mapStore.pop(roomId);
+        if (current_driver == null) {
+            this.io.to(roomId).emit('connectFailed', {
+                data: {
+                    message: 'No drivers available',
+                },
+            });
+            return
+        }
+        await this.ridesGatewayService.informDriver(
+            roomId,
+            this.io,
+            current_driver,
+            { origin_address: data.data.origin_address },
+        );
+        return;
     }
 }

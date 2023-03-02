@@ -179,8 +179,8 @@ export class FareService {
     }
 
     async calculateDistanceFare(
-        driverLocation: Coordinate,
-        riderLocation: Coordinate,
+        pickup: Coordinate,
+        dropoff: Coordinate,
         location_id: number,
         now?: moment.Moment
     ) {
@@ -188,7 +188,7 @@ export class FareService {
             origin_addresses: [ originAddress ],
             destination_addresses: [ destinationAddress ],
             rows: [ { elements: [ { distance, duration } ] } ]
-        } = await this.googleMapsApi.distanceMatrix(driverLocation, riderLocation);
+        } = await this.googleMapsApi.distanceMatrix(pickup, dropoff);
 
         const time = Math.ceil(duration.value * 0.0166667);
         const distanceInKm = Math.ceil(distance.value / 1000);

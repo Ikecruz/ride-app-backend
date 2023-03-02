@@ -54,8 +54,8 @@ import { GoogleMapsApiModule } from './modules/google-maps-api/google-maps-api.m
         FaqModule,
         RedisRepositoryModule,
         NotificationsModule,
-        CronModule,RidesModule
-        StatsModule
+        CronModule,RidesModule,
+        StatsModule,
         GoogleMapsApiModule,
     ],
     controllers: [AppController],

@@ -8,9 +8,12 @@ import { PUBLIC_ROLES } from 'src/modules/auth/roles';
 import { RedisRepositoryService } from 'src/modules/redis/services/redis-repository.service';
 import { UsersService } from 'src/modules/users/users.service';
 import { UpdateUsersLocationDto } from '../gateways/dto/update-location.dto';
-import { Search } from 'redis-om';
+import { Point, Search } from 'redis-om';
 import { UsersOnline } from 'src/modules/redis/repository/user.repository';
 import { Namespace, Server, Socket } from 'socket.io';
+import { RideRequestDto } from '../gateways/dto/ride-request.dto';
+import {  LatLng } from '@googlemaps/google-maps-services-js';
+import { Coordinate } from 'src/modules/location/dtos/create-location.dto';
 
 @Injectable()
 export class RidesGatewayService {
@@ -80,16 +83,15 @@ export class RidesGatewayService {
      * It finds the closest driver to the rider.
      * </code>
      * @param {SocketWithAuth} client - SocketWithAuth - this is the client that is requesting the
-     * driver
+     * driver   const waitTimeInS = 10;   const waitTimeInS = 10;
      * @returns The closest driver to the rider.
      */
-    async findDriver(client: SocketWithAuth) {
-        const user = await this.redisRepository
+    async findDriver(data: RideRequestDto) {
+     
+       return this.redisRepository
             .getUserRepository()
-            .get(client.user.id);
-        return this.redisRepository
-            .getUserRepository()
-            .findClosestDriver(user.location);
+            .findClosestDriver(this.toPoint(data.pickup));
+            
     }
     async whichRole(id: number) {
         const user = await this.usersService.selectRelated(
@@ -140,33 +142,16 @@ export class RidesGatewayService {
         return;
     }
 
-    async informDrivers(roomId: string, io: Namespace, drivers: SocketUsers[]) {
-        if (drivers.length == 0) {
+    async informDriver(roomId: string, io: Namespace, driver: SocketUsers,data:any) {
+     
+        
+    const socket = io.sockets.get(driver.socket_id)
+    socket.emit('requestRides',{data,room_id:roomId})
+    }
+        toPoint(coordinates: Coordinate): Point {
             return {
-                event: 'connectFailed',
-                data: { message: 'no drivers found' },
+                latitude: +coordinates.latitude,
+                longitude: +coordinates.longitude,
             };
         }
-        const [current, ...rest] = drivers;
-        const waitTimeInS = 10;
-        io.to(current.socket_id)
-            .timeout(waitTimeInS * 1000)
-            .emit('requestRides', current, async (err: any, response: any) => {
-                if (err) {
-                    console.error(err);
-                    io.to(roomId).emit('connectFailed', {
-                        message: 'Timeout connecting',
-                    });
-                    return this.informDrivers(roomId, io, rest);
-                }
-                console.info(response);
-
-                if (Array.isArray(response) && response[0] == true) {
-                    const socket = io.sockets.get(current.socket_id);
-                    socket.join(roomId);
-                    io.to(roomId).emit('connectSuccess', current);
-                }
-                return this.informDrivers(roomId, io, rest);
-            });
-    }
 }

@@ -29,6 +29,7 @@ import { RedisRepositoryModule } from './modules/redis/redis-repo.module';
 import { RidesModule } from './modules/rides/rides.module';
 import { StatsModule } from './modules/stats/stats.module';
 import { GoogleMapsApiModule } from './modules/google-maps-api/google-maps-api.module';
+import { TripsService } from './services/trips/trips.service';
 
 @Module({
     imports: [
@@ -73,6 +74,7 @@ import { GoogleMapsApiModule } from './modules/google-maps-api/google-maps-api.m
             provide: APP_GUARD,
             useClass: VerificationGuard,
         },
+        TripsService,
         // {
         //     provide: APP_GUARD,
         //     useClass: InfoCompleteGaurd,

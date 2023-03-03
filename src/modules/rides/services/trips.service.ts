@@ -1,0 +1,73 @@
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+import { OrmService } from 'src/database/orm.service';
+import { CreateTripDto } from '../dtos/create-trip.dto';
+
+@Injectable()
+export class TripsService {
+    constructor(private readonly ormService: OrmService) {}
+
+    async create(dto: CreateTripDto) {
+        const trip = await this.ormService.trip.create({
+            data: {
+                destination: dto.destination,
+                destination_coords:
+                    dto.destination_coords as unknown as Prisma.InputJsonValue,
+                rider_id: dto.rider_id,
+                pickup: dto.pickup,
+                pickup_coords:
+                    dto.pickup_coords as unknown as Prisma.InputJsonValue,
+                status: dto.status,
+                duration: dto.duration,
+                driver_id: dto.driver_id,
+            },
+        });
+        return trip;
+    }
+
+    async update(id: number, dto: Partial<CreateTripDto>) {
+        await this.find(id);
+        const data = {
+            destination: dto.destination,
+            destination_coords:
+                dto.destination_coords as unknown as Prisma.InputJsonValue,
+            rider_id: dto.rider_id,
+            pickup: dto.pickup,
+            pickup_coords:
+                dto.pickup_coords as unknown as Prisma.InputJsonValue,
+            status: dto.status,
+            duration: dto.duration,
+            driver_id: dto.driver_id,
+            drival_arrival: dto.drival_arrival,
+            end_date: dto.end_date,
+        };
+        if (dto.fare_id) {
+
+            data['fare'] = {
+                connect: {
+                    id: 1,
+                },
+            };
+        }
+
+        const trip = await this.ormService.trip.update({
+            where: {
+                id,
+            },
+            data: {
+                ...data,
+            },
+        });
+    }
+    async find(id: number) {
+        const trip = await this.ormService.trip.findFirst({
+            where:{
+                id
+            }
+        })
+        if(!trip){
+            throw new BadRequestException('Record not found')
+        }
+        return trip
+    }
+}

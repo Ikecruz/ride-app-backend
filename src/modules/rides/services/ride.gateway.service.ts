@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import {
     RequestRoom,
+    RidesMeta,
     SocketUsers,
 } from 'src/common/types/socketConnectedUsers.type';
 import { SocketWithAuth } from 'src/common/types/socketWithAuth.type';
@@ -12,14 +13,16 @@ import { Point, Search } from 'redis-om';
 import { UsersOnline } from 'src/modules/redis/repository/user.repository';
 import { Namespace, Server, Socket } from 'socket.io';
 import { RideRequestDto } from '../gateways/dto/ride-request.dto';
-import {  LatLng } from '@googlemaps/google-maps-services-js';
+import { LatLng } from '@googlemaps/google-maps-services-js';
 import { Coordinate } from 'src/modules/location/dtos/create-location.dto';
+import { TripsService } from './trips.service';
 
 @Injectable()
 export class RidesGatewayService {
     constructor(
         private readonly usersService: UsersService,
         private readonly redisRepository: RedisRepositoryService,
+        private readonly tripService: TripsService,
     ) {}
 
     async updateLocation(id: number, data: UpdateUsersLocationDto) {
@@ -78,7 +81,20 @@ export class RidesGatewayService {
         await this.redisRepository.getUserRepository().update(user.id, user);
         return;
     }
-
+   async initTrip(
+        info: { driver: SocketUsers; metadata?: RidesMeta },
+        rider_id: number,
+    ) {
+        await  this.tripService.create({
+            rider_id,
+            driver_id:info.driver.id,
+            pickup:info.metadata.origin_address,
+            destination:info.metadata.destination_address,
+            status:'unstarted',
+            pickup_coords:info.metadata.pickup_coords,
+            destination_coords:info.metadata.destination_coords,
+        })
+    }
     /**
      * It finds the closest driver to the rider.
      * </code>
@@ -87,11 +103,9 @@ export class RidesGatewayService {
      * @returns The closest driver to the rider.
      */
     async findDriver(data: RideRequestDto) {
-     
-       return this.redisRepository
+        return this.redisRepository
             .getUserRepository()
             .findClosestDriver(this.toPoint(data.pickup));
-            
     }
     async whichRole(id: number) {
         const user = await this.usersService.selectRelated(
@@ -142,16 +156,19 @@ export class RidesGatewayService {
         return;
     }
 
-    async informDriver(roomId: string, io: Namespace, driver: SocketUsers,data:any) {
-     
-        
-    const socket = io.sockets.get(driver.socket_id)
-    socket.emit('requestRides',{data,room_id:roomId})
+    async informDriver(
+        roomId: string,
+        io: Namespace,
+        driver: SocketUsers,
+        data: any,
+    ) {
+        const socket = io.sockets.get(driver.socket_id);
+        socket.emit('requestRides', { data, room_id: roomId });
     }
-        toPoint(coordinates: Coordinate): Point {
-            return {
-                latitude: +coordinates.latitude,
-                longitude: +coordinates.longitude,
-            };
-        }
+    toPoint(coordinates: Coordinate): Point {
+        return {
+            latitude: +coordinates.latitude,
+            longitude: +coordinates.longitude,
+        };
+    }
 }

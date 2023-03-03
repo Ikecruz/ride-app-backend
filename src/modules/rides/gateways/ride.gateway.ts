@@ -26,7 +26,10 @@ import { SocketIOAdapter } from 'src/modules/socket/adapters/socket-io.adapter';
 import { FareService } from 'src/modules/fare/services/fare.service';
 import { LocationServices } from 'src/modules/location/services/location.service';
 import { MapStore } from '../helpers/map.store';
-import { SocketUsers } from 'src/common/types/socketConnectedUsers.type';
+import {
+    RidesMeta,
+    SocketUsers,
+} from 'src/common/types/socketConnectedUsers.type';
 
 @UseFilters(new BadRequestTransformationFilter())
 @UsePipes(new ValidationPipe())
@@ -45,7 +48,10 @@ export class RidesGateway
         private readonly ridesGatewayService: RidesGatewayService,
         private readonly faresService: FareService,
         private readonly locationService: LocationServices,
-        private readonly mapStore: MapStore<SocketUsers>,
+        private readonly mapStore: MapStore<{
+            driver: SocketUsers;
+            metadata?: RidesMeta;
+        }>,
     ) {}
     @WebSocketServer()
     io: Namespace;
@@ -76,11 +82,7 @@ export class RidesGateway
     ) {
         const rider = client.user;
         const drivers = await this.ridesGatewayService.findDriver(data);
-        //await this.ridesGatewayService.deleteRoom(rider.id);
-        // const room = await this.ridesGatewayService.createRoom(
-        //     rider.id,
-        //     drivers,
-        // );
+
         console.log(drivers);
         const roomId = rider.id + '';
         client.join(roomId);
@@ -91,20 +93,33 @@ export class RidesGateway
             data.dropoff,
             id,
         );
-        await this.mapStore.set(roomId, new Set(drivers));
-        const current_driver = await this.mapStore.pop(roomId);
-        if (current_driver == null) {
+        const driversWithMeta = drivers.map((driver) => {
+            return Object.assign(
+                {},
+                {
+                    driver,
+                    metadata: {
+                        ...info,
+                        pickup_coords: data.pickup,
+                        destination_coords: data.dropoff,
+                    },
+                },
+            );
+        });
+        await this.mapStore.set(roomId, new Set(driversWithMeta));
+        const current_info = await this.mapStore.pop(roomId);
+        if (current_info == null) {
             this.io.to(roomId).emit('connectFailed', {
                 data: {
                     message: 'No drivers available',
                 },
             });
-            return
+            return;
         }
         await this.ridesGatewayService.informDriver(
             roomId,
             this.io,
-            current_driver,
+            current_info.driver,
             { origin_address: info.origin_address },
         );
         return;
@@ -116,30 +131,37 @@ export class RidesGateway
         @ConnectedSocket() client: SocketWithAuth,
     ) {
         console.log(data);
-        
+
         const accept = Boolean(data.accept);
         const roomId = data.room_id;
         if (accept) {
             client.join(roomId);
             this.io.to(roomId).emit('connectSuccess');
+            const info = await this.mapStore.lastValue(roomId);
+            await this.ridesGatewayService.initTrip(info, +roomId);
             return;
         }
         client.disconnect();
-        const current_driver = await this.mapStore.pop(roomId);
-        if (current_driver == null) {
+        const current_info = await this.mapStore.pop(roomId);
+        if (current_info == null) {
             this.io.to(roomId).emit('connectFailed', {
                 data: {
                     message: 'No drivers available',
                 },
             });
-            return
+            return;
         }
         await this.ridesGatewayService.informDriver(
             roomId,
             this.io,
-            current_driver,
-            { origin_address: data.data.origin_address },
+            current_info.driver,
+            { origin_address: current_info.metadata.origin_address },
         );
         return;
+    }
+
+    @SubscribeMessage('driverHasArrived')
+    async handleDriverStartTrip(@ConnectedSocket() client: SocketWithAuth) {
+        
     }
 }

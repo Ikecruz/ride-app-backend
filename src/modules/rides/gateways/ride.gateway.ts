@@ -138,7 +138,8 @@ export class RidesGateway
             client.join(roomId);
             this.io.to(roomId).emit('connectSuccess');
             const info = await this.mapStore.lastValue(roomId);
-            await this.ridesGatewayService.initTrip(info, +roomId);
+            const trip = await this.ridesGatewayService.initTrip(info, +roomId);
+            await this.mapStore.connect(roomId, trip.id);
             return;
         }
         client.disconnect();
@@ -161,7 +162,28 @@ export class RidesGateway
     }
 
     @SubscribeMessage('driverHasArrived')
+    async handleDriverArrival(@ConnectedSocket() client: SocketWithAuth) {
+        const rooms = client.rooms;
+      
+        if (rooms.size > 1) {
+            console.log([...rooms]);
+            
+            const id = [...rooms][1];
+            console.log(id);
+            const trip_id = await this.mapStore.getConnected(id);
+            this.io.to(id).emit('driverHasArrived');
+            await this.ridesGatewayService.driverArrival(trip_id);
+        }
+    }
+
+    @SubscribeMessage('tripStart')
     async handleDriverStartTrip(@ConnectedSocket() client: SocketWithAuth) {
-        
+        const rooms = client.rooms;
+        if (rooms.size >1) {
+            const id = [...rooms][1];
+            const trip_id = await this.mapStore.getConnected(id);
+            this.io.to(id).emit('tripStarted');
+            await this.ridesGatewayService.startTrip(trip_id);
+        }
     }
 }

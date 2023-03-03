@@ -16,15 +16,26 @@ import { RideRequestDto } from '../gateways/dto/ride-request.dto';
 import { LatLng } from '@googlemaps/google-maps-services-js';
 import { Coordinate } from 'src/modules/location/dtos/create-location.dto';
 import { TripsService } from './trips.service';
-
+import * as moment from 'moment'
 @Injectable()
 export class RidesGatewayService {
+    async startTrip(trip_id: number) {
+          await this.tripService.update(trip_id, {
+            status:'ongoing',
+            start_date:moment().toDate()
+          });
+    }
     constructor(
         private readonly usersService: UsersService,
         private readonly redisRepository: RedisRepositoryService,
         private readonly tripService: TripsService,
     ) {}
 
+    async driverArrival(trip_id: number) {
+        await this.tripService.update(trip_id,{
+        drival_arrival:moment().toDate()
+        })
+    }
     async updateLocation(id: number, data: UpdateUsersLocationDto) {
         console.log(data);
 
@@ -81,19 +92,20 @@ export class RidesGatewayService {
         await this.redisRepository.getUserRepository().update(user.id, user);
         return;
     }
-   async initTrip(
+    async initTrip(
         info: { driver: SocketUsers; metadata?: RidesMeta },
         rider_id: number,
     ) {
-        await  this.tripService.create({
+       const trip =  await this.tripService.create({
             rider_id,
-            driver_id:info.driver.id,
-            pickup:info.metadata.origin_address,
-            destination:info.metadata.destination_address,
-            status:'unstarted',
-            pickup_coords:info.metadata.pickup_coords,
-            destination_coords:info.metadata.destination_coords,
-        })
+            driver_id: info.driver.id,
+            pickup: info.metadata.origin_address,
+            destination: info.metadata.destination_address,
+            status: 'unstarted',
+            pickup_coords: info.metadata.pickup_coords,
+            destination_coords: info.metadata.destination_coords,
+        });
+        return trip
     }
     /**
      * It finds the closest driver to the rider.

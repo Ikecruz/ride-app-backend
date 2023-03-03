@@ -520,7 +520,7 @@ model Trip {
   destination_coords Json
   pickup             String
   destination        String
-  start_date         DateTime   @default(now())
+  start_date         DateTime?
   end_date           DateTime?
   duration           Int?
   fare TripFare?

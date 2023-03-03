@@ -70,4 +70,9 @@ export class TripsService {
         }
         return trip
     }
+
+    async list(){
+        const all = await this.ormService.trip.findMany()
+        return all
+    }
 }

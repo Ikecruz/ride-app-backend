@@ -8,10 +8,12 @@ import { RidesGateway } from './gateways/ride.gateway';
 import { MapStore } from './helpers/map.store';
 import { RidesGatewayService } from './services/ride.gateway.service';
 import { TripsService } from './services/trips.service';
+import { TripsController } from './controllers/trips.controller';
 
 @Module({
   imports:[RedisRepositoryModule,FareModule,LocationModule],
-  providers: [RidesGatewayService,RidesGateway,FareService,LocationServices,MapStore, TripsService]
+  providers: [RidesGatewayService,RidesGateway,FareService,LocationServices,MapStore, TripsService],
+  controllers: [TripsController]
 
 })
 export class RidesModule {}

@@ -1,5 +1,5 @@
 
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { BadRequestException, HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { Fare } from '@prisma/client';
 import { Request } from 'express';
 import * as  moment from 'moment';
@@ -11,6 +11,7 @@ import { Coordinate } from 'src/modules/location/dtos/create-location.dto';
 import { CreateFareDto } from '../dto/create-fare.dto';
 import { CalculateFareDto } from '../dto/calculate-fare.dto';
 import { UpdateFareDto } from '../dto/update-fare.dto';
+import { Status } from '@googlemaps/google-maps-services-js';
 
 @Injectable()
 export class FareService {
@@ -184,12 +185,17 @@ export class FareService {
         location_id: number,
         now?: moment.Moment
     ) {
+        const info = await this.googleMapsApi.distanceMatrix(pickup, dropoff);
+        if(info.status!==Status.OK){
+            throw new BadRequestException('nothing found')
+        }
         const {
             origin_addresses: [ originAddress ],
             destination_addresses: [ destinationAddress ],
             rows: [ { elements: [ { distance, duration } ] } ]
-        } = await this.googleMapsApi.distanceMatrix(pickup, dropoff);
-
+        } = info
+        console.log(info.rows[0].elements[0]);
+        
         const time = Math.ceil(duration.value * 0.0166667);
         const distanceInKm = Math.ceil(distance.value / 1000);
         const price = await this.calculatePrice(time, distanceInKm, now, location_id);

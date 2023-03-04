@@ -21,7 +21,7 @@ export class UpdateUserDto extends PartialType(CreateUserDto) {
     @IsOptional()
     @IsPositive()
     @IsNumber()
-    @RecordIsInDb('states.id')
+    @RecordIsInDb('state.id')
     state_id: number;
 
     @IsOptional()

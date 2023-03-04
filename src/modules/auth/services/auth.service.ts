@@ -104,6 +104,10 @@ export class AuthService {
 
 
     async login(loginDto: LoginDto): Promise<object> {
+        throw new HttpException(
+        "ddds",
+            HttpStatus.SERVICE_UNAVAILABLE,
+        );
         const user = await this.usersService.findByPhone(loginDto.phone);
         if (!user) {
             throw new ForbiddenException('Invalid credentials');

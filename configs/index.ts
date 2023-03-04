@@ -59,5 +59,11 @@ export default () => ({
     cors: {
         origin: process.env.CORS_ORIGN || '*',
         methods: process.env.CORS_METHODS || "GET,HEAD",
+    }, 
+    sentry: {
+        dsn: process.env.SENTRY_DSN,
+        debug: Boolean(process.env.SENTRY_DEBUG || true),
+        environment: process.env.SENTRY_ENV || 'development',
+        release: process.env.SENTRY_RELEASE,
     }
 });

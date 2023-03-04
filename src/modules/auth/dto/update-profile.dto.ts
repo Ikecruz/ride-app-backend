@@ -83,6 +83,6 @@ export class UpdateProfileDto {
     @IsOptional()
     @IsPositive()
     @IsNumber()
-    @RecordIsInDb('states.id')
+    @RecordIsInDb('state.id')
     state_id: number;
 }

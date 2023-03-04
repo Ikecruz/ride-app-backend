@@ -7,6 +7,113 @@ const prisma = new PrismaClient();
 import { readFile } from 'node:fs/promises';
 
 async function main() {
+    console.info(`----Starting countries, states and cities---`);
+    try {
+        const data = await readFile(
+            __dirname + '/countries+states+cities.json',
+            'utf-8',
+        );
+        const json = JSON.parse(data);
+        json.forEach(async (country) => {
+            try {
+                const countryModel = await prisma.country.upsert({
+                    where: {
+                        name: country.name,
+                    },
+                    update: {},
+                    create: {
+                        name: country.name,
+                        iso3: country.iso3,
+                        iso2: country.iso2,
+                        numeric_code: country.numeric_code,
+                        phone_code: country.phone_code,
+                        capital: country.capital,
+                        currency: country.currency,
+                        currency_name: country.currency,
+                        currency_symbol: country.currency_symbol,
+                        region: country.region,
+                        subregion: country.subregion,
+                        timezones: country.timezones,
+                        emoji: country.emoji,
+                        latitude: country.latitude,
+                        longitude: country.longitude,
+                    },
+                });
+
+                country.states.forEach(async (state) => {
+                    try {
+                        const stateModel = await prisma.state.upsert({
+                            where: {
+                                name: state.name,
+                            },
+                            update: {},
+                            create: {
+                                name: state.name,
+                                country_id: countryModel.id,
+                                code: state.state_code,
+                                latitude: state.latitude,
+                                longitude: state.longitude,
+                            },
+                        });
+
+                        state.cities.forEach(async (city) => {
+                            try {
+                                await prisma.city.upsert({
+                                    where: {
+                                        name: city.name,
+                                    },
+                                    update: {},
+                                    create: {
+                                        name: city.name,
+                                        state_id: stateModel.id,
+                                        latitude: city.latitude,
+                                        longitude: city.longitude,
+                                    },
+                                });
+                            } catch (error) {
+                                if (
+                                    error instanceof
+                                    Prisma.PrismaClientKnownRequestError
+                                ) {
+                                    // The .code property can be accessed in a type-safe manner
+                                    if (error.code === 'P2002') {
+                                        console.log(
+                                            `There is a unique constraint violation, a new city cannot be created with this name ${city.name}. No need to do anything just rerun the seeder`,
+                                        );
+                                    }
+                                }
+                            }
+                        });
+                    } catch (error) {
+                        if (
+                            error instanceof
+                            Prisma.PrismaClientKnownRequestError
+                        ) {
+                            // The .code property can be accessed in a type-safe manner
+                            if (error.code === 'P2002') {
+                                console.log(
+                                    `There is a unique constraint violation, a new state cannot be created with this name ${state.name}. No need to do anything just rerun the seeder`,
+                                );
+                            }
+                        }
+                    }
+                });
+            } catch (error) {
+                if (error instanceof Prisma.PrismaClientKnownRequestError) {
+                    // The .code property can be accessed in a type-safe manner
+                    if (error.code === 'P2002') {
+                        console.log(
+                            `There is a unique constraint violation, a new country cannot be created with this name ${country.name}. No need to do anything just rerun the seeder`,
+                        );
+                    }
+                }
+            }
+        });
+    } catch (err) {
+        console.error(err);
+    }
+    console.info(`----Countries, states and cities done----`);
+
     //  create settings
     console.info(`----Starting settings----`);
     Object.entries(settings).map(async (entry) => {
@@ -211,112 +318,6 @@ async function main() {
     })
 
     console.info(`----Admin user done----`);
-
-    console.info(`----Starting countries, states and cities---`);
-    try {
-        const data = await readFile(
-            __dirname + '/countries+states+cities.json',
-            'utf-8',
-        );
-        const json = JSON.parse(data);
-        json.forEach(async (country) => {
-            try {
-                const countryModel = await prisma.country.upsert({
-                    where: {
-                        name: country.name,
-                    },
-                    update: {},
-                    create: {
-                        name: country.name,
-                        iso3: country.iso3,
-                        iso2: country.iso2,
-                        numeric_code: country.numeric_code,
-                        phone_code: country.phone_code,
-                        capital: country.capital,
-                        currency: country.currency,
-                        currency_name: country.currency,
-                        currency_symbol: country.currency_symbol,
-                        region: country.region,
-                        subregion: country.subregion,
-                        timezones: country.timezones,
-                        emoji: country.emoji,
-                        latitude: country.latitude,
-                        longitude: country.longitude,
-                    },
-                });
-
-                country.states.forEach(async (state) => {
-                    try {
-                        const stateModel = await prisma.state.upsert({
-                            where: {
-                                name: state.name,
-                            },
-                            update: {},
-                            create: {
-                                name: state.name,
-                                country_id: countryModel.id,
-                                code: state.state_code,
-                                latitude: state.latitude,
-                                longitude: state.longitude,
-                            },
-                        });
-
-                        state.cities.forEach(async (city) => {
-                            try {
-                                await prisma.city.upsert({
-                                    where: {
-                                        name: city.name,
-                                    },
-                                    update: {},
-                                    create: {
-                                        name: city.name,
-                                        state_id: stateModel.id,
-                                        latitude: city.latitude,
-                                        longitude: city.longitude,
-                                    },
-                                });
-                            } catch (error) {
-                                if (
-                                    error instanceof
-                                    Prisma.PrismaClientKnownRequestError
-                                ) {
-                                    // The .code property can be accessed in a type-safe manner
-                                    if (error.code === 'P2002') {
-                                        console.log(
-                                            `There is a unique constraint violation, a new city cannot be created with this name ${city.name}. No need to do anything just rerun the seeder`,
-                                        );
-                                    }
-                                }
-                            }
-                        });
-                    } catch (error) {
-                        if (
-                            error instanceof
-                            Prisma.PrismaClientKnownRequestError
-                        ) {
-                            // The .code property can be accessed in a type-safe manner
-                            if (error.code === 'P2002') {
-                                console.log(
-                                    `There is a unique constraint violation, a new state cannot be created with this name ${state.name}. No need to do anything just rerun the seeder`,
-                                );
-                            }
-                        }
-                    }
-                });
-            } catch (error) {
-                if (error instanceof Prisma.PrismaClientKnownRequestError) {
-                    // The .code property can be accessed in a type-safe manner
-                    if (error.code === 'P2002') {
-                        console.log(
-                            `There is a unique constraint violation, a new country cannot be created with this name ${country.name}. No need to do anything just rerun the seeder`,
-                        );
-                    }
-                }
-            }
-        });
-    } catch (err) {
-        console.error(err);
-    }
 }
 
 main()

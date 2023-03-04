@@ -27,6 +27,10 @@ services:
       - CORS_ORIGIN=${CORS_ORIGIN}
       - CORS_METHODS=${CORS_METHODS}
       - GOOGLE_API_SECRET=${GOOGLE_API_SECRET}
+      - SENTRY_DSN=${SENTRY_DSN}
+      - SENTRY_DEBUG=${SENTRY_DEBUG}
+      - SENTRY_ENV=${SENTRY_ENV}
+      - SENTRY_RELEASE=${SENTRY_RELEASE}
     # command: bash -c "yarn run prisma migrate deploy && yarn run prisma db seed"
     volumes:
       - static:/static

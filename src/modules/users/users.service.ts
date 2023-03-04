@@ -41,6 +41,24 @@ export class UsersService {
         credibility_score: true,
         picture: true,
         is_active: true,
+        roles: {
+            select: {
+                role: {
+                    select: {
+                        name: true,
+                        permissions: {
+                            select: {
+                                permission: {
+                                    select: {
+                                        name: true,
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+        },
         state_id: true,
         state: {
             select: {
@@ -109,30 +127,14 @@ export class UsersService {
     }
 
     async list(query: any, request: Request) {
+        let userFieldlist = this.userFields
+        delete userFieldlist['roles']
+
         return await this.paginationService.paginate(
             request,
             this.model,
             query,
-            {
-                id: true,
-                first_name: true,
-                last_name: true,
-                email: true,
-                phone: true,
-                gender: true,
-                created_at: true,
-                updated_at: true,
-                roles: {
-                    select: {
-                        role: {
-                            select: {
-                                name: true,
-                            },
-                        },
-                    },
-                },
-                max_pickup_distance: true,
-            },
+            userFieldlist
         );
     }
 

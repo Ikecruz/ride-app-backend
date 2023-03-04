@@ -3,6 +3,7 @@ import { Provider, Gender } from '@prisma/client';
 import {
     IsEmail,
     IsIn,
+    IsNumber,
     IsOptional,
     IsPhoneNumber,
     IsString,
@@ -72,4 +73,12 @@ export class RegisterDto {
     @IsOptional()
     @IsIn(Object.values(PUBLIC_ROLES))
     role: string;
+
+    @ApiProperty({
+        description: "User's state id",
+        example: 1
+    })
+    @IsOptional()
+    @IsNumber()
+    state_id: number;
 }

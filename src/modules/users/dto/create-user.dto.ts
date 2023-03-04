@@ -61,6 +61,7 @@ export class CreateUserDto {
         example: 'female',
     })
     @IsNotEmpty()
+    @IsIn(Object.values(Gender))
     gender: Gender;
 
     @ApiProperty({

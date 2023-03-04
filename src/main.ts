@@ -5,6 +5,7 @@ import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { OrmService } from './database/orm.service';
 import { ValidationPipe } from '@nestjs/common';
 import { json, urlencoded } from 'express';
+import { SentryService } from '@ntegral/nestjs-sentry';
 
 declare const module: any;
 
@@ -30,8 +31,10 @@ async function bootstrap() {
             disableErrorMessages: false,
         }),
     );
+    const port = configService.get<number>('app.port')
 
-    const port = configService.get<number>('app.port');
+    app.useLogger(SentryService.SentryServiceInstance());
+
     app.enableCors({
         "origin": configService.get('cors.origin'),
         "methods": configService.get('cors.methods'),

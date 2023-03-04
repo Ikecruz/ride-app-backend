@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { HttpException, Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule } from '@nestjs/config';
@@ -6,7 +6,7 @@ import configuration from '../configs';
 import { UsersModule } from './modules/users/users.module';
 import { HealthModule } from './health/health.module';
 import { AuthModule } from './modules/auth/auth.module';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { JwtGuard } from './modules/auth/guards/jwt.guard';
 import { DatabaseModule } from './database/database.module';
 import { PermissionsGuard } from './modules/auth/guards/permission.guard';
@@ -27,6 +27,8 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { CronModule } from './modules/cron/cron.module';
 import { StatsModule } from './modules/stats/stats.module';
 import { GoogleMapsApiModule } from './modules/google-maps-api/google-maps-api.module';
+import { SentryModule } from './modules/sentry/sentry.module';
+import { SentryInterceptor } from '@ntegral/nestjs-sentry';
 
 @Module({
     imports: [
@@ -54,6 +56,7 @@ import { GoogleMapsApiModule } from './modules/google-maps-api/google-maps-api.m
         CronModule,
         StatsModule,
         GoogleMapsApiModule,
+        SentryModule,
     ],
     controllers: [AppController],
     providers: [
@@ -70,6 +73,15 @@ import { GoogleMapsApiModule } from './modules/google-maps-api/google-maps-api.m
             provide: APP_GUARD,
             useClass: VerificationGuard,
         },
+        {
+            provide: APP_INTERCEPTOR,
+            useFactory: () => new SentryInterceptor({
+                filters: [ {
+                    type: HttpException,
+                    filter: (exception: HttpException) => 500 > exception.getStatus() // Only report 500 errors
+                } ]
+            }),
+        }
         // {
         //     provide: APP_GUARD,
         //     useClass: InfoCompleteGaurd,

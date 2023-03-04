@@ -29,8 +29,7 @@ export class RecordIsActiveConstraint implements ValidatorConstraintInterface {
         const uniqueProp = String(args.constraints[1])
         const queryConstraintDataBag = new Object();
         queryConstraintDataBag[field] = true;
-        queryConstraintDataBag[uniqueProp]=value
-       
+        queryConstraintDataBag[uniqueProp]= isNaN(value) ? value : Number(value);
         const prisma = new PrismaClient();
         const recordIsActive = await prisma[modelName].findFirst({
             where: queryConstraintDataBag,

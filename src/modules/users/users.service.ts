@@ -48,24 +48,6 @@ export class UsersService {
         credibility_score: true,
         picture: true,
         is_active: true,
-        roles: {
-            select: {
-                role: {
-                    select: {
-                        name: true,
-                        permissions: {
-                            select: {
-                                permission: {
-                                    select: {
-                                        name: true,
-                                    },
-                                },
-                            },
-                        },
-                    },
-                },
-            },
-        },
         state_id: true,
         state: {
             select: {

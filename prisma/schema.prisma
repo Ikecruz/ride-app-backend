@@ -146,10 +146,12 @@ model User {
   provider            Provider  @default(phone)
   state_id            Int?
   state               State?    @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  picture             String?
   max_pickup_distance Int?
   account_balance     Decimal?  @default(0.00)
   credibility_score   Int?
   paystack_recipient_code String?
+  is_active           Boolean    @default(false)
 
   otps                Otp[]
   roles               UserRoles[]
@@ -163,7 +165,7 @@ model User {
   account_managers  Supervisor[]        @relation("account_managers")
   supervisor        Supervisor?         @relation("supervisor")
   UserNotifications   UserNotifications[]
-  promos        PromoUsers[]
+  promos            PromoUsers[]
   SentTransactions    Transaction[]       @relation("sent")
   RecievedTransaction Transaction[]       @relation("recieved")
 
@@ -239,6 +241,7 @@ model Vehicle {
   model            String
   color            String
   frsc_number      String
+  manufacture_date DateTime?
   images           String[]
   verification     Verification @default(pending)
   created_at       DateTime     @default(now()) @db.Timestamptz(3)
@@ -361,7 +364,7 @@ model PromoUsers {
 
 model Fare {
   id                 Int       @id @default(autoincrement())
-  location           String
+  location_id        Int       @unique
   vehicle_type       String
   base_fare          Int
   capacity           Int
@@ -374,6 +377,7 @@ model Fare {
   apply_fares        Boolean   @default(false)
   created_at         DateTime  @default(now()) @db.Timestamptz(3)
   updated_at         DateTime? @updatedAt
+  location           Location? @relation(fields: [location_id], references: [id])
 
   night_fare NightFare?
   peak_fares PeakFare[]
@@ -498,6 +502,7 @@ model Location {
   coordinates Unsupported("geometry(Polygon, 4326)")
   created_at  DateTime                               @default(now()) @db.Timestamptz(3)
   updated_at  DateTime?                              @updatedAt
+  fare        Fare?
 
   @@index([coordinates], name: "location_idx", type: Gist)
   @@map("locations")

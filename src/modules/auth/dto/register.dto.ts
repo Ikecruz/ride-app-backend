@@ -3,6 +3,7 @@ import { Provider, Gender } from '@prisma/client';
 import {
     IsEmail,
     IsIn,
+    IsNumber,
     IsOptional,
     IsPhoneNumber,
     IsString,
@@ -35,7 +36,7 @@ export class RegisterDto {
     @IsOptional()
     @IsEmail()
     @IsString()
-    @RecordExists('user.email')
+   // @RecordExists('user.email')
     email: string;
 
     @ApiProperty({
@@ -43,7 +44,7 @@ export class RegisterDto {
         example: '08000000001',
     })
     @IsOptional()
-    @RecordExists('user.phone')
+    //@RecordExists('user.phone')
     @IsPhoneNumber('NG')
     @IsInternationalFormat()
     phone: string;
@@ -72,4 +73,12 @@ export class RegisterDto {
     @IsOptional()
     @IsIn(Object.values(PUBLIC_ROLES))
     role: string;
+
+    @ApiProperty({
+        description: "User's state id",
+        example: 1
+    })
+    @IsOptional()
+    @IsNumber()
+    state_id: number;
 }

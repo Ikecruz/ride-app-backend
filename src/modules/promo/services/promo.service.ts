@@ -27,6 +27,7 @@ export class PromoService {
             this.model,
             query,
             {
+                id:true,
                 code: true,
                 amount: true,
                 expiry: true,
@@ -39,8 +40,14 @@ export class PromoService {
                 city_id: true,
                 users: {
                     select: {
-                        user_id: true
-                    }
+                        user: {
+                            select: {
+                                id: true,
+                                first_name: true,
+                                last_name: true
+                            }
+                        },
+                    },
                 },
                 city: {
                     select: {

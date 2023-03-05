@@ -7,7 +7,6 @@ import {
     IsBoolean,
     IsLatitude,
     IsNotEmpty,
-    IsNumber,
     IsString,
     ValidateNested,
 } from 'class-validator';

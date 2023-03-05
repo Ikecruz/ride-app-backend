@@ -25,6 +25,8 @@ import { IncentivesModule } from './modules/incentives/incentives.module';
 import { PromoModule } from './modules/promo/promo.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { CronModule } from './modules/cron/cron.module';
+import { StatsModule } from './modules/stats/stats.module';
+import { GoogleMapsApiModule } from './modules/google-maps-api/google-maps-api.module';
 
 @Module({
     imports: [
@@ -50,6 +52,8 @@ import { CronModule } from './modules/cron/cron.module';
         FaqModule,
         NotificationsModule,
         CronModule,
+        StatsModule,
+        GoogleMapsApiModule,
     ],
     controllers: [AppController],
     providers: [

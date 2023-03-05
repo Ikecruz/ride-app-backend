@@ -6,7 +6,9 @@ import {
     IsEmail,
     IsIn,
     IsNotEmpty,
+    IsNumber,
     IsPhoneNumber,
+    IsPositive,
     IsString,
 } from 'class-validator';
 import { IsInternationalFormat } from 'src/common/decorators/is_international_format.decorator';
@@ -70,4 +72,12 @@ export class CreateUserDto {
     })
     @IsArray()
     roles: string[];
+
+    @ApiProperty({
+        description: "User's state id",
+        example: 1
+    })
+    @IsNumber()
+    @IsPositive()
+    state_id: number;
 }

@@ -49,7 +49,7 @@ export class FlutterWaveGateway {
             email: from.email,
             tx_ref: `FLUTERWAVE-REF-${transaction.id}`,
             amount: dto.amount,
-            redirect_url: 'https://example.com',
+            redirect_url: 'example.com',
             customer:{
                 email:from.email,
                 name:`${from.first_name} ${from.last_name}`
@@ -65,13 +65,13 @@ export class FlutterWaveGateway {
         };
         const observable =  this.httpService.post(url, data, { headers }).pipe(
             catchError((e) => {
-                throw new HttpException(e, e.response.status);
+                console.log(e);
+                throw new HttpException(e.response.data, e.response.status);
             }),
             map((response) => response),
         );
         const response = await lastValueFrom(observable);
-        console.log(response);
-        
+
         if (
             response.status == HttpStatus.OK &&
             response.data.status == 'success'

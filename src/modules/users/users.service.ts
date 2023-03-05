@@ -37,6 +37,7 @@ export class UsersService {
         referral_code: true,
         last_login: true,
         max_pickup_distance: true,
+        paystack_recipient_code:true,
         account_balance: true,
         credibility_score: true,
         roles: {

@@ -18,18 +18,3 @@ export class PermissionsService {
         );
     }
 }
-
-async list(query:any){
-    return this.paginationService.paginate(this.model, query, {
-        id: true,
-        name: true,
-        roles: {
-            select: {
-                role: true,
-            },
-        },
-        created_at: true,
-        updated_at: true
-    })
-}
-}

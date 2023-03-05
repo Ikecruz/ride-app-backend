@@ -21,6 +21,7 @@ export class SameLengthConstraint implements ValidatorConstraintInterface {
     validate(value: any, args: ValidationArguments) {
         const [relatedPropertyName] = args.constraints;
         const relatedValue = (args.object as any)[relatedPropertyName];
+        if(!relatedValue || !value) return false
         return value.length === relatedValue.length;
     }
 

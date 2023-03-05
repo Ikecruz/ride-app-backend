@@ -1,5 +1,3 @@
-import { PermissionsController } from './controllers/permissions.controller';
-import { PermissionsService } from './services/permissions.service';
 import { Global, Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { AuthService } from './services/auth.service';

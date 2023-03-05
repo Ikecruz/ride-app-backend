@@ -13,7 +13,7 @@ import { TransactionService } from '../services/transaction.service';
 export class FlutterWaveGateway {
     private PUBLIC_KEY: string;
 
-    private HOST: string = 'https://api.flutterwave.com/';
+    private HOST: string = 'https://api.flutterwave.com';
     private CALLBACK_URL: string = '';
     constructor(
         private readonly settingsService: SettingsService,
@@ -49,7 +49,7 @@ export class FlutterWaveGateway {
             email: from.email,
             tx_ref: `FLUTERWAVE-REF-${transaction.id}`,
             amount: dto.amount,
-            redirect_url: 'example.com',
+            redirect_url: 'https://example.com',
             customer:{
                 email:from.email,
                 name:`${from.first_name} ${from.last_name}`
@@ -63,14 +63,15 @@ export class FlutterWaveGateway {
         const headers = {
             Authorization,
         };
-        const observable = this.httpService.post(url, data, { headers }).pipe(
+        const observable =  this.httpService.post(url, data, { headers }).pipe(
             catchError((e) => {
-                throw new HttpException(e.response.data, e.response.status);
+                throw new HttpException(e, e.response.status);
             }),
             map((response) => response),
         );
         const response = await lastValueFrom(observable);
-
+        console.log(response);
+        
         if (
             response.status == HttpStatus.OK &&
             response.data.status == 'success'

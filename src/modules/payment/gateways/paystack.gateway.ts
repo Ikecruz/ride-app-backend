@@ -77,8 +77,8 @@ export class PaystackGateway {
                 response.data.status == true
             ) {
                 return {
-                    success:true,
-                    url:response.data.data.url
+                    success: true,
+                    url: response.data.data.authorization_url,
                 };
             }
        

@@ -22,6 +22,7 @@ export class CreateUserDto {
     @IsNotEmpty()
     @IsString()
     first_name: string;
+    PAYSTACK_TEST_SECRET_KEY;
 
     @ApiProperty({
         description: 'Last name of the user',
@@ -75,7 +76,7 @@ export class CreateUserDto {
 
     @ApiProperty({
         description: "User's state id",
-        example: 1
+        example: 1,
     })
     @IsNumber()
     @IsPositive()

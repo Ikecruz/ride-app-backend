@@ -76,53 +76,15 @@ export class RidesGateway
     }
 
     @SubscribeMessage('requestRides')
-    async handleRequestLocation(
+    async handleRideRequest(
         @MessageBody() data: RideRequestDto,
         @ConnectedSocket() client: SocketWithAuth,
     ) {
-        const rider = client.user;
-        const drivers = await this.ridesGatewayService.findDriver(data);
-
-        console.log(drivers);
-        const roomId = rider.id + '';
-        client.join(roomId);
-        const location = await this.locationService.findByPoint(data.pickup);
-        const id = location ? location.id : 1;
-        const info = await this.faresService.calculateDistanceFare(
-            data.pickup,
-            data.dropoff,
-            id,
-        );
-        const driversWithMeta = drivers.map((driver) => {
-            return Object.assign(
-                {},
-                {
-                    driver,
-                    metadata: {
-                        ...info,
-                        pickup_coords: data.pickup,
-                        destination_coords: data.dropoff,
-                    },
-                },
-            );
-        });
-        await this.mapStore.set(roomId, new Set(driversWithMeta));
-        const current_info = await this.mapStore.pop(roomId);
-        if (current_info == null) {
-            this.io.to(roomId).emit('connectFailed', {
-                data: {
-                    message: 'No drivers available',
-                },
-            });
-            return;
-        }
-        await this.ridesGatewayService.informDriver(
-            roomId,
+        return this.ridesGatewayService.handleRideRequest(
+            data,
+            client,
             this.io,
-            current_info.driver,
-            { origin_address: info.origin_address },
         );
-        return;
     }
 
     @SubscribeMessage('ridesResponse')
@@ -130,60 +92,25 @@ export class RidesGateway
         @MessageBody() data: any,
         @ConnectedSocket() client: SocketWithAuth,
     ) {
-        console.log(data);
-
-        const accept = Boolean(data.accept);
-        const roomId = data.room_id;
-        if (accept) {
-            client.join(roomId);
-            this.io.to(roomId).emit('connectSuccess');
-            const info = await this.mapStore.lastValue(roomId);
-            const trip = await this.ridesGatewayService.initTrip(info, +roomId);
-            await this.mapStore.connect(roomId, trip.id);
-            return;
-        }
-        client.disconnect();
-        const current_info = await this.mapStore.pop(roomId);
-        if (current_info == null) {
-            this.io.to(roomId).emit('connectFailed', {
-                data: {
-                    message: 'No drivers available',
-                },
-            });
-            return;
-        }
-        await this.ridesGatewayService.informDriver(
-            roomId,
+        return this.ridesGatewayService.handleRideResponse(
+            data,
+            client,
             this.io,
-            current_info.driver,
-            { origin_address: current_info.metadata.origin_address },
         );
-        return;
     }
 
     @SubscribeMessage('driverHasArrived')
     async handleDriverArrival(@ConnectedSocket() client: SocketWithAuth) {
-        const rooms = client.rooms;
-      
-        if (rooms.size > 1) {
-            console.log([...rooms]);
-            
-            const id = [...rooms][1];
-            console.log(id);
-            const trip_id = await this.mapStore.getConnected(id);
-            this.io.to(id).emit('driverHasArrived');
-            await this.ridesGatewayService.driverArrival(trip_id);
-        }
+        return this.ridesGatewayService.handleDriverArrival(client, this.io);
     }
 
     @SubscribeMessage('tripStart')
     async handleDriverStartTrip(@ConnectedSocket() client: SocketWithAuth) {
-        const rooms = client.rooms;
-        if (rooms.size >1) {
-            const id = [...rooms][1];
-            const trip_id = await this.mapStore.getConnected(id);
-            this.io.to(id).emit('tripStarted');
-            await this.ridesGatewayService.startTrip(trip_id);
-        }
+        return this.ridesGatewayService.handleTripStart(client, this.io);
+    }
+
+    @SubscribeMessage('endTrip')
+    async handleEndTrip(@ConnectedSocket() client: SocketWithAuth) {
+        return this.ridesGatewayService.handleTripEnd(client, this.io);
     }
 }

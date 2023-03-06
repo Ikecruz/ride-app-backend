@@ -199,7 +199,7 @@ export class UsersService {
 
     async list(query: any, request: Request) {
         let userFieldlist = this.userFields
-        delete userFieldlist.roles
+        // delete userFieldlist.roles
 
         return await this.paginationService.paginate(
             request,

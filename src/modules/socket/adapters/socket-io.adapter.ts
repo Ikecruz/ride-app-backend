@@ -24,6 +24,7 @@ export class SocketIOAdapter extends IoAdapter {
         const server: Server = super.createIOServer(port, options);
         const secret = this.configService.get('jwt.access.secret')
         server.of('rides').use(createTokenMiddleware(jwtService, this.logger, authService, secret))
+        server.of('chats').use(createTokenMiddleware(jwtService, this.logger, authService, secret))
         return server;
     }
 }

@@ -132,7 +132,7 @@ model User {
   max_pickup_distance Int?
   account_balance     Decimal?  @default(0.00)
   credibility_score   Int?
-  is_active           Boolean    @default(false)
+  is_active           Boolean   @default(false)
 
   otps              Otp[]
   roles             UserRoles[]
@@ -148,7 +148,24 @@ model User {
   UserNotifications UserNotifications[]
   promos            PromoUsers[]
 
+  sent_messages Message[] @relation("sentMessages")
+  received_messages Message[] @relation("receivedMessages")
+
   @@map("users")
+}
+
+model Message {
+  id           Int    @id @default(autoincrement())
+  content      String
+  sender_id    Int
+  recipient_id Int
+  sender       User   @relation("sentMessages", fields: [sender_id], references: [id])
+  recipient    User   @relation("receivedMessages", fields: [recipient_id], references: [id])
+
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
+
+  @@map("messages")
 }
 
 model Role {
@@ -295,7 +312,7 @@ model Supervisor {
   created_at    DateTime  @default(now()) @db.Timestamptz(3)
   updated_at    DateTime? @updatedAt
 
-  supervisor       User @relation("account_managers", fields: [supervisor_id], references: [id])
+  supervisor      User @relation("account_managers", fields: [supervisor_id], references: [id])
   account_manager User @relation("supervisor", fields: [manager_id], references: [id])
 
   @@map("supervisors")
@@ -324,7 +341,7 @@ model Promo {
   created_at DateTime  @default(now()) @db.Timestamptz(3)
   updated_at DateTime? @updatedAt
 
-  city       City         @relation(fields: [city_id], references: [id])
+  city  City         @relation(fields: [city_id], references: [id])
   users PromoUsers[]
 
   @@map("promos")
@@ -333,8 +350,8 @@ model Promo {
 model PromoUsers {
   promo_id Int
   user_id  Int
-  user     User  @relation(fields: [user_id], references: [id],onDelete: Cascade,onUpdate: Cascade)
-  promo    Promo @relation(fields: [promo_id], references: [id],onDelete: Cascade,onUpdate: Cascade)
+  user     User  @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  promo    Promo @relation(fields: [promo_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@id([promo_id, user_id])
   @@map("promo_users")

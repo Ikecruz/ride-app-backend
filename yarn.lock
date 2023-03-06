@@ -820,7 +820,7 @@
     multer "1.4.4-lts.1"
     tslib "2.4.1"
 
-"@nestjs/platform-socket.io@^9.3.9":
+"@nestjs/platform-socket.io@^9.2.1":
   version "9.3.9"
   resolved "https://registry.yarnpkg.com/@nestjs/platform-socket.io/-/platform-socket.io-9.3.9.tgz#991b7008cc4e1be9800b1577f54b3d58531ff1f5"
   integrity sha512-fWlET24udsVjIolSjrIIj8vGqixnTXrQnrEKF1nqFpE8BW9O8Eji00Ih/A2z0MU/8fTHEiokyBIDAX5IKvhKzQ==
@@ -873,7 +873,7 @@
   dependencies:
     tslib "2.4.1"
 
-"@nestjs/websockets@^9.3.9":
+"@nestjs/websockets@^9.2.1":
   version "9.3.9"
   resolved "https://registry.yarnpkg.com/@nestjs/websockets/-/websockets-9.3.9.tgz#d9bb804784752fe429ba9328001a40fb4eae07f5"
   integrity sha512-HbusWv+6rKtOLnppLZDCq5KfGMIVuItp1RPBzb/ObdMvDR5/TfMThSTtMVfTi8xnlBb7N36poeUX88oyJXQ5Iw==

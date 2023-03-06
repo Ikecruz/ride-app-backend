@@ -135,6 +135,16 @@ export class UsersService {
             },
         },
         bank_account: true,
+        license: true,
+        vehicles: {
+            include: {
+                vehicle_brand: {
+                    select: {
+                        name: true
+                    }
+                }
+            }
+        }
     };
     constructor(
         private ormService: OrmService,

@@ -53,11 +53,21 @@ export default () => ({
     encryption: {
         password: process.env.ENCRYPTION_PASSWORD,
     },
-    google:{
-        api_key:process.env.GOOGLE_API_SECRET
+    google: {
+        api_key: process.env.GOOGLE_API_SECRET
     },
     cors: {
         origin: process.env.CORS_ORIGN || '*',
         methods: process.env.CORS_METHODS || "GET,HEAD",
+    },
+    redis: {
+        name: 'base',
+        host: process.env.REDIS_HOST,
+        user: process.env.REDIS_USER,
+        port: parseInt(process.env.REDIS_PORT),
+        db: parseInt(process.env.REDIS_DB),
+        password: process.env.REDIS_PASSWORD,
+        keyPrefix: process.env.REDIS_PRIFIX,
+        redis_url: process.env.REDIS_URL
     }
 });

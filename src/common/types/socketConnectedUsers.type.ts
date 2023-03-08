@@ -32,7 +32,7 @@ export type RidesMeta = {
     duration_in_words: string;
     duration: number;
     distance: Distance;
-    price: number;
+    price: any;
     destination_coords: Coordinate;
     pickup_coords:Coordinate
     location_fare:Fare

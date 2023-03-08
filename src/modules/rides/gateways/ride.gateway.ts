@@ -30,6 +30,7 @@ import {
     RidesMeta,
     SocketUsers,
 } from 'src/common/types/socketConnectedUsers.type';
+import { RideEndDto } from './dto/ride-end.dto';
 
 @UseFilters(new BadRequestTransformationFilter())
 @UsePipes(new ValidationPipe())
@@ -110,7 +111,15 @@ export class RidesGateway
     }
 
     @SubscribeMessage('endTrip')
-    async handleEndTrip(@ConnectedSocket() client: SocketWithAuth) {
-        return this.ridesGatewayService.handleTripEnd(client, this.io);
+    async handleEndTrip(@ConnectedSocket() client: SocketWithAuth,@MessageBody() data:RideEndDto) {
+        return this.ridesGatewayService.handleTripEnd(client, this.io,data);
     }
+}
+
+{"pickup":{
+    "latitude": "4.832101",
+        "longitude": "7.040814"},
+        "dropoff":{"latitude": "4.832101", "longitude": "7.040814"},
+         "latitude": "4.853448",
+        "longitude": "7.060717"
 }

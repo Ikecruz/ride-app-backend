@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Location } from '@prisma/client';
 import { Redis } from 'ioredis';
 import { Entity, Schema, Client, Point } from 'redis-om';
 import { SocketUsers } from 'src/common/types/socketConnectedUsers.type';
@@ -21,7 +22,7 @@ export class UsersOnlineRepository {
                 is_online: { type: 'boolean' },
                 driverScore: { type: 'number', sortable: true },
                 is_in_ride:{type:'boolean'},
-                fence:{type:'string'},
+                fence:{type:'text'},
                 arrival_time:{type:'number'},
                 role: { type: 'string' },
                 socket_id:{type:'string'}
@@ -69,7 +70,9 @@ export class UsersOnlineRepository {
     async delete(id: string) {
         return this.getRepository().remove(id);
     }
-    async findAllDrivers() {
+    async findAllDrivers(location:string) {
+        console.log(location);
+        
         const all = await this.getRepository()
             .search()
             .where((s) => {
@@ -78,18 +81,18 @@ export class UsersOnlineRepository {
                     .and((s) => {
                         s.where('is_online').equals(true);
                         return s;
-                    });
+                    })
                 return s;
             })
             .all();
-            console.log();
+            console.log(all);
             
-        return all.map((map)=>map.toJSON() as SocketUsers) ;
+        return all.map((map)=>map.toJSON() as SocketUsers).filter((driver)=>driver.fence==location) ;
     }
 
-    async findClosestDriver(riderLocation: Point) {
-        const allDrivers = await this.findAllDrivers();
+    async findClosestDriver(pickup: Point,location:Location) {
+        const allDrivers = await this.findAllDrivers(location.name);
         const data = allDrivers;
-        return RidesHelper.filterAndSort(data, riderLocation);
+        return RidesHelper.filterAndSort(data, pickup);
     }
 }

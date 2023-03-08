@@ -21,6 +21,7 @@ import { FareService } from 'src/modules/fare/services/fare.service';
 import { LocationServices } from 'src/modules/location/services/location.service';
 import { MapStore } from '../helpers/map.store';
 import { GoogleMapsApiService } from 'src/modules/google-maps-api/services/google-maps-api.service';
+import { RideEndDto } from '../gateways/dto/ride-end.dto';
 interface DriverMapStore {
     driver: SocketUsers;
     metadata?: RidesMeta;
@@ -143,8 +144,9 @@ export class RidesGatewayService {
      * @returns The closest driver to the rider.
      */
     async findDriver(data: RideRequestDto) {
+        const location = await this.locationService.findByPoint(data.pickup)
         return this.redisUsersRepository
-            .findClosestDriver(this.toPoint(data.pickup));
+            .findClosestDriver(this.toPoint(data.pickup),location);
     }
     async roleAssinged(id: number, role: string) {
         const user = await this.usersService.selectRelated(
@@ -233,6 +235,7 @@ export class RidesGatewayService {
                 data.dropoff,
                 location.id,
             );
+
             const driversWithMeta = drivers.map((driver) => {
                 return Object.assign(
                     {},
@@ -347,11 +350,12 @@ export class RidesGatewayService {
             if (rooms.size > 1) {
                 const id = [...rooms][1];
                 const trip_id = await this.mapStore.getConnected(id);
+                 await this.tripService.update(trip_id, {
+                     status: 'ongoing',
+                     start_date: moment().toDate(),
+                 });
                 io.to(id).emit('tripStarted');
-                await this.tripService.update(trip_id, {
-                    status: 'ongoing',
-                    start_date: moment().toDate(),
-                });
+               
             }
         } catch (e) {
             return {
@@ -361,7 +365,7 @@ export class RidesGatewayService {
         }
     }
 
-    async handleTripEnd(client: SocketWithAuth, io: Namespace) {
+    async handleTripEnd(client: SocketWithAuth, io: Namespace,data:RideEndDto) {
         try {
             const rooms = client.rooms;
             if (rooms.size > 1) {
@@ -383,8 +387,16 @@ export class RidesGatewayService {
                     'minutes',
                     true,
                 );
-
-               // const fare = this.faresService.calculatePrice(time, , 1);
+                const mapsInfo = await this.googleMapService.distanceMatrix(trip.pickup_coords as unknown as Coordinate,data.dropoff)
+               const {
+                rows:[{
+                    elements:[{
+                        distance
+                    }]
+                }]
+               } = mapsInfo
+                   const distanceInKm = Math.ceil(distance.value / 1000);
+                const fare =  await this.faresService.calculatePrice(time,distanceInKm,trip.fare.location_id,wait_time);
             }
         } catch (e) {
             return {

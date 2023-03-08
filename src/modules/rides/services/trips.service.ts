@@ -40,6 +40,7 @@ export class TripsService {
             duration: dto.duration,
             driver_id: dto.driver_id,
             drival_arrival: dto.drival_arrival,
+            start_date:dto.start_date,
             end_date: dto.end_date,
         };
         if (dto.fare_id) {
@@ -64,6 +65,9 @@ export class TripsService {
             where: {
                 id,
             },
+            include:{
+                fare:true
+            }
         });
         if (!trip) {
             throw new BadRequestException('Record not found');

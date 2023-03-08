@@ -8,12 +8,12 @@ export class UpdateUsersLocationDto{
     })
     @IsNotEmpty()
     @IsLatitude()
-    latitude:number
+    latitude:string
     @ApiProperty({
         description:'',
         example:''
     })
     @IsNotEmpty()
     @IsLongitude()
-    longitude:number
+    longitude:string
 }

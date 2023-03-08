@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, HttpException, Injectable } from '@nestjs/common';
 import {
     RequestRoom,
     RidesMeta,
@@ -10,7 +10,7 @@ import { RedisRepositoryService } from 'src/modules/redis/services/redis-reposit
 import { UsersService } from 'src/modules/users/users.service';
 import { UpdateUsersLocationDto } from '../gateways/dto/update-location.dto';
 import { Point, Search } from 'redis-om';
-import { UsersOnline } from 'src/modules/redis/repository/user.repository';
+import { UsersOnline, UsersOnlineRepository } from 'src/modules/redis/repository/user.repository';
 import { Namespace, Server, Socket } from 'socket.io';
 import { RideRequestDto } from '../gateways/dto/ride-request.dto';
 import { LatLng } from '@googlemaps/google-maps-services-js';
@@ -20,6 +20,7 @@ import * as moment from 'moment';
 import { FareService } from 'src/modules/fare/services/fare.service';
 import { LocationServices } from 'src/modules/location/services/location.service';
 import { MapStore } from '../helpers/map.store';
+import { GoogleMapsApiService } from 'src/modules/google-maps-api/services/google-maps-api.service';
 interface DriverMapStore {
     driver: SocketUsers;
     metadata?: RidesMeta;
@@ -29,19 +30,48 @@ interface DriverMapStore {
 export class RidesGatewayService {
     constructor(
         private readonly usersService: UsersService,
-        private readonly redisRepository: RedisRepositoryService,
+        private readonly redisUsersRepository: UsersOnlineRepository,
         private readonly tripService: TripsService,
         private readonly faresService: FareService,
+        private readonly googleMapService: GoogleMapsApiService,
         private readonly locationService: LocationServices,
         private readonly mapStore: MapStore<DriverMapStore>,
     ) {}
 
-    async updateLocation(id: number, data: UpdateUsersLocationDto) {
-        const user = await this.redisRepository.getUserRepository().get(id);
+    async updateLocation(id: number, data: Coordinate) {
+        const user = await this.redisUsersRepository.get(id);
+        const location = await this.locationService.findByPoint(data);
+
         if (user) {
-            user.location = data;
+            user.location = this.toPoint(data);
         }
-        return this.redisRepository.getUserRepository().update(id, user);
+        if (!location || (user.is_in_ride && !location)) {
+            throw new BadRequestException('Not operating in these area');
+        }
+        if (user.is_in_ride) {
+            const trip = await this.tripService.findByDriver(
+                user.id,
+                'ongoing',
+            );
+            const info = await this.googleMapService.distanceMatrix(
+                data,
+                trip.destination_coords as unknown as Coordinate,
+            );
+            if (info) {
+                const {
+                    rows: [
+                        {
+                            elements: [{ duration }],
+                        },
+                    ],
+                } = info;
+                const duration_in_mins = Math.ceil(duration.value);
+                user.arrival_time = duration_in_mins;
+            }
+         
+        }
+           user.fence = location.name;
+        return this.redisUsersRepository.update(id, user);
     }
     async connect(client: SocketWithAuth) {
         const requestRole = client.handshake.headers.role as 'rider' | 'driver';
@@ -54,62 +84,57 @@ export class RidesGatewayService {
             id: client.user.id,
             is_online: true,
             socket_id: client.id,
-            max_distance: client.user.max_pickup_distance,
+            max_distance: client.user.max_pickup_distance || null,
+            fence: '',
+            is_in_ride: false,
+            arrival_time: 0,
             location: {
                 latitude:
-                    parseInt(<string>client.handshake.headers.latitude) ||
-                    undefined,
+                    parseInt(<string>client.handshake.headers.latitude) || null,
                 longitude:
                     parseInt(<string>client.handshake.headers.longtitude) ||
-                    undefined,
+                    null,
             },
             driverScore:
                 requestRole == 'driver' ? client.user.credibility_score : null,
             role: requestRole,
         };
-        const isSaved = await this.redisRepository
-            .getUserRepository()
+        const isSaved = await this.redisUsersRepository
             .get(data.id);
         if (isSaved && isSaved.is_online) {
             return;
         }
         if (isSaved) {
             const entityId = isSaved['entityId'];
-            await this.redisRepository.getUserRepository().delete(entityId);
-            const user = await this.redisRepository
-                .getUserRepository()
-                .push(Object.assign(isSaved, data));
+            data.fence = isSaved.fence;
+            if (
+                data.location.latitude == null ||
+                data.location.longitude == null
+            ) {
+                delete data.location
+            }
+            await this.redisUsersRepository.delete(entityId);
+            const user = await this.redisUsersRepository
+                .push(Object.assign({}, isSaved, data));
             return user;
         }
-
-        const user = await this.redisRepository.getUserRepository().push(data);
+        if (data.location.latitude == null || data.location.longitude == null) {
+            data.location = null
+            console.log(JSON.stringify(data) + '   <data>');
+        }
+        const user = await this.redisUsersRepository.push(data);
         return user;
     }
     async disconnect(client: SocketWithAuth) {
-        const user = await this.redisRepository
-            .getUserRepository()
+        const user = await this.redisUsersRepository
             .get(client.user.id);
         if (!user) return;
         user.is_online = false;
 
-        await this.redisRepository.getUserRepository().update(user.id, user);
+        await this.redisUsersRepository.update(user.id, user);
         return;
     }
-    async handleStartEnd(
-        info: { driver: SocketUsers; metadata?: RidesMeta },
-        rider_id: number,
-    ) {
-        const trip = await this.tripService.create({
-            rider_id,
-            driver_id: info.driver.id,
-            pickup: info.metadata.origin_address,
-            destination: info.metadata.destination_address,
-            status: 'unstarted',
-            pickup_coords: info.metadata.pickup_coords,
-            destination_coords: info.metadata.destination_coords,
-        });
-        return trip;
-    }
+
     /**
      * It finds the closest driver to the rider.
      * </code>
@@ -118,8 +143,7 @@ export class RidesGatewayService {
      * @returns The closest driver to the rider.
      */
     async findDriver(data: RideRequestDto) {
-        return this.redisRepository
-            .getUserRepository()
+        return this.redisUsersRepository
             .findClosestDriver(this.toPoint(data.pickup));
     }
     async roleAssinged(id: number, role: string) {
@@ -144,32 +168,32 @@ export class RidesGatewayService {
         return userRoles.includes(role);
     }
 
-    async createRoom(riderId: number, drivers: UsersOnline[]) {
-        const [currentDriver, ...nextDrivers] = drivers;
-        const data: RequestRoom = {
-            id: riderId,
-            current_driver_id: currentDriver.id,
-            next_driver_ids: nextDrivers.map((driver) => driver.id + ''),
-            rider_id: riderId,
-        };
-        const room = await this.redisRepository
-            .getRequestRoomRepository()
-            .push(data);
-        console.log(room);
-        return room;
-    }
+    // async createRoom(riderId: number, drivers: UsersOnline[]) {
+    //     const [currentDriver, ...nextDrivers] = drivers;
+    //     const data: RequestRoom = {
+    //         id: riderId,
+    //         current_driver_id: currentDriver.id,
+    //         next_driver_ids: nextDrivers.map((driver) => driver.id + ''),
+    //         rider_id: riderId,
+    //     };
+    //     const room = await this.redisUsersRepository
+    //         ()
+    //         .push(data);
+    //     console.log(room);
+    //     return room;
+    // }
 
-    async deleteRoom(riderId: number) {
-        const room = await this.redisRepository
-            .getRequestRoomRepository()
-            .get(riderId);
-        if (room) {
-            await this.redisRepository
-                .getRequestRoomRepository()
-                .delete(room['entity_id']);
-        }
-        return;
-    }
+    // async deleteRoom(riderId: number) {
+    //     const room = await this.redisRepository
+    //         .getRequestRoomRepository()
+    //         .get(riderId);
+    //     if (room) {
+    //         await this.redisRepository
+    //             .getRequestRoomRepository()
+    //             .delete(room['entity_id']);
+    //     }
+    //     return;
+    // }
 
     async informDriver(
         roomId: string,
@@ -203,11 +227,11 @@ export class RidesGatewayService {
             const location = await this.locationService.findByPoint(
                 data.pickup,
             );
-            const id = location ? location.id : 1;
+            const fare = await this.faresService.findByLocation(location.id)
             const info = await this.faresService.calculateDistanceFare(
                 data.pickup,
                 data.dropoff,
-                id,
+                location.id,
             );
             const driversWithMeta = drivers.map((driver) => {
                 return Object.assign(
@@ -218,6 +242,7 @@ export class RidesGatewayService {
                             ...info,
                             pickup_coords: data.pickup,
                             destination_coords: data.dropoff,
+                            location_fare:fare
                         },
                     },
                 );
@@ -237,6 +262,7 @@ export class RidesGatewayService {
             });
             return;
         } catch (e) {
+            console.error(e);
             return {
                 event: 'exception',
                 data: { message: 'Error initializing rides' },
@@ -254,10 +280,21 @@ export class RidesGatewayService {
                 client.join(roomId);
                 io.to(roomId).emit('connectSuccess');
                 const info = await this.mapStore.lastValue(roomId);
-                const trip = await this.handleStartEnd(info, +roomId);
+                const trip = await this.tripService.create({
+                    rider_id: +roomId,
+                    driver_id: info.driver.id,
+                    pickup: info.metadata.origin_address,
+                    destination: info.metadata.destination_address,
+                    status: 'unstarted',
+                    pickup_coords: info.metadata.pickup_coords,
+                    destination_coords: info.metadata.destination_coords,
+                    fare_id:info.metadata.location_fare.id
+                });
                 await this.mapStore.connect(roomId, trip.id);
                 return;
             }
+            console.log('here');
+
             client.disconnect();
             const current_info = await this.mapStore.pop(roomId);
             if (current_info == null) {
@@ -273,6 +310,7 @@ export class RidesGatewayService {
             });
             return;
         } catch (e) {
+            console.log(e);
             return {
                 event: 'exception',
                 data: { message: 'Error accepting rides', error: e },
@@ -334,6 +372,19 @@ export class RidesGatewayService {
                     status: 'completed',
                     end_date: moment().toDate(),
                 });
+                const trip = await this.tripService.find(trip_id);
+                const wait_time = moment(trip.drival_arrival).diff(
+                    moment(trip.start_date),
+                    'minutes',
+                    true,
+                );
+                const time = moment(trip.start_date).diff(
+                    moment(trip.end_date),
+                    'minutes',
+                    true,
+                );
+
+               // const fare = this.faresService.calculatePrice(time, , 1);
             }
         } catch (e) {
             return {

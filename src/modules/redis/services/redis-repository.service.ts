@@ -6,6 +6,9 @@ import { RequestRoomRepository } from '../repository/room.repository';
 import { UsersOnlineRepository } from '../repository/user.repository';
 @Injectable()
 export class RedisRepositoryService {
+    getClient(): Client {
+       return this.client
+    }
     private client:  Client;
     private readonly logger:Logger
     constructor(private readonly configService: ConfigService,) {
@@ -18,11 +21,5 @@ export class RedisRepositoryService {
         throw e
      }
     }
-    getUserRepository(){
-        return UsersOnlineRepository.getInstance(this.client)
-    }
-
-    getRequestRoomRepository(){
-        return RequestRoomRepository.getInstance(this.client)
-    }
+ 
 }

@@ -380,6 +380,7 @@ model Fare {
 
   night_fare NightFare?
   peak_fares PeakFare[]
+  trips       Trip[]
 
   @@map("fares")
 }
@@ -523,7 +524,9 @@ model Trip {
   start_date         DateTime?
   end_date           DateTime?
   duration           Int?
-  fare TripFare?
+  trip_fare          TripFare?
+  fare               Fare       @relation(fields: [fare_id], references: [id])
+  fare_id             Int @map("fareId")
 }
 
 model RideRequest {
@@ -540,7 +543,7 @@ model RideRequest {
 }
 
 model TripFare {
-  id                 Int               @id @default(autoincrement())
+  id                Int         @id @default(autoincrement())
   trip_id           Int         @unique
   trip              Trip        @relation(references: [id], fields: [trip_id])
   currency          String

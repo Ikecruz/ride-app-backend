@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Prisma, TripStatus } from '@prisma/client';
 import { OrmService } from 'src/database/orm.service';
 import { CreateTripDto } from '../dtos/create-trip.dto';
 
@@ -20,6 +20,7 @@ export class TripsService {
                 status: dto.status,
                 duration: dto.duration,
                 driver_id: dto.driver_id,
+                fare_id: dto.fare_id,
             },
         });
         return trip;
@@ -42,10 +43,9 @@ export class TripsService {
             end_date: dto.end_date,
         };
         if (dto.fare_id) {
-
             data['fare'] = {
                 connect: {
-                    id: 1,
+                    id: dto.fare_id,
                 },
             };
         }
@@ -61,18 +61,30 @@ export class TripsService {
     }
     async find(id: number) {
         const trip = await this.ormService.trip.findFirst({
-            where:{
-                id
-            }
-        })
-        if(!trip){
-            throw new BadRequestException('Record not found')
+            where: {
+                id,
+            },
+        });
+        if (!trip) {
+            throw new BadRequestException('Record not found');
         }
-        return trip
+        return trip;
     }
-
-    async list(){
-        const all = await this.ormService.trip.findMany()
-        return all
+    async findByDriver(id: number, status: TripStatus) {
+        const trip = await this.ormService.trip.findFirst({
+            where: {
+                driver_id: id,
+                status,
+            },
+        });
+        if (!trip) {
+            throw new BadRequestException('Record not found');
+        }
+        return trip;
     }
+    async list() {
+        const all = await this.ormService.trip.findMany();
+        return all;
+    }
+    async createTripFare() {}
 }

@@ -85,6 +85,10 @@ export class FareService {
                 waiting_time_limit: true,
                 night_fare: true,
                 peak_fares: true,
+                location_id:true,
+                Trip:true,
+                updated_at:true,
+                created_at:true
             },
         });
 
@@ -156,9 +160,9 @@ export class FareService {
     async calculatePrice(
         time: number,
         distance: number,
-        now: moment.Moment,
         locationId: number,
     ) {
+        const now = moment()
         const fare = await this.findByLocation(locationId);
         let baseFare = fare.base_fare + (time * fare.per_minute) + (distance * fare.per_kilometer);
 
@@ -183,7 +187,6 @@ export class FareService {
         pickup: Coordinate,
         dropoff: Coordinate,
         location_id: number,
-        now?: moment.Moment
     ) {
         const info = await this.googleMapsApi.distanceMatrix(pickup, dropoff);
         if(info.status!==Status.OK){
@@ -198,7 +201,7 @@ export class FareService {
         
         const time = Math.ceil(duration.value * 0.0166667);
         const distanceInKm = Math.ceil(distance.value / 1000);
-        const price = await this.calculatePrice(time, distanceInKm, now, location_id);
+        const price = await this.calculatePrice(time, distanceInKm, location_id);
 
         return {
             origin_address: originAddress,
@@ -209,7 +212,7 @@ export class FareService {
             price
         }
     }
-
+    
     async calculate(dto: CalculateFareDto) {
         return await this.calculateDistanceFare(
             dto.pickup,

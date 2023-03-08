@@ -1,4 +1,5 @@
 import { Distance } from "@googlemaps/google-maps-services-js";
+import { Fare } from "@prisma/client";
 import { Coordinate } from "src/modules/location/dtos/create-location.dto";
 
 
@@ -12,7 +13,10 @@ export type SocketUsers= {
     driverScore?:number
     role:'driver'|'rider'
     is_online:boolean,
-    max_distance:number
+    max_distance:number,
+    fence:string
+    is_in_ride:boolean
+    arrival_time?:number
   };
 
   export type RequestRoom= {
@@ -31,4 +35,5 @@ export type RidesMeta = {
     price: number;
     destination_coords: Coordinate;
     pickup_coords:Coordinate
+    location_fare:Fare
 };

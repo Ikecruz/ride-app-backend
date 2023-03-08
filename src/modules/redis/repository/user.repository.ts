@@ -1,26 +1,18 @@
+import { Injectable } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import { Entity, Schema, Client, Point } from 'redis-om';
 import { SocketUsers } from 'src/common/types/socketConnectedUsers.type';
 import RidesHelper from '../../rides/helpers/rides.helpers';
+import { RedisRepositoryService } from '../services/redis-repository.service';
 
-export interface UsersOnline {
-    id: number;
-    location?: {
-        latitude: number;
-        longitude: number;
-    };
-    max_distance: number;
-    driverScore?: number;
-    role: 'driver' | 'rider';
-    is_online: boolean;
-    socket_id:string
-}
+
 export class UsersOnline extends Entity {}
+@Injectable()
 export class UsersOnlineRepository {
     private schema: Schema<UsersOnline>;
     private client: Client;
-    constructor(client: Client) {
-        this.client = client;
+    constructor(private readonly redis:RedisRepositoryService) {
+        this.client = redis.getClient();
         this.schema = new Schema(
             UsersOnline,
             {
@@ -28,6 +20,9 @@ export class UsersOnlineRepository {
                 location: { type: 'point' },
                 is_online: { type: 'boolean' },
                 driverScore: { type: 'number', sortable: true },
+                is_in_ride:{type:'boolean'},
+                fence:{type:'string'},
+                arrival_time:{type:'number'},
                 role: { type: 'string' },
                 socket_id:{type:'string'}
             },
@@ -36,10 +31,6 @@ export class UsersOnlineRepository {
                 indexedDefault: true,
             },
         );
-    }
-    static getInstance(client: Client) {
-        const instance = new UsersOnlineRepository(client);
-        return instance;
     }
     getRepository() {
         const repo = this.client.fetchRepository(this.schema);

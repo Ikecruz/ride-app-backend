@@ -28,6 +28,7 @@ import { CronModule } from './modules/cron/cron.module';
 import { StatsModule } from './modules/stats/stats.module';
 import { GoogleMapsApiModule } from './modules/google-maps-api/google-maps-api.module';
 import { ChatModule } from './modules/chat/chat.module';
+import { RedisRepositoryModule } from './modules/redis/redis-repo.module';
 
 @Module({
     imports: [
@@ -55,7 +56,8 @@ import { ChatModule } from './modules/chat/chat.module';
         CronModule,
         StatsModule,
         GoogleMapsApiModule,
-        ChatModule
+        ChatModule,
+        RedisRepositoryModule,
     ],
     controllers: [AppController],
     providers: [

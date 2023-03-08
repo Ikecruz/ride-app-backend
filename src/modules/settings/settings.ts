@@ -7,7 +7,17 @@ export const settings = {
     MAXIMUM_OWED_AMOUNT: '10000',
     DEFAULT_DRIVERS_CREDIBILITY_SCORE: '100', // Percentage,
     DEFAULT_NIGHT_START_TIME:'7:00pm',
-    DEFAULT_NIGHT_END_TIME:'6:00am'
+    DEFAULT_NIGHT_END_TIME:'6:00am',
+    APPLE_STORE_DRIVER_LINK:"",
+    PLAY_STORE_DRIVER_LINK:"",
+    APPLE_STORE_RIDER_LINK:"",
+    PLAY_STORE_RIDER_LINK:"",
+    FACEBOOK_LINK:"",
+    LINKEDIN_LINK:"",
+    INSTAGRAM_LINK:"",
+    YOUTUBE_LINK:"",
+    PINTEREST_LINK:"",
+    
 };
 
 export type settingsKey = keyof typeof settings;

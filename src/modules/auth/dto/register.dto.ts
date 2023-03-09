@@ -10,6 +10,7 @@ import {
 } from 'class-validator';
 import { IsInternationalFormat } from 'src/common/decorators/is_international_format.decorator';
 import { RecordExists } from 'src/common/decorators/record_exists.decorator';
+import { RecordIsInDb } from 'src/common/decorators/record_is_in_db.decorator';
 import { PUBLIC_ROLES } from '../roles';
 
 export class RegisterDto {
@@ -80,5 +81,6 @@ export class RegisterDto {
     })
     @IsOptional()
     @IsNumber()
+    @RecordIsInDb('state.id')
     state_id: number;
 }

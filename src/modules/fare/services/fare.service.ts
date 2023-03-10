@@ -86,7 +86,7 @@ export class FareService {
                 night_fare: true,
                 peak_fares: true,
                 location_id: true,
-                Trip: true,
+                trips: true,
                 updated_at: true,
                 created_at: true,
             },

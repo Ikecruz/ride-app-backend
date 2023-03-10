@@ -6,8 +6,9 @@ export const settings = {
     // Highest amount a driver can owe the company before (Driver gets barred from picking ride)
     MAXIMUM_OWED_AMOUNT: '10000',
     DEFAULT_DRIVERS_CREDIBILITY_SCORE: '100', // Percentage,
-    DEFAULT_NIGHT_START_TIME:'7:00pm',
-    DEFAULT_NIGHT_END_TIME:'6:00am'
+    DEFAULT_NIGHT_START_TIME: '7:00pm',
+    DEFAULT_NIGHT_END_TIME: '6:00am',
+    DRIVER_SERVICE_FARE: 10,
 };
 
 export type settingsKey = keyof typeof settings;

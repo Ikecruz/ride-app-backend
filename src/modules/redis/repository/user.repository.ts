@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Location } from '@prisma/client';
+import { Location, PaymentMode } from '@prisma/client';
 import { Redis } from 'ioredis';
 import { Entity, Schema, Client, Point } from 'redis-om';
 import { SocketUsers } from 'src/common/types/socketConnectedUsers.type';
@@ -12,7 +12,7 @@ export class UsersOnline extends Entity {}
 export class UsersOnlineRepository {
     private schema: Schema<UsersOnline>;
     private client: Client;
-    constructor(private readonly redis:RedisRepositoryService) {
+    constructor(private readonly redis: RedisRepositoryService) {
         this.client = redis.getClient();
         this.schema = new Schema(
             UsersOnline,
@@ -21,11 +21,11 @@ export class UsersOnlineRepository {
                 location: { type: 'point' },
                 is_online: { type: 'boolean' },
                 driverScore: { type: 'number', sortable: true },
-                is_in_ride:{type:'boolean'},
-                fence:{type:'text'},
-                arrival_time:{type:'number'},
+                is_in_ride: { type: 'boolean' },
+                fence: { type: 'text' },
+                arrival_time: { type: 'number' },
                 role: { type: 'string' },
-                socket_id:{type:'string'}
+                socket_id: { type: 'string' },
             },
             {
                 dataStructure: 'JSON',
@@ -70,9 +70,9 @@ export class UsersOnlineRepository {
     async delete(id: string) {
         return this.getRepository().remove(id);
     }
-    async findAllDrivers(location:string) {
+    async findAllDrivers(location: string, mode: PaymentMode) {
         console.log(location);
-        
+
         const all = await this.getRepository()
             .search()
             .where((s) => {
@@ -81,17 +81,30 @@ export class UsersOnlineRepository {
                     .and((s) => {
                         s.where('is_online').equals(true);
                         return s;
-                    })
+                    });
                 return s;
             })
             .all();
-            console.log(all);
-            
-        return all.map((map)=>map.toJSON() as SocketUsers).filter((driver)=>driver.fence==location) ;
+        console.log(all);
+
+        return all
+            .map((map) => map.toJSON() as SocketUsers)
+            .filter((driver) => driver.fence == location).filter((driver)=>{
+                switch(mode){
+                    case 'card':
+                        return true
+                    case 'cash':
+                        return driver.acceptable_rides=="both" || driver.acceptable_rides=="card"
+                }
+            });
     }
 
-    async findClosestDriver(pickup: Point,location:Location) {
-        const allDrivers = await this.findAllDrivers(location.name);
+    async findClosestDriver(
+        pickup: Point,
+        location: Location,
+        mode: PaymentMode,
+    ) {
+        const allDrivers = await this.findAllDrivers(location.name, mode);
         const data = allDrivers;
         return RidesHelper.filterAndSort(data, pickup);
     }

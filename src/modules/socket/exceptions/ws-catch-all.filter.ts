@@ -4,9 +4,7 @@ import { BaseWsExceptionFilter, WsException } from "@nestjs/websockets";
 @Catch(HttpException)
 export class BadRequestTransformationFilter extends BaseWsExceptionFilter {
   catch(exception: HttpException, host: ArgumentsHost) {
-    const properException = new WsException(exception.getResponse());
-    console.log('error');
-    
+    const properException = new WsException(exception.getResponse());    
     super.catch(properException, host);
   }
 }1

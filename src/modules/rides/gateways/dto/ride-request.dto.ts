@@ -1,5 +1,6 @@
+import { PaymentMode } from "@prisma/client";
 import { Type } from "class-transformer";
-import { IsLatitude, IsNotEmpty, ValidateNested } from "class-validator";
+import { IsEnum, IsLatitude, IsNotEmpty, ValidateNested } from "class-validator";
 import { Coordinate } from "src/modules/location/dtos/create-location.dto";
 
 export class RideRequestDto {
@@ -13,4 +14,8 @@ export class RideRequestDto {
     @ValidateNested()
     @Type(()=>Coordinate)
     dropoff:Coordinate
+
+    @IsNotEmpty()
+    @IsEnum(PaymentMode)
+    mode:PaymentMode
 }

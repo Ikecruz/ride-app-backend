@@ -546,12 +546,17 @@ model TripFare {
   id                Int         @id @default(autoincrement())
   trip_id           Int         @unique
   trip              Trip        @relation(references: [id], fields: [trip_id])
-  currency          String
+  currency          String      @default("NGN")
   base_fare         Int
   admin_commission  Int
   driver_commission Int
-  payment_mode      PaymentType
+  payment_mode      PaymentMode
   total_fare        Int
   owe_amount        Int
   cash_colleted     Int
+}
+
+enum PaymentMode {
+  card 
+  cash
 }

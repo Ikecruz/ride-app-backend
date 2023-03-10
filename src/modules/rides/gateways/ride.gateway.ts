@@ -116,10 +116,3 @@ export class RidesGateway
     }
 }
 
-{"pickup":{
-    "latitude": "4.832101",
-        "longitude": "7.040814"},
-        "dropoff":{"latitude": "4.832101", "longitude": "7.040814"},
-         "latitude": "4.853448",
-        "longitude": "7.060717"
-}

@@ -1,11 +1,15 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { Prisma, TripStatus } from '@prisma/client';
+import { PaymentMode, Prisma, TripStatus } from '@prisma/client';
 import { OrmService } from 'src/database/orm.service';
+import { SettingsService } from 'src/modules/settings/services/settings.service';
 import { CreateTripDto } from '../dtos/create-trip.dto';
 
 @Injectable()
 export class TripsService {
-    constructor(private readonly ormService: OrmService) {}
+    createRideRequest() {
+        throw new Error('Method not implemented.');
+    }
+    constructor(private readonly ormService: OrmService,private readonly settingsService:SettingsService) {}
 
     async create(dto: CreateTripDto) {
         const trip = await this.ormService.trip.create({
@@ -90,5 +94,24 @@ export class TripsService {
         const all = await this.ormService.trip.findMany();
         return all;
     }
-    async createTripFare() {}
+    async createTripFare(id:number,data: { total: number; payment_mode: PaymentMode; base_fare: number; }) {
+        const trip = await this.find(id)
+        const s =  parseInt((await this.settingsService.get('DRIVER_SERVICE_FARE')).value)
+        const commission = (s/100)*data.total
+        const owe=  data.payment_mode=="card" ? 0 : commission
+        const cash_colleted= data.payment_mode=="cash" ? 0 : commission
+        const tripfare = await this.ormService.tripFare.create({
+            data:{
+                trip_id:id,
+                base_fare:data.base_fare,
+                payment_mode:data.payment_mode,
+                owe_amount:owe,
+                admin_commission:commission,
+                driver_commission:data.total-commission,
+                total_fare:data.total,
+                cash_colleted
+            }
+        })
+        return tripfare
+    }
 }

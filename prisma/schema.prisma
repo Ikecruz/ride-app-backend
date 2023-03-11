@@ -91,7 +91,8 @@ model Country {
   created_at      DateTime  @default(now()) @db.Timestamptz(3)
   updated_at      DateTime? @updatedAt
 
-  states State[]
+  states          State[]
+  banks           Bank[]
 
   @@map("countries")
 }
@@ -269,18 +270,30 @@ model License {
   @@map("liscenses")
 }
 
+model Bank {
+  id              Int             @id @default(autoincrement())
+  code            String          @unique
+  name            String          @unique
+  country_id      Int
+
+  country         Country         @relation(fields: [country_id], references: [id])
+  bank_accounts   BankAccount[]
+
+  @@map("banks")
+}
+
 model BankAccount {
   id             Int       @id @default(autoincrement())
   user_id        Int       @unique
   account_number String
   account_name   String
-  bank_name      String
-  bank_code      String
+  bank_id        Int
   created_at     DateTime  @default(now()) @db.Timestamptz(3)
   updated_at     DateTime? @updatedAt
 
-  user User @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-
+  user           User      @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  bank           Bank      @relation(fields: [bank_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  
   @@map("bank_accounts")
 }
 

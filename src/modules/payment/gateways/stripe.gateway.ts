@@ -1,5 +1,4 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { User } from '@prisma/client';
 import { STRIPE_PROVIDER } from 'src/common/constants/constants';
 import { UsersService } from 'src/modules/users/users.service';
 import Stripe from 'stripe';

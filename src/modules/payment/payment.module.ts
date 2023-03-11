@@ -12,6 +12,8 @@ import { UsersModule } from '../users/users.module';
 import { HttpModule, HttpService } from '@nestjs/axios';
 import { FlutterWaveGateway } from './gateways/flutterwave.gateway';
 import { StripeModule } from './gateways/stripe.module';
+import { BankController } from './controllers/bank.controller';
+import { BankService } from './services/bank.service';
 
 @Module({
     imports: [
@@ -27,11 +29,13 @@ import { StripeModule } from './gateways/stripe.module';
         TransactionService,
         GatewayService,
         FlutterWaveGateway,
+        BankService
     ],
     controllers: [
         BankAccountController,
         WebhookController,
         TransactionController,
+        BankController,
     ],
 })
 export class PaymentModule {}

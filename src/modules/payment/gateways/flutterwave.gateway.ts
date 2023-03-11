@@ -2,7 +2,6 @@ import { HttpService } from '@nestjs/axios';
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { User } from '@prisma/client';
 import { catchError, lastValueFrom, map } from 'rxjs';
-import { OrmService } from 'src/database/orm.service';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
 import { UsersService } from 'src/modules/users/users.service';
 import { CreateTransactionDto } from '../dto/create-transaction.dto';
@@ -24,16 +23,15 @@ export class FlutterWaveGateway {
     ) {}
 
     async initKeys() {
-        const test_mode = await this.settingsService.get('FLUTTERWAVE_MODE');
-        const secret_key = await (test_mode
-            ? this.settingsService.get('FLUTTERWAVE_TEST_SECRET_KEY')
-            : this.settingsService.get('FLUTTERWAVE_SECRET_KEY'));
-        const public_key = await (test_mode
-            ? this.settingsService.get('FLUTTERWAVE_TEST_PUBLIC_KEY')
-            : this.settingsService.get('FLUTTERWAVE_PUBLIC_KEY'));
+        const mode = (await this.settingsService.get('FLUTTERWAVE_MODE')).value;
+        const [ secret_key, public_key ] = await Promise.all([
+            this.settingsService.get(mode === 'LIVE' ? 'FLUTTERWAVE_SECRET_KEY' : 'FLUTTERWAVE_TEST_SECRET_KEY'),
+            this.settingsService.get(mode === 'LIVE' ? 'FLUTTERWAVE_PUBLIC_KEY' : 'FLUTTERWAVE_TEST_PUBLIC_KEY')
+        ]);
 
         return { secret_key: secret_key.value, public_key: public_key.value };
     }
+
 
     async initTransaction(dto: CreateTransactionDto) {
         const url = this.HOST + '/v3/payments';
@@ -115,7 +113,7 @@ export class FlutterWaveGateway {
             Authorization,
         };
         const data = {
-            bank_code: bank_info.bank_code,
+            bank_code: bank_info.bank.code,
             account_number: bank_info.account_number,
             name: bank_info.account_name,
         };
@@ -143,7 +141,7 @@ export class FlutterWaveGateway {
             Authorization,
         };
         const data = {
-            account_bank: bank_info.bank_code,
+            account_bank: bank_info.bank.code,
             account_number: bank_info.account_name,
             narration: reason,
             amount,

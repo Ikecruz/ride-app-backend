@@ -115,7 +115,7 @@ export class PaystackGateway {
             Authorization,
         };
         const data = {
-            bank_code: bank_info.bank_code,
+            bank_code: bank_info.bank.code,
             account_number: bank_info.account_number,
             name: bank_info.account_name,
             type: 'nuban',

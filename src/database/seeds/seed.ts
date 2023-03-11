@@ -317,6 +317,44 @@ async function main() {
     } catch (err) {
         console.error(err);
     }
+
+    console.info(`----Starting Banks---`);
+    const banksData = await readFile(
+        __dirname + '/banks.json',
+        'utf-8',
+    );
+    const banks = JSON.parse(banksData);
+    banks.forEach(async (bank) => {
+        try {
+            const country = await prisma.country.findFirst({
+                where: {
+                    name: "Nigeria"
+                }
+            });
+            await prisma.bank.upsert({
+                where: {
+                    name: bank.name,
+                },
+                update: {},
+                create: {
+                    name: bank.name,
+                    code: bank.code,
+                    country_id: country.id
+                }
+            })
+        } catch (error) {
+            if (error instanceof Prisma.PrismaClientKnownRequestError) {
+                // The .code property can be accessed in a type-safe manner
+                if (error.code === 'P2002') {
+                    console.log(
+                        `There is a unique constraint violation`
+                    );
+                }
+            }
+        }
+    });
+
+    console.info(`----End Banks---`);
 }
 
 main()

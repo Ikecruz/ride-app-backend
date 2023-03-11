@@ -9,27 +9,27 @@ import { UpdateBankAccountDto } from '../dto/update-bank-account.dto';
 export class BankAccountService {
     model: string = 'bankAccount';
     selectFields = {
-    id: true,
+        id: true,
         account_name: true,
-            account_number: true,
-                user: {
-        select: {
-            id: true,
+        account_number: true,
+        user: {
+            select: {
+                id: true,
                 first_name: true,
-                    last_name: true,
-                    }
-    },
-    bank: {
-        select: {
-            name: true,
+                last_name: true,
+            }
+        },
+        bank: {
+            select: {
+                name: true,
                 code: true
+            }
         }
     }
-}
     constructor(
         private readonly ormService: OrmService,
         private readonly paginationService: PaginationService,
-    ) {}
+    ) { }
 
     async list(query: any, request: Request) {
         return await this.paginationService.paginate(
@@ -106,9 +106,9 @@ export class BankAccountService {
         return account;
     }
 
-    async getByUser(user_id:number){
+    async getByUser(user_id: number) {
         return await this.ormService.bankAccount.findFirst({
-            where:{
+            where: {
                 user_id
             },
             select: {
@@ -123,6 +123,7 @@ export class BankAccountService {
             }
         })
     }
+
     async remove(id: number) {
         await this.findOne(id);
         return await this.ormService.bankAccount.delete({

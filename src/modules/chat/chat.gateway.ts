@@ -33,9 +33,9 @@ export class ChatGateway implements OnGatewayInit, OnGatewayDisconnect ,OnGatewa
     }
 
     async handleConnection(client: SocketWithAuth) {
-        await this.chatService.connect(client);
-        const recipientId = client.handshake.headers.recipient_id as string
-        return await this.chatService.list(client.user.id, Number(recipientId));
+        const messages = await this.chatService.connect(client);
+        this.io.to(client.id).emit("allMessage", messages)
+        return messages;
     }
 
     @SubscribeMessage('sendMessage')

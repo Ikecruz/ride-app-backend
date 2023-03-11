@@ -13,6 +13,13 @@ export class ChatService {
         private readonly chatRoomRepository: ChatRoomRepository
     ) {}
 
+    /**
+     * It takes a socket client as an argument, and returns a list of messages between the client and
+     * the recipient
+     * @param {SocketWithAuth} client - SocketWithAuth - this is the socket connection that is passed
+     * to the connect method.
+     * @returns The messages between the two users.
+     */
     async connect ( client: SocketWithAuth ) {
 
         const user: ChatUser = {
@@ -22,14 +29,22 @@ export class ChatService {
 
         const userExists = await this.chatRoomRepository.get(user.id)
 
-        if (userExists) return user;
+        const recipientId = client.handshake.headers.recipient_id as string
+        const messages =  await this.list(client.user.id, Number(recipientId));
+
+        if (userExists) return messages;
 
         await this.chatRoomRepository.push(user)
 
-        return user
+        return messages
 
     }
 
+    /**
+     * It removes the user from the chat room
+     * @param {SocketWithAuth} client - SocketWithAuth - This is the socket that is being disconnected.
+     * @returns Nothing
+     */
     async disconnect(client: SocketWithAuth) {
         const user = await this.chatRoomRepository.get(client.user.id);
 

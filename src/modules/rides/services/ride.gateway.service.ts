@@ -312,12 +312,23 @@ export class RidesGatewayService {
 
             const accept = Boolean(data.accept);
             const roomId = data.room_id;
+             const info = await this.mapStore.lastValue(roomId);
+             const location = await this.locationService.findByPoint(
+                 info.metadata.pickup_coords,
+             );
+             await this.tripService.createRideRequest({
+                 destination: info.metadata.destination_address,
+                 pickup_location_id: location.id,
+                 driver_id: info.driver.id,
+                 rider_id: +roomId,
+                 status: accept ? 'accepted' : 'rejected',
+             });
             if (accept) {
                 client.join(roomId);
                 io.to(roomId).emit('connectSuccess', {
                     driver: client.user,
                 });
-                const info = await this.mapStore.lastValue(roomId);
+               
                 const trip = await this.tripService.create({
                     rider_id: +roomId,
                     driver_id: info.driver.id,
@@ -329,7 +340,10 @@ export class RidesGatewayService {
                     fare_id: info.metadata.location_fare.id,
                 });
                 await this.mapStore.connect(roomId, trip.id);
-                await this.tripService.createRideRequest();
+                await this.usersOnlineRepository.update(info.driver.id,{
+                    ...info.driver,
+                    is_in_ride:true,
+                })
                 return;
             }
 
@@ -409,11 +423,12 @@ export class RidesGatewayService {
         try {
             const rooms = client.rooms;
             if (rooms.size > 1) {
-                const id = [...rooms][1];
-                const trip_id = await this.mapStore.getConnected(id);
+                const roomId = [...rooms][1];
+                const trip_id = await this.mapStore.getConnected(roomId);
                 const {
                     metadata: { payment_mode },
-                } = await this.mapStore.lastValue(id);
+                    driver
+                } = await this.mapStore.lastValue(roomId);
                 const end_date = moment();
                 const trip = await this.tripService.find(trip_id);
                 const time = Math.ceil(moment(end_date).diff(
@@ -470,12 +485,15 @@ export class RidesGatewayService {
                     base_fare: fare_info.base.base_fare,
                     payment_mode,
                 });
-                io.to(id).emit('tripEnded', {
+                io.to(roomId).emit('tripEnded', {
                     fare: fare_info,
                 });
-
+                await this.usersOnlineRepository.update(driver.id, {
+                    ...driver,
+                    is_in_ride: false,
+                });
                 io.sockets.forEach((s) => {
-                    s.leave(id);
+                    s.leave(roomId);
                 });
             }
         } catch (e) {

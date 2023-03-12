@@ -29,7 +29,7 @@ import { BankService } from './services/bank.service';
         TransactionService,
         GatewayService,
         FlutterWaveGateway,
-        BankService
+        BankService,
     ],
     controllers: [
         BankAccountController,
@@ -37,5 +37,14 @@ import { BankService } from './services/bank.service';
         TransactionController,
         BankController,
     ],
+    // exports: [
+    //     BankAccountService,
+    //     WebhookService,
+    //     PaystackGateway,
+    //     TransactionService,
+    //     GatewayService,
+    //     FlutterWaveGateway,
+    //     BankService,
+    // ]
 })
 export class PaymentModule {}

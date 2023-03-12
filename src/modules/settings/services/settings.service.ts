@@ -12,6 +12,10 @@ export class SettingsService {
             where: {
                 key,
             },
+            select: {
+                key: true,
+                value: true,
+            },
         });
         if (!setting) {
             throw new HttpException(
@@ -45,13 +49,17 @@ export class SettingsService {
         });
     }
 
-    async updateMany(dto:UpdateManySettings){
-        const promises = dto.keys.map((key,index)=>this.ormService.setting.update({   where: {
-            key
-        },
-        data: {
-            value: dto.values[index],
-        },}))
-        return Promise.all(promises)
+    async updateMany(dto: UpdateManySettings) {
+        const promises = dto.keys.map((key, index) =>
+            this.ormService.setting.update({
+                where: {
+                    key,
+                },
+                data: {
+                    value: dto.values[index],
+                },
+            }),
+        );
+        return Promise.all(promises);
     }
 }

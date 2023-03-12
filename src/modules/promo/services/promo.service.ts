@@ -2,7 +2,7 @@ import {
     BadRequestException,
     HttpException,
     HttpStatus,
-    Injectable
+    Injectable,
 } from '@nestjs/common';
 import { Request } from 'express';
 import * as moment from 'moment';
@@ -18,7 +18,7 @@ export class PromoService {
     constructor(
         private readonly ormService: OrmService,
         private readonly paginationService: PaginationService,
-        private readonly usersService: UsersService
+        private readonly usersService: UsersService,
     ) {}
 
     async list(query: any, request: Request) {
@@ -27,7 +27,7 @@ export class PromoService {
             this.model,
             query,
             {
-                id:true,
+                id: true,
                 code: true,
                 amount: true,
                 expiry: true,
@@ -44,8 +44,8 @@ export class PromoService {
                             select: {
                                 id: true,
                                 first_name: true,
-                                last_name: true
-                            }
+                                last_name: true,
+                            },
                         },
                     },
                 },
@@ -89,7 +89,9 @@ export class PromoService {
             };
         }
 
-        const users = (await this.usersService.findMany(query)).map(user => ({ user_id: user.id }));
+        const users = (await this.usersService.findMany(query)).map((user) => ({
+            user_id: user.id,
+        }));
 
         const promo = await this.ormService.promo.create({
             data: {
@@ -114,8 +116,8 @@ export class PromoService {
                             select: {
                                 id: true,
                                 first_name: true,
-                                last_name: true
-                            }
+                                last_name: true,
+                            },
                         },
                     },
                 },
@@ -255,14 +257,13 @@ export class PromoService {
                 number_of_rides: dto.number_of_rides,
                 payment_type: dto.promo_payment_type,
             },
-            include:{
-             users:{
-                include:{
-                    user:true
-                    
-                }
-             }   
-            }
+            include: {
+                users: {
+                    include: {
+                        user: true,
+                    },
+                },
+            },
         });
     }
 

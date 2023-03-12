@@ -78,14 +78,21 @@ export class AuthService {
     async register(registerDto: RegisterDto): Promise<object> {
         const exist = await this.usersService.findByPhone(registerDto.phone);
         if (exist) {
-            if (registerDto.role && !(await this.usersService.hasRole(exist.id, registerDto.role))) {
+            if (
+                registerDto.role &&
+                !(await this.usersService.hasRole(exist.id, registerDto.role))
+            ) {
                 if (registerDto.email) {
-                    const emailInUse = await this.usersService.findByEmail(registerDto.email);
+                    const emailInUse = await this.usersService.findByEmail(
+                        registerDto.email,
+                    );
                     if (emailInUse.id !== exist.id) {
                         throw new BadRequestException('Credentials in use');
                     }
                 }
-                const updatedUser = await this.usersService.update(exist.id, { roles: [ registerDto.role ] } as UpdateUserDto);
+                const updatedUser = await this.usersService.update(exist.id, {
+                    roles: [registerDto.role],
+                } as UpdateUserDto);
                 return { user: updatedUser };
             }
             throw new BadRequestException('Credentials in use');
@@ -94,14 +101,13 @@ export class AuthService {
         if (!user) {
             throw new BadRequestException('Registration failed');
         }
-        const [ accessToken, refreshToken ] = await Promise.all([
+        const [accessToken, refreshToken] = await Promise.all([
             this.generateNewToken(user.id, user.email, 'access'),
             this.generateNewToken(user.id, user.email, 'refresh'),
         ]);
 
         return { user, accessToken, refreshToken, message };
     }
-
 
     async login(loginDto: LoginDto): Promise<object> {
         const user = await this.usersService.findByPhone(loginDto.phone);

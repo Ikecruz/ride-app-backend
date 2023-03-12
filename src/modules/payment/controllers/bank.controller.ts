@@ -1,10 +1,5 @@
 import { Request } from 'express';
-import {
-    Controller,
-    Get,
-    HttpCode,
-    HttpStatus,
-} from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus } from '@nestjs/common';
 import { BankService } from '../services/bank.service';
 
 @Controller('payments/banks')

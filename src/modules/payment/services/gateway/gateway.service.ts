@@ -6,14 +6,20 @@ import { PaystackGateway } from '../../gateways/paystack.gateway';
 
 @Injectable()
 export class GatewayService {
-    constructor(private readonly settingsService:SettingsService,private readonly paystackGateway:PaystackGateway,private readonly flutterwaveGateway:FlutterWaveGateway){}
-    async initTransaction(dto:CreateTransactionDto){
-        const currentGateway =  (await this.settingsService.get('CURRENT_GATEWAY')).value
+    constructor(
+        private readonly settingsService: SettingsService,
+        private readonly paystackGateway: PaystackGateway,
+        private readonly flutterwaveGateway: FlutterWaveGateway,
+    ) {}
+    async initTransaction(dto: CreateTransactionDto) {
+        const currentGateway = (
+            await this.settingsService.get('ACTIVE_PAYMENT_GATEWAY')
+        ).value;
         switch (currentGateway) {
             case 'PAYSTACK':
-                return this.paystackGateway.initTransaction(dto)
+                return this.paystackGateway.initTransaction(dto);
             case 'FLUTTERWAVE':
-                return this.flutterwaveGateway.initTransaction(dto)    
+                return this.flutterwaveGateway.initTransaction(dto);
             default:
                 break;
         }

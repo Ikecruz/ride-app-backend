@@ -16,23 +16,27 @@ export class StripeGateway {
     ) {}
 
     async initTransaction(dto: CreateTransactionDto) {
-        const transaction = await this.transactionService.create(dto,'stripe')
-        const stripe =await this.stripe.checkout.sessions.create({
+        const reference = `STRIPE-REF-${Date.now().toString()}`;
+        const transaction = await this.transactionService.create(
+            dto,
+            'stripe',
+            reference,
+        );
+        const stripe = await this.stripe.checkout.sessions.create({
             line_items: [
                 {
                     quantity: 1,
                     price_data: {
                         currency: dto.currency,
-                        unit_amount:dto.amount*100
+                        unit_amount: dto.amount * 100,
                     },
                 },
             ],
             mode: 'payment',
             success_url: '',
             cancel_url: '',
-            client_reference_id:`STRIPE-REF-${transaction.id}`
+            client_reference_id: `STRIPE-REF-${transaction.id}`,
         });
-        return stripe.url
+        return stripe.url;
     }
-  
 }

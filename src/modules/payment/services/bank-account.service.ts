@@ -17,19 +17,19 @@ export class BankAccountService {
                 id: true,
                 first_name: true,
                 last_name: true,
-            }
+            },
         },
         bank: {
             select: {
                 name: true,
-                code: true
-            }
-        }
-    }
+                code: true,
+            },
+        },
+    };
     constructor(
         private readonly ormService: OrmService,
         private readonly paginationService: PaginationService,
-    ) { }
+    ) {}
 
     async list(query: any, request: Request) {
         return await this.paginationService.paginate(
@@ -46,9 +46,9 @@ export class BankAccountService {
                 bank: {
                     select: {
                         name: true,
-                        code: true
-                    }
-                }
+                        code: true,
+                    },
+                },
             },
         );
     }
@@ -70,9 +70,9 @@ export class BankAccountService {
                 user_id: +dto.user_id,
                 account_name: dto.account_name,
                 account_number: dto.account_number,
-                bank_id: +dto.bank_id
+                bank_id: +dto.bank_id,
             },
-            select: this.selectFields
+            select: this.selectFields,
         });
     }
 
@@ -87,7 +87,7 @@ export class BankAccountService {
                 account_name: dto.account_name,
                 account_number: dto.account_number,
             },
-            select: this.selectFields
+            select: this.selectFields,
         });
         return account;
     }
@@ -97,7 +97,7 @@ export class BankAccountService {
             where: {
                 id: id,
             },
-            select: this.selectFields
+            select: this.selectFields,
         });
 
         if (!account) {
@@ -109,7 +109,7 @@ export class BankAccountService {
     async getByUser(user_id: number) {
         return await this.ormService.bankAccount.findFirst({
             where: {
-                user_id
+                user_id,
             },
             select: {
                 account_name: true,
@@ -117,11 +117,11 @@ export class BankAccountService {
                 bank: {
                     select: {
                         name: true,
-                        code: true
-                    }
-                }
-            }
-        })
+                        code: true,
+                    },
+                },
+            },
+        });
     }
 
     async remove(id: number) {

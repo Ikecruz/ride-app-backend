@@ -102,56 +102,55 @@ async function main() {
 
     console.info(`----Driver Permissions started----`);
     Object.keys(driverPermissions).forEach((entity, index) => {
-        Object.keys(driverPermissions[entity]).forEach(async (permission, index) => {
-            // add unique contraint check for try and catch
-            try {
-                await prisma.permission.upsert({
-                    where: {
-                        name: driverPermissions[entity][permission],
-                    },
-                    update: {
-                        name: driverPermissions[entity][permission],
-                        roles: {
-                            create: [
-                                {
-                                    role: {
-                                        connect: {
-                                            id: driverRole.id,
+        Object.keys(driverPermissions[entity]).forEach(
+            async (permission, index) => {
+                // add unique contraint check for try and catch
+                try {
+                    await prisma.permission.upsert({
+                        where: {
+                            name: driverPermissions[entity][permission],
+                        },
+                        update: {
+                            name: driverPermissions[entity][permission],
+                            roles: {
+                                create: [
+                                    {
+                                        role: {
+                                            connect: {
+                                                id: driverRole.id,
+                                            },
                                         },
                                     },
-                                },
-                            ],
+                                ],
+                            },
                         },
-                    },
-                    create: {
-                        name: driverPermissions[entity][permission],
-                        roles: {
-                            create: [
-                                {
-                                    role: {
-                                        connect: {
-                                            id: driverRole.id,
+                        create: {
+                            name: driverPermissions[entity][permission],
+                            roles: {
+                                create: [
+                                    {
+                                        role: {
+                                            connect: {
+                                                id: driverRole.id,
+                                            },
                                         },
                                     },
-                                },
-                            ],
+                                ],
+                            },
                         },
-                    },
-                });
-            } catch (error) {
-                if (
-                    error instanceof
-                    Prisma.PrismaClientKnownRequestError
-                ) {
-                    // The .code property can be accessed in a type-safe manner
-                    if (error.code === 'P2002') {
-                        console.log(
-                            `There is a unique constraint violation`,
-                        );
+                    });
+                } catch (error) {
+                    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+                        // The .code property can be accessed in a type-safe manner
+                        if (error.code === 'P2002') {
+                            console.log(
+                                `There is a unique constraint violation`,
+                            );
+                        }
                     }
                 }
-            }
-        });
+            },
+        );
     });
     console.info(`----Driver Permissions done----`);
 
@@ -162,23 +161,23 @@ async function main() {
             last_name: 'Anonymous',
             email: 'dev@example.com',
             phone: '+2348000000001',
-            is_active: true
+            is_active: true,
         },
         {
             first_name: 'Anonymous',
             last_name: 'Michael',
             email: 'dev@example.com',
             phone: '+2348000000002',
-            is_active: true
-        }, 
+            is_active: true,
+        },
         {
             first_name: 'Anonymous',
             last_name: 'Noble',
             email: 'dev@example.com',
             phone: '+2348000000003',
-            is_active: true
-        }
-    ]
+            is_active: true,
+        },
+    ];
 
     admins.forEach(async (userData) => {
         await prisma.user.upsert({
@@ -208,7 +207,7 @@ async function main() {
                 },
             },
         });
-    })
+    });
 
     console.info(`----Admin user done----`);
 
@@ -319,17 +318,14 @@ async function main() {
     }
 
     console.info(`----Starting Banks---`);
-    const banksData = await readFile(
-        __dirname + '/banks.json',
-        'utf-8',
-    );
+    const banksData = await readFile(__dirname + '/banks.json', 'utf-8');
     const banks = JSON.parse(banksData);
     banks.forEach(async (bank) => {
         try {
             const country = await prisma.country.findFirst({
                 where: {
-                    name: "Nigeria"
-                }
+                    name: 'Nigeria',
+                },
             });
             await prisma.bank.upsert({
                 where: {
@@ -339,16 +335,14 @@ async function main() {
                 create: {
                     name: bank.name,
                     code: bank.code,
-                    country_id: country.id
-                }
-            })
+                    country_id: country.id,
+                },
+            });
         } catch (error) {
             if (error instanceof Prisma.PrismaClientKnownRequestError) {
                 // The .code property can be accessed in a type-safe manner
                 if (error.code === 'P2002') {
-                    console.log(
-                        `There is a unique constraint violation`
-                    );
+                    console.log(`There is a unique constraint violation`);
                 }
             }
         }

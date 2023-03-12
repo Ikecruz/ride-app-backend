@@ -82,10 +82,10 @@ export class CreatePromoDto {
 
     @ApiProperty({
         description: 'Id of users who can use the promo',
-        example: [ 1, 45, 23, 12 ],
+        example: [1, 45, 23, 12],
     })
     @IsOptional()
     @IsArray()
     @ArrayNotEmpty()
-    user_ids: number[]
+    user_ids: number[];
 }

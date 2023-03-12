@@ -5,7 +5,10 @@ import {
     ValidatorConstraint,
     ValidatorConstraintInterface,
 } from 'class-validator';
-export function IsSameLength(property: string, validationOptions?: ValidationOptions) {
+export function IsSameLength(
+    property: string,
+    validationOptions?: ValidationOptions,
+) {
     return (object: any, propertyName: string) => {
         registerDecorator({
             target: object.constructor,
@@ -21,7 +24,7 @@ export class SameLengthConstraint implements ValidatorConstraintInterface {
     validate(value: any, args: ValidationArguments) {
         const [relatedPropertyName] = args.constraints;
         const relatedValue = (args.object as any)[relatedPropertyName];
-        if(!relatedValue || !value) return false
+        if (!relatedValue || !value) return false;
         return value.length === relatedValue.length;
     }
 

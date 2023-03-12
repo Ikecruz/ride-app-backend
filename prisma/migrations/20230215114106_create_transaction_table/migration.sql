@@ -8,7 +8,7 @@
 CREATE TYPE "TransactionType" AS ENUM ('credit', 'debit');
 
 -- CreateEnum
-CREATE TYPE "TransactionStatus" AS ENUM ('success', 'processing', 'failed');
+CREATE TYPE "TransactionStatus" AS ENUM ('success', 'pending', 'failed');
 
 -- CreateEnum
 CREATE TYPE "Gateway" AS ENUM ('paystack', 'flutterwave', 'tingg', 'stripe');
@@ -25,7 +25,7 @@ CREATE TABLE "transaction" (
     "type" "TransactionType" NOT NULL,
     "description" TEXT NOT NULL,
     "sender_id" INTEGER NOT NULL,
-    "reciever_id" INTEGER NOT NULL,
+    "receiver_id" INTEGER NOT NULL,
     "amount" INTEGER NOT NULL,
     "currency" TEXT NOT NULL,
     "status" "TransactionStatus" NOT NULL,
@@ -36,7 +36,7 @@ CREATE TABLE "transaction" (
 );
 
 -- AddForeignKey
-ALTER TABLE "transaction" ADD CONSTRAINT "transaction_reciever_id_fkey" FOREIGN KEY ("reciever_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "transaction" ADD CONSTRAINT "transaction_receiver_id_fkey" FOREIGN KEY ("receiver_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "transaction" ADD CONSTRAINT "transaction_sender_id_fkey" FOREIGN KEY ("sender_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;

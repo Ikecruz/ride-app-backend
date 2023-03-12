@@ -24,12 +24,12 @@ export function RecordIsInDb(
 @ValidatorConstraint({ name: 'RecordIsInDb' })
 export class RecordExistsConstraint implements ValidatorConstraintInterface {
     async validate(value: any, args: ValidationArguments) {
-        if(!value) return false
+        if (!value) return false;
         const [modelName, field] = String(args.constraints).split('.');
         const queryConstraintDataBag = new Object();
         if (!isNaN(value)) {
             value = Number(value);
-        } 
+        }
         queryConstraintDataBag[field] = value;
 
         const prisma = new PrismaClient();

@@ -23,7 +23,7 @@ import { PermissionsController } from './controllers/permission.controller';
         RolesService,
         PermissionsService,
         VerificationService,
-        PermissionsService
+        PermissionsService,
     ],
     exports: [AuthService, PasswordHash, VerificationService, RolesService],
     controllers: [

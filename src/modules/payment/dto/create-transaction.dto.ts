@@ -11,26 +11,25 @@ export class CreateTransactionDto {
     @ApiProperty({})
     @IsNotEmpty()
     @IsNumber()
-    reciever_id: number;
+    receiver_id: number;
 
     @ApiProperty({})
     @IsNotEmpty()
     @IsNumber()
     amount: number;
 
+    @ApiProperty({})
+    @IsNotEmpty()
+    @IsString()
+    type: TransactionType;
 
     @ApiProperty({})
     @IsNotEmpty()
     @IsString()
-    type:TransactionType
+    description: string;
 
     @ApiProperty({})
     @IsNotEmpty()
     @IsString()
-    description:string
-
-    @ApiProperty({})
-    @IsNotEmpty()
-    @IsString()
-    currency:string
+    currency: string;
 }

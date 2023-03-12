@@ -1,6 +1,12 @@
 import { settings } from './../settings';
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString, IsArray, IsIn, ValidateNested } from 'class-validator';
+import {
+    IsNotEmpty,
+    IsString,
+    IsArray,
+    IsIn,
+    ValidateNested,
+} from 'class-validator';
 import { IsSameLength } from 'src/common/decorators/same-length.decorator';
 
 export class UpdateManySettings {
@@ -9,7 +15,7 @@ export class UpdateManySettings {
         example: 'minimum_referral_amount',
     })
     @IsNotEmpty()
-    @IsArray()  
+    @IsArray()
     keys: string[];
 
     @ApiProperty({
@@ -18,7 +24,7 @@ export class UpdateManySettings {
     })
     @IsNotEmpty()
     @IsArray()
-    @IsString({each:true})
+    @IsString({ each: true })
     @IsSameLength('keys')
     values: string[];
 }

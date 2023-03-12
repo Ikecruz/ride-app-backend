@@ -9,15 +9,11 @@ export class WebhookService {
     constructor(
         private readonly settingsService: SettingsService,
         private readonly paystackGateway: PaystackGateway,
-        private readonly flutterwaveGateway: FlutterWaveGateway
+        private readonly flutterwaveGateway: FlutterWaveGateway,
     ) {}
     async verifyPaystackOrigin(signature: string, body: any) {
-        const mode = (await this.settingsService.get('PAYSTACK_MODE')).value;
-        const secret =
-            mode == 'LIVE'
-                ? (await this.settingsService.get('PAYSTACK_SECRET_KEY')).value
-                : (await this.settingsService.get('PAYSTACK_TEST_SECRET_KEY'))
-                      .value;
+        const secret = (await this.settingsService.get('PAYSTACK_SECRET_KEY'))
+            .value;
         const hash = crypto
             .createHmac('sha512', secret)
             .update(JSON.stringify(body))
@@ -27,6 +23,7 @@ export class WebhookService {
         }
         throw new HttpException('', HttpStatus.BAD_REQUEST);
     }
+
     async validatePaystackRequest(data: any) {
         switch (data.event) {
             case 'charge.success':

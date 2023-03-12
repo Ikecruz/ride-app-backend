@@ -1,6 +1,12 @@
 import { HttpService } from '@nestjs/axios';
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import { User } from '@prisma/client';
+import {
+    forwardRef,
+    HttpException,
+    HttpStatus,
+    Inject,
+    Injectable,
+} from '@nestjs/common';
+import { Transaction, TransactionStatus, User } from '@prisma/client';
 import { catchError, lastValueFrom, map } from 'rxjs';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
 import { UsersService } from 'src/modules/users/users.service';
@@ -10,146 +16,170 @@ import { TransactionService } from '../services/transaction.service';
 
 @Injectable()
 export class FlutterWaveGateway {
-    private PUBLIC_KEY: string;
-
     private HOST: string = 'https://api.flutterwave.com';
-    private CALLBACK_URL: string = '';
+    private AUTHORIZATION_HEADER: object = null;
     constructor(
         private readonly settingsService: SettingsService,
         private readonly httpService: HttpService,
+        @Inject(forwardRef(() => TransactionService))
         private readonly transactionService: TransactionService,
         private readonly bankAccountService: BankAccountService,
         private readonly usersService: UsersService,
     ) {}
 
     async initKeys() {
-        const mode = (await this.settingsService.get('FLUTTERWAVE_MODE')).value;
-        const [ secret_key, public_key ] = await Promise.all([
-            this.settingsService.get(mode === 'LIVE' ? 'FLUTTERWAVE_SECRET_KEY' : 'FLUTTERWAVE_TEST_SECRET_KEY'),
-            this.settingsService.get(mode === 'LIVE' ? 'FLUTTERWAVE_PUBLIC_KEY' : 'FLUTTERWAVE_TEST_PUBLIC_KEY')
+        const [secretKey, publicKey] = await Promise.all([
+            this.settingsService.get('FLUTTERWAVE_SECRET_KEY'),
+            this.settingsService.get('FLUTTERWAVE_PUBLIC_KEY'),
         ]);
 
-        return { secret_key: secret_key.value, public_key: public_key.value };
+        this.AUTHORIZATION_HEADER = {
+            Authorization: `Bearer ${secretKey.value}`,
+        };
+
+        return { secretKey: secretKey.value, publicKey: publicKey.value };
     }
 
-
     async initTransaction(dto: CreateTransactionDto) {
-        const url = this.HOST + '/v3/payments';
-        const keys = await this.initKeys();
-        const Authorization = `Bearer ${keys.secret_key}`;
-        const from = await this.usersService.findOne(dto.sender_id);
-        const to = await this.usersService.findOne(dto.reciever_id);
-        const transaction = await this.transactionService.create(
-            dto,
-            'flutterwave',
+        const INITIALIZE_URL = this.HOST + '/v3/payments';
+        const reference = `FLUTERWAVE-REF-${Date.now().toString()}`;
+        const [from, to, transaction, _] = await Promise.all([
+            this.usersService.findOne(dto.sender_id),
+            this.usersService.findOne(dto.receiver_id),
+            this.transactionService.create(dto, 'flutterwave', reference),
+            this.initKeys(),
+        ]);
+
+        const { status, data } = await lastValueFrom(
+            this.httpService
+                .post(
+                    INITIALIZE_URL,
+                    {
+                        email: from.email,
+                        tx_ref: reference,
+                        amount: dto.amount,
+                        redirect_url: 'example.com',
+                        customer: {
+                            email: from.email,
+                            name: `${from.first_name} ${from.last_name}`,
+                        },
+                        metadata: {
+                            from: from.email,
+                            to: to.email,
+                            txnId: transaction.id,
+                        },
+                    },
+                    { headers: this.AUTHORIZATION_HEADER },
+                )
+                .pipe(
+                    catchError((e) => {
+                        throw new HttpException(
+                            e.response.data,
+                            e.response.status,
+                        );
+                    }),
+                    map((response) => response),
+                ),
         );
-        const data = {
-            email: from.email,
-            tx_ref: `FLUTERWAVE-REF-${transaction.id}`,
-            amount: dto.amount,
-            redirect_url: 'example.com',
-            customer: {
-                email: from.email,
-                name: `${from.first_name} ${from.last_name}`,
-            },
-            metadata: {
-                from: from.email,
-                to: to.email,
-                txnId: transaction.id,
-            },
-        };
-        const headers = {
-            Authorization,
-        };
-        const observable = this.httpService.post(url, data, { headers }).pipe(
-            catchError((e) => {
-                console.log(e);
-                throw new HttpException(e.response.data, e.response.status);
-            }),
-            map((response) => response),
-        );
-        const response = await lastValueFrom(observable)
-        console.log(response);
-        
-        if (
-            response.status == HttpStatus.OK &&
-            response.data.status == 'success'
-        ) {
+
+        if (status == HttpStatus.OK && data.status == 'success') {
             return {
                 success: true,
-                url: response.data.data,
+                url: data.data?.link,
             };
         }
     }
-    async verify(reference: string) {
-        const keys = await this.initKeys();
-        const Authorization = `Bearer ${keys.secret_key}`;
-        const url = `${this.HOST}/transaction/verify_by_reference?txref=${reference}`;
-        const headers = {
-            Authorization,
-        };
-        const response = await this.httpService.axiosRef.get(url, {
-            headers,
-        });
-        if (response.status == HttpStatus.OK && response.data.status == true) {
-            const id = response.data.data.tx_ref.split('-')[2];
-            const transaction = this.transactionService.update(id, {
-                status: 'success',
+
+    async verify(transaction: Transaction) {
+        await this.initKeys()
+        const VERIFY_PAYMENT_URL = `${this.HOST}/v3/transactions/${transaction.reference}/verify`;
+
+        try {
+            const { status, data } = await this.httpService.axiosRef.get(
+                VERIFY_PAYMENT_URL,
+                {
+                    headers: this.AUTHORIZATION_HEADER,
+                },
+            );
+    
+            if (![ HttpStatus.OK, HttpStatus.CREATED ].includes(status)) {
+                throw new HttpException(data?.message, status);
+            }
+            const responseStatus = [
+                TransactionStatus.success,
+                TransactionStatus.declined,
+                TransactionStatus.abandoned,
+            ].includes(data.status)
+                ? data.status
+                : TransactionStatus.failed;
+    
+            return await this.transactionService.update(transaction.id, {
+                status: responseStatus,
             });
-            return transaction;
+        } catch (error) {
+            throw new HttpException(
+                error?.response?.data?.message,
+                error?.response?.status,
+            );
         }
-        return;
     }
 
     async createRecipient(user: User) {
-        const url = `${this.HOST}/beneficiaries`;
-        const keys = await this.initKeys();
-        const Authorization = `Bearer ${keys.secret_key}`;
+        const CREATE_RECEIPEINT_URL = `${this.HOST}/beneficiaries`;
+        const [bank_info, _] = await Promise.all([
+            this.bankAccountService.getByUser(user.id),
+            this.initKeys(),
+        ]);
         if (user.paystack_recipient_code) {
             return;
         }
-        const bank_info = await this.bankAccountService.getByUser(user.id);
-        const headers = {
-            Authorization,
-        };
-        const data = {
-            bank_code: bank_info.bank.code,
-            account_number: bank_info.account_number,
-            name: bank_info.account_name,
-        };
-        const response = await this.httpService.axiosRef.post(url, data, {
-            headers,
-        });
-        if (
-            response.status == HttpStatus.CREATED &&
-            response.data.status == true
-        ) {
-            return await this.usersService.updateFields(user.id, {
-                paystack_recipient_code: response.data.data.recipient_code,
-            });
+
+        try {
+            const { status, data } = await this.httpService.axiosRef.post(
+                CREATE_RECEIPEINT_URL,
+                {
+                    bank_code: bank_info.bank.code,
+                    account_number: bank_info.account_number,
+                    name: bank_info.account_name,
+                },
+                {
+                    headers: this.AUTHORIZATION_HEADER,
+                },
+            );
+            if (status == HttpStatus.CREATED && data.status == true) {
+                return await this.usersService.updateFields(user.id, {
+                    paystack_recipient_code: data.data.recipient_code,
+                });
+            }
+            throw new HttpException('error creating recipient', status);
+        } catch (error) {
+            throw new HttpException(
+                error?.response?.data,
+                error?.response?.status,
+            );
         }
-        throw new HttpException('error creating recipient', response.status);
     }
 
-    async pay(user: User, amount: number, reason: string) {
-        const url = `${this.HOST}/transfers`;
-        const keys = await this.initKeys();
-        const Authorization = `Bearer ${keys.secret_key}`;
-        const bank_info = await this.bankAccountService.getByUser(user.id);
-        await this.createRecipient(user);
-        const headers = {
-            Authorization,
-        };
-        const data = {
-            account_bank: bank_info.bank.code,
-            account_number: bank_info.account_name,
-            narration: reason,
-            amount,
-        };
-        const response = await this.httpService.axiosRef.post(url, data, {
-            headers,
-        });
-        if (response.status == HttpStatus.OK && response.data.status == true) {
+    async transfer(user: User, amount: number, reason: string) {
+        const TRANSFER_URL = `${this.HOST}/transfers`;
+        const [bank_info] = await Promise.all([
+            this.bankAccountService.getByUser(user.id),
+            this.createRecipient(user),
+            this.initKeys(),
+        ]);
+        const { status, data } = await this.httpService.axiosRef.post(
+            TRANSFER_URL,
+            {
+                account_bank: bank_info.bank.code,
+                account_number: bank_info.account_name,
+                narration: reason,
+                amount,
+            },
+            {
+                headers: this.AUTHORIZATION_HEADER,
+            },
+        );
+        if (status == HttpStatus.OK && data.status == true) {
         }
     }
 }

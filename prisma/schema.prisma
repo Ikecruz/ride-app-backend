@@ -57,8 +57,10 @@ enum TransactionType {
 
 enum TransactionStatus {
   success
-  processing
+  pending
   failed
+  declined
+  abandoned
 }
 
 enum Gateway {
@@ -132,43 +134,43 @@ model City {
 }
 
 model User {
-  id                  Int       @id @default(autoincrement())
-  first_name          String?
-  last_name           String?
-  email               String?   @unique
-  phone               String    @unique
-  gender              Gender?
-  email_verified      Boolean?
-  phone_verified      Boolean?
-  referral_code       String?   @unique
-  created_at          DateTime  @default(now()) @db.Timestamptz(3)
-  updated_at          DateTime? @updatedAt
-  last_login          DateTime? @default(now())
-  provider            Provider  @default(phone)
-  state_id            Int?
-  state               State?    @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  picture             String?
-  max_pickup_distance Int?
-  account_balance     Decimal?  @default(0.00)
-  credibility_score   Int?
+  id                      Int                   @id @default(autoincrement())
+  first_name              String?
+  last_name               String?
+  email                   String?               @unique
+  phone                   String                @unique
+  gender                  Gender?
+  email_verified          Boolean?
+  phone_verified          Boolean?
+  referral_code           String?               @unique
+  created_at              DateTime              @default(now()) @db.Timestamptz(3)
+  updated_at              DateTime?             @updatedAt
+  last_login              DateTime?             @default(now())
+  provider                Provider              @default(phone)
+  state_id                Int?
+  picture                 String?
+  max_pickup_distance     Int?
+  account_balance         Decimal?              @default(0.00)
+  credibility_score       Int?
   paystack_recipient_code String?
-  is_active           Boolean    @default(false)
+  is_active               Boolean               @default(false)
 
-  otps                Otp[]
-  roles               UserRoles[]
-  vehicles            Vehicle[]
-  license             License?
-  bank_account        BankAccount?
-  referrals           Referral[]          @relation(name: "referrals")
-  referrer            Referral?           @relation(name: "referrer")
-  drivers             AccountManagement[] @relation("drivers")
-  manager             AccountManagement?  @relation("manager")
-  account_managers  Supervisor[]        @relation("account_managers")
-  supervisor        Supervisor?         @relation("supervisor")
-  UserNotifications   UserNotifications[]
-  promos            PromoUsers[]
-  SentTransactions    Transaction[]       @relation("sent")
-  RecievedTransaction Transaction[]       @relation("recieved")
+  otps                    Otp[]
+  roles                   UserRoles[]
+  vehicles                Vehicle[]
+  license                 License?
+  bank_account            BankAccount?
+  referrals               Referral[]            @relation(name: "referrals")
+  referrer                Referral?             @relation(name: "referrer")
+  drivers                 AccountManagement[]   @relation("drivers")
+  manager                 AccountManagement?    @relation("manager")
+  account_managers        Supervisor[]          @relation("account_managers")
+  supervisor              Supervisor?           @relation("supervisor")
+  UserNotifications       UserNotifications[]
+  promos                  PromoUsers[]
+  sent_ransactions        Transaction[]         @relation("sent")
+  recieved_transaction    Transaction[]         @relation("received")
+  state                   State?                @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@map("users")
 }
@@ -526,14 +528,17 @@ model Transaction {
   type        TransactionType
   description String
   sender_id   Int
-  reciever_id Int
+  receiver_id Int
   amount      Int
   currency    String
-  status      TransactionStatus
+  status      TransactionStatus @default(pending)
   gateway     Gateway
-  reference   String?
-  Reciever    User              @relation("recieved", fields: [reciever_id], references: [id], onDelete: Cascade)
-  Sender      User              @relation("sent", fields: [sender_id], references: [id], onDelete: Cascade)
+  reference   String?           @unique
+  created_at  DateTime          @default(now()) @db.Timestamptz(3)
+  updated_at  DateTime?         @updatedAt
+
+  receiver    User              @relation("received", fields: [receiver_id], references: [id], onDelete: Cascade)
+  sender      User              @relation("sent", fields: [sender_id], references: [id], onDelete: Cascade)
 
   @@map("transaction")
 }

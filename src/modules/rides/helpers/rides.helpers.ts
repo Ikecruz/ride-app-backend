@@ -45,7 +45,7 @@ export default class RidesHelpers {
             return Object.assign({}, driver, {
                 distance: this.distanceBetween(riderLocation, driver.location),
             });
-        }).filter((driver)=>(driver.max_distance*1000)<=driver.distance).sort((a,b)=>a.distance-b.distance);
+        }).sort((a,b)=>a.distance-b.distance);
     }
     static filterAndSort(drivers: SocketUsers[], riderLocation: Point) {
         const filtered = this.sortByDistance(drivers, riderLocation)

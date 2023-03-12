@@ -17,7 +17,11 @@ export class MapStore<T> {
 
         if (value && value.size > 0) {
             const obj = [...value][0];
+           console.info('First->>', ...value);
+            console.info('End')
             value.delete(obj);
+            console.info("SEcond->>",...value);
+             console.info('End');
             this._store.set(key, value);
             this.lastValues.set(key, obj);
             return obj;
@@ -31,6 +35,7 @@ export class MapStore<T> {
      * @param value - The value to be stored.
      */
     async set(key: string, value: Set<T>) {
+        this._store.set(key,new Set())
         this._store.set(key, value);
     }
     /**

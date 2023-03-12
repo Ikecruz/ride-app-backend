@@ -72,6 +72,7 @@ export class RidesGateway
         const message = await this.ridesGatewayService.updateLocation(
             client.user.id,
             data,
+            client
         );
         return { event: 'updateLocation', data: message };
     }

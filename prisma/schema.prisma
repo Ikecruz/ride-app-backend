@@ -380,7 +380,7 @@ model Fare {
 
   night_fare NightFare?
   peak_fares PeakFare[]
-  trips       Trip[]
+  trips      Trip[]
 
   @@map("fares")
 }
@@ -526,7 +526,11 @@ model Trip {
   duration           Int?
   trip_fare          TripFare?
   fare               Fare       @relation(fields: [fare_id], references: [id])
-  fare_id             Int @map("fareId")
+  fare_id            Int
+  created_at         DateTime   @default(now()) @db.Timestamptz(3)
+  updated_at         DateTime?  @updatedAt
+
+  @@map("trips")
 }
 
 model RideRequest {
@@ -540,6 +544,10 @@ model RideRequest {
   pickup_location    Location          @relation(fields: [pickup_location_id], references: [id])
   destination        String
   time               DateTime
+  created_at         DateTime          @default(now()) @db.Timestamptz(3)
+  updated_at         DateTime?         @updatedAt
+
+  @@map("ride_requests")
 }
 
 model TripFare {
@@ -554,9 +562,13 @@ model TripFare {
   total_fare        Int
   owe_amount        Int
   cash_colleted     Int
+  created_at        DateTime    @default(now()) @db.Timestamptz(3)
+  updated_at        DateTime?   @updatedAt
+
+  @@map("trip_fare")
 }
 
 enum PaymentMode {
-  card 
+  card
   cash
 }

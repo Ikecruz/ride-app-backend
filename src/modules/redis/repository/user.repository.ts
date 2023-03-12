@@ -26,6 +26,7 @@ export class UsersOnlineRepository {
                 arrival_time: { type: 'number' },
                 role: { type: 'string' },
                 socket_id: { type: 'string' },
+                acceptable_rides: { type: 'string' },
             },
             {
                 dataStructure: 'JSON',
@@ -35,6 +36,7 @@ export class UsersOnlineRepository {
     }
     getRepository() {
         const repo = this.client.fetchRepository(this.schema);
+        repo.createIndex()
         return repo;
     }
 

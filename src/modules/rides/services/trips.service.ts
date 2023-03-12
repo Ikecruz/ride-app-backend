@@ -91,7 +91,23 @@ export class TripsService {
         return trip;
     }
     async list() {
-        const all = await this.ormService.trip.findMany();
+        const all = await this.ormService.trip.findMany({
+            select:{
+                destination:true,
+                destination_coords:true,
+             drival_arrival:true,
+             driver:true,
+             rider:true,
+             duration:true,
+             trip_fare:true,
+             end_date:true,
+             fare:true,
+             pickup:true,
+             pickup_coords:true,
+             start_date:true,
+             status:true   
+            }
+        });
         return all;
     }
     async createTripFare(id:number,data: { total: number; payment_mode: PaymentMode; base_fare: number; }) {

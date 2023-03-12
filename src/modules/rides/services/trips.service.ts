@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { PaymentMode, Prisma, RideRequestStatus, TripStatus } from '@prisma/client';
-import moment from 'moment';
+import * as moment from 'moment';
 import { OrmService } from 'src/database/orm.service';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
 import { CreateTripDto } from '../dtos/create-trip.dto';
@@ -150,12 +150,12 @@ export class TripsService {
         data: { total: number; payment_mode: PaymentMode; base_fare: number },
     ) {
         const trip = await this.find(id);
-        const s = parseInt(
+        const service_fare = parseInt(
             (await this.settingsService.get('DRIVER_SERVICE_FARE')).value,
         );
-        const commission = (s / 100) * data.total;
+        const commission = (service_fare / 100) * data.total;
         const owe = data.payment_mode == 'card' ? 0 : commission;
-        const cash_colleted = data.payment_mode == 'cash' ? 0 : commission;
+        const cash_colleted = data.payment_mode == 'card' ? 0 : data.total;
         const tripfare = await this.ormService.tripFare.create({
             data: {
                 trip_id: id,

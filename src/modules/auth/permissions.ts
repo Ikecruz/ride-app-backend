@@ -104,4 +104,9 @@ export const permissions = {
     ACCOUNT_MANAGER: {
         BROWSE: 'browse-account-manager',
     },
+    WITHDRAWAL_REQUESTS: {
+        CREATE: 'create-withdrawal-requests',
+        BROWSE: 'browse-withdrawal-requests',
+        UPDATE: 'update-withdrawal-requests',
+    }
 };

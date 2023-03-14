@@ -7,7 +7,9 @@ export const settings = {
     MAXIMUM_OWED_AMOUNT: '10000',
     DEFAULT_DRIVERS_CREDIBILITY_SCORE: '100', // Percentage,
     DEFAULT_NIGHT_START_TIME:'7:00pm',
-    DEFAULT_NIGHT_END_TIME:'6:00am'
+    DEFAULT_NIGHT_END_TIME:'6:00am',
+    MINIMUM_WITHDRAWAL_AMOUNT: "1000",
+    MAXIMUM_WITHDRAWAL_AMOUNT: "100000"
 };
 
 export type settingsKey = keyof typeof settings;

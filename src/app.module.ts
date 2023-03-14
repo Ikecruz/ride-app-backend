@@ -54,6 +54,7 @@ import { GoogleMapsApiModule } from './modules/google-maps-api/google-maps-api.m
         CronModule,
         StatsModule,
         GoogleMapsApiModule,
+        
     ],
     controllers: [AppController],
     providers: [

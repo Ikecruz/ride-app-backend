@@ -113,40 +113,42 @@ model City {
 }
 
 model User {
-  id                  Int       @id @default(autoincrement())
+  id                  Int                 @id @default(autoincrement())
   first_name          String?
   last_name           String?
-  email               String?   @unique
-  phone               String    @unique
+  email               String?             @unique
+  phone               String              @unique
   gender              Gender?
   email_verified      Boolean?
   phone_verified      Boolean?
-  referral_code       String?   @unique
-  created_at          DateTime  @default(now()) @db.Timestamptz(3)
-  updated_at          DateTime? @updatedAt
-  last_login          DateTime? @default(now())
-  provider            Provider  @default(phone)
+  referral_code       String?             @unique
+  created_at          DateTime            @default(now()) @db.Timestamptz(3)
+  updated_at          DateTime?           @updatedAt
+  last_login          DateTime?           @default(now())
+  provider            Provider            @default(phone)
   state_id            Int?
-  state               State?    @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  state               State?              @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   picture             String?
   max_pickup_distance Int?
-  account_balance     Decimal?  @default(0.00)
+  account_balance     Decimal?            @default(0.00)
   credibility_score   Int?
-  is_active           Boolean    @default(false)
-
-  otps              Otp[]
-  roles             UserRoles[]
-  vehicles          Vehicle[]
-  license           License?
-  bank_account      BankAccount?
-  referrals         Referral[]          @relation(name: "referrals")
-  referrer          Referral?           @relation(name: "referrer")
-  drivers           AccountManagement[] @relation("drivers")
-  manager           AccountManagement?  @relation("manager")
-  account_managers  Supervisor[]        @relation("account_managers")
-  supervisor        Supervisor?         @relation("supervisor")
-  UserNotifications UserNotifications[]
-  promos            PromoUsers[]
+  is_active           Boolean             @default(false)
+  otps                Otp[]
+  roles               UserRoles[]
+  vehicles            Vehicle[]
+  license             License?
+  bank_account        BankAccount?
+  referrals           Referral[]          @relation(name: "referrals")
+  referrer            Referral?           @relation(name: "referrer")
+  drivers             AccountManagement[] @relation("drivers")
+  manager             AccountManagement?  @relation("manager")
+  account_managers    Supervisor[]        @relation("account_managers")
+  supervisor          Supervisor?         @relation("supervisor")
+  UserNotifications   UserNotifications[]
+  promos              PromoUsers[]
+  location            Location?           @relation(fields: [location_id], references: [id])
+  location_id         Int?
+  discounts       DiscountUsers[]
 
   @@map("users")
 }
@@ -295,7 +297,7 @@ model Supervisor {
   created_at    DateTime  @default(now()) @db.Timestamptz(3)
   updated_at    DateTime? @updatedAt
 
-  supervisor       User @relation("account_managers", fields: [supervisor_id], references: [id])
+  supervisor      User @relation("account_managers", fields: [supervisor_id], references: [id])
   account_manager User @relation("supervisor", fields: [manager_id], references: [id])
 
   @@map("supervisors")
@@ -324,7 +326,7 @@ model Promo {
   created_at DateTime  @default(now()) @db.Timestamptz(3)
   updated_at DateTime? @updatedAt
 
-  city       City         @relation(fields: [city_id], references: [id])
+  city  City         @relation(fields: [city_id], references: [id])
   users PromoUsers[]
 
   @@map("promos")
@@ -333,8 +335,8 @@ model Promo {
 model PromoUsers {
   promo_id Int
   user_id  Int
-  user     User  @relation(fields: [user_id], references: [id],onDelete: Cascade,onUpdate: Cascade)
-  promo    Promo @relation(fields: [promo_id], references: [id],onDelete: Cascade,onUpdate: Cascade)
+  user     User  @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  promo    Promo @relation(fields: [promo_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@id([promo_id, user_id])
   @@map("promo_users")
@@ -481,7 +483,48 @@ model Location {
   created_at  DateTime                               @default(now()) @db.Timestamptz(3)
   updated_at  DateTime?                              @updatedAt
   fare        Fare?
+  users       User[]
+  RiderPromo  Discount[]
 
   @@index([coordinates], name: "location_idx", type: Gist)
   @@map("locations")
+}
+
+model Discount {
+  id            Int             @id @default(autoincrement())
+  is_active     Boolean         @default(true)
+  location      Location        @relation(fields: [location_id], references: [id])
+  location_id   Int
+  type          DiscountType
+  total         Int?
+  percentage    Int?
+  expiry        DateTime?
+  start_date    DateTime?
+  end_date      DateTime?
+  no_of_trips   DateTime?
+  created_at    DateTime        @default(now()) @db.Timestamptz(3)
+  updated_at    DateTime?       @updatedAt
+  users DiscountUsers[]
+
+  @@map("discounts")
+}
+
+model DiscountUsers {
+  user     User     @relation(fields: [user_id], references: [id])
+  discount Discount @relation(fields: [discount_id], references: [id])
+  used     Boolean  @default(false)
+
+  user_id     Int 
+  discount_id Int
+
+  @@id([user_id,discount_id])
+}
+
+enum DiscountType {
+  active
+  inactive
+  location
+  event
+  danger
+  default
 }

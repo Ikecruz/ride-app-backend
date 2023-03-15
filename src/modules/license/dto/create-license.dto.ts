@@ -19,5 +19,5 @@ export class CreateLicenseDto {
 
     @IsString()
     @IsNotEmpty()
-    expiry:string
+    expiry: string;
 }

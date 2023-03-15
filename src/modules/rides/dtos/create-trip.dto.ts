@@ -1,11 +1,11 @@
 //Using pure types instead of class validator because these are used internally only
 
-import { TripStatus } from "@prisma/client";
-import { Coordinate } from "src/modules/location/dtos/create-location.dto";
+import { TripStatus } from '@prisma/client';
+import { Coordinate } from 'src/modules/location/dtos/create-location.dto';
 
 export interface CreateTripDto {
-    rider_id:number,
-    driver_id:number,
+    rider_id: number;
+    driver_id: number;
     status: TripStatus;
     drival_arrival?: Date | string | null;
     pickup_coords: Coordinate;
@@ -13,7 +13,7 @@ export interface CreateTripDto {
     pickup: string;
     destination: string;
     start_date?: Date | string;
-    end_date?: Date | string ;
-    duration?: number ;
-    fare_id?:number,
+    end_date?: Date | string;
+    duration?: number;
+    fare_id?: number;
 }

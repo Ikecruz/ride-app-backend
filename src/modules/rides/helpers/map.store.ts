@@ -4,11 +4,12 @@ import { Injectable } from '@nestjs/common';
 export class MapStore<T> {
     private _store: Map<string, Set<T>>;
     private lastValues: Map<string, T>;
-    private connectedTrips:Map<string,number>
+    private connectedTrips: Map<string, number>;
+    
     constructor() {
         this._store = new Map();
         this.lastValues = new Map();
-        this.connectedTrips = new Map()
+        this.connectedTrips = new Map();
     }
 
     /* Returning the first value in the set and then deleting it from the set. */
@@ -17,11 +18,11 @@ export class MapStore<T> {
 
         if (value && value.size > 0) {
             const obj = [...value][0];
-           console.info('First->>', ...value);
-            console.info('End')
+            console.info('First->>', ...value);
+            console.info('End');
             value.delete(obj);
-            console.info("SEcond->>",...value);
-             console.info('End');
+            console.info('SEcond->>', ...value);
+            console.info('End');
             this._store.set(key, value);
             this.lastValues.set(key, obj);
             return obj;
@@ -35,7 +36,7 @@ export class MapStore<T> {
      * @param value - The value to be stored.
      */
     async set(key: string, value: Set<T>) {
-        this._store.set(key,new Set())
+        this._store.set(key, new Set());
         this._store.set(key, value);
     }
     /**
@@ -63,15 +64,15 @@ export class MapStore<T> {
      * @param {number} trip_id - The id of the trip that the user is currently on.
      * @returns A promise
      */
-    async connect(roomId:string,trip_id:number){
-        return this.connectedTrips.set(roomId,trip_id)
+    async connect(roomId: string, trip_id: number) {
+        return this.connectedTrips.set(roomId, trip_id);
     }
-   /**
-    * It returns a promise that resolves to the value of the key in the connectedTrips Map
-    * @param {string} roomId - The id of the room you want to get the connected trips for.
-    * @returns The connected trips
-    */
-    async getConnected(roomId:string){
-        return this.connectedTrips.get(roomId)
+    /**
+     * It returns a promise that resolves to the value of the key in the connectedTrips Map
+     * @param {string} roomId - The id of the room you want to get the connected trips for.
+     * @returns The connected trips
+     */
+    async getConnected(roomId: string) {
+        return this.connectedTrips.get(roomId);
     }
 }

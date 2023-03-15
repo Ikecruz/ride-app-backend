@@ -1,81 +1,75 @@
 import { Injectable } from '@nestjs/common';
 import { Location, PaymentMode } from '@prisma/client';
-import { Redis } from 'ioredis';
 import { Entity, Schema, Client, Point } from 'redis-om';
 import { SocketUsers } from 'src/common/types/socketConnectedUsers.type';
 import RidesHelper from '../../rides/helpers/rides.helpers';
 import { RedisRepositoryService } from '../services/redis-repository.service';
 
-
-export class UsersOnline extends Entity {}
+export class UsersOnline extends Entity { }
 @Injectable()
 export class UsersOnlineRepository {
     private schema: Schema<UsersOnline>;
     private client: Client;
+
     constructor(private readonly redis: RedisRepositoryService) {
-        this.client = redis.getClient();
-        this.schema = new Schema(
-            UsersOnline,
-            {
-                id: { type: 'number' },
-                location: { type: 'point' },
-                is_online: { type: 'boolean' },
-                driverScore: { type: 'number', sortable: true },
-                is_in_ride: { type: 'boolean' },
-                fence: { type: 'text' },
-                arrival_time: { type: 'number' },
-                role: { type: 'string' },
-                socket_id: { type: 'string' },
-                acceptable_rides: { type: 'string' },
-            },
-            {
-                dataStructure: 'JSON',
-                indexedDefault: true,
-            },
-        );
+        const client = redis.getClient();
+        const schema = new Schema(UsersOnline, {
+            id: { type: 'number' },
+            location: { type: 'point' },
+            is_online: { type: 'boolean' },
+            driverScore: { type: 'number', sortable: true },
+            is_in_ride: { type: 'boolean' },
+            fence: { type: 'text' },
+            arrival_time: { type: 'number' },
+            role: { type: 'string' },
+            socket_id: { type: 'string' },
+            acceptable_rides: { type: 'string' },
+        }, { dataStructure: 'JSON', indexedDefault: true });
+
+        this.client = client;
+        this.schema = schema;
     }
-    getRepository() {
-        const repo = this.client.fetchRepository(this.schema);
-        repo.createIndex()
-        return repo;
+
+
+    async getRepository() {
+        const userRepository = this.client.fetchRepository(this.schema);
+        await userRepository.createIndex();
+        return userRepository;
     }
 
     async push(data: SocketUsers) {
-        const info = await this.getRepository().createAndSave(data);
-        return info;
+        const userRepository = await this.getRepository();
+        return userRepository.createAndSave(data);
     }
 
     async get(id: number) {
-        const info = await this.getRepository()
-            .search()
-            .where('id')
-            .equals(id)
-            .first();
-        if (!info) {
-            return null;
-        }
-        return info.toJSON() as SocketUsers;
+        const userRepository = await this.getRepository();
+        const record = await userRepository.search().where('id').equals(id).first();
+        return record?.toJSON() as SocketUsers | null;
     }
 
     async list() {
-        return this.getRepository().search().all();
+        const userRepository = await this.getRepository()
+        return await userRepository.search().all();
     }
 
     async update(id: number, data: SocketUsers) {
         const oldData = await this.get(id);
-        const entityId = oldData['entityId'];
+        const entityId = oldData[ 'entityId' ];
         await this.delete(entityId);
         await this.push(data);
-
         return data;
     }
+
     async delete(id: string) {
-        return this.getRepository().remove(id);
+        const userRepository = await this.getRepository()
+        return await userRepository.remove(id);
     }
+
     async findAllDrivers(location: string, mode: PaymentMode) {
         console.log(location);
-
-        const all = await this.getRepository()
+        const usersRepository = await this.getRepository();
+        const all = await usersRepository
             .search()
             .where((s) => {
                 s.where('role')
@@ -91,12 +85,16 @@ export class UsersOnlineRepository {
 
         return all
             .map((map) => map.toJSON() as SocketUsers)
-            .filter((driver) => driver.fence == location).filter((driver)=>{
-                switch(mode){
+            .filter((driver) => driver.fence == location)
+            .filter((driver) => {
+                switch (mode) {
                     case 'card':
-                        return true
+                        return true;
                     case 'cash':
-                        return driver.acceptable_rides=="both" || driver.acceptable_rides=="card"
+                        return (
+                            driver.acceptable_rides == 'both' ||
+                            driver.acceptable_rides == 'card'
+                        );
                 }
             });
     }

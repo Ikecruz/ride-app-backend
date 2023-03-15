@@ -54,6 +54,7 @@ export class RidesGateway
             metadata?: RidesMeta;
         }>,
     ) {}
+    
     @WebSocketServer()
     io: Namespace;
     afterInit(server: any) {}
@@ -72,7 +73,7 @@ export class RidesGateway
         const message = await this.ridesGatewayService.updateLocation(
             client.user.id,
             data,
-            client
+            client,
         );
         return { event: 'updateLocation', data: message };
     }
@@ -112,8 +113,10 @@ export class RidesGateway
     }
 
     @SubscribeMessage('endTrip')
-    async handleEndTrip(@ConnectedSocket() client: SocketWithAuth,@MessageBody() data:RideEndDto) {
-        return this.ridesGatewayService.handleTripEnd(client, this.io,data);
+    async handleEndTrip(
+        @ConnectedSocket() client: SocketWithAuth,
+        @MessageBody() data: RideEndDto,
+    ) {
+        return this.ridesGatewayService.handleTripEnd(client, this.io, data);
     }
 }
-

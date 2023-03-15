@@ -1,8 +1,12 @@
-
-import { BadRequestException, HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import {
+    BadRequestException,
+    HttpException,
+    HttpStatus,
+    Injectable,
+} from '@nestjs/common';
 import { Fare } from '@prisma/client';
 import { Request } from 'express';
-import * as  moment from 'moment';
+import * as moment from 'moment';
 
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
@@ -157,7 +161,12 @@ export class FareService {
         });
     }
 
-    async calculatePrice(time: number, distance: number, locationId: number,wait_time?:number) {
+    async calculatePrice(
+        time: number,
+        distance: number,
+        locationId: number,
+        wait_time?: number,
+    ) {
         const now = moment();
         const fare = await this.findByLocation(locationId);
         let baseFare =
@@ -187,17 +196,18 @@ export class FareService {
             }
         }
         if (wait_time > fare.waiting_time_limit) {
-            const actual_wait_time = fare.waiting_time_limit-wait_time
-            const calculate = Math.ceil(fare.waiting_charges*actual_wait_time)
-            baseFare+=calculate
+            const actual_wait_time = fare.waiting_time_limit - wait_time;
+            const calculate = Math.ceil(
+                fare.waiting_charges * actual_wait_time,
+            );
+            baseFare += calculate;
         }
 
         return {
-            price:Math.max(fare.minimum_fare, baseFare),
-            base:fare
-        }
+            price: Math.max(fare.minimum_fare, baseFare),
+            base: fare,
+        };
     }
-   
 
     async calculateDistanceFare(
         pickup: Coordinate,

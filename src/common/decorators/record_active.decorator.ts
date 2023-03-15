@@ -9,7 +9,7 @@ import { PrismaClient } from '@prisma/client';
 
 export function RecordIsActive(
     property: string,
-    uniqueProp:string,
+    uniqueProp: string,
     validationOptions?: ValidationOptions,
 ) {
     return (object: any, propertyName: string) => {
@@ -17,7 +17,7 @@ export function RecordIsActive(
             target: object.constructor,
             propertyName,
             options: validationOptions,
-            constraints: [property,uniqueProp],
+            constraints: [property, uniqueProp],
             validator: RecordIsActiveConstraint,
         });
     };
@@ -26,11 +26,11 @@ export function RecordIsActive(
 export class RecordIsActiveConstraint implements ValidatorConstraintInterface {
     async validate(value: any, args: ValidationArguments) {
         const [modelName, field] = String(args.constraints[0]).split('.');
-        const uniqueProp = String(args.constraints[1])
+        const uniqueProp = String(args.constraints[1]);
         const queryConstraintDataBag = new Object();
         queryConstraintDataBag[field] = true;
-        queryConstraintDataBag[uniqueProp]=value
-       
+        queryConstraintDataBag[uniqueProp] = value;
+
         const prisma = new PrismaClient();
         const recordIsActive = await prisma[modelName].findFirst({
             where: queryConstraintDataBag,

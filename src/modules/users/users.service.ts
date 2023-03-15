@@ -19,7 +19,11 @@ import { UpdateProfileDto } from '../auth/dto/update-profile.dto';
 import { SettingsService } from '../settings/services/settings.service';
 import { Request } from 'express';
 
-type UserAdditionalFields = { roles: string[], role: string, is_active: boolean }
+type UserAdditionalFields = {
+    roles: string[];
+    role: string;
+    is_active: boolean;
+};
 
 @Injectable()
 export class UsersService {
@@ -41,8 +45,8 @@ export class UsersService {
         max_pickup_distance: true,
         account_balance: true,
         credibility_score: true,
-        picture:true,
-        is_active:true,
+        picture: true,
+        is_active: true,
         roles: {
             select: {
                 role: {
@@ -76,11 +80,11 @@ export class UsersService {
                             select: {
                                 name: true,
                                 id: true,
-                            }
-                        }
-                    }
-                }
-            }
+                            },
+                        },
+                    },
+                },
+            },
         },
         drivers: {
             select: {
@@ -90,11 +94,11 @@ export class UsersService {
                             select: {
                                 name: true,
                                 id: true,
-                            }
-                        }
-                    }
-                }
-            }
+                            },
+                        },
+                    },
+                },
+            },
         },
         supervisor: {
             select: {
@@ -103,12 +107,12 @@ export class UsersService {
                         state: {
                             select: {
                                 name: true,
-                                id: true
-                            }
-                        }
-                    }
-                }
-            }
+                                id: true,
+                            },
+                        },
+                    },
+                },
+            },
         },
         manager: {
             select: {
@@ -117,14 +121,14 @@ export class UsersService {
                         state: {
                             select: {
                                 name: true,
-                                id: true
-                            }
-                        }
-                    }
-                }
-            }
+                                id: true,
+                            },
+                        },
+                    },
+                },
+            },
         },
-        bank_account: true
+        bank_account: true,
     };
     constructor(
         private ormService: OrmService,
@@ -224,20 +228,43 @@ export class UsersService {
 
     async update(
         id: number,
-        dto: UpdateUserDto | UpdateProfileDto 
+        dto: UpdateUserDto | UpdateProfileDto,
     ): Promise<User> {
         const user = await this.findOne(id);
         if (!user) {
             throw new HttpException(`Record not found`, HttpStatus.NOT_FOUND);
         }
 
-        const { first_name, last_name, email, phone, gender, provider, state_id, max_pickup_distance } = dto;
-        const is_active = dto.hasOwnProperty('is_active') ? dto['is_active'] : undefined;
-        const roles = dto.hasOwnProperty('roles') ? dto['roles'] : dto.hasOwnProperty('role') ? [ dto['role'] ] : undefined;
-        const email_verified = dto.hasOwnProperty('email') && user.email !== dto.email ? false : undefined;
-        const phone_verified = dto.hasOwnProperty('phone') && user.phone !== dto.phone ? false : undefined;
+        const {
+            first_name,
+            last_name,
+            email,
+            phone,
+            gender,
+            provider,
+            state_id,
+            max_pickup_distance,
+        } = dto;
+        const is_active = dto.hasOwnProperty('is_active')
+            ? dto['is_active']
+            : undefined;
+        const roles = dto.hasOwnProperty('roles')
+            ? dto['roles']
+            : dto.hasOwnProperty('role')
+            ? [dto['role']]
+            : undefined;
+        const email_verified =
+            dto.hasOwnProperty('email') && user.email !== dto.email
+                ? false
+                : undefined;
+        const phone_verified =
+            dto.hasOwnProperty('phone') && user.phone !== dto.phone
+                ? false
+                : undefined;
 
-        const userData: Prisma.UserUncheckedUpdateInput & {is_active: boolean} = {
+        const userData: Prisma.UserUncheckedUpdateInput & {
+            is_active: boolean;
+        } = {
             first_name,
             last_name,
             email,
@@ -472,24 +499,24 @@ export class UsersService {
             permissions: permissions.reduce((acc, val) => acc.concat(val), []),
         });
     }
-    async driverCanBeOnline(id:number){
+    async driverCanBeOnline(id: number) {
         const user = await this.ormService.user.findFirst({
-            where:{
+            where: {
                 id,
-                is_active:true,
-                vehicles:{
-                    every:{
-                        verification:'verified'
-                    }
+                is_active: true,
+                vehicles: {
+                    every: {
+                        verification: 'verified',
+                    },
                 },
-                license:{
-                    verification:'verified'
-                }
-            }
-        })
-        if(!user){
-            return false
+                license: {
+                    verification: 'verified',
+                },
+            },
+        });
+        if (!user) {
+            return false;
         }
-        return true
+        return true;
     }
 }

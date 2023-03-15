@@ -32,7 +32,7 @@ export default class RidesHelpers {
                 Math.cos(lat2Rad);
         const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         const d = R * c;
-        
+
         return d;
     }
 
@@ -41,14 +41,19 @@ export default class RidesHelpers {
     }
 
     static sortByDistance(drivers: SocketUsers[], riderLocation: Point) {
-        return drivers.map((driver) => {
-            return Object.assign({}, driver, {
-                distance: this.distanceBetween(riderLocation, driver.location),
-            });
-        }).sort((a,b)=>a.distance-b.distance);
+        return drivers
+            .map((driver) => {
+                return Object.assign({}, driver, {
+                    distance: this.distanceBetween(
+                        riderLocation,
+                        driver.location,
+                    ),
+                });
+            })
+            .sort((a, b) => a.distance - b.distance);
     }
     static filterAndSort(drivers: SocketUsers[], riderLocation: Point) {
-        const filtered = this.sortByDistance(drivers, riderLocation)
+        const filtered = this.sortByDistance(drivers, riderLocation);
         return this.sortByScore(filtered);
     }
 }

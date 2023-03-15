@@ -31,7 +31,7 @@ export class AuthService {
         private readonly otpService: OtpService,
         private readonly verificationService: VerificationService,
         private readonly configService: ConfigService,
-        private readonly mediaService:MediaService
+        private readonly mediaService: MediaService,
     ) {}
 
     async isAccountInformationComplete(sub: number) {
@@ -105,15 +105,24 @@ export class AuthService {
         }
 
         if (!loginDto.otp) {
-            const { sent, token, message } = await this.verificationService.sendOtp(user.id, OtpType.login);
+            const { sent, token, message } =
+                await this.verificationService.sendOtp(user.id, OtpType.login);
 
             if (sent) {
                 const responseMessage = `OTP has been sent to your ${user.provider.toUpperCase()}. Please re-login and submit the code to complete your login request`;
 
-                if (this.configService.get('app.environment') !== 'production') {
-                    throw new HttpException(`Login request has been submitted. Please use code:${token} to complete your login request`, HttpStatus.CREATED);
+                if (
+                    this.configService.get('app.environment') !== 'production'
+                ) {
+                    throw new HttpException(
+                        `Login request has been submitted. Please use code:${token} to complete your login request`,
+                        HttpStatus.CREATED,
+                    );
                 } else {
-                    throw new HttpException(responseMessage, HttpStatus.CREATED);
+                    throw new HttpException(
+                        responseMessage,
+                        HttpStatus.CREATED,
+                    );
                 }
             } else {
                 throw new HttpException(message, HttpStatus.BAD_REQUEST);
@@ -121,16 +130,17 @@ export class AuthService {
         }
 
         await this.otpService.verify(user.id, loginDto.otp, OtpType.login);
-        await this.usersService.updateFields(user.id, { last_login: new Date() });
+        await this.usersService.updateFields(user.id, {
+            last_login: new Date(),
+        });
 
-        const [ accessToken, refreshToken ] = await Promise.all([
+        const [accessToken, refreshToken] = await Promise.all([
             this.generateNewToken(user.id, user.email, 'access'),
             this.generateNewToken(user.id, user.email, 'refresh'),
         ]);
 
         return { user, accessToken, refreshToken };
     }
-
 
     async profile(id: number): Promise<object> {
         const user = await this.usersService.findOne(id);
@@ -144,25 +154,33 @@ export class AuthService {
         );
 
         const user: User = await this.usersService.findOne(sub);
-        await this.usersService.updateFields(user.id, { last_login: new Date() });
+        await this.usersService.updateFields(user.id, {
+            last_login: new Date(),
+        });
 
-        const [ accessToken, refreshToken ] = await Promise.all([
+        const [accessToken, refreshToken] = await Promise.all([
             this.generateNewToken(user.id, user.email, 'access'),
             this.generateNewToken(user.id, user.email, 'refresh'),
         ]);
 
         return { user, accessToken, refreshToken };
     }
-    
+
     async uploadPhoto(id: number, image: Express.Multer.File) {
-        const { url } = await this.mediaService.uploadImage(image, 'images/users')
+        const { url } = await this.mediaService.uploadImage(
+            image,
+            'images/users',
+        );
         if (!url) {
-            throw new HttpException('Image upload failed', HttpStatus.NOT_MODIFIED)
+            throw new HttpException(
+                'Image upload failed',
+                HttpStatus.NOT_MODIFIED,
+            );
         }
         const updated = await this.usersService.updateFields(id, {
-            picture: url
-        })
-        return updated
+            picture: url,
+        });
+        return updated;
     }
 
     async isProviderVerified(id: number): Promise<boolean> {

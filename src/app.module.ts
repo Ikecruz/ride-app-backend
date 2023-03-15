@@ -30,7 +30,6 @@ import { RidesModule } from './modules/rides/rides.module';
 import { StatsModule } from './modules/stats/stats.module';
 import { GoogleMapsApiModule } from './modules/google-maps-api/google-maps-api.module';
 
-
 @Module({
     imports: [
         ConfigModule.forRoot({
@@ -55,7 +54,8 @@ import { GoogleMapsApiModule } from './modules/google-maps-api/google-maps-api.m
         FaqModule,
         RedisRepositoryModule,
         NotificationsModule,
-        CronModule,RidesModule,
+        CronModule,
+        RidesModule,
         StatsModule,
         GoogleMapsApiModule,
     ],

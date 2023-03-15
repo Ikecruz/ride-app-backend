@@ -1,5 +1,10 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { PaymentMode, Prisma, RideRequestStatus, TripStatus } from '@prisma/client';
+import {
+    PaymentMode,
+    Prisma,
+    RideRequestStatus,
+    TripStatus,
+} from '@prisma/client';
 import * as moment from 'moment';
 import { OrmService } from 'src/database/orm.service';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
@@ -112,38 +117,38 @@ export class TripsService {
         }
         return trip;
     }
-    async list(type:'request'|'trips') {
-        if (type=="trips"){
-        return await this.ormService.trip.findMany({
+    async list(type: 'request' | 'trips') {
+        if (type == 'trips') {
+            return await this.ormService.trip.findMany({
+                select: {
+                    destination: true,
+                    destination_coords: true,
+                    drival_arrival: true,
+                    driver: true,
+                    rider: true,
+                    duration: true,
+                    trip_fare: true,
+                    end_date: true,
+                    fare: true,
+                    pickup: true,
+                    pickup_coords: true,
+                    start_date: true,
+                    status: true,
+                },
+            });
+        }
+        return await this.ormService.rideRequest.findMany({
             select: {
+                created_at: true,
+                updated_at: true,
                 destination: true,
-                destination_coords: true,
-                drival_arrival: true,
                 driver: true,
                 rider: true,
-                duration: true,
-                trip_fare: true,
-                end_date: true,
-                fare: true,
-                pickup: true,
-                pickup_coords: true,
-                start_date: true,
+                pickup_location: true,
                 status: true,
+                time: true,
             },
         });
-    }
-    return await this.ormService.rideRequest.findMany({
-        select: {
-            created_at: true,
-            updated_at: true,
-            destination: true,
-            driver: true,
-            rider: true,
-            pickup_location:true,
-            status:true,
-            time:true,
-        },
-    });
     }
     async createTripFare(
         id: number,

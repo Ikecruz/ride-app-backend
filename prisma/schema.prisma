@@ -132,7 +132,7 @@ model User {
   max_pickup_distance Int?
   account_balance     Decimal?  @default(0.00)
   credibility_score   Int?
-  is_active           Boolean    @default(false)
+  is_active           Boolean   @default(false)
 
   otps              Otp[]
   roles             UserRoles[]
@@ -147,6 +147,8 @@ model User {
   supervisor        Supervisor?         @relation("supervisor")
   UserNotifications UserNotifications[]
   promos            PromoUsers[]
+  reviews           Review[]            @relation("reviewed")
+  reviews_recieved  Review[]            @relation("reviews")
 
   @@map("users")
 }
@@ -295,7 +297,7 @@ model Supervisor {
   created_at    DateTime  @default(now()) @db.Timestamptz(3)
   updated_at    DateTime? @updatedAt
 
-  supervisor       User @relation("account_managers", fields: [supervisor_id], references: [id])
+  supervisor      User @relation("account_managers", fields: [supervisor_id], references: [id])
   account_manager User @relation("supervisor", fields: [manager_id], references: [id])
 
   @@map("supervisors")
@@ -324,7 +326,7 @@ model Promo {
   created_at DateTime  @default(now()) @db.Timestamptz(3)
   updated_at DateTime? @updatedAt
 
-  city       City         @relation(fields: [city_id], references: [id])
+  city  City         @relation(fields: [city_id], references: [id])
   users PromoUsers[]
 
   @@map("promos")
@@ -333,8 +335,8 @@ model Promo {
 model PromoUsers {
   promo_id Int
   user_id  Int
-  user     User  @relation(fields: [user_id], references: [id],onDelete: Cascade,onUpdate: Cascade)
-  promo    Promo @relation(fields: [promo_id], references: [id],onDelete: Cascade,onUpdate: Cascade)
+  user     User  @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  promo    Promo @relation(fields: [promo_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@id([promo_id, user_id])
   @@map("promo_users")
@@ -484,4 +486,16 @@ model Location {
 
   @@index([coordinates], name: "location_idx", type: Gist)
   @@map("locations")
+}
+
+model Review {
+  id         Int       @id @default(autoincrement())
+  reviewer_id   Int
+  reviewed_id  Int
+  reviewer      User      @relation("reviewed", references: [id], fields: [reviewer_id])
+  reviewed     User      @relation("reviews", references: [id], fields: [reviewed_id])
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
+  rating  Int
+  @@map("review")
 }

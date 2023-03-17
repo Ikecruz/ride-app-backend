@@ -8,6 +8,7 @@ export const settings = {
     DEFAULT_DRIVERS_CREDIBILITY_SCORE: '100', // Percentage,
     DEFAULT_NIGHT_START_TIME:'7:00pm',
     DEFAULT_NIGHT_END_TIME:'6:00am'
+    
 };
 
 export type settingsKey = keyof typeof settings;

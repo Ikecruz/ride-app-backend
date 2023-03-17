@@ -27,6 +27,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { CronModule } from './modules/cron/cron.module';
 import { StatsModule } from './modules/stats/stats.module';
 import { GoogleMapsApiModule } from './modules/google-maps-api/google-maps-api.module';
+import { ReviewModule } from './modules/review/review.module';
 
 @Module({
     imports: [
@@ -53,6 +54,7 @@ import { GoogleMapsApiModule } from './modules/google-maps-api/google-maps-api.m
         NotificationsModule,
         CronModule,
         StatsModule,
+        ReviewModule,
         GoogleMapsApiModule,
     ],
     controllers: [AppController],

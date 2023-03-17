@@ -104,4 +104,9 @@ export const permissions = {
     ACCOUNT_MANAGER: {
         BROWSE: 'browse-account-manager',
     },
+    REVIEWS:{
+        BROWSE:'browse-reviews',
+        READ:'read-reviews',
+        DELETE:'delete-reviews'
+    }
 };

@@ -498,10 +498,10 @@ model Discount {
   type          DiscountType
   total         Int?
   percentage    Int?
-  expiry        DateTime?
+  expiry        DateTime
   start_date    DateTime?
   end_date      DateTime?
-  no_of_trips   DateTime?
+  no_of_trips   Int?
   created_at    DateTime        @default(now()) @db.Timestamptz(3)
   updated_at    DateTime?       @updatedAt
   users DiscountUsers[]
@@ -525,6 +525,6 @@ enum DiscountType {
   inactive
   location
   event
-  danger
+  dangerzone
   default
 }

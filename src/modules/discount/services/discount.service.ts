@@ -1,4 +1,139 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, HttpException, Injectable } from '@nestjs/common';
+import { Discount, User } from '@prisma/client';
+import { Request } from 'express';
+import * as moment from 'moment';
+import { OrmService } from 'src/database/orm.service';
+import { PaginationService } from 'src/database/pagination.service';
+import { UsersService } from 'src/modules/users/users.service';
+import { CreateDiscountDto } from '../dto/create_discount.dto';
 
 @Injectable()
-export class DiscountService {}
+export class DiscountService {
+    constructor(
+        private readonly ormService: OrmService,
+        private readonly usersService: UsersService,
+        private readonly paginationService: PaginationService,
+    ) {}
+
+    async create(dto: CreateDiscountDto): Promise<Discount> {
+        const discount = await this.ormService.discount.create({
+            data: {
+                type: dto.type,
+                expiry: moment(dto.expiry).toDate(),
+                start_date: moment(dto.start_date).toDate(),
+                end_date: moment(dto.end_date).toDate(),
+                is_active: dto.is_active,
+                location_id: dto.location_id,
+                no_of_trips: dto.no_of_trips,
+                percentage: dto.percentage,
+                total: dto.total,
+            },
+        });
+        switch (dto.type) {
+            case 'active': {
+                const activeUsers = (await this.usersService.findMany({
+                    where: {
+                        is_active: true,
+                    },
+                })) as User[];
+                activeUsers.forEach(async (user) => {
+                    await this.ormService.discountUsers.create({
+                        data: {
+                            discount_id: discount.id,
+                            user_id: user.id,
+                        },
+                    });
+                });
+            }
+            case 'inactive': {
+                const activeUsers = (await this.usersService.findMany({
+                    where: {
+                        is_active: false,
+                    },
+                })) as User[];
+                activeUsers.forEach(async (user) => {
+                    await this.ormService.discountUsers.create({
+                        data: {
+                            discount_id: discount.id,
+                            user_id: user.id,
+                        },
+                    });
+                });
+            }
+            // case 'dangerzone':{
+            //     //NOTHING TO DO
+            // }
+            // case 'default':{
+            //     //NOTHING TO DO
+            // }
+            // case 'event' : {
+            //     //NOTHING TO DO
+            // }
+            // case 'location' : {}
+        }
+        return discount;
+    }
+
+    async list(query: any, request: Request) {
+        return this.paginationService.paginate(request, 'discount', query, {
+            created_at: true,
+            updated_at: true,
+            end_date: true,
+            expiry: true,
+            is_active: true,
+            percentage: true,
+            start_date: true,
+            location: true,
+            type: true,
+            total: true,
+            no_of_trips: true,
+            users: true,
+        });
+    }
+    
+
+    async find(id:number){
+        const discount = await  this.ormService.discount.findFirst({
+            where:{
+                id
+            },
+            select:{
+                end_date:true,
+                expiry:true,
+                is_active:true,
+                percentage:true,
+                start_date:true,
+                location:true,
+                type:true,
+                total:true,
+                no_of_trips:true,
+                users:true,
+            }
+        })
+        if(!discount){
+            throw new BadRequestException('Record Not found')
+        }
+        return discount
+    }
+
+    async delete(id:number){
+        await this.find(id)
+        return this.ormService.discount.delete({
+            where:{
+                id
+            }
+        })
+    }
+
+    async update(id:number,dto:any){
+        await this.find(id)
+        return this.ormService.discount.update({
+            where:{
+                id
+            },
+            data:{
+                ...dto
+            }
+        })
+    }
+}

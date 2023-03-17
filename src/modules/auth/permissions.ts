@@ -62,7 +62,7 @@ export const permissions = {
         UPDATE: 'update-incentives',
         DELETE: 'delete-incentives',
     },
-    FAQS:{
+    FAQS: {
         CREATE: 'create-faqs',
         BROWSE: 'browse-faqs',
         READ: 'read-faqs',
@@ -103,5 +103,12 @@ export const permissions = {
     },
     ACCOUNT_MANAGER: {
         BROWSE: 'browse-account-manager',
+    },
+    DISCOUNTS: {
+        CREATE: 'create-discounts',
+        READ: 'read-discounts',
+        BROWSE: 'browse-discounts',
+        UPDATE: 'update-discounts',
+        DELETE: 'delete-discounts',
     },
 };

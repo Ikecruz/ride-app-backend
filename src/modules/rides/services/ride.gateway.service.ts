@@ -82,7 +82,6 @@ export class RidesGatewayService {
             driverScore: requestRole == 'driver' ? client.user.credibility_score : null,
             role: requestRole,
         };
-        console.log("czxczcz", data);
 
         const isSaved = await this.usersOnlineRepository.get(data.id);
         if (isSaved && isSaved.is_online) {
@@ -122,8 +121,9 @@ export class RidesGatewayService {
 
     async updateLocation(id: number, data: Coordinate, client: SocketWithAuth) {
         const user = await this.usersOnlineRepository.get(id);
+        console.log(data)
         const location = await this.locationService.findByPoint(data);
-
+        console.log(location)
         if (user) {
             user.location = this.toPoint(data);
             user.socket_id = client.id;

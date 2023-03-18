@@ -539,4 +539,24 @@ export class UsersService {
             permissions: permissions.reduce((acc, val) => acc.concat(val), []),
         });
     }
+    async driverCanBeOnline(id: number) {
+        const user = await this.ormService.user.findFirst({
+            where: {
+                id,
+                is_active: true,
+                vehicles: {
+                    every: {
+                        verification: 'verified',
+                    },
+                },
+                license: {
+                    verification: 'verified',
+                },
+            },
+        });
+        if (!user) {
+            return false;
+        }
+        return true;
+    }
 }

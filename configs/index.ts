@@ -53,8 +53,8 @@ export default () => ({
     encryption: {
         password: process.env.ENCRYPTION_PASSWORD,
     },
-    google:{
-        api_key:process.env.GOOGLE_API_SECRET
+    google: {
+        api_key: process.env.GOOGLE_API_SECRET,
     },
     cors: {
         origin: process.env.CORS_ORIGN || '*',
@@ -65,5 +65,15 @@ export default () => ({
         debug: Boolean(process.env.SENTRY_DEBUG || true),
         environment: process.env.SENTRY_ENV || 'development',
         release: process.env.SENTRY_RELEASE,
-    }
+    },
+    redis: {
+        name: 'base',
+        host: process.env.REDIS_HOST,
+        user: process.env.REDIS_USER,
+        port: parseInt(process.env.REDIS_PORT),
+        db: parseInt(process.env.REDIS_DB),
+        password: process.env.REDIS_PASSWORD,
+        keyPrefix: process.env.REDIS_PRIFIX,
+        redis_url: `redis://${process.env.REDIS_HOST}:${process.env.REDIS_PORT}`,
+    },
 });

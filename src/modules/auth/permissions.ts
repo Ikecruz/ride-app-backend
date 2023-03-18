@@ -62,7 +62,7 @@ export const permissions = {
         UPDATE: 'update-incentives',
         DELETE: 'delete-incentives',
     },
-    FAQS:{
+    FAQS: {
         CREATE: 'create-faqs',
         BROWSE: 'browse-faqs',
         READ: 'read-faqs',

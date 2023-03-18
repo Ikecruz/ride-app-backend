@@ -18,7 +18,6 @@ export const settings = {
     INSTAGRAM_LINK:"",
     YOUTUBE_LINK:"",
     PINTEREST_LINK:"",
-    
 };
 
 export type settingsKey = keyof typeof settings;

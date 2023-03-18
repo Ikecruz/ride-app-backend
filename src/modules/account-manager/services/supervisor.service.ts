@@ -117,10 +117,7 @@ export class SupervisorService {
         const users: User[] = await this.userService.findMany(query);
 
         if (users.length === 0) {
-            throw new HttpException(
-                'Record not found',
-                HttpStatus.NOT_FOUND,
-            );
+            throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
         }
 
         return await this.assign(users, dto.supervisor_id);

@@ -71,7 +71,7 @@ export class FareController {
     }
 
     @Post('/calculate')
-    calculate(@Body() dto:CalculateFareDto){
-        return this.fareService.calculate(dto)
+    calculate(@Body() dto: CalculateFareDto) {
+        return this.fareService.calculate(dto);
     }
 }

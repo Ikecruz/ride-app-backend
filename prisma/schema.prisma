@@ -10,6 +10,11 @@ enum PaymentType {
   amount
 }
 
+enum PaymentMethod {
+  cash
+  card
+}
+
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
@@ -26,6 +31,18 @@ enum OtpType {
   register
   email
   phone
+}
+
+enum TripStatus {
+  completed
+  cancelled
+  ongoing
+  unstarted
+}
+
+enum RideRequestStatus {
+  rejected
+  accepted
 }
 
 enum Verification {
@@ -132,7 +149,7 @@ model User {
   max_pickup_distance Int?
   account_balance     Decimal?  @default(0.00)
   credibility_score   Int?
-  is_active           Boolean    @default(false)
+  is_active           Boolean   @default(false)
 
   otps              Otp[]
   roles             UserRoles[]
@@ -147,6 +164,10 @@ model User {
   supervisor        Supervisor?         @relation("supervisor")
   UserNotifications UserNotifications[]
   promos            PromoUsers[]
+  requested_rides   RideRequest[]       @relation("rider")
+  recieved_request  RideRequest[]       @relation("driver")
+  trips_taken       Trip[]              @relation("rider")
+  trips             Trip[]              @relation("driver")
 
   @@map("users")
 }
@@ -295,7 +316,7 @@ model Supervisor {
   created_at    DateTime  @default(now()) @db.Timestamptz(3)
   updated_at    DateTime? @updatedAt
 
-  supervisor       User @relation("account_managers", fields: [supervisor_id], references: [id])
+  supervisor      User @relation("account_managers", fields: [supervisor_id], references: [id])
   account_manager User @relation("supervisor", fields: [manager_id], references: [id])
 
   @@map("supervisors")
@@ -324,7 +345,7 @@ model Promo {
   created_at DateTime  @default(now()) @db.Timestamptz(3)
   updated_at DateTime? @updatedAt
 
-  city       City         @relation(fields: [city_id], references: [id])
+  city  City         @relation(fields: [city_id], references: [id])
   users PromoUsers[]
 
   @@map("promos")
@@ -333,8 +354,8 @@ model Promo {
 model PromoUsers {
   promo_id Int
   user_id  Int
-  user     User  @relation(fields: [user_id], references: [id],onDelete: Cascade,onUpdate: Cascade)
-  promo    Promo @relation(fields: [promo_id], references: [id],onDelete: Cascade,onUpdate: Cascade)
+  user     User  @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  promo    Promo @relation(fields: [promo_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@id([promo_id, user_id])
   @@map("promo_users")
@@ -359,6 +380,7 @@ model Fare {
 
   night_fare NightFare?
   peak_fares PeakFare[]
+  trips      Trip[]
 
   @@map("fares")
 }
@@ -481,7 +503,72 @@ model Location {
   created_at  DateTime                               @default(now()) @db.Timestamptz(3)
   updated_at  DateTime?                              @updatedAt
   fare        Fare?
+  RideRequest RideRequest[]
 
   @@index([coordinates], name: "location_idx", type: Gist)
   @@map("locations")
+}
+
+model Trip {
+  id                 Int        @id @default(autoincrement())
+  status             TripStatus
+  drival_arrival     DateTime?
+  rider_id           Int
+  rider              User       @relation("rider", fields: [rider_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  driver_id          Int
+  driver             User       @relation("driver", fields: [driver_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  pickup_coords      Json
+  destination_coords Json
+  pickup             String
+  destination        String
+  start_date         DateTime?
+  end_date           DateTime?
+  duration           Int?
+  trip_fare          TripFare?
+  fare               Fare       @relation(fields: [fare_id], references: [id])
+  fare_id            Int
+  created_at         DateTime   @default(now()) @db.Timestamptz(3)
+  updated_at         DateTime?  @updatedAt
+
+  @@map("trips")
+}
+
+model RideRequest {
+  id                 Int               @id @default(autoincrement())
+  status             RideRequestStatus @default(rejected)
+  rider_id           Int
+  rider              User              @relation("rider", fields: [rider_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  driver_id          Int
+  driver             User              @relation("driver", fields: [driver_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  pickup_location_id Int
+  pickup_location    Location          @relation(fields: [pickup_location_id], references: [id])
+  destination        String
+  time               DateTime
+  created_at         DateTime          @default(now()) @db.Timestamptz(3)
+  updated_at         DateTime?         @updatedAt
+
+  @@map("ride_requests")
+}
+
+model TripFare {
+  id                Int         @id @default(autoincrement())
+  trip_id           Int         @unique
+  trip              Trip        @relation(references: [id], fields: [trip_id])
+  currency          String      @default("NGN")
+  base_fare         Int
+  admin_commission  Int
+  driver_commission Int
+  payment_mode      PaymentMode
+  total_fare        Int
+  owe_amount        Int
+  cash_colleted     Int
+  created_at        DateTime    @default(now()) @db.Timestamptz(3)
+  updated_at        DateTime?   @updatedAt
+
+  @@map("trip_fare")
+}
+
+enum PaymentMode {
+  card
+  cash
 }

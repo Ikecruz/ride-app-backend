@@ -1,10 +1,15 @@
 import { BadRequestException, HttpException, Injectable } from '@nestjs/common';
+import { Request } from 'express';
 import { OrmService } from 'src/database/orm.service';
+import { PaginationService } from 'src/database/pagination.service';
 import { CreateReviewDto } from '../dtos/create-review.dto';
 
 @Injectable()
 export class ReviewService {
-    constructor(private readonly ormService: OrmService) {}
+    constructor(
+        private readonly ormService: OrmService,
+        private readonly paginationService: PaginationService,
+    ) {}
 
     async create(dto: CreateReviewDto) {
         const review = await this.ormService.review.create({
@@ -12,6 +17,7 @@ export class ReviewService {
                 reviewer_id: dto.reviewer_id,
                 reviewed_id: dto.reviewed_id,
                 rating: dto.rating,
+                comment: dto.comment,
             },
         });
         return review;
@@ -28,8 +34,15 @@ export class ReviewService {
         }
         return review;
     }
-    async list() {
-        return this.ormService.review.findMany();
+    async list(query: any, request: Request) {
+        return this.paginationService.paginate(request, 'review', query, {
+            comment: true,
+            created_at: true,
+            id: true,
+            rating: true,
+            reviewed: true,
+            reviewer: true,
+        });
     }
 
     async delete(id: number) {
@@ -41,11 +54,11 @@ export class ReviewService {
         });
     }
 
-    async findByUser(id:number){
+    async findByUser(id: number) {
         return this.ormService.review.findFirst({
-            where:{
-                reviewed_id:id
-            }
-        })
+            where: {
+                reviewed_id: id,
+            },
+        });
     }
 }

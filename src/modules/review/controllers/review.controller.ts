@@ -1,4 +1,5 @@
-import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Query, Request } from '@nestjs/common';
+import { ApiQuery } from '@nestjs/swagger';
 import { User } from '@prisma/client';
 import { AuthUser } from 'src/common/decorators/auth-user.decorator';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
@@ -16,8 +17,20 @@ export class ReviewController {
 
     @Get()
     @Permissions('browse-reviews')
-    async list() {
-        return this.reviewService.list();
+    @ApiQuery({
+        name: 'next_cursor',
+    })
+    @ApiQuery({
+        name: 'sort',
+    })
+    @ApiQuery({
+        name: 'direction',
+    })
+    @ApiQuery({
+        name: 'filter',
+    })
+    async list(@Request() req:Request,@Query() query:any) {
+        return this.reviewService.list(req,query);
     }
 
     @Get(':id')
@@ -32,7 +45,6 @@ export class ReviewController {
         return this.reviewService.findByUser(user.id);
     }
 
-    
     @Delete(':id')
     @Permissions('delete-reviews')
     async delete(@Param('id') id: string) {

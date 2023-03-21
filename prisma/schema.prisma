@@ -523,7 +523,6 @@ model DiscountUsers {
 enum DiscountType {
   active
   inactive
-  location
   event
   dangerzone
   default

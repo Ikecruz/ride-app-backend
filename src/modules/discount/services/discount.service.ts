@@ -4,7 +4,9 @@ import { Request } from 'express';
 import * as moment from 'moment';
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
+import { LocationServices } from 'src/modules/location/services/location.service';
 import { UsersService } from 'src/modules/users/users.service';
+import { CheckPromoDto } from '../dto/check_promo.dto';
 import { CreateDiscountDto } from '../dto/create_discount.dto';
 import { UpdateDiscountDto } from '../dto/update_discount.dto';
 
@@ -14,6 +16,7 @@ export class DiscountService {
         private readonly ormService: OrmService,
         private readonly usersService: UsersService,
         private readonly paginationService: PaginationService,
+        private readonly locationsService: LocationServices,
     ) {}
 
     async create(dto: CreateDiscountDto): Promise<Discount> {
@@ -70,7 +73,7 @@ export class DiscountService {
             //     //NOTHING TO DO
             // }
             // case 'location' : {
-                //NOTHING TO DO
+            //NOTHING TO DO
             // }
         }
         return discount;
@@ -91,49 +94,116 @@ export class DiscountService {
             users: true,
         });
     }
-    
 
-    async find(id:number){
-        const discount = await  this.ormService.discount.findFirst({
-            where:{
-                id
+    async find(id: number) {
+        const discount = await this.ormService.discount.findFirst({
+            where: {
+                id,
             },
-            select:{
-                end_date:true,
-                is_active:true,
-                percentage:true,
-                start_date:true,
-                location:true,
-                type:true,
-                total:true,
-                no_of_trips:true,
-                users:true,
-            }
-        })
-        if(!discount){
-            throw new BadRequestException('Record Not found')
+            select: {
+                end_date: true,
+                is_active: true,
+                percentage: true,
+                start_date: true,
+                location: true,
+                type: true,
+                total: true,
+                no_of_trips: true,
+                users: true,
+            },
+        });
+        if (!discount) {
+            throw new BadRequestException('Record Not found');
         }
-        return discount
+        return discount;
     }
 
-    async delete(id:number){
-        await this.find(id)
+    async delete(id: number) {
+        await this.find(id);
         return this.ormService.discount.delete({
-            where:{
-                id
-            }
-        })
+            where: {
+                id,
+            },
+        });
     }
 
-    async update(id:number,dto:UpdateDiscountDto){
-        await this.find(id)
+    async update(id: number, dto: UpdateDiscountDto) {
+        await this.find(id);
         return this.ormService.discount.update({
-            where:{
-                id
+            where: {
+                id,
             },
-            data:{
-                ...dto
+            data: {
+                ...dto,
+            },
+        });
+    }
+
+    async checkPromo(user_id: number, dto: CheckPromoDto) {
+        const user = await this.usersService.findOne(user_id);
+        const pickup = await this.locationsService.findByPoint(dto.pickup);
+        const dropoff = await this.locationsService.findByPoint(
+            dto.destination,
+        );
+        const active = await this.ormService.discountUsers.findFirst({
+            where: {
+                user_id: user.id,
+                discount: {
+                    type: 'active',
+                },
+            },
+        });
+        const inactive = await this.ormService.discountUsers.findFirst({
+            where: {
+                user_id: user.id,
+                discount: {
+                    type: 'inactive',
+                },
+            },
+        });
+        let dangerzone_discount: Discount,
+            event_discount: Discount,
+            default_discount: Discount;
+
+        if (pickup) {
+            const discount = await this.ormService.discount.findFirst({
+                where: {
+                    location_id: pickup.id,
+                    type: 'dangerzone',
+                },
+            });
+            if (discount) {
+                const isUsed =
+                    (await this.ormService.discountUsers.count({
+                        where: {
+                            user_id: user.id,
+                            discount_id: discount.id,
+                            used: true,
+                        },
+                    })) >= discount.no_of_trips;
+                if (!isUsed) dangerzone_discount = discount;
             }
-        })
+        }
+        if (dropoff) {
+            const discount = await this.ormService.discount.findFirst({
+                where: {
+                    location_id: pickup.id,
+                    type: 'event',
+                },
+            });
+            if (discount) {
+                const isUsed =
+                    (await this.ormService.discountUsers.count({
+                        where: {
+                            user_id: user.id,
+                            discount_id: discount.id,
+                            used: true,
+                        },
+                    })) >= discount.no_of_trips;
+                if (!isUsed) event_discount = discount;
+            }
+        }
+        
+        return {inactive,active,dangerzone_discount,event_discount,default_discount}
     }
 }

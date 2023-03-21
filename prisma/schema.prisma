@@ -498,9 +498,8 @@ model Discount {
   type          DiscountType
   total         Int?
   percentage    Int?
-  expiry        DateTime
-  start_date    DateTime?
-  end_date      DateTime?
+  start_date    DateTime
+  end_date      DateTime
   no_of_trips   Int?
   created_at    DateTime        @default(now()) @db.Timestamptz(3)
   updated_at    DateTime?       @updatedAt
@@ -518,6 +517,7 @@ model DiscountUsers {
   discount_id Int
 
   @@id([user_id,discount_id])
+  @@map("discout_users")
 }
 
 enum DiscountType {

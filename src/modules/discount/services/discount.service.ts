@@ -19,7 +19,6 @@ export class DiscountService {
         const discount = await this.ormService.discount.create({
             data: {
                 type: dto.type,
-                expiry: moment(dto.expiry).toDate(),
                 start_date: moment(dto.start_date).toDate(),
                 end_date: moment(dto.end_date).toDate(),
                 is_active: dto.is_active,
@@ -69,7 +68,9 @@ export class DiscountService {
             // case 'event' : {
             //     //NOTHING TO DO
             // }
-            // case 'location' : {}
+            // case 'location' : {
+                //NOTHING TO DO
+            // }
         }
         return discount;
     }
@@ -79,7 +80,6 @@ export class DiscountService {
             created_at: true,
             updated_at: true,
             end_date: true,
-            expiry: true,
             is_active: true,
             percentage: true,
             start_date: true,
@@ -99,7 +99,6 @@ export class DiscountService {
             },
             select:{
                 end_date:true,
-                expiry:true,
                 is_active:true,
                 percentage:true,
                 start_date:true,

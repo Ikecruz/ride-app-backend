@@ -63,28 +63,17 @@ export class CreateDiscountDto {
     no_of_trips: number;
 
     @ApiProperty({
-        description: 'if the discount is active',
-        example: true,
+        description: 'The date the discount starts',
+        example: '2021-04-21T00:00:00+01:00',
     })
-    @IsNotOptionalIf((obj) => validateIf(obj, 'default'))
-    @IsNotEmpty()
-    @IsString()
-    expiry: string;
-
-    @ApiProperty({
-        description: 'if the discount is active',
-        example: true,
-    })
-    @IsNotOptionalIf((obj) => validateIf(obj, 'location'))
     @IsNotEmpty()
     @IsDateString()
     start_date: string;
 
     @ApiProperty({
-        description: 'if the discount is active',
-        example: true,
+        description: 'The date the discount ends',
+        example: '2021-04-28T00:00:00+01:00',
     })
-    @IsNotOptionalIf((obj) => validateIf(obj, 'location'))
     @IsNotEmpty()
     @IsDateString()
     end_date: string;

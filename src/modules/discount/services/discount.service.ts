@@ -6,6 +6,7 @@ import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
 import { UsersService } from 'src/modules/users/users.service';
 import { CreateDiscountDto } from '../dto/create_discount.dto';
+import { UpdateDiscountDto } from '../dto/update_discount.dto';
 
 @Injectable()
 export class DiscountService {
@@ -124,7 +125,7 @@ export class DiscountService {
         })
     }
 
-    async update(id:number,dto:any){
+    async update(id:number,dto:UpdateDiscountDto){
         await this.find(id)
         return this.ormService.discount.update({
             where:{

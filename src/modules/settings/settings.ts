@@ -18,6 +18,7 @@ export const settings = {
     INSTAGRAM_LINK:"",
     YOUTUBE_LINK:"",
     PINTEREST_LINK:"",
+    DRIVER_SERVICE_FARE: "221"
 };
 
 export type settingsKey = keyof typeof settings;

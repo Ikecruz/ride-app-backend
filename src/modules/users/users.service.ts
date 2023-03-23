@@ -19,6 +19,7 @@ import { UpdateProfileDto } from '../auth/dto/update-profile.dto';
 import { SettingsService } from '../settings/services/settings.service';
 import { Request } from 'express';
 import { RolesService } from '../auth/services/roles.service';
+import { permissions } from '../auth/permissions';
 
 type UserAdditionalFields = {
     roles: string[];
@@ -171,7 +172,7 @@ export class UsersService {
             last_name: dto.last_name,
             // referralLink: referral,
             // referral_code: code,
-            state: dto.state_id,
+            state_id: dto.state_id,
             email: dto.email,
             phone: dto.phone,
             gender: dto.gender,
@@ -496,13 +497,11 @@ export class UsersService {
 
         // Get the roles from the user
         const roles = user.roles.map((role) => {
-            // If the role has no name or permissions, return the role
+            // If the role has no name return the role
             if (
                 !role ||
                 !role.role ||
-                !role.role.name ||
-                !role.role.permissions ||
-                !role.role.permissions.length
+                !role.role.name 
             ) {
                 return role;
             }
@@ -523,9 +522,9 @@ export class UsersService {
             }
 
             return role.role.permissions.map(
-                (permission) => permission.permission.name,
+                (permission) =>permission.permission.name,
             );
-        });
+        }).filter((permission)=>permission!=null);
 
         // Delete the roles from the user
         delete user.roles;

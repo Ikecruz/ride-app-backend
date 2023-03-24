@@ -34,6 +34,7 @@ export class OweNotificationService {
         await this.saveMessage(dto.first,"FIRST")
         await this.saveMessage(dto.second,"SECOND")
         await this.saveMessage(dto.third,"LAST")
+        return {success:true}
     }
     async list() {
         const all = await Promise.all([

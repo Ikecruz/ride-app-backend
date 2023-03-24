@@ -104,4 +104,11 @@ export const permissions = {
     ACCOUNT_MANAGER: {
         BROWSE: 'browse-account-manager',
     },
+    SUPPORT: {
+        CREATE: 'create-support',
+        BROWSE: 'browse-support',
+        READ: 'read-support',
+        UPDATE: 'update-support',
+        DELETE: 'delete-support'
+    },
 };

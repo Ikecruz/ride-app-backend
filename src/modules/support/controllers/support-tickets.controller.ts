@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Req } from "@nestjs/common";
+import { Permissions } from "src/modules/auth/decorators/permission.decorator";
 import { CreateSupportTicketCommentDto } from "../dtos/create-support-ticket-comment.dto";
 import { CreateSupportTicketDto } from "../dtos/create-support-ticket.dto";
 import { UpdateSuppportTicketDto } from "../dtos/update-support-ticket.dto";
@@ -13,12 +14,14 @@ export class SupportTicketController {
 
     @Get()
     @HttpCode(HttpStatus.OK)
+    @Permissions("browse-support")
     list() {
         return this.supportTicketService.list()
     }
 
     @Get('find/user')
     @HttpCode(HttpStatus.OK)
+    @Permissions("browse-support")
     listByUser(
         @Req() request
     ) {
@@ -27,6 +30,8 @@ export class SupportTicketController {
     }
 
     @Get(":id")
+    @HttpCode(HttpStatus.OK)
+    @Permissions("read-support")
     findOne(
         @Param('id') id: string,  
     ) {
@@ -35,6 +40,7 @@ export class SupportTicketController {
 
     @Post()
     @HttpCode(HttpStatus.CREATED)
+    @Permissions("create-support")
     create(
         @Req() request,
         @Body() dto: CreateSupportTicketDto
@@ -45,6 +51,7 @@ export class SupportTicketController {
 
     @Patch(":id")
     @HttpCode(HttpStatus.CREATED)
+    @Permissions("update-support")
     update(
         @Param('id') id: string,
         @Body() dto: UpdateSuppportTicketDto
@@ -54,6 +61,7 @@ export class SupportTicketController {
 
     @Post('comment/:id')
     @HttpCode(HttpStatus.CREATED)
+    @Permissions("create-support")
     createComment(
         @Req() request,
         @Param('id') id: string,

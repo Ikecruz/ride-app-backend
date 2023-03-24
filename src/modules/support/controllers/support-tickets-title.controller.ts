@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post } from "@nestjs/common";
+import { Permissions } from "src/modules/auth/decorators/permission.decorator";
 import { CreateSupportTicketsTitleDto } from "../dtos/create-support-ticket-title.dto";
 import { UpdateSupportTicketsTitleDto } from "../dtos/update-support-tickets-title.dto";
 import { SupportTicketTitleService } from "../services/support-tickets-title.service";
@@ -12,12 +13,14 @@ export class SupportTicketTitleController {
 
     @Get()
     @HttpCode(HttpStatus.OK)
+    @Permissions("browse-support")
     list() {
         return this.supportTicketTitltService.list()
     }
 
     @Post()
     @HttpCode(HttpStatus.CREATED)
+    @Permissions("create-support")
     create(
         @Body() dto: CreateSupportTicketsTitleDto 
     ){
@@ -26,6 +29,7 @@ export class SupportTicketTitleController {
 
     @Get(':id')
     @HttpCode(HttpStatus.OK)
+    @Permissions("read-support")
     findOne(
         @Param('id') id: string
     ) {
@@ -34,6 +38,7 @@ export class SupportTicketTitleController {
 
     @Patch(':id')
     @HttpCode(HttpStatus.CREATED)
+    @Permissions("update-support")
     update(
         @Param('id') id: string,
         @Body() dto: UpdateSupportTicketsTitleDto 
@@ -43,6 +48,7 @@ export class SupportTicketTitleController {
 
     @Delete(':id')
     @HttpCode(HttpStatus.OK)
+    @Permissions("delete-support")
     delete(
         @Param('id') id: string
     ){

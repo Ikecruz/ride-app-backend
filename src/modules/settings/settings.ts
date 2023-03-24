@@ -15,7 +15,7 @@ export const settings = {
     SECOND_OWE_MAIL_BODY:'You will be stopped',
     LAST_OWE_MAIL_SUBJECT:'Please Pay',
     LAST_OWE_MAIL_BODY:'You can not accept cash rides',
-    PERCENTAGE_FOR_SECOMD_OWE_MAIL:'50'
+    PERCENTAGE_FOR_SECOND_OWE_MAIL:'50'
 };
 
 export type settingsKey = keyof typeof settings;

@@ -31,6 +31,9 @@ export class OweNotificationService {
             key: 'PERCENTAGE_FOR_SECOND_OWE_MAIL',
             value: `${dto.percentage}`,
         });
+        await this.saveMessage(dto.first,"FIRST")
+        await this.saveMessage(dto.second,"SECOND")
+        await this.saveMessage(dto.third,"LAST")
     }
     async list() {
         const all = await Promise.all([
@@ -143,7 +146,7 @@ export class OweNotificationService {
     ) {
         const subject = prefix + '_OWE_MAIL_SUBJECT';
 
-        const body = prefix + 'OWE_MAIL_BODY';
+        const body = prefix + '_OWE_MAIL_BODY';
 
         await this.settingsService.update({
             key: subject,
@@ -163,10 +166,10 @@ export class OweNotificationService {
 
     private async getMessage(prefix: 'FIRST' | 'SECOND' | 'LAST') {
         const subject = (
-            await this.settingsService.get(prefix + 'OWE_MAIL_SUBJECT')
+            await this.settingsService.get(prefix + '_OWE_MAIL_SUBJECT')
         ).value;
 
-        const body = (await this.settingsService.get(prefix + 'OWE_MAIL_BODY'))
+        const body = (await this.settingsService.get(prefix + '_OWE_MAIL_BODY'))
             .value;
 
         const bodyjson = JSON.parse(body) as {

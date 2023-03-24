@@ -112,8 +112,9 @@ model City {
   created_at DateTime  @default(now()) @db.Timestamptz(3)
   updated_at DateTime? @updatedAt
 
-  state  State   @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  promos Promo[]
+  state           State            @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  promos          Promo[]
+  support_tickets SupportTickets[]
 
   @@map("cities")
 }
@@ -495,8 +496,8 @@ model Location {
 }
 
 model SupportTicketTitles {
-  id Int @id @default(autoincrement())
-  content String
+  id        Int     @id @default(autoincrement())
+  content   String
   is_active Boolean @default(true)
 
   created_at DateTime  @default(now()) @db.Timestamptz(3)
@@ -506,13 +507,15 @@ model SupportTicketTitles {
 }
 
 model SupportTickets {
-  id          Int          @id @default(autoincrement())
+  id          Int                 @id @default(autoincrement())
   title       String
   description String?
   status      SupportTicketStatus @default(open)
 
   user_id  Int
   user     User                   @relation(fields: [user_id], references: [id])
+  city_id  Int
+  city     City                   @relation(fields: [city_id], references: [id])
   comments SupportTicketComment[]
 
   created_at DateTime  @default(now()) @db.Timestamptz(3)

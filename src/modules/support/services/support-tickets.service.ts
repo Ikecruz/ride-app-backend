@@ -14,6 +14,7 @@ export class SupportTicketService {
     async list() {
         return await this.ormService.supportTickets.findMany({
             include: {
+                city: true,
                 comments: true,
                 user: true
             }
@@ -26,6 +27,7 @@ export class SupportTicketService {
                 user_id
             },
             include: {
+                city: true,
                 comments: true,
                 user: true
             }
@@ -43,6 +45,7 @@ export class SupportTicketService {
                         user: true
                     }
                 },
+                city: true,
                 user: true
             }
         })
@@ -59,7 +62,8 @@ export class SupportTicketService {
             data: {
                 title: dto.title,
                 user_id: user_id,
-                description: dto.description
+                description: dto.description,
+                city_id: dto.city_id
             },
             include: {
                 comments: {
@@ -67,6 +71,7 @@ export class SupportTicketService {
                         user: true
                     }
                 },
+                city: true,
                 user: true
             }
         })
@@ -88,6 +93,7 @@ export class SupportTicketService {
                         user: true
                     }
                 },
+                city: true,
                 user: true
             }
         })

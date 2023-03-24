@@ -5,7 +5,7 @@ import { UpdateSettings } from '../dto/update-settings.dto';
 import { settingsKey } from '../settings';
 @Injectable()
 export class SettingsService {
-    get(key: settingsKey) {
+    get(key: settingsKey|string) {
         const setting = this.ormService.setting.findUnique({
             where: {
                 key,

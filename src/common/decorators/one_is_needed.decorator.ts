@@ -24,7 +24,7 @@ export class OneIsNeededConstraint implements ValidatorConstraintInterface {
     validate(value: any, args: ValidationArguments) {
         const [relatedPropertyName] = args.constraints;
         const relatedValue = (args.object as any)[relatedPropertyName];
-        return value || relatedValue;
+        return isNotNullOrEmpty(value) || isNotNullOrEmpty(relatedValue);
     }
 
     defaultMessage(args: ValidationArguments) {
@@ -32,3 +32,7 @@ export class OneIsNeededConstraint implements ValidatorConstraintInterface {
         return `one of ${args.property} or ${args.constraints}  must exist!`;
     }
 }
+
+export const isNotNullOrEmpty = (param: any): boolean => {
+    return param !== null && param !== undefined && <string>param !== '';
+};

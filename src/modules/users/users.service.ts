@@ -82,16 +82,16 @@ export class UsersService {
                             select: {
                                 name: true,
                                 id: true,
-                            }
+                            },
                         },
                         drivers: {
                             select: {
-                                driver: true
-                            }
-                        }
-                    }
-                }
-            }
+                                driver: true,
+                            },
+                        },
+                    },
+                },
+            },
         },
         drivers: {
             select: {
@@ -141,11 +141,11 @@ export class UsersService {
             include: {
                 vehicle_brand: {
                     select: {
-                        name: true
-                    }
-                }
-            }
-        }
+                        name: true,
+                    },
+                },
+            },
+        },
     };
     constructor(
         private ormService: OrmService,
@@ -153,7 +153,7 @@ export class UsersService {
         private verificationService: VerificationService,
         private readonly paginationService: PaginationService,
         private readonly settingService: SettingsService,
-        private readonly rolesService:RolesService
+        private readonly rolesService: RolesService,
     ) {}
 
     async create(dto: RegisterDto | CreateUserDto): Promise<object | any> {
@@ -353,25 +353,24 @@ export class UsersService {
         if (!user) {
             return null;
         }
-       
-        
+
         return this.cleanRolesAndPermissions(user);
     }
-    async hasRole(id:number,name:string){
-        const role = await this.rolesService.findByName(name)
+    async hasRole(id: number, name: string) {
+        const role = await this.rolesService.findByName(name);
         const user = await this.ormService.user.findFirst({
             where: {
                 id: id,
-                roles:{
-                    some:{
-                        role_id:role.id
-                    }
-                }
+                roles: {
+                    some: {
+                        role_id: role.id,
+                    },
+                },
             },
             select: this.userFields,
-        })
-    
-       return Boolean(user)
+        });
+
+        return Boolean(user);
     }
     async findMany(query: QueryBag): Promise<object | any> {
         return await this.ormService.user.findMany(query);

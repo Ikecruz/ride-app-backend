@@ -78,6 +78,12 @@ enum PaymentMode {
   cash
 }
 
+enum SupportTicketStatus {
+  open
+  in_progress
+  closed
+}
+
 // models List
 
 model Country {
@@ -134,8 +140,9 @@ model City {
   created_at DateTime  @default(now()) @db.Timestamptz(3)
   updated_at DateTime? @updatedAt
 
-  state  State   @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  promos Promo[]
+  state           State            @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  promos          Promo[]
+  support_tickets SupportTickets[]
 
   @@map("cities")
 }
@@ -182,7 +189,9 @@ model User {
   sent_messages     Message[] @relation("sentMessages")
   received_messages Message[] @relation("receivedMessages")
   withdrawal_requests WithdrawalRequests[]
-
+  support_tickets         SupportTickets[]
+  support_ticket_comments SupportTicketComment[]
+  
   @@map("users")
 }
 
@@ -609,5 +618,47 @@ model WithdrawalRequests {
   updated_at DateTime? @updatedAt
 
   @@map("withdrawal_requests")
+}
+model SupportTicketTitles {
+  id        Int     @id @default(autoincrement())
+  content   String
+  is_active Boolean @default(true)
 
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime?
+
+  @@map("support_titles")
+}
+
+model SupportTickets {
+  id          Int                 @id @default(autoincrement())
+  title       String
+  description String?
+  status      SupportTicketStatus @default(open)
+
+  user_id  Int
+  user     User                   @relation(fields: [user_id], references: [id])
+  city_id  Int
+  city     City                   @relation(fields: [city_id], references: [id])
+  comments SupportTicketComment[]
+
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime?
+
+  @@map("support_tickets")
+}
+
+model SupportTicketComment {
+  id      Int    @id @default(autoincrement())
+  content String
+
+  user_id   Int
+  user      User           @relation(fields: [user_id], references: [id])
+  ticket_id Int
+  ticket    SupportTickets @relation(fields: [ticket_id], references: [id])
+
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime?
+
+  @@map("support_tickets_comments")
 }

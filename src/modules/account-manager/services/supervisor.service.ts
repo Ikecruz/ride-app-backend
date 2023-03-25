@@ -94,9 +94,7 @@ export class SupervisorService {
     async assignManagers(dto: AssignManagersDto) {
         await this.findOne(dto.supervisor_id);
 
-        const role = await this.roleService.findByName(
-            roles.ACCOUNT_OFFICER,
-        );
+        const role = await this.roleService.findByName(roles.ACCOUNT_OFFICER);
 
         const query = {
             where: {

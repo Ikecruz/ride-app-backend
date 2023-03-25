@@ -20,7 +20,7 @@ export const settings = {
     PINTEREST_LINK:"",
     DRIVER_SERVICE_FARE: "221",
     MINIMUM_WITHDRAWAL_AMOUNT: "1000",
-    MAXIMUM_WITHDRAWAL_AMOUNT: "100000"
+    MAXIMUM_WITHDRAWAL_AMOUNT: "100000",
 };
 
 export type settingsKey = keyof typeof settings;

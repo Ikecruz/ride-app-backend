@@ -108,5 +108,12 @@ export const permissions = {
         CREATE: 'create-withdrawal-requests',
         BROWSE: 'browse-withdrawal-requests',
         UPDATE: 'update-withdrawal-requests',
-    }
+    },
+    SUPPORT: {
+        CREATE: 'create-support',
+        BROWSE: 'browse-support',
+        READ: 'read-support',
+        UPDATE: 'update-support',
+        DELETE: 'delete-support',
+    },
 };

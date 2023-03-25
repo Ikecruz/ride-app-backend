@@ -67,6 +67,17 @@ enum Status {
   failed
 }
 
+enum WithdrawalStatus {
+  pending
+  approved
+  rejected
+}
+
+enum PaymentMode {
+  card
+  cash
+}
+
 // models List
 
 model Country {
@@ -168,9 +179,9 @@ model User {
   recieved_request  RideRequest[]       @relation("driver")
   trips_taken       Trip[]              @relation("rider")
   trips             Trip[]              @relation("driver")
-
-  sent_messages Message[] @relation("sentMessages")
+  sent_messages     Message[] @relation("sentMessages")
   received_messages Message[] @relation("receivedMessages")
+  withdrawal_requests WithdrawalRequests[]
 
   @@map("users")
 }
@@ -585,7 +596,18 @@ model TripFare {
   @@map("trip_fare")
 }
 
-enum PaymentMode {
-  card
-  cash
+model WithdrawalRequests {
+  id Int @id @default(autoincrement())
+
+  user_id Int
+  user    User @relation(references: [id], fields: [user_id])
+
+  amount Float
+  status WithdrawalStatus @default(pending)
+
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
+
+  @@map("withdrawal_requests")
+
 }

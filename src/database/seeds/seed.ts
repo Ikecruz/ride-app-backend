@@ -195,6 +195,10 @@ async function main() {
                 BROWSE: permissions.VEHICLE_BRANDS.BROWSE,
                 READ: permissions.VEHICLE_BRANDS.READ,
             },
+            WITHDRAWAL_REQUESTS: {
+                CREATE: permissions.WITHDRAWAL_REQUESTS.CREATE,
+                BROWSE: permissions.WITHDRAWAL_REQUESTS.BROWSE
+            }
         },
     );
     const driverRole = await prisma.role.upsert({

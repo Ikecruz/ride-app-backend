@@ -8,10 +8,13 @@ import { RolesService } from 'src/modules/auth/services/roles.service';
 export class StatsService {
     constructor(
         private readonly orm: OrmService,
-        private readonly roles: RolesService
-    ) { }
+        private readonly roles: RolesService,
+    ) {}
 
-    async count({ roleName, status }: { roleName?: string, status?: boolean } = {}) {
+    async count({
+        roleName,
+        status,
+    }: { roleName?: string; status?: boolean } = {}) {
         const role = roleName ? await this.roles.findByName(roleName) : null;
 
         const where = {

@@ -16,5 +16,5 @@ export class UpdateUserDto extends PartialType(CreateUserDto) {
 
     @IsOptional()
     @IsBoolean()
-    is_active:boolean
+    is_active: boolean;
 }

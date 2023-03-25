@@ -1,19 +1,17 @@
-import { IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator"
-import { RecordIsInDb } from "src/common/decorators/record_is_in_db.decorator"
+import { IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
+import { RecordIsInDb } from 'src/common/decorators/record_is_in_db.decorator';
 
 export class CreateSupportTicketDto {
-
     @IsNumber()
     @IsNotEmpty()
     @RecordIsInDb('city.id')
-    city_id: number
+    city_id: number;
 
     @IsString()
     @IsNotEmpty()
-    title: string
+    title: string;
 
     @IsString()
     @IsOptional()
-    description: string
-
+    description: string;
 }

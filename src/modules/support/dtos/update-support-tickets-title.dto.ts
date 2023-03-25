@@ -1,4 +1,6 @@
-import { PartialType } from "@nestjs/mapped-types";
-import { CreateSupportTicketsTitleDto } from "./create-support-ticket-title.dto";
+import { PartialType } from '@nestjs/mapped-types';
+import { CreateSupportTicketsTitleDto } from './create-support-ticket-title.dto';
 
-export class UpdateSupportTicketsTitleDto extends PartialType(CreateSupportTicketsTitleDto) {}
+export class UpdateSupportTicketsTitleDto extends PartialType(
+    CreateSupportTicketsTitleDto,
+) {}

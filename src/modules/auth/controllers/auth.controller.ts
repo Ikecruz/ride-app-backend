@@ -73,7 +73,14 @@ export class AuthController {
     @BypassVerification()
     @Patch('picture')
     @HttpCode(HttpStatus.CREATED)
-    @UseInterceptors(FileInterceptor('image', (new FileInterceptorConfig('./uploads/profile-pictures')).createMulterOptions()))
+    @UseInterceptors(
+        FileInterceptor(
+            'image',
+            new FileInterceptorConfig(
+                './uploads/profile-pictures',
+            ).createMulterOptions(),
+        ),
+    )
     async updatePicture(
         @Req() req: any,
         @UploadedFile() image: Express.Multer.File,

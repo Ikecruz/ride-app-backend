@@ -11,7 +11,12 @@ import { PeakFareService } from './services/peak-fare.service';
 
 @Module({
     controllers: [FareController, NightFareController, PeakFareController],
-    providers: [FareService,NightFareService, PeakFareService,SettingsService,],
-    imports:[SettingsModule,GoogleMapsApiModule]
+    providers: [
+        FareService,
+        NightFareService,
+        PeakFareService,
+        SettingsService,
+    ],
+    imports: [SettingsModule, GoogleMapsApiModule],
 })
 export class FareModule {}

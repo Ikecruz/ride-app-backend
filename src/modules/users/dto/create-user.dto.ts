@@ -76,7 +76,7 @@ export class CreateUserDto {
 
     @ApiProperty({
         description: "User's state id",
-        example: 1
+        example: 1,
     })
     @IsNumber()
     @IsPositive()

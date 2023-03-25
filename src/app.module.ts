@@ -55,7 +55,7 @@ import { SupportModule } from './modules/support/support.module';
         CronModule,
         StatsModule,
         GoogleMapsApiModule,
-        SupportModule
+        SupportModule,
     ],
     controllers: [AppController],
     providers: [

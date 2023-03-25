@@ -1,8 +1,7 @@
-
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { Fare } from '@prisma/client';
 import { Request } from 'express';
-import * as  moment from 'moment';
+import * as moment from 'moment';
 
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
@@ -18,7 +17,7 @@ export class FareService {
     constructor(
         private readonly ormService: OrmService,
         private readonly paginationService: PaginationService,
-        private readonly googleMapsApi:GoogleMapsApiService ,
+        private readonly googleMapsApi: GoogleMapsApiService,
     ) {}
 
     async create(dto: CreateFareDto) {
@@ -159,16 +158,27 @@ export class FareService {
         locationId: number,
     ) {
         const fare = await this.findByLocation(locationId);
-        let baseFare = fare.base_fare + (time * fare.per_minute) + (distance * fare.per_kilometer);
+        let baseFare =
+            fare.base_fare +
+            time * fare.per_minute +
+            distance * fare.per_kilometer;
 
         if (
-            fare.night_fare && 
-            now.isBetween(moment(fare.night_fare.start_time, [ 'h:mm A' ]), moment(fare.night_fare.end_time, [ 'h:mm A' ]))
+            fare.night_fare &&
+            now.isBetween(
+                moment(fare.night_fare.start_time, ['h:mm A']),
+                moment(fare.night_fare.end_time, ['h:mm A']),
+            )
         ) {
             baseFare *= +fare.night_fare.multiplier;
         } else if (fare.apply_peak_fare) {
             for (let peak of fare.peak_fares) {
-                if (now.isBetween(moment(peak.start_time), moment(peak.end_time))) {
+                if (
+                    now.isBetween(
+                        moment(peak.start_time),
+                        moment(peak.end_time),
+                    )
+                ) {
                     baseFare *= +peak.multiplier;
                     break;
                 }
@@ -182,17 +192,29 @@ export class FareService {
         driverLocation: Coordinate,
         riderLocation: Coordinate,
         location_id: number,
-        now?: moment.Moment
+        now?: moment.Moment,
     ) {
         const {
-            origin_addresses: [ originAddress ],
-            destination_addresses: [ destinationAddress ],
-            rows: [ { elements: [ { distance, duration } ] } ]
-        } = await this.googleMapsApi.distanceMatrix(driverLocation, riderLocation);
+            origin_addresses: [originAddress],
+            destination_addresses: [destinationAddress],
+            rows: [
+                {
+                    elements: [{ distance, duration }],
+                },
+            ],
+        } = await this.googleMapsApi.distanceMatrix(
+            driverLocation,
+            riderLocation,
+        );
 
         const time = Math.ceil(duration.value * 0.0166667);
         const distanceInKm = Math.ceil(distance.value / 1000);
-        const price = await this.calculatePrice(time, distanceInKm, now, location_id);
+        const price = await this.calculatePrice(
+            time,
+            distanceInKm,
+            now,
+            location_id,
+        );
 
         return {
             origin_address: originAddress,
@@ -200,8 +222,8 @@ export class FareService {
             duration_in_words: duration.text,
             duration: time,
             distance,
-            price
-        }
+            price,
+        };
     }
 
     async calculate(dto: CalculateFareDto) {

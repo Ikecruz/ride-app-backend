@@ -1,60 +1,111 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
-import { OrmService } from "src/database/orm.service";
-import { CreateSupportTicketCommentDto } from "../dtos/create-support-ticket-comment.dto";
-import { CreateSupportTicketDto } from "../dtos/create-support-ticket.dto";
-import { UpdateSuppportTicketDto } from "../dtos/update-support-ticket.dto";
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { OrmService } from 'src/database/orm.service';
+import { CreateSupportTicketCommentDto } from '../dtos/create-support-ticket-comment.dto';
+import { CreateSupportTicketDto } from '../dtos/create-support-ticket.dto';
+import { UpdateSuppportTicketDto } from '../dtos/update-support-ticket.dto';
 
 @Injectable()
 export class SupportTicketService {
-
-    constructor (
-        private readonly ormService: OrmService
-    ) {}
+    constructor(private readonly ormService: OrmService) {}
 
     async list() {
         return await this.ormService.supportTickets.findMany({
             include: {
-                city: true,
-                comments: true,
-                user: true
-            }
-        })
+                city: {
+                    select: {
+                        id: true,
+                        name: true,
+                    },
+                },
+                comments: {
+                    select: {
+                        id: true,
+                        content: true,
+                        created_at: true,
+                        updated_at: true,
+                        user: {
+                            select: {
+                                id: true,
+                                first_name: true,
+                                last_name: true,
+                                email: true,
+                                phone: true,
+                                gender: true,
+                            }
+                        }
+                    }
+                },
+                user: {
+                    select: {
+                        id: true,
+                        first_name: true,
+                        last_name: true,
+                        email: true,
+                        phone: true,
+                        gender: true,
+                    },
+                },
+            },
+        });
     }
 
     async listByUser(user_id: number) {
         return await this.ormService.supportTickets.findMany({
             where: {
-                user_id
+                user_id,
             },
             include: {
                 city: true,
                 comments: true,
-                user: true
-            }
-        })
+                user: true,
+            },
+        });
     }
 
     async findOne(id: number) {
         const ticket = await this.ormService.supportTickets.findFirst({
             where: {
-                id
+                id,
             },
             include: {
                 comments: {
                     include: {
-                        user: true
-                    }
+                        user: {
+                            select: {
+                                id: true,
+                                first_name: true,
+                                last_name: true,
+                                email: true,
+                                phone: true,
+                                gender: true,
+                            },
+                        },
+                    },
                 },
-                city: true,
-                user: true
-            }
-        })
+                city: {
+                    select: {
+                        id: true,
+                        name: true,
+                    },
+                },
+                user: {
+                    select: {
+                        id: true,
+                        first_name: true,
+                        last_name: true,
+                        email: true,
+                        phone: true,
+                        gender: true,
+                    },
+                },
+            },
+        });
 
         if (!ticket) {
-            throw new NotFoundException("Record not found")
+            throw new NotFoundException('Record not found');
         }
 
-        return ticket
+        return ticket;
     }
 
     async create(user_id: number, dto: CreateSupportTicketDto) {
@@ -63,59 +114,113 @@ export class SupportTicketService {
                 title: dto.title,
                 user_id: user_id,
                 description: dto.description,
-                city_id: dto.city_id
+                city_id: dto.city_id,
             },
             include: {
                 comments: {
                     include: {
-                        user: true
-                    }
+                        user: {
+                            select: {
+                                id: true,
+                                first_name: true,
+                                last_name: true,
+                                email: true,
+                                phone: true,
+                                gender: true,
+                            },
+                        },
+                    },
                 },
-                city: true,
-                user: true
-            }
-        })
+                city: {
+                    select: {
+                        id: true,
+                        name: true,
+                    },
+                },
+                user: {
+                    select: {
+                        id: true,
+                        first_name: true,
+                        last_name: true,
+                        email: true,
+                        phone: true,
+                        gender: true,
+                    },
+                },
+            },
+        });
     }
 
     async update(id: number, dto: UpdateSuppportTicketDto) {
-        await this.findOne(id)
+        await this.findOne(id);
 
         return await this.ormService.supportTickets.update({
             where: {
-                id
+                id,
             },
             data: {
-                status: dto.status
+                status: dto.status,
             },
             include: {
                 comments: {
                     include: {
-                        user: true
-                    }
+                        user: {
+                            select: {
+                                id: true,
+                                first_name: true,
+                                last_name: true,
+                                email: true,
+                                phone: true,
+                                gender: true,
+                            },
+                        },
+                    },
                 },
-                city: true,
-                user: true
-            }
-        })
+                city: {
+                    select: {
+                        id: true,
+                        name: true,
+                    },
+                },
+                user: {
+                    select: {
+                        id: true,
+                        first_name: true,
+                        last_name: true,
+                        email: true,
+                        phone: true,
+                        gender: true,
+                    },
+                },
+            },
+        });
     }
 
     async createComment(
         user_id: number,
-        ticket_id: number, 
-        dto: CreateSupportTicketCommentDto
+        ticket_id: number,
+        dto: CreateSupportTicketCommentDto,
     ) {
         const comment = await this.ormService.supportTicketComment.create({
             data: {
                 user_id,
                 ticket_id,
-                content: dto.content
+                content: dto.content,
             },
             include: {
-                user: true
-            }
-        })
+                user: {
+                    select: {
+                        id: true,
+                        first_name: true,
+                        last_name: true,
+                        email: true,
+                        phone: true,
+                        gender: true,
+                    },
+                },
+            },
+        });
 
-        return comment
+        return comment;
     }
-
 }

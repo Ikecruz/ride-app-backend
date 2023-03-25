@@ -6,7 +6,7 @@ import CreateWithdrawalRequestDto from "../dto/create-withdrawal-request.dto";
 import UpdateWithdrawalRequestDto from "../dto/update-withdrawal-request.dto";
 import { WithdrawalRequestService } from "../services/withdrawal-request.service";
 
-@Controller("withdrawal-requests")
+@Controller("payments/withdrawal-requests")
 export class WithdrawalRequestController {
 
     constructor ( private readonly withdrawalRequestService: WithdrawalRequestService ){}

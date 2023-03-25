@@ -171,7 +171,7 @@ export class UsersService {
             last_name: dto.last_name,
             // referralLink: referral,
             // referral_code: code,
-            state: dto.state_id,
+            state_id: dto.state_id,
             email: dto.email,
             phone: dto.phone,
             gender: dto.gender,

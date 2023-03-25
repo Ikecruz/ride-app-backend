@@ -35,6 +35,7 @@ async function bootstrap() {
         }),
     );
     app.useLogger(SentryService.SentryServiceInstance());
+    app.useWebSocketAdapter(new SocketIOAdapter(app,configService))
 
     app.useWebSocketAdapter(new SocketIOAdapter(app, configService));
     app.enableCors({

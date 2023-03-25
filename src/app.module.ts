@@ -31,6 +31,7 @@ import { StatsModule } from './modules/stats/stats.module';
 import { GoogleMapsApiModule } from './modules/google-maps-api/google-maps-api.module';
 import { SentryModule } from './modules/sentry/sentry.module';
 import { SentryInterceptor } from '@ntegral/nestjs-sentry';
+import { ChatModule } from './modules/chat/chat.module';
 
 @Module({
     imports: [
@@ -61,6 +62,8 @@ import { SentryInterceptor } from '@ntegral/nestjs-sentry';
         StatsModule,
         GoogleMapsApiModule,
         SentryModule,
+        ChatModule,
+        RedisRepositoryModule,
     ],
     controllers: [AppController],
     providers: [

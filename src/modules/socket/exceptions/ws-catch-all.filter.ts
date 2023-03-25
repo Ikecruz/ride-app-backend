@@ -13,4 +13,3 @@ export class BadRequestTransformationFilter extends BaseWsExceptionFilter {
         super.catch(properException, host);
     }
 }
-1;

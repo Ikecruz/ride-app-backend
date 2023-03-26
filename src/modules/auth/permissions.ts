@@ -116,4 +116,11 @@ export const permissions = {
         UPDATE: 'update-support',
         DELETE: 'delete-support',
     },
+    DISCOUNTS: {
+        CREATE: 'create-discounts',
+        READ: 'read-discounts',
+        BROWSE: 'browse-discounts',
+        UPDATE: 'update-discounts',
+        DELETE: 'delete-discounts',
+    },
 };

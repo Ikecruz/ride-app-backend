@@ -33,6 +33,7 @@ import { SentryModule } from './modules/sentry/sentry.module';
 import { SentryInterceptor } from '@ntegral/nestjs-sentry';
 import { ChatModule } from './modules/chat/chat.module';
 import { SupportModule } from './modules/support/support.module';
+import { DiscountModule } from './modules/discount/discount.module';
 
 @Module({
     imports: [
@@ -66,6 +67,8 @@ import { SupportModule } from './modules/support/support.module';
         ChatModule,
         RedisRepositoryModule,
         SupportModule,
+        DiscountModule
+
     ],
     controllers: [AppController],
     providers: [

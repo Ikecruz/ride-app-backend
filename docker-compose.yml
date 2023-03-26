@@ -10,28 +10,9 @@ services:
     restart: always
     depends_on:
       - nginx
-    environment:
-      - DB_HOST=${DB_HOST}
-      - DB_PORT=${DB_PORT}
-      - DB_NAME=${DB_NAME}
-      - DB_USER=${DB_USERNAME}
-      - DB_PASSWORD=${DB_PASSWORD}
-      - DATABASE_URL=${DATABASE_URL}
-      - APP_PORT=${APP_PORT}
-      - APP_ENV=${APP_ENV}
-      - APP_NAME=${APP_NAME}
-      - GLOBAL_URL_PREFIX=${GLOBAL_URL_PREFIX}
-      - JWT_SECRET=${JWT_SECRET}
-      - JWT_ACCEESS_EXPIRES_IN=${JWT_ACCEESS_EXPIRES_IN}
-      - JWT_REFRESH_EXPIRES_IN=${JWT_REFRESH_EXPIRES_IN}
-      - CORS_ORIGIN=${CORS_ORIGIN}
-      - CORS_METHODS=${CORS_METHODS}
-      - GOOGLE_API_SECRET=${GOOGLE_API_SECRET}
-      - SENTRY_DSN=${SENTRY_DSN}
-      - SENTRY_DEBUG=${SENTRY_DEBUG}
-      - SENTRY_ENV=${SENTRY_ENV}
-      - SENTRY_RELEASE=${SENTRY_RELEASE}
-    # command: bash -c "yarn run prisma migrate deploy && yarn run prisma db seed"
+      - redis
+    env_file:
+      - .env
     volumes:
       - static:/static
     ports:
@@ -44,12 +25,26 @@ services:
       dockerfile: ./Dockerfile
     volumes:
       - static:/static
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+    env_file:
+      - .env
     ports:
       - 80:80
     networks:
       - ride
+  redis:
+    image: redis/redis-stack-server:latest
+    volumes:
+      - redis:/data
+    ports:
+      - 6379:6379
+    networks:
+      - ride
+
 volumes:
   static:
+  redis:
+
 networks:
-    ride:
-        driver: bridge
+  ride:
+    driver: bridge

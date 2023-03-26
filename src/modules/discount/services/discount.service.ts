@@ -81,17 +81,18 @@ export class DiscountService {
 
     async list(query: any, request: Request) {
         return this.paginationService.paginate(request, 'discount', query, {
-            created_at: true,
-            updated_at: true,
-            end_date: true,
+            id: true,
             is_active: true,
             percentage: true,
             start_date: true,
+            end_date: true,
             location: true,
             type: true,
             total: true,
             no_of_trips: true,
             users: true,
+            created_at: true,
+            updated_at: true,
         });
     }
 
@@ -101,15 +102,18 @@ export class DiscountService {
                 id,
             },
             select: {
-                end_date: true,
+                id: true,
                 is_active: true,
                 percentage: true,
                 start_date: true,
+                end_date: true,
                 location: true,
                 type: true,
                 total: true,
                 no_of_trips: true,
                 users: true,
+                created_at: true,
+                updated_at: true,
             },
         });
         if (!discount) {
@@ -134,7 +138,14 @@ export class DiscountService {
                 id,
             },
             data: {
-                ...dto,
+                type: dto.type,
+                start_date: moment(dto.start_date).toDate(),
+                end_date: moment(dto.end_date).toDate(),
+                is_active: dto.is_active,
+                location_id: dto.location_id,
+                no_of_trips: dto.no_of_trips,
+                percentage: dto.percentage,
+                total: dto.total,
             },
         });
     }

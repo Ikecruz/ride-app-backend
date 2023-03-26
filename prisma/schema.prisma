@@ -49,6 +49,13 @@ enum Status {
   sent
   failed
 }
+enum DiscountType {
+  active
+  inactive
+  event
+  dangerzone
+  default
+}
 
 // models List
 
@@ -509,8 +516,8 @@ model Discount {
 }
 
 model DiscountUsers {
-  user     User     @relation(fields: [user_id], references: [id])
-  discount Discount @relation(fields: [discount_id], references: [id])
+  user     User     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  discount Discount @relation(fields: [discount_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   used     Boolean  @default(false)
 
   user_id     Int 
@@ -518,12 +525,4 @@ model DiscountUsers {
 
   @@id([user_id,discount_id])
   @@map("discout_users")
-}
-
-enum DiscountType {
-  active
-  inactive
-  event
-  dangerzone
-  default
 }

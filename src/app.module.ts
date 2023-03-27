@@ -34,6 +34,7 @@ import { SentryInterceptor } from '@ntegral/nestjs-sentry';
 import { ChatModule } from './modules/chat/chat.module';
 import { SupportModule } from './modules/support/support.module';
 import { DiscountModule } from './modules/discount/discount.module';
+import { ReviewModule } from './modules/review/review.module';
 
 @Module({
     imports: [
@@ -62,13 +63,14 @@ import { DiscountModule } from './modules/discount/discount.module';
         CronModule,
         RidesModule,
         StatsModule,
+        ReviewModule,
         GoogleMapsApiModule,
         SentryModule,
         ChatModule,
         RedisRepositoryModule,
         SupportModule,
         DiscountModule
-
+        
     ],
     controllers: [AppController],
     providers: [

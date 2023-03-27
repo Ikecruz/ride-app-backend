@@ -49,6 +49,8 @@ export class UsersService {
         credibility_score: true,
         picture: true,
         is_active: true,
+        reviews: true,
+        reviews_recieved: true,
         roles: {
             select: {
                 role: {

@@ -6,10 +6,42 @@ import { CreateReviewDto } from '../dtos/create-review.dto';
 
 @Injectable()
 export class ReviewService {
+    model: string = "review";
+    selectFields = {
+        id: true,
+        rating: true,
+        reviewed: {
+            select: {
+                id: true,
+                first_name: true,
+                last_name: true,
+                email: true,
+                phone: true,
+                gender: true,
+            }
+        },
+        reviewer: {
+            select: {
+                id: true,
+                first_name: true,
+                last_name: true,
+                email: true,
+                phone: true,
+                gender: true,
+            }
+        },
+        comment: true,
+        created_at: true,
+        updated_at: true
+    }
     constructor(
         private readonly ormService: OrmService,
         private readonly paginationService: PaginationService,
     ) {}
+
+    async list(query: any, request: Request) {
+        return await this.paginationService.paginate(request, this.model, query, this.selectFields);
+    }
 
     async create(dto: CreateReviewDto) {
         const review = await this.ormService.review.create({
@@ -19,6 +51,7 @@ export class ReviewService {
                 rating: dto.rating,
                 comment: dto.comment,
             },
+            select: this.selectFields,
         });
         return review;
     }
@@ -28,21 +61,12 @@ export class ReviewService {
             where: {
                 id,
             },
+            select: this.selectFields,
         });
         if (!review) {
             throw new BadRequestException('Record Not Found');
         }
         return review;
-    }
-    async list(query: any, request: Request) {
-        return this.paginationService.paginate(request, 'review', query, {
-            comment: true,
-            created_at: true,
-            id: true,
-            rating: true,
-            reviewed: true,
-            reviewer: true,
-        });
     }
 
     async delete(id: number) {
@@ -50,15 +74,18 @@ export class ReviewService {
         return this.ormService.review.delete({
             where: {
                 id,
-            },
+            }, 
+            select: this.selectFields,
         });
     }
 
     async findByUser(id: number) {
-        return this.ormService.review.findFirst({
+        return await this.ormService.review.findFirst({
             where: {
                 reviewed_id: id,
             },
-        });
+            select: this.selectFields
+        },
+      );
     }
 }

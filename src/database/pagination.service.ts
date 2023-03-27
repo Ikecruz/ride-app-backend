@@ -180,6 +180,8 @@ export class PaginationService {
             previousPage.toString();
         }
 
+        
+
         // Return pagination result
         return {
             data: rows,

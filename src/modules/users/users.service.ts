@@ -216,12 +216,14 @@ export class UsersService {
         let userFieldlist = this.userFields
         // delete userFieldlist.roles
 
-        return await this.paginationService.paginate(
+        const users = await this.paginationService.paginate(
             request,
             this.model,
             query,
             userFieldlist
         );
+        users['data'] = this.cleanMultipleUsersRolesAndPermissions(users.data)
+        return users
     }
 
     async findOne(id: any) {
@@ -510,6 +512,10 @@ export class UsersService {
             return this.createReferralCode();
         }
         return code;
+    }
+
+    cleanMultipleUsersRolesAndPermissions(users: any): User[] {
+        return users.map((user: User) => this.cleanRolesAndPermissions(user))
     }
 
     cleanRolesAndPermissions(user: any): User {

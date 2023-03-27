@@ -34,13 +34,13 @@ export class SettingsController {
         return this.settingsService.list();
     }
 
-    @Patch()
+    @Patch('/owe')
     @Permissions('update-settings')
     updateOweNotificationSettings(@Body() dto: UpdateOweNotification) {
         return this.oweNotificationSettings.update(dto);
     }
 
-    @Get()
+    @Get('/owe')
     @Permissions('browse-settings')
     listOweNotificationSettings() {
         return this.oweNotificationSettings.list();

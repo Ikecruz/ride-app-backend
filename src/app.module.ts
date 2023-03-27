@@ -27,7 +27,6 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { CronModule } from './modules/cron/cron.module';
 import { StatsModule } from './modules/stats/stats.module';
 import { GoogleMapsApiModule } from './modules/google-maps-api/google-maps-api.module';
-import { OweNotificationModule } from './modules/owe-notification/owe-notification.module';
 
 @Module({
     imports: [
@@ -55,7 +54,6 @@ import { OweNotificationModule } from './modules/owe-notification/owe-notificati
         CronModule,
         StatsModule,
         GoogleMapsApiModule,
-        OweNotificationModule
     ],
     controllers: [AppController],
     providers: [

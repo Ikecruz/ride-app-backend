@@ -8,12 +8,17 @@ import {
     Post,
 } from '@nestjs/common';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
+import { UpdateOweNotification } from '../dto/update-owe-notification.dto';
 import { UpdateSettings } from '../dto/update-settings.dto';
+import { OweNotificationSettingsService } from '../services/owe-notification-settings.service';
 import { SettingsService } from '../services/settings.service';
 
 @Controller('settings')
 export class SettingsController {
-    constructor(private readonly settingsService: SettingsService) {}
+    constructor(
+        private readonly settingsService: SettingsService,
+        private readonly oweNotificationSettings: OweNotificationSettingsService,
+    ) {}
 
     @Patch()
     @HttpCode(HttpStatus.CREATED)
@@ -27,5 +32,17 @@ export class SettingsController {
     @Permissions('browse-settings')
     list() {
         return this.settingsService.list();
+    }
+
+    @Patch()
+    @Permissions('update-settings')
+    updateOweNotificationSettings(@Body() dto: UpdateOweNotification) {
+        return this.oweNotificationSettings.update(dto);
+    }
+
+    @Get()
+    @Permissions('browse-settings')
+    listOweNotificationSettings() {
+        return this.oweNotificationSettings.list();
     }
 }

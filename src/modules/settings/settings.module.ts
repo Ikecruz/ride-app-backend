@@ -7,6 +7,6 @@ import { OweNotificationSettingsService } from './services/owe-notification-sett
 @Module({
     controllers: [SettingsController],
     providers: [SettingsService, OweNotificationSettingsService],
-    exports: [SettingsService],
+    exports: [SettingsService,OweNotificationSettingsService],
 })
 export class SettingsModule {}

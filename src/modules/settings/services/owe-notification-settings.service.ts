@@ -57,7 +57,7 @@ export class OweNotificationSettingsService {
         });
     }
 
-    private async getMessage(prefix: 'FIRST' | 'SECOND' | 'LAST') {
+     async getMessage(prefix: 'FIRST' | 'SECOND' | 'LAST') {
         const subject = (
             await this.settingsService.get(prefix + '_OWE_MAIL_SUBJECT')
         ).value;

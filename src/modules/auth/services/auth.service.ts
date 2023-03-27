@@ -32,7 +32,6 @@ export class AuthService {
         private readonly otpService: OtpService,
         private readonly verificationService: VerificationService,
         private readonly configService: ConfigService,
-        private readonly mediaService: MediaService,
     ) {}
 
     async isAccountInformationComplete(sub: number) {
@@ -175,23 +174,6 @@ export class AuthService {
         ]);
 
         return { user, accessToken, refreshToken };
-    }
-
-    async uploadPhoto(id: number, image: Express.Multer.File) {
-        const { url } = await this.mediaService.uploadImage(
-            image,
-            'images/users',
-        );
-        if (!url) {
-            throw new HttpException(
-                'Image upload failed',
-                HttpStatus.NOT_MODIFIED,
-            );
-        }
-        const updated = await this.usersService.updateFields(id, {
-            picture: url,
-        });
-        return updated;
     }
 
     async isProviderVerified(id: number): Promise<boolean> {

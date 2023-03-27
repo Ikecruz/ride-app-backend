@@ -20,6 +20,7 @@ import { SettingsService } from '../settings/services/settings.service';
 import { Request } from 'express';
 import { RolesService } from '../auth/services/roles.service';
 import { permissions } from '../auth/permissions';
+import { MediaService } from '../media/media.service';
 
 type UserAdditionalFields = {
     roles: string[];
@@ -156,6 +157,7 @@ export class UsersService {
         private readonly paginationService: PaginationService,
         private readonly settingService: SettingsService,
         private readonly rolesService: RolesService,
+        private readonly mediaService: MediaService,
     ) {}
 
     async create(dto: RegisterDto | CreateUserDto): Promise<object | any> {
@@ -409,6 +411,23 @@ export class UsersService {
     async deleteMany(query: any): Promise<any> {
         return await this.ormService.user.deleteMany(query);
     }
+
+    async uploadPhoto(id: number, image: Express.Multer.File) {
+        const { url } = await this.mediaService.uploadImage(
+            image,
+            'images/users',
+        );
+        if (!url) {
+            throw new HttpException(
+                'Image upload failed',
+                HttpStatus.NOT_MODIFIED,
+            );
+        }
+        return this.cleanRolesAndPermissions(await this.updateFields(id, {
+            picture: url,
+        }));
+    }
+
 
     async hasPermissions(id: number, permissions: string[]): Promise<boolean> {
         const roleIds = [];

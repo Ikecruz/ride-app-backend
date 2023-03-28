@@ -29,12 +29,14 @@ export const AuthUser = createParamDecorator(
                 credibility_score: true,
                 state_id: true,
                 is_active:true,
+                location:true,
+                location_id:true,
                 state: {
                     select: {
                         name: true,
                     },
                 },
-                picture:true,
+                picture: true,
                 roles: {
                     select: {
                         role: true,

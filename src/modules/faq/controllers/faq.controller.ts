@@ -13,7 +13,9 @@ import {
 } from '@nestjs/common';
 import { ApiQuery } from '@nestjs/swagger';
 import { Request } from 'express';
+import { BypassVerification } from 'src/modules/auth/decorators/bypass-verification.decorator';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
+import { Guest } from 'src/modules/auth/decorators/public.decorator';
 import { CreateFaqDto } from '../dto/create-faq.dto';
 import { UpdateFaqDto } from '../dto/update-faq.dto';
 import { FaqService } from '../services/faq.service';
@@ -24,7 +26,6 @@ export class FaqController {
 
     @Get()
     @HttpCode(HttpStatus.OK)
-    @Permissions('browse-faqs')
     @ApiQuery({
         name: 'next_cursor',
     })
@@ -37,6 +38,8 @@ export class FaqController {
     @ApiQuery({
         name: 'filter',
     })
+    @Guest()
+    @BypassVerification()
     async list(@Query() query, @Req() request: Request) {
         return this.faqService.list(query, request);
     }

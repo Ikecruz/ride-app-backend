@@ -1,7 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Gender, Provider } from '@prisma/client';
+import { Type } from 'class-transformer';
 import {
     IsEmail,
+    IsIn,
     IsNotEmpty,
     IsNumber,
     IsOptional,
@@ -62,6 +64,7 @@ export class UpdateProfileDto {
         example: 'female',
     })
     @IsOptional()
+    @IsIn(Object.values(Gender))
     gender: Gender;
 
     @ApiProperty({

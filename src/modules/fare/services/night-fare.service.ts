@@ -19,8 +19,12 @@ export class NightFareService {
     ) {}
 
     async create(dto: CreateNightFareDto) {
-        const { value: nightStart } = await this.settingsService.get('DEFAULT_NIGHT_START_TIME');
-        const { value: nightEnd } = await this.settingsService.get('DEFAULT_NIGHT_END_TIME');
+        const { value: nightStart } = await this.settingsService.get(
+            'DEFAULT_NIGHT_START_TIME',
+        );
+        const { value: nightEnd } = await this.settingsService.get(
+            'DEFAULT_NIGHT_END_TIME',
+        );
         const fare = await this.fareService.findOne(dto.fare_id);
 
         try {

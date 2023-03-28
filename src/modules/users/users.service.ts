@@ -19,6 +19,8 @@ import { UpdateProfileDto } from '../auth/dto/update-profile.dto';
 import { SettingsService } from '../settings/services/settings.service';
 import { Request } from 'express';
 import { RolesService } from '../auth/services/roles.service';
+import { permissions } from '../auth/permissions';
+import { MediaService } from '../media/media.service';
 
 type UserAdditionalFields = {
     roles: string[];
@@ -48,6 +50,8 @@ export class UsersService {
         credibility_score: true,
         picture: true,
         is_active: true,
+        reviews: true,
+        reviews_recieved: true,
         roles: {
             select: {
                 role: {
@@ -81,16 +85,16 @@ export class UsersService {
                             select: {
                                 name: true,
                                 id: true,
-                            }
+                            },
                         },
                         drivers: {
                             select: {
-                                driver: true
-                            }
-                        }
-                    }
-                }
-            }
+                                driver: true,
+                            },
+                        },
+                    },
+                },
+            },
         },
         drivers: {
             select: {
@@ -140,11 +144,11 @@ export class UsersService {
             include: {
                 vehicle_brand: {
                     select: {
-                        name: true
-                    }
-                }
-            }
-        }
+                        name: true,
+                    },
+                },
+            },
+        },
     };
     constructor(
         private ormService: OrmService,
@@ -152,7 +156,8 @@ export class UsersService {
         private verificationService: VerificationService,
         private readonly paginationService: PaginationService,
         private readonly settingService: SettingsService,
-        private readonly rolesService:RolesService
+        private readonly rolesService: RolesService,
+        private readonly mediaService: MediaService,
     ) {}
 
     async create(dto: RegisterDto | CreateUserDto): Promise<object | any> {
@@ -171,7 +176,7 @@ export class UsersService {
             last_name: dto.last_name,
             // referralLink: referral,
             // referral_code: code,
-            state: dto.state_id,
+            state_id: dto.state_id,
             email: dto.email,
             phone: dto.phone,
             gender: dto.gender,
@@ -208,12 +213,17 @@ export class UsersService {
     }
 
     async list(query: any, request: Request) {
-        return await this.paginationService.paginate(
+        let userFieldlist = this.userFields
+        // delete userFieldlist.roles
+
+        const users = await this.paginationService.paginate(
             request,
             this.model,
             query,
-            this.userFields,
+            userFieldlist
         );
+        users['data'] = this.cleanMultipleUsersRolesAndPermissions(users.data)
+        return users
     }
 
     async findOne(id: any) {
@@ -349,25 +359,24 @@ export class UsersService {
         if (!user) {
             return null;
         }
-       
-        
+
         return this.cleanRolesAndPermissions(user);
     }
-    async hasRole(id:number,name:string){
-        const role = await this.rolesService.findByName(name)
+    async hasRole(id: number, name: string) {
+        const role = await this.rolesService.findByName(name);
         const user = await this.ormService.user.findFirst({
             where: {
                 id: id,
-                roles:{
-                    some:{
-                        role_id:role.id
-                    }
-                }
+                roles: {
+                    some: {
+                        role_id: role.id,
+                    },
+                },
             },
             select: this.userFields,
-        })
-    
-       return Boolean(user)
+        });
+
+        return Boolean(user);
     }
     async findMany(query: QueryBag): Promise<object | any> {
         return await this.ormService.user.findMany(query);
@@ -404,6 +413,23 @@ export class UsersService {
     async deleteMany(query: any): Promise<any> {
         return await this.ormService.user.deleteMany(query);
     }
+
+    async uploadPhoto(id: number, image: Express.Multer.File) {
+        const { url } = await this.mediaService.uploadImage(
+            image,
+            'images/users',
+        );
+        if (!url) {
+            throw new HttpException(
+                'Image upload failed',
+                HttpStatus.NOT_MODIFIED,
+            );
+        }
+        return this.cleanRolesAndPermissions(await this.updateFields(id, {
+            picture: url,
+        }));
+    }
+
 
     async hasPermissions(id: number, permissions: string[]): Promise<boolean> {
         const roleIds = [];
@@ -488,6 +514,10 @@ export class UsersService {
         return code;
     }
 
+    cleanMultipleUsersRolesAndPermissions(users: any): User[] {
+        return users.map((user: User) => this.cleanRolesAndPermissions(user))
+    }
+
     cleanRolesAndPermissions(user: any): User {
         // If the user has no roles, return the user
         if (!user || !user.roles || !user.roles.length) {
@@ -496,13 +526,11 @@ export class UsersService {
 
         // Get the roles from the user
         const roles = user.roles.map((role) => {
-            // If the role has no name or permissions, return the role
+            // If the role has no name return the role
             if (
                 !role ||
                 !role.role ||
-                !role.role.name ||
-                !role.role.permissions ||
-                !role.role.permissions.length
+                !role.role.name 
             ) {
                 return role;
             }
@@ -523,9 +551,9 @@ export class UsersService {
             }
 
             return role.role.permissions.map(
-                (permission) => permission.permission.name,
+                (permission) =>permission.permission.name,
             );
-        });
+        }).filter((permission)=>permission!=null);
 
         // Delete the roles from the user
         delete user.roles;
@@ -535,5 +563,25 @@ export class UsersService {
             roles,
             permissions: permissions.reduce((acc, val) => acc.concat(val), []),
         });
+    }
+    async driverCanBeOnline(id: number) {
+        const user = await this.ormService.user.findFirst({
+            where: {
+                id,
+                is_active: true,
+                vehicles: {
+                    every: {
+                        verification: 'verified',
+                    },
+                },
+                license: {
+                    verification: 'verified',
+                },
+            },
+        });
+        if (!user) {
+            return false;
+        }
+        return true;
     }
 }

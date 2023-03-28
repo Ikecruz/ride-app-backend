@@ -1,7 +1,7 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { Verification } from '@prisma/client';
 import { Request } from 'express';
-import * as  moment from 'moment';
+import * as moment from 'moment';
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
 import { MediaService } from '../../media/media.service';
@@ -128,7 +128,7 @@ export class LicenseService {
         return license;
     }
 
-    async findByUser(id:number){
+    async findByUser(id: number) {
         const license = await this.ormService.license.findUnique({
             where: {
                 user_id: +id,
@@ -139,7 +139,7 @@ export class LicenseService {
             throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
         }
 
-        return license; 
+        return license;
     }
     async remove(id: number) {
         await this.findOne(id);

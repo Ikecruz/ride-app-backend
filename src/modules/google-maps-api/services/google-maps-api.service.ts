@@ -1,4 +1,8 @@
-import { Client, LatLng, TravelMode } from '@googlemaps/google-maps-services-js';
+import {
+    Client,
+    LatLng,
+    TravelMode,
+} from '@googlemaps/google-maps-services-js';
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Coordinate } from 'src/modules/location/dtos/create-location.dto';
@@ -15,8 +19,8 @@ export class GoogleMapsApiService {
         try {
             const res = await this.client.distancematrix({
                 params: {
-                    origins: [ this.toLatLng(pickup) ],
-                    destinations: [ this.toLatLng(destination) ],
+                    origins: [this.toLatLng(pickup)],
+                    destinations: [this.toLatLng(destination)],
                     mode: TravelMode.driving,
                     key: this.configService.get('google.api_key'),
                 },

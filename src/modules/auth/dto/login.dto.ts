@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsPhoneNumber } from 'class-validator';
+import { IsIn, IsNotEmpty, IsPhoneNumber } from 'class-validator';
+import { PUBLIC_ROLES, roles } from '../roles';
 
 export class LoginDto {
     @ApiProperty({
@@ -14,4 +15,12 @@ export class LoginDto {
         example: '123456',
     })
     otp: string;
+
+    @ApiProperty({
+        description: 'roles',
+        example: 'rider',
+        enum: Object.values(roles),
+    })
+    @IsIn(Object.values(roles))
+    role: string;
 }

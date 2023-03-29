@@ -113,7 +113,11 @@ export class AuthService {
         if (!user) {
             throw new ForbiddenException('Invalid credentials');
         }
-
+        const hasRoles = (user.roles as string[]).includes(loginDto.role)
+        console.log(hasRoles);
+        if(!hasRoles){
+             throw new ForbiddenException('Invalid credentials');
+        }
         if (!loginDto.otp) {
             const { sent, token, message } =
                 await this.verificationService.sendOtp(user.id, OtpType.login);

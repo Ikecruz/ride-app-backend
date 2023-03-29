@@ -7,6 +7,7 @@ import {
     HttpCode,
     HttpStatus,
     Param,
+    Query,
 } from '@nestjs/common';
 import { VerifyOtpDto } from './../dto/verify-otp.dto';
 import { VerificationService } from '../services/verification.service';
@@ -20,7 +21,7 @@ export class VerificationController {
     @Get('send-otp')
     @BypassVerification()
     @HttpCode(HttpStatus.OK)
-    async sendOtp(@Req() request, @Param('otp_type') otpType?: OtpType) {
+    async sendOtp(@Req() request, @Query('otp_type') otpType?: OtpType) {
         const { sub, ..._ }: { sub: number; _: any } = request.user;
         return await this.verificationService.sendOtp(sub, otpType);
     }

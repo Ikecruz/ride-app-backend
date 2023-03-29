@@ -82,12 +82,17 @@ export class RolesService {
         if (!role) {
             throw new BadRequestException(`Record not found`);
         }
+        const permissions={}
+        if(dto.permissions){
+             permissions['create'] = this.preparePermissionsQuery(dto.permissions)
+        }
         return await this.ormService.role.update({
             where: {
                 id: role.id,
             },
             data: {
                 name: dto.name,
+                permissions
             },
             select: this.selectFields,
         });

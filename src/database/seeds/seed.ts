@@ -280,7 +280,7 @@ async function main() {
         },
         update: {},
         create: {
-            name: roles.DRIVER,
+            name: roles.SUPERVISOR,
         },
     });
     const accountOfficerRole = await prisma.role.upsert({
@@ -289,7 +289,7 @@ async function main() {
         },
         update: {},
         create: {
-            name: roles.DRIVER,
+            name: roles.ACCOUNT_OFFICER,
         },
     });
 
@@ -415,7 +415,49 @@ async function main() {
         });
     });
 
-    console.info(`----Admin user done----`);
+    console.info(`----Account officer started----`);
+
+      const account_officer = [
+          {
+              first_name: 'Ride',
+              last_name: 'Officer',
+              email: 'dev@example.com',
+              phone: '+2348000000004',
+              is_active: true,
+          },
+      ];
+
+      account_officer.forEach(async (userData) => {
+          await prisma.user.upsert({
+              where: {
+                  email: userData.email,
+              },
+              update: {},
+              create: {
+                  first_name: userData.first_name,
+                  last_name: userData.last_name,
+                  email: userData.email,
+                  phone: userData.phone,
+                  provider: 'phone',
+                  is_active: userData.is_active,
+                  phone_verified: true,
+                  email_verified: true,
+                  roles: {
+                      create: [
+                          {
+                              role: {
+                                  connect: {
+                                      id: accountOfficerRole.id,
+                                  },
+                              },
+                          },
+                      ],
+                  },
+              },
+          });
+      });
+
+      console.info(`----Account officer done----`);
 }
 
 main()

@@ -21,6 +21,7 @@ import { Request } from 'express';
 import { RolesService } from '../auth/services/roles.service';
 import { permissions } from '../auth/permissions';
 import { MediaService } from '../media/media.service';
+import { AccountManagerService } from '../account-manager/services/account-manager.service';
 
 type UserAdditionalFields = {
     roles: string[];
@@ -158,6 +159,7 @@ export class UsersService {
         private readonly settingService: SettingsService,
         private readonly rolesService: RolesService,
         private readonly mediaService: MediaService,
+        private readonly accountManagerService:AccountManagerService
     ) {}
 
     async create(dto: RegisterDto | CreateUserDto): Promise<object | any> {
@@ -202,6 +204,11 @@ export class UsersService {
         );
         if (!user) return null;
 
+             const hasRoles = (user['roles'] as string[]).includes('');
+             console.log(hasRoles);
+             if (!hasRoles) {
+                await this.accountManagerService.assignToUser(user.id)
+             }
         const { sent, message } = await this.verificationService.sendOtp(
             user.id,
             OtpType.register,

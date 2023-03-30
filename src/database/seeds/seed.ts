@@ -160,30 +160,21 @@ async function main() {
     // create permissions
     console.info(`----Starting permissions----`);
 
-    Object.keys(permissions).forEach((entity, index) => {
-        Object.keys(permissions[entity]).forEach(async (permission, index) => {
-            await prisma.permission.upsert({
-                where: {
-                    name: permissions[entity][permission],
-                },
-                update: {},
-                create: {
-                    name: permissions[entity][permission],
-                    roles: {
-                        create: [
-                            {
-                                role: {
-                                    connect: {
-                                        id: adminRole.id,
-                                    },
-                                },
-                            },
-                        ],
+    await Promise.all(
+        Object.entries(permissions).flatMap(([ entity, entityPermissions ]) =>
+            Object.values(entityPermissions).map(async (permissionName) =>
+                await prisma.permission.upsert({
+                    where: { name: permissionName },
+                    update: {},
+                    create: {
+                        name: permissionName,
+                        roles: { create: [ { role: { connect: { id: adminRole.id } } } ] },
                     },
-                },
-            });
-        });
-    });
+                })
+            )
+        )
+    );
+
     console.info(`----Permissions done----`);
     // const driverPermissions = Object.assign(
     //     {},

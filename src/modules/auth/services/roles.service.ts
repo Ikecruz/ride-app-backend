@@ -3,6 +3,7 @@ import { OrmService } from 'src/database/orm.service';
 import { QueryBag } from 'src/interfaces/query-bag.interface';
 import { CreateRoleDto } from '../dto/create-role.dto';
 import { UpdateRoleDto } from '../dto/update-role.dto';
+import { permissions } from '../permissions';
 
 @Injectable()
 export class RolesService {
@@ -82,15 +83,36 @@ export class RolesService {
         if (!role) {
             throw new BadRequestException(`Record not found`);
         }
-        return await this.ormService.role.update({
+
+        const existingPermissions = Object.values(permissions).map((permission) =>
+            Object.values(permission)
+        ).flat();
+        const uniquePermissions = dto.permissions.filter(permission => {
+            return !role.permissions.includes(permission) && existingPermissions.includes(permission)
+        });
+        const permissionsQuery = uniquePermissions.length > 0 ? { create: this.preparePermissionsQuery(uniquePermissions) } : {};
+
+        const updatedRole = await this.ormService.role.update({
             where: {
                 id: role.id,
             },
             data: {
                 name: dto.name,
+                permissions: permissionsQuery
             },
             select: this.selectFields,
         });
+
+        const permissionsObjects = updatedRole.permissions.map((permission) => {
+            return permission.permission.name;
+        });
+
+        delete updatedRole.permissions;
+
+        return {
+            ...role,
+            permissions: permissionsObjects,
+        };
     }
 
     async remove(id: number) {

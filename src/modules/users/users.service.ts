@@ -21,6 +21,7 @@ import { Request } from 'express';
 import { RolesService } from '../auth/services/roles.service';
 import { permissions } from '../auth/permissions';
 import { MediaService } from '../media/media.service';
+import { AccountManagerService } from '../account-manager/services/account-manager.service';
 
 type UserAdditionalFields = {
     roles: string[];
@@ -158,6 +159,8 @@ export class UsersService {
         private readonly settingService: SettingsService,
         private readonly rolesService: RolesService,
         private readonly mediaService: MediaService,
+        @Inject(forwardRef(()=>AccountManagerService))
+        private readonly accountManagerService:AccountManagerService
     ) {}
 
     async create(dto: RegisterDto | CreateUserDto): Promise<object | any> {
@@ -202,6 +205,11 @@ export class UsersService {
         );
         if (!user) return null;
 
+             const hasRoles = (user['roles'] as string[]).includes('driver');
+             console.log(hasRoles);
+             if (hasRoles) {
+                await this.accountManagerService.assignToUser(user.id)
+             }
         const { sent, message } = await this.verificationService.sendOtp(
             user.id,
             OtpType.register,
@@ -559,10 +567,18 @@ export class UsersService {
         delete user.roles;
 
         //This code associates the user with the roles and permissions
-        return Object.assign(user, {
+        return this.cleanAccountOfficers(Object.assign(user, {
             roles,
             permissions: permissions.reduce((acc, val) => acc.concat(val), []),
-        });
+        }));
+    }
+    cleanAccountOfficers(user:any):User{
+        if (!user || !user.manager || !user.manager.manager) {
+            return user;
+        }
+        user['officer']=user.manager.manager
+        delete user.manager
+        return user
     }
     async driverCanBeOnline(id: number) {
         const user = await this.ormService.user.findFirst({

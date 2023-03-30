@@ -114,8 +114,9 @@ export class AuthService {
             throw new ForbiddenException('Invalid credentials');
         }
         if(loginDto.roles){
-        const hasRoles = (user.roles as string[]).some((val)=>loginDto.roles.includes(val))
+        const hasRoles = (user.roles as string[]).some((role)=>loginDto.roles.includes(role))
         if(!hasRoles){
+
              throw new ForbiddenException('Invalid credentials');
         }
     }

@@ -3,10 +3,8 @@ import {
     IsIn,
     IsNotEmpty,
     IsOptional,
-    IsPhoneNumber,
-    ValidateNested,
 } from 'class-validator';
-import { PUBLIC_ROLES, roles } from '../roles';
+import { roles } from '../roles';
 
 export class LoginDto {
     @ApiProperty({

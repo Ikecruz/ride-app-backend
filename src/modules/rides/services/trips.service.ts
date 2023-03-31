@@ -158,7 +158,7 @@ export class TripsService {
         const service_fare = parseInt(
             (await this.settingsService.get('DRIVER_SERVICE_FARE')).value,
         );
-        const commission = (service_fare / 100) * data.total;
+        const commission = Math.ceil((service_fare / 100) * data.total);
         const owe = data.payment_mode == 'card' ? 0 : commission;
         const cash_colleted = data.payment_mode == 'card' ? 0 : data.total;
         const tripfare = await this.ormService.tripFare.create({

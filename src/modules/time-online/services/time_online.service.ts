@@ -29,6 +29,7 @@ export class TimeOnlineService {
                 time:true
             },
         })
+        return all
     }
     async get(id){
           const timesonline = await this.ormService.timeOnline.findFirst({

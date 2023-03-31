@@ -82,10 +82,10 @@ export class MapStore<T> {
     }
 
 
-    async saveTime(user_id:string,key:'online'|'offline',date:String|Date){
-        const obj = {}
-        obj[key]=date
-        this.timeSave.set(user_id,obj)     
+    async saveTime(user_id:string,key:'online'|'offline',date:string|Date){
+        const existing = await this.get(user_id) || {}
+        existing[key]=date
+        this.timeSave.set(user_id,existing)     
         return this.get(user_id)  
     }
 

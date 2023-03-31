@@ -23,6 +23,7 @@ import { RideEndDto } from '../gateways/dto/ride-end.dto';
 import { TripStatus } from '@prisma/client';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
 import RidesHelpers from '../helpers/rides.helpers';
+import { TimeOnlineService } from 'src/modules/time-online/services/time_online.service';
 interface DriverMapStore {
     driver: SocketUsers;
     metadata?: RidesMeta;
@@ -39,6 +40,7 @@ export class RidesGatewayService {
         private readonly locationService: LocationServices,
         private readonly settingsService: SettingsService,
         private readonly mapStore: MapStore<DriverMapStore>,
+        private readonly timeOnlineService:TimeOnlineService
     ) {}
 
     async connect(client: SocketWithAuth) {

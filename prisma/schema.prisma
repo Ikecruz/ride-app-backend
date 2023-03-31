@@ -204,6 +204,7 @@ model User {
   discounts               DiscountUsers[]
   reviews                 Review[]               @relation("reviewed")
   reviews_recieved        Review[]               @relation("reviews")
+  timesonline              TimeOnline[]
 
   @@map("users")
 }
@@ -724,8 +725,9 @@ model Review {
 }
 
 model TimeOnline {
-  id Int @id @default(autoincrement())
-
+  id         Int       @id @default(autoincrement())
+  user_id    Int
+  user       User      @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   online     DateTime
   offline    DateTime
   time       Int

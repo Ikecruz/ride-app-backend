@@ -4,6 +4,7 @@ import { TimeOnlineController } from './controllers/time_online.controller';
 
 @Module({
   providers: [TimeOnlineService],
-  controllers: [TimeOnlineController]
+  controllers: [TimeOnlineController],
+  exports:[TimeOnlineService]
 })
 export class TimeOnlineModule {}

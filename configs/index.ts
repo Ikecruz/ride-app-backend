@@ -58,8 +58,8 @@ export default () => ({
     },
     cors: {
         origin: process.env.CORS_ORIGN || '*',
-        methods: process.env.CORS_METHODS || "GET,HEAD",
-    }, 
+        methods: process.env.CORS_METHODS || 'GET,HEAD',
+    },
     sentry: {
         dsn: process.env.SENTRY_DSN,
         debug: Boolean(process.env.SENTRY_DEBUG || true),
@@ -75,5 +75,13 @@ export default () => ({
         password: process.env.REDIS_PASSWORD,
         keyPrefix: process.env.REDIS_PRIFIX,
         redis_url: `redis://${process.env.REDIS_HOST}:${process.env.REDIS_PORT}`,
+    },
+    examplesms: {
+        api_key: process.env.EXAMPLE_SMS_API_KEY,
+        username: process.env.EXAMPLE_SMS_USERNAME,
+        phone_number: process.env.EXAMPLE_SMS_PHONE_NUMBER,
+    },
+    sms: {
+        active_provider: process.env.ACTIVE_SMS_PROVIDER,
     },
 });

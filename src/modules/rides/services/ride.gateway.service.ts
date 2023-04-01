@@ -7,9 +7,7 @@ import { SocketWithAuth } from 'src/common/types/socketWithAuth.type';
 import { PUBLIC_ROLES } from 'src/modules/auth/roles';
 import { UsersService } from 'src/modules/users/users.service';
 import { Point } from 'redis-om';
-import {
-    UsersOnlineRepository,
-} from 'src/modules/redis/repository/user.repository';
+import { UsersOnlineRepository } from 'src/modules/redis/repository/user.repository';
 import { Namespace, Server, Socket } from 'socket.io';
 import { RideRequestDto } from '../gateways/dto/ride-request.dto';
 import { Coordinate } from 'src/modules/location/dtos/create-location.dto';
@@ -61,7 +59,8 @@ export class RidesGatewayService {
         // }
         let owing = false;
         if (client.user.account_balance.toNumber() < 0) {
-            owing = Math.abs(client.user.account_balance.toNumber()) < owe_limit;
+            owing =
+                Math.abs(client.user.account_balance.toNumber()) < owe_limit;
         }
         const data: SocketUsers = {
             id: client.user.id,
@@ -79,7 +78,8 @@ export class RidesGatewayService {
                     parseInt(<string>client.handshake.headers.longtitude) ||
                     null,
             },
-            driverScore: requestRole == 'driver' ? client.user.credibility_score : null,
+            driverScore:
+                requestRole == 'driver' ? client.user.credibility_score : null,
             role: requestRole,
         };
 
@@ -88,7 +88,7 @@ export class RidesGatewayService {
             return;
         }
         if (isSaved) {
-            const entityId = isSaved[ 'entityId' ];
+            const entityId = isSaved['entityId'];
             data.fence = isSaved.fence;
             if (
                 data.location.latitude == null ||
@@ -121,15 +121,18 @@ export class RidesGatewayService {
 
     async updateLocation(id: number, data: Coordinate, client: SocketWithAuth) {
         const user = await this.usersOnlineRepository.get(id);
-        console.log(data)
+        console.log(data);
         const location = await this.locationService.findByPoint(data);
-        console.log(location)
+        console.log(location);
         if (user) {
             user.location = this.toPoint(data);
             user.socket_id = client.id;
         }
         if (!location || (user.is_in_ride && !location)) {
-            throw new HttpException('Not operating in these area', HttpStatus.BAD_REQUEST);
+            throw new HttpException(
+                'Not operating in these area',
+                HttpStatus.BAD_REQUEST,
+            );
         }
         if (user.is_in_ride) {
             const trip = await this.tripService.findByDriver(

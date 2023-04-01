@@ -123,9 +123,9 @@ export const permissions = {
         UPDATE: 'update-discounts',
         DELETE: 'delete-discounts',
     },
-    REVIEWS:{
-        BROWSE:'browse-reviews',
-        READ:'read-reviews',
-        DELETE:'delete-reviews'
-    }
+    REVIEWS: {
+        BROWSE: 'browse-reviews',
+        READ: 'read-reviews',
+        DELETE: 'delete-reviews',
+    },
 };

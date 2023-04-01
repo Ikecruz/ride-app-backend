@@ -5,7 +5,7 @@ import { SocketUsers } from 'src/common/types/socketConnectedUsers.type';
 import RidesHelper from '../../rides/helpers/rides.helpers';
 import { RedisRepositoryService } from '../services/redis-repository.service';
 
-export class UsersOnline extends Entity { }
+export class UsersOnline extends Entity {}
 @Injectable()
 export class UsersOnlineRepository {
     private schema: Schema<UsersOnline>;
@@ -13,23 +13,26 @@ export class UsersOnlineRepository {
 
     constructor(private readonly redis: RedisRepositoryService) {
         const client = redis.getClient();
-        const schema = new Schema(UsersOnline, {
-            id: { type: 'number' },
-            location: { type: 'point' },
-            is_online: { type: 'boolean' },
-            driverScore: { type: 'number', sortable: true },
-            is_in_ride: { type: 'boolean' },
-            fence: { type: 'text' },
-            arrival_time: { type: 'number' },
-            role: { type: 'string' },
-            socket_id: { type: 'string' },
-            acceptable_rides: { type: 'string' },
-        }, { dataStructure: 'JSON', indexedDefault: true });
+        const schema = new Schema(
+            UsersOnline,
+            {
+                id: { type: 'number' },
+                location: { type: 'point' },
+                is_online: { type: 'boolean' },
+                driverScore: { type: 'number', sortable: true },
+                is_in_ride: { type: 'boolean' },
+                fence: { type: 'text' },
+                arrival_time: { type: 'number' },
+                role: { type: 'string' },
+                socket_id: { type: 'string' },
+                acceptable_rides: { type: 'string' },
+            },
+            { dataStructure: 'JSON', indexedDefault: true },
+        );
 
         this.client = client;
         this.schema = schema;
     }
-
 
     async getRepository() {
         const userRepository = this.client.fetchRepository(this.schema);
@@ -44,25 +47,29 @@ export class UsersOnlineRepository {
 
     async get(id: number) {
         const userRepository = await this.getRepository();
-        const record = await userRepository.search().where('id').equals(id).first();
+        const record = await userRepository
+            .search()
+            .where('id')
+            .equals(id)
+            .first();
         return record?.toJSON() as SocketUsers | null;
     }
 
     async list() {
-        const userRepository = await this.getRepository()
+        const userRepository = await this.getRepository();
         return await userRepository.search().all();
     }
 
     async update(id: number, data: SocketUsers) {
         const oldData = await this.get(id);
-        const entityId = oldData[ 'entityId' ];
+        const entityId = oldData['entityId'];
         await this.delete(entityId);
         await this.push(data);
         return data;
     }
 
     async delete(id: string) {
-        const userRepository = await this.getRepository()
+        const userRepository = await this.getRepository();
         return await userRepository.remove(id);
     }
 

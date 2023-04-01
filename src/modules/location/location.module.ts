@@ -22,6 +22,6 @@ import { StatesService } from './services/states.service';
         CitiesService,
         LocationServices,
     ],
-    exports: [CountriesService, StatesService, CitiesService,LocationServices],
+    exports: [CountriesService, StatesService, CitiesService, LocationServices],
 })
 export class LocationModule {}

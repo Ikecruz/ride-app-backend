@@ -1,5 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsNumber, IsOptional, IsString, Max, Min } from 'class-validator';
+import {
+    IsNotEmpty,
+    IsNumber,
+    IsOptional,
+    IsString,
+    Max,
+    Min,
+} from 'class-validator';
 import { RecordIsInDb } from 'src/common/decorators/record_is_in_db.decorator';
 
 export class CreateReviewDto {
@@ -31,6 +38,5 @@ export class CreateReviewDto {
 
     @IsOptional()
     @IsString()
-    comment:string
-
+    comment: string;
 }

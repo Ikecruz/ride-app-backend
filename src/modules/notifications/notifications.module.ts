@@ -12,6 +12,7 @@ import { join } from 'path';
 import { TwilioModule } from 'nestjs-twilio';
 import { MailService } from './services/mail.service';
 import { OtpService } from './services/otp.service';
+import { ExampleSMSService } from './services/africas-talking.service';
 @Module({
     imports: [
         SettingsModule,
@@ -61,6 +62,7 @@ import { OtpService } from './services/otp.service';
         SmsService,
         MailService,
         OtpService,
+        ExampleSMSService,
     ],
     controllers: [NotificationController],
     exports: [

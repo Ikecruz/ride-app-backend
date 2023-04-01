@@ -54,7 +54,7 @@ export class RidesGateway
             metadata?: RidesMeta;
         }>,
     ) {}
-    
+
     @WebSocketServer()
     io: Namespace;
     afterInit(server: any) {}

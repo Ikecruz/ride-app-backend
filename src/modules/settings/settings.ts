@@ -6,22 +6,22 @@ export const settings = {
     // Highest amount a driver can owe the company before (Driver gets barred from picking ride)
     MAXIMUM_OWED_AMOUNT: '10000',
     DEFAULT_DRIVERS_CREDIBILITY_SCORE: '100', // Percentage,
-    DEFAULT_NIGHT_START_TIME:'7:00pm',
-    DEFAULT_NIGHT_END_TIME:'6:00am',
-    OTP_DELAY_TIME:'2', //in minutes
-    APPLE_STORE_DRIVER_LINK:"",
-    PLAY_STORE_DRIVER_LINK:"",
-    APPLE_STORE_RIDER_LINK:"",
-    PLAY_STORE_RIDER_LINK:"",
-    FACEBOOK_LINK:"",
-    LINKEDIN_LINK:"",
-    INSTAGRAM_LINK:"",
-    YOUTUBE_LINK:"",
-    PINTEREST_LINK:"",
-    DRIVER_SERVICE_FARE: "221",
-    MINIMUM_WITHDRAWAL_AMOUNT: "1000",
-    MAXIMUM_WITHDRAWAL_AMOUNT: "100000",
-    
+    DEFAULT_NIGHT_START_TIME: '7:00pm',
+    DEFAULT_NIGHT_END_TIME: '6:00am',
+    OTP_DELAY_TIME: '2', //in minutes
+    APPLE_STORE_DRIVER_LINK: '',
+    PLAY_STORE_DRIVER_LINK: '',
+    APPLE_STORE_RIDER_LINK: '',
+    PLAY_STORE_RIDER_LINK: '',
+    FACEBOOK_LINK: '',
+    LINKEDIN_LINK: '',
+    INSTAGRAM_LINK: '',
+    YOUTUBE_LINK: '',
+    PINTEREST_LINK: '',
+    DRIVER_SERVICE_FARE: '221',
+    MINIMUM_WITHDRAWAL_AMOUNT: '1000',
+    MAXIMUM_WITHDRAWAL_AMOUNT: '100000',
+    SMS_SERVICE: 'EXAMPLE_SMS',
 };
 
 export type settingsKey = keyof typeof settings;

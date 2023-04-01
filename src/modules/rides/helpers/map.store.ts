@@ -5,7 +5,7 @@ export class MapStore<T> {
     private _store: Map<string, Set<T>>;
     private lastValues: Map<string, T>;
     private connectedTrips: Map<string, number>;
-    
+
     constructor() {
         this._store = new Map();
         this.lastValues = new Map();

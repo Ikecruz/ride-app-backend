@@ -84,13 +84,19 @@ export class RolesService {
             throw new BadRequestException(`Record not found`);
         }
 
-        const existingPermissions = Object.values(permissions).map((permission) =>
-            Object.values(permission)
-        ).flat();
-        const uniquePermissions = dto.permissions.filter(permission => {
-            return !role.permissions.includes(permission) && existingPermissions.includes(permission)
+        const existingPermissions = Object.values(permissions)
+            .map((permission) => Object.values(permission))
+            .flat();
+        const uniquePermissions = dto.permissions.filter((permission) => {
+            return (
+                !role.permissions.includes(permission) &&
+                existingPermissions.includes(permission)
+            );
         });
-        const permissionsQuery = uniquePermissions.length > 0 ? { create: this.preparePermissionsQuery(uniquePermissions) } : {};
+        const permissionsQuery =
+            uniquePermissions.length > 0
+                ? { create: this.preparePermissionsQuery(uniquePermissions) }
+                : {};
 
         const updatedRole = await this.ormService.role.update({
             where: {
@@ -98,7 +104,7 @@ export class RolesService {
             },
             data: {
                 name: dto.name,
-                permissions: permissionsQuery
+                permissions: permissionsQuery,
             },
             select: this.selectFields,
         });

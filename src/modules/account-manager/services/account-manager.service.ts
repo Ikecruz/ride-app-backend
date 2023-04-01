@@ -1,4 +1,10 @@
-import { forwardRef, HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
+import {
+    forwardRef,
+    HttpException,
+    HttpStatus,
+    Inject,
+    Injectable,
+} from '@nestjs/common';
 import { Role, User } from '@prisma/client';
 import { OrmService } from 'src/database/orm.service';
 import { roles } from 'src/modules/auth/roles';

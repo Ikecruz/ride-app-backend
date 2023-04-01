@@ -31,9 +31,9 @@ export class SupportTicketService {
                                 email: true,
                                 phone: true,
                                 gender: true,
-                            }
-                        }
-                    }
+                            },
+                        },
+                    },
                 },
                 user: {
                     select: {

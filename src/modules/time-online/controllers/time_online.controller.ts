@@ -16,13 +16,13 @@ export class TimeOnlineController {
         return this.timeOnlineService.get(+id);
     }
 
-    @Get('user/:id')
+    @Get('find/user/:id')
     getByUser(@Param('id') id: string) {
         return this.timeOnlineService.getByDriver(+id);
     }
 
-    @Get('self')
+    @Get('user/logged-in')
     getForSelf(@AuthUser() user: User) {
-        return this.timeOnlineService.getByDriver(user.id);
+        return this.timeOnlineService.getByDriver(+user.id);
     }
 }

@@ -458,9 +458,9 @@ import { readFile } from 'node:fs/promises';
         },
     ];
 
-    await Promise.all([
-        ...admins.map(async (userData) => {
-            prisma.user.upsert({
+    await Promise.all(
+        admins.map(async (userData) => {
+            return prisma.user.upsert({
                 where: {
                     email: userData.email,
                 },
@@ -488,7 +488,7 @@ import { readFile } from 'node:fs/promises';
                 },
             });
         }),
-    ]);
+    );
 
     console.info(`----Account officer started----`);
 
@@ -502,9 +502,9 @@ import { readFile } from 'node:fs/promises';
         },
     ];
 
-    await Promise.all([
-        account_officer.forEach((userData) => {
-            prisma.user.upsert({
+    await Promise.all(
+        account_officer.map((userData) => {
+            return prisma.user.upsert({
                 where: {
                     email: userData.email,
                 },
@@ -532,7 +532,7 @@ import { readFile } from 'node:fs/promises';
                 },
             });
         }),
-    ]);
+    );
 
     console.info(`----Account officer done----`);
 })()

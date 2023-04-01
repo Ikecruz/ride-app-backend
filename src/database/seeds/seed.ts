@@ -6,7 +6,7 @@ const prisma = new PrismaClient();
 
 import { readFile } from 'node:fs/promises';
 
-async function main() {
+(async () => {
     console.info(`----Starting countries, states and cities---`);
     try {
         const data = await readFile(
@@ -112,245 +112,327 @@ async function main() {
     } catch (err) {
         console.error(err);
     }
-    console.info(`----Countries, states and cities done----`);
-
-    //  create settings
-    console.info(`----Starting settings----`);
-    Object.entries(settings).map(async (entry) => {
-        const [key, value] = entry;
-        return await prisma.setting.upsert({
-            where: {
-                key: key,
-            },
-            update: {},
-            create: {
-                key: key,
-                value: <any>value,
-            },
-        });
-    });
-    console.info(`----Settings done----`);
-
-    // create roles
-    console.info(`----Starting roles----`);
-
-    Object.values(roles).map(async (role) => {
-        return await prisma.role.upsert({
-            where: {
-                name: role,
-            },
-            update: {},
-            create: {
-                name: role,
-            },
-        });
-    });
-    console.info(`----Roles Done----`);
-
-    const adminRole = await prisma.role.upsert({
-        where: {
-            name: roles.SUPER_ADMIN,
-        },
-        update: {},
-        create: {
-            name: roles.SUPER_ADMIN,
-        },
+    console.info(`----End countries, states and cities---`);
+})()
+    .then(async () => {
+        await prisma.$disconnect();
+    })
+    .catch(async (e) => {
+        console.error(e);
+        await prisma.$disconnect();
+        process.exit(1);
     });
 
-    // create permissions
-    console.info(`----Starting permissions----`);
+(async function () {
+    console.info(`----Starting Settings---`);
+    const data = Object.entries(settings).map((entry) => {
+        const [ key, value ] = entry;
+        return {
+            key: key,
+            value: <any>value,
+        };
+    });
 
-    await Promise.all(
-        Object.entries(permissions).flatMap(([ entity, entityPermissions ]) =>
-            Object.values(entityPermissions).map(async (permissionName) =>
-                await prisma.permission.upsert({
-                    where: { name: permissionName },
-                    update: {},
-                    create: {
-                        name: permissionName,
-                        roles: { create: [ { role: { connect: { id: adminRole.id } } } ] },
-                    },
-                })
-            )
-        )
+    await prisma.setting.createMany({
+        data,
+        skipDuplicates: true,
+    });
+    console.info(`----End Settings---`);
+})()
+    .then(async () => {
+        await prisma.$disconnect();
+    })
+    .catch(async (e) => {
+        console.error(e);
+        await prisma.$disconnect();
+        process.exit(1);
+    });
+
+(async () => {
+    console.info(`----Starting Roles---`);
+    const data = Object.values(roles).map((role) => {
+        return {
+            name: role,
+        };
+    });
+    await prisma.role.createMany({
+        data,
+        skipDuplicates: true,
+    });
+    console.info(`----End Roles---`);
+})()
+    .then(async () => {
+        await prisma.$disconnect();
+    })
+    .catch(async (e) => {
+        console.error(e);
+        await prisma.$disconnect();
+        process.exit(1);
+    });
+
+(async () => {
+    console.info(`----Starting Permissions---`);
+    const data = Object.entries(permissions).flatMap(
+        ([ entity, entityPermissions ]) =>
+            Object.values(entityPermissions).map((permissionName) => {
+                return {
+                    name: permissionName,
+                };
+            }),
     );
 
-    console.info(`----Permissions done----`);
-    // const driverPermissions = Object.assign(
-    //     {},
-    //     {
-    //         BANK_ACCOUNTS: permissions.BANK_ACCOUNTS,
-    //         LICENSES: permissions.LICENSES,
-    //         VEHICLES: permissions.VEHICLES,
-    //         VEHICLE_BRAND: {
-    //             BROWSE: permissions.VEHICLE_BRANDS.BROWSE,
-    //             READ: permissions.VEHICLE_BRANDS.READ,
-    //         },
-    //         WITHDRAWAL_REQUESTS: {
-    //             CREATE: permissions.WITHDRAWAL_REQUESTS.CREATE,
-    //             BROWSE: permissions.WITHDRAWAL_REQUESTS.BROWSE
-    //         }
-    //     },
-    // );
-    // const driverRole = await prisma.role.upsert({
-    //     where: {
-    //         name: roles.DRIVER,
-    //     },
-    //     update: {},
-    //     create: {
-    //         name: roles.DRIVER,
-    //     },
-    // });
-
-    // console.info(`----Driver Permissions started----`);
-    // Object.keys(driverPermissions).forEach((entity, index) => {
-    //     Object.keys(driverPermissions[entity]).forEach(
-    //         async (permission, index) => {
-    //             // add unique contraint check for try and catch
-    //             try {
-    //                 await prisma.permission.upsert({
-    //                     where: {
-    //                         name: driverPermissions[entity][permission],
-    //                     },
-    //                     update: {
-    //                         name: driverPermissions[entity][permission],
-    //                         roles: {
-    //                             create: [
-    //                                 {
-    //                                     role: {
-    //                                         connect: {
-    //                                             id: driverRole.id,
-    //                                         },
-    //                                     },
-    //                                 },
-    //                             ],
-    //                         },
-    //                     },
-    //                     create: {
-    //                         name: driverPermissions[entity][permission],
-    //                         roles: {
-    //                             create: [
-    //                                 {
-    //                                     role: {
-    //                                         connect: {
-    //                                             id: driverRole.id,
-    //                                         },
-    //                                     },
-    //                                 },
-    //                             ],
-    //                         },
-    //                     },
-    //                 });
-    //             } catch (error) {
-    //                 if (error instanceof Prisma.PrismaClientKnownRequestError) {
-    //                     // The .code property can be accessed in a type-safe manner
-    //                     if (error.code === 'P2002') {
-    //                         console.log(
-    //                             `There is a unique constraint violation`,
-    //                         );
-    //                     }
-    //                 }
-    //             }
-    //         },
-    //     );
-    // });
-    // console.info(`----Driver Permissions done----`);
-
-    // const supervisorPermissions = Object.assign(
-    //     {},
-    //     {
-    //         USERS: {
-    //             BROWSE: permissions.USERS.BROWSE,
-    //             READ: permissions.USERS.READ,
-    //         },
-    //     },
-    // );
-    const supervisorRole = await prisma.role.upsert({
-        where: {
-            name: roles.SUPERVISOR,
-        },
-        update: {},
-        create: {
-            name: roles.SUPERVISOR,
-        },
+    await prisma.permission.createMany({
+        data,
+        skipDuplicates: true,
     });
-    const accountOfficerRole = await prisma.role.upsert({
+
+    let perms = await prisma.permission.findMany({
         where: {
-            name: roles.ACCOUNT_OFFICER,
+            roles: {
+                every: {
+                    role: {
+                        name: {
+                            not: roles.SUPER_ADMIN,
+                        },
+                    },
+                },
+            },
         },
-        update: {},
-        create: {
-            name: roles.ACCOUNT_OFFICER,
+        select: {
+            id: true,
         },
     });
 
-    // console.info(`----Supervisor Permissions started----`);
-    // Object.keys(supervisorPermissions).forEach((entity, index) => {
-    //     Object.keys(supervisorPermissions[entity]).forEach(
-    //         async (permission, index) => {
-    //             // add unique contraint check for try and catch
-    //             try {
-    //                 await prisma.permission.upsert({
-    //                     where: {
-    //                         name: supervisorPermissions[entity][permission],
-    //                     },
-    //                     update: {
-    //                         name: supervisorPermissions[entity][permission],
-    //                         roles: {
-    //                             create: [
-    //                                 {
-    //                                     role: {
-    //                                         connect: {
-    //                                             id: supervisorRole.id,
-    //                                         },
-    //                                     },
-    //                                 },
-    //                                 {
-    //                                     role: {
-    //                                         connect: {
-    //                                             id: accountOfficerRole.id,
-    //                                         },
-    //                                     },
-    //                                 },
-    //                             ],
-    //                         },
-    //                     },
-    //                     create: {
-    //                         name: supervisorPermissions[entity][permission],
-    //                         roles: {
-    //                             create: [
-    //                                 {
-    //                                     role: {
-    //                                         connect: {
-    //                                             id: supervisorRole.id,
-    //                                         },
-    //                                     },
-    //                                 },
-    //                                 {
-    //                                     role: {
-    //                                         connect: {
-    //                                             id: accountOfficerRole.id,
-    //                                         },
-    //                                     },
-    //                                 },
-    //                             ],
-    //                         },
-    //                     },
-    //                 });
-    //             } catch (error) {
-    //                 if (error instanceof Prisma.PrismaClientKnownRequestError) {
-    //                     // The .code property can be accessed in a type-safe manner
-    //                     if (error.code === 'P2002') {
-    //                         console.log(
-    //                             `There is a unique constraint violation`,
-    //                         );
-    //                     }
-    //                 }
-    //             }
-    //         },
-    //     );
-    // });
-    // console.info(`----Supervisor Permissions done----`);
+    if (perms.length) {
+        await prisma.role.upsert({
+            where: {
+                name: roles.SUPER_ADMIN,
+            },
+            update: {
+                permissions: {
+                    create: perms.map((perm) => {
+                        return {
+                            permission: {
+                                connect: {
+                                    id: perm.id,
+                                },
+                            },
+                        };
+                    }),
+                },
+            },
+            create: {
+                name: roles.SUPER_ADMIN,
+            },
+        });
+    }
+
+    console.info(`----End Permissions---`);
+})()
+    .then(async () => {
+        await prisma.$disconnect();
+    })
+    .catch(async (e) => {
+        console.error(e);
+        await prisma.$disconnect();
+        process.exit(1);
+    });
+
+(async () => {
+    const [ driverRole, accountOfficerRole, supervisorRole ] = await Promise.all([
+        prisma.role.upsert({
+            where: {
+                name: roles.DRIVER,
+            },
+            update: {},
+            create: {
+                name: roles.DRIVER,
+            },
+        }),
+        prisma.role.findFirst({
+            where: {
+                name: roles.ACCOUNT_OFFICER,
+            },
+        }),
+        prisma.role.findFirst({
+            where: {
+                name: roles.SUPERVISOR,
+            },
+        }),
+    ]);
+
+    const driverPermissions = Object.assign(
+        {},
+        {
+            BANK_ACCOUNTS: permissions.BANK_ACCOUNTS,
+            LICENSES: permissions.LICENSES,
+            VEHICLES: permissions.VEHICLES,
+            VEHICLE_BRAND: {
+                BROWSE: permissions.VEHICLE_BRANDS.BROWSE,
+                READ: permissions.VEHICLE_BRANDS.READ,
+            },
+            WITHDRAWAL_REQUESTS: {
+                CREATE: permissions.WITHDRAWAL_REQUESTS.CREATE,
+                BROWSE: permissions.WITHDRAWAL_REQUESTS.BROWSE,
+            },
+        },
+    );
+
+    console.info(`----Driver Permissions started----`);
+    Object.keys(driverPermissions).forEach((entity, index) => {
+        Object.keys(driverPermissions[ entity ]).forEach(
+            async (permission, index) => {
+                // add unique contraint check for try and catch
+                try {
+                    await prisma.permission.upsert({
+                        where: {
+                            name: driverPermissions[ entity ][ permission ],
+                        },
+                        update: {
+                            name: driverPermissions[ entity ][ permission ],
+                            roles: {
+                                create: [
+                                    {
+                                        role: {
+                                            connect: {
+                                                id: driverRole.id,
+                                            },
+                                        },
+                                    },
+                                ],
+                            },
+                        },
+                        create: {
+                            name: driverPermissions[ entity ][ permission ],
+                            roles: {
+                                create: [
+                                    {
+                                        role: {
+                                            connect: {
+                                                id: driverRole.id,
+                                            },
+                                        },
+                                    },
+                                ],
+                            },
+                        },
+                    });
+                } catch (error) {
+                    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+                        // The .code property can be accessed in a type-safe manner
+                        if (error.code === 'P2002') {
+                            console.log(
+                                `There is a unique constraint violation`,
+                            );
+                        }
+                    }
+                }
+            },
+        );
+    });
+    console.info(`----Driver Permissions done----`);
+
+    const supervisorPermissions = Object.assign(
+        {},
+        {
+            USERS: {
+                BROWSE: permissions.USERS.BROWSE,
+                READ: permissions.USERS.READ,
+            },
+        },
+    );
+
+    console.info(`----Supervisor Permissions started----`);
+    Object.keys(supervisorPermissions).forEach((entity, index) => {
+        Object.keys(supervisorPermissions[ entity ]).forEach(
+            async (permission, index) => {
+                // add unique contraint check for try and catch
+                try {
+                    await prisma.permission.upsert({
+                        where: {
+                            name: supervisorPermissions[ entity ][ permission ],
+                        },
+                        update: {
+                            name: supervisorPermissions[ entity ][ permission ],
+                            roles: {
+                                create: [
+                                    {
+                                        role: {
+                                            connect: {
+                                                id: supervisorRole.id,
+                                            },
+                                        },
+                                    },
+                                    {
+                                        role: {
+                                            connect: {
+                                                id: accountOfficerRole.id,
+                                            },
+                                        },
+                                    },
+                                ],
+                            },
+                        },
+                        create: {
+                            name: supervisorPermissions[ entity ][ permission ],
+                            roles: {
+                                create: [
+                                    {
+                                        role: {
+                                            connect: {
+                                                id: supervisorRole.id,
+                                            },
+                                        },
+                                    },
+                                    {
+                                        role: {
+                                            connect: {
+                                                id: accountOfficerRole.id,
+                                            },
+                                        },
+                                    },
+                                ],
+                            },
+                        },
+                    });
+                } catch (error) {
+                    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+                        // The .code property can be accessed in a type-safe manner
+                        if (error.code === 'P2002') {
+                            console.log(
+                                `There is a unique constraint violation`,
+                            );
+                        }
+                    }
+                }
+            },
+        );
+    });
+    console.info(`----Supervisor Permissions End----`);
+
+})()
+    .then(async () => {
+        await prisma.$disconnect();
+    })
+    .catch(async (e) => {
+        console.error(e);
+        await prisma.$disconnect();
+        process.exit(1);
+    });
+
+(async () => {
+    const [ accountOfficerRole, adminRole ] = await Promise.all([
+        prisma.role.findFirst({
+            where: {
+                name: roles.ACCOUNT_OFFICER,
+            },
+        }),
+        prisma.role.findFirst({
+            where: {
+                name: roles.SUPER_ADMIN,
+            },
+        }),
+    ]);
     console.info(`----Starting admin user----`);
     const admins = [
         {
@@ -376,82 +458,84 @@ async function main() {
         },
     ];
 
-    admins.forEach(async (userData) => {
-        await prisma.user.upsert({
-            where: {
-                email: userData.email,
-            },
-            update: {},
-            create: {
-                first_name: userData.first_name,
-                last_name: userData.last_name,
-                email: userData.email,
-                phone: userData.phone,
-                provider: 'phone',
-                is_active: userData.is_active,
-                phone_verified: true,
-                email_verified: true,
-                roles: {
-                    create: [
-                        {
-                            role: {
-                                connect: {
-                                    id: adminRole.id,
+    await Promise.all([
+        ...admins.map(async (userData) => {
+            prisma.user.upsert({
+                where: {
+                    email: userData.email,
+                },
+                update: {},
+                create: {
+                    first_name: userData.first_name,
+                    last_name: userData.last_name,
+                    email: userData.email,
+                    phone: userData.phone,
+                    provider: 'phone',
+                    is_active: userData.is_active,
+                    phone_verified: true,
+                    email_verified: true,
+                    roles: {
+                        create: [
+                            {
+                                role: {
+                                    connect: {
+                                        id: adminRole.id,
+                                    },
                                 },
                             },
-                        },
-                    ],
+                        ],
+                    },
                 },
-            },
-        });
-    });
+            });
+        }),
+    ]);
 
     console.info(`----Account officer started----`);
 
-      const account_officer = [
-          {
-              first_name: 'Ride',
-              last_name: 'Officer',
-              email: 'dev@example.com',
-              phone: '+2348000000004',
-              is_active: true,
-          },
-      ];
+    const account_officer = [
+        {
+            first_name: 'Ride',
+            last_name: 'Officer',
+            email: 'dev@example.com',
+            phone: '+2348000000004',
+            is_active: true,
+        },
+    ];
 
-      account_officer.forEach(async (userData) => {
-          await prisma.user.upsert({
-              where: {
-                  email: userData.email,
-              },
-              update: {},
-              create: {
-                  first_name: userData.first_name,
-                  last_name: userData.last_name,
-                  email: userData.email,
-                  phone: userData.phone,
-                  provider: 'phone',
-                  is_active: userData.is_active,
-                  phone_verified: true,
-                  email_verified: true,
-                  roles: {
-                      create: [
-                          {
-                              role: {
-                                  connect: {
-                                      id: accountOfficerRole.id,
-                                  },
-                              },
-                          },
-                      ],
-                  },
-              },
-          });
-      });
+    await Promise.all([
+        account_officer.forEach((userData) => {
+            prisma.user.upsert({
+                where: {
+                    email: userData.email,
+                },
+                update: {},
+                create: {
+                    first_name: userData.first_name,
+                    last_name: userData.last_name,
+                    email: userData.email,
+                    phone: userData.phone,
+                    provider: 'phone',
+                    is_active: userData.is_active,
+                    phone_verified: true,
+                    email_verified: true,
+                    roles: {
+                        create: [
+                            {
+                                role: {
+                                    connect: {
+                                        id: accountOfficerRole.id,
+                                    },
+                                },
+                            },
+                        ],
+                    },
+                },
+            });
+        }),
+    ]);
 
-      console.info(`----Account officer done----`);
-}
-
-main()
+    console.info(`----Account officer done----`);
+})()
     .then(async () => {
         await prisma.$disconnect();
     })

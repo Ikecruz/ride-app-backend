@@ -551,17 +551,17 @@ model UserNotifications {
 }
 
 model Location {
-  id            Int                                    @id @default(autoincrement())
-  name          String
-  is_active     Boolean                                @default(false)
-  coordinates   Unsupported("geometry(Polygon, 4326)")
-  created_at    DateTime                               @default(now()) @db.Timestamptz(3)
-  updated_at    DateTime?                              @updatedAt
-  fare          Fare?
-  RideRequest   RideRequest[]
-  users         User[]
-  RiderPromo    Discount[]
-  LocationPromo LocationPromo[]
+  id                  Int                                    @id @default(autoincrement())
+  name                String
+  is_active           Boolean                                @default(false)
+  coordinates         Unsupported("geometry(Polygon, 4326)")
+  created_at          DateTime                               @default(now()) @db.Timestamptz(3)
+  updated_at          DateTime?                              @updatedAt
+  fare                Fare?
+  RideRequest         RideRequest[]
+  users               User[]
+  RiderPromo          Discount[]
+  LocationDriverPromo LocationDriverPromo[]
 
   @@index([coordinates], name: "location_idx", type: Gist)
   @@map("locations")
@@ -730,13 +730,25 @@ model Review {
 }
 
 model DriverPromo {
-  id            Int             @id @default(autoincrement())
-  name          String
-  car_type      CarClass[]
-  LocationPromo LocationPromo[]
+  id                  Int                   @id @default(autoincrement())
+  name                String
+  car_types           CarClass[]
+  LocationDriverPromo LocationDriverPromo[]
+  trips               Int
+  online_hours        Int
+  expires_at          DateTime
+  acceptance_rate     Int
+  cancellation_rate   Int
+  driver_score        Int
+  is_active           Boolean @default(true)
+
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
+
+  @@map("driver_promo")
 }
 
-model LocationPromo {
+model LocationDriverPromo {
   location_id     Int
   driver_promo_id Int
   assigned_at     DateTime @updatedAt @db.Timestamptz
@@ -745,5 +757,5 @@ model LocationPromo {
   driver_promo DriverPromo @relation(fields: [driver_promo_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@id([location_id, driver_promo_id])
-  @@map("location_promo")
+  @@map("location_driver_promo")
 }

@@ -23,6 +23,7 @@ import { RideEndDto } from '../gateways/dto/ride-end.dto';
 import { TripStatus } from '@prisma/client';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
 import RidesHelpers from '../helpers/rides.helpers';
+import { TimeOnlineService } from 'src/modules/time-online/services/time_online.service';
 interface DriverMapStore {
     driver: SocketUsers;
     metadata?: RidesMeta;
@@ -39,6 +40,7 @@ export class RidesGatewayService {
         private readonly locationService: LocationServices,
         private readonly settingsService: SettingsService,
         private readonly mapStore: MapStore<DriverMapStore>,
+        private readonly timeOnlineService:TimeOnlineService
     ) {}
 
     async connect(client: SocketWithAuth) {
@@ -60,6 +62,7 @@ export class RidesGatewayService {
         //     client.disconnect(true);
         // }
         let owing = false;
+
         if (client.user.account_balance.toNumber() < 0) {
             owing = Math.abs(client.user.account_balance.toNumber()) < owe_limit;
         }
@@ -100,6 +103,7 @@ export class RidesGatewayService {
             const user = await this.usersOnlineRepository.push(
                 Object.assign({}, isSaved, data),
             );
+            await this.mapStore.saveTime(`${data.id}`,"online",new Date())
             return user;
         }
         if (data.location.latitude == null || data.location.longitude == null) {
@@ -107,6 +111,7 @@ export class RidesGatewayService {
             console.log(JSON.stringify(data) + '   <data>');
         }
         const user = await this.usersOnlineRepository.push(data);
+        await this.mapStore.saveTime(`${data.id}`, 'online', new Date());
         return user;
     }
 
@@ -114,8 +119,12 @@ export class RidesGatewayService {
         const user = await this.usersOnlineRepository.get(client.user.id);
         if (!user) return;
         user.is_online = false;
-
         await this.usersOnlineRepository.update(user.id, user);
+        const timeInfo = await this.mapStore.saveTime(`${user.id}`, 'offline', new Date());
+        await this.timeOnlineService.create(user.id,{
+            login_date:timeInfo.online,
+            logout_date:timeInfo.offline
+        })
         return;
     }
 

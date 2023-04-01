@@ -459,7 +459,8 @@ export class UsersService {
                 roles: true,
             },
         });
-
+        console.log(user);
+        
         if (user.roles.length == 0) {
             return false;
         }
@@ -479,7 +480,8 @@ export class UsersService {
                 },
             },
         });
-        return userRolesPermissions[0]['permissions'].length > 0;
+        const flatPermissions = userRolesPermissions.map(({permissions})=>permissions).filter((val)=>val.length>0)     
+        return flatPermissions.length> 0;
     }
 
     prepareUserQuery(roles: string[]) {

@@ -35,6 +35,7 @@ import { ChatModule } from './modules/chat/chat.module';
 import { SupportModule } from './modules/support/support.module';
 import { DiscountModule } from './modules/discount/discount.module';
 import { ReviewModule } from './modules/review/review.module';
+import { TimeOnlineModule } from './modules/time-online/time-online.module';
 
 @Module({
     imports: [
@@ -69,8 +70,8 @@ import { ReviewModule } from './modules/review/review.module';
         ChatModule,
         RedisRepositoryModule,
         SupportModule,
-        DiscountModule
-        
+        DiscountModule,
+        TimeOnlineModule
     ],
     controllers: [AppController],
     providers: [

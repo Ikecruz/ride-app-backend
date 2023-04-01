@@ -9,9 +9,10 @@ import { MapStore } from './helpers/map.store';
 import { RidesGatewayService } from './services/ride.gateway.service';
 import { TripsService } from './services/trips.service';
 import { TripsController } from './controllers/trips.controller';
+import { TimeOnlineModule } from '../time-online/time-online.module';
 
 @Module({
-    imports: [RedisRepositoryModule, FareModule, LocationModule],
+    imports: [RedisRepositoryModule, FareModule, LocationModule,TimeOnlineModule],
     providers: [
         RidesGatewayService,
         RidesGateway,

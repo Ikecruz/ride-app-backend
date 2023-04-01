@@ -85,14 +85,19 @@ export class AuthService {
                     const emailInUse = await this.usersService.findByEmail(
                         registerDto.email,
                     );
-                    if (emailInUse.id !== exist.id) {
+                    if (emailInUse && emailInUse.id !== exist.id) {
                         throw new BadRequestException('Credentials in use');
                     }
                 }
                 const updatedUser = await this.usersService.update(exist.id, {
                     roles: [registerDto.role],
                 } as UpdateUserDto);
-                return { user: updatedUser };
+                 const [accessToken, refreshToken] = await Promise.all([
+                     this.generateNewToken(updatedUser.id, updatedUser.email, 'access'),
+                     this.generateNewToken(updatedUser.id, updatedUser.email, 'refresh'),
+                 ]);
+                return { user: updatedUser ,accessToken,refreshToken};
+
             }
             throw new BadRequestException('Credentials in use');
         }

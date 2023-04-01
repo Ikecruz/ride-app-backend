@@ -5,11 +5,16 @@ export class MapStore<T> {
     private _store: Map<string, Set<T>>;
     private lastValues: Map<string, T>;
     private connectedTrips: Map<string, number>;
+    private timeSave : Map<string,{
+        online?:string|Date,
+        offline?:string|Date,
+    }>
     
     constructor() {
         this._store = new Map();
         this.lastValues = new Map();
         this.connectedTrips = new Map();
+        this.timeSave = new Map()
     }
 
     /* Returning the first value in the set and then deleting it from the set. */
@@ -74,5 +79,17 @@ export class MapStore<T> {
      */
     async getConnected(roomId: string) {
         return this.connectedTrips.get(roomId);
+    }
+
+
+    async saveTime(user_id:string,key:'online'|'offline',date:string|Date){
+        const existing = await this.get(user_id) || {}
+        existing[key]=date
+        this.timeSave.set(user_id,existing)     
+        return this.get(user_id)  
+    }
+
+    async get(user_id){
+        return this.timeSave.get(user_id)
     }
 }

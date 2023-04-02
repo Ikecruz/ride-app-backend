@@ -15,13 +15,13 @@ export class UpdateUserDto extends PartialType(CreateUserDto) {
     max_pickup_distance: number;
 
     @ApiProperty({
-        description: '',
+        description: 'state id',
         example: 1,
     })
     @IsOptional()
     @IsPositive()
     @IsNumber()
-    @RecordIsInDb('states.id')
+    @RecordIsInDb('state.id')
     state_id: number;
 
     @IsOptional()

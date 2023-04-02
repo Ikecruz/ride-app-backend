@@ -1,4 +1,9 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import {
+    BadRequestException,
+    HttpException,
+    HttpStatus,
+    Injectable,
+} from '@nestjs/common';
 import { Fare } from '@prisma/client';
 import { Request } from 'express';
 import * as moment from 'moment';
@@ -10,6 +15,7 @@ import { Coordinate } from 'src/modules/location/dtos/create-location.dto';
 import { CreateFareDto } from '../dto/create-fare.dto';
 import { CalculateFareDto } from '../dto/calculate-fare.dto';
 import { UpdateFareDto } from '../dto/update-fare.dto';
+import { Status } from '@googlemaps/google-maps-services-js';
 
 @Injectable()
 export class FareService {
@@ -83,6 +89,10 @@ export class FareService {
                 waiting_time_limit: true,
                 night_fare: true,
                 peak_fares: true,
+                location_id: true,
+                trips: true,
+                updated_at: true,
+                created_at: true,
             },
         });
 
@@ -154,9 +164,10 @@ export class FareService {
     async calculatePrice(
         time: number,
         distance: number,
-        now: moment.Moment,
         locationId: number,
+        wait_time?: number,
     ) {
+        const now = moment();
         const fare = await this.findByLocation(locationId);
         let baseFare =
             fare.base_fare +
@@ -184,16 +195,29 @@ export class FareService {
                 }
             }
         }
+        if (wait_time > fare.waiting_time_limit) {
+            const actual_wait_time = fare.waiting_time_limit - wait_time;
+            const calculate = Math.ceil(
+                fare.waiting_charges * actual_wait_time,
+            );
+            baseFare += calculate;
+        }
 
-        return Math.max(fare.minimum_fare, baseFare);
+        return {
+            price: Math.max(fare.minimum_fare, baseFare),
+            base: fare,
+        };
     }
 
     async calculateDistanceFare(
-        driverLocation: Coordinate,
-        riderLocation: Coordinate,
+        pickup: Coordinate,
+        dropoff: Coordinate,
         location_id: number,
-        now?: moment.Moment,
     ) {
+        const info = await this.googleMapsApi.distanceMatrix(pickup, dropoff);
+        if (info.status !== Status.OK) {
+            throw new BadRequestException('nothing found');
+        }
         const {
             origin_addresses: [originAddress],
             destination_addresses: [destinationAddress],
@@ -202,17 +226,14 @@ export class FareService {
                     elements: [{ distance, duration }],
                 },
             ],
-        } = await this.googleMapsApi.distanceMatrix(
-            driverLocation,
-            riderLocation,
-        );
+        } = info;
+        console.log(info.rows[0].elements[0]);
 
         const time = Math.ceil(duration.value * 0.0166667);
         const distanceInKm = Math.ceil(distance.value / 1000);
         const price = await this.calculatePrice(
             time,
             distanceInKm,
-            now,
             location_id,
         );
 

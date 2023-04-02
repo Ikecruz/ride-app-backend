@@ -89,6 +89,6 @@ export class AuthController {
         if (!image) {
             throw new BadRequestException('No file uploaded');
         }
-        return await this.authService.uploadPhoto(sub, image);
+        return await this.usersService.uploadPhoto(sub, image);
     }
 }

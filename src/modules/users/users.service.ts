@@ -19,6 +19,9 @@ import { UpdateProfileDto } from '../auth/dto/update-profile.dto';
 import { SettingsService } from '../settings/services/settings.service';
 import { Request } from 'express';
 import { RolesService } from '../auth/services/roles.service';
+import { permissions } from '../auth/permissions';
+import { MediaService } from '../media/media.service';
+import { AccountManagerService } from '../account-manager/services/account-manager.service';
 
 type UserAdditionalFields = {
     roles: string[];
@@ -49,6 +52,8 @@ export class UsersService {
         credibility_score: true,
         picture: true,
         is_active: true,
+        reviews: true,
+        reviews_recieved: true,
         roles: {
             select: {
                 role: {
@@ -136,6 +141,16 @@ export class UsersService {
             },
         },
         bank_account: true,
+        license: true,
+        vehicles: {
+            include: {
+                vehicle_brand: {
+                    select: {
+                        name: true,
+                    },
+                },
+            },
+        },
     };
     constructor(
         private ormService: OrmService,
@@ -144,6 +159,9 @@ export class UsersService {
         private readonly paginationService: PaginationService,
         private readonly settingService: SettingsService,
         private readonly rolesService: RolesService,
+        private readonly mediaService: MediaService,
+        @Inject(forwardRef(()=>AccountManagerService))
+        private readonly accountManagerService:AccountManagerService
     ) {}
 
     async create(dto: RegisterDto | CreateUserDto): Promise<object | any> {
@@ -188,6 +206,11 @@ export class UsersService {
         );
         if (!user) return null;
 
+             const hasRoles = (user['roles'] as string[]).includes('driver');
+             console.log(hasRoles);
+             if (hasRoles) {
+                await this.accountManagerService.assignToUser(user.id)
+             }
         const { sent, message } = await this.verificationService.sendOtp(
             user.id,
             OtpType.register,
@@ -199,12 +222,17 @@ export class UsersService {
     }
 
     async list(query: any, request: Request) {
-        return await this.paginationService.paginate(
+        let userFieldlist = this.userFields
+        // delete userFieldlist.roles
+
+        const users = await this.paginationService.paginate(
             request,
             this.model,
             query,
-            this.userFields,
+            userFieldlist
         );
+        users['data'] = this.cleanMultipleUsersRolesAndPermissions(users.data)
+        return users
     }
 
     async findOne(id: any) {
@@ -395,6 +423,23 @@ export class UsersService {
         return await this.ormService.user.deleteMany(query);
     }
 
+    async uploadPhoto(id: number, image: Express.Multer.File) {
+        const { url } = await this.mediaService.uploadImage(
+            image,
+            'images/users',
+        );
+        if (!url) {
+            throw new HttpException(
+                'Image upload failed',
+                HttpStatus.NOT_MODIFIED,
+            );
+        }
+        return this.cleanRolesAndPermissions(await this.updateFields(id, {
+            picture: url,
+        }));
+    }
+
+
     async hasPermissions(id: number, permissions: string[]): Promise<boolean> {
         const roleIds = [];
         const permissionIds = [];
@@ -415,7 +460,8 @@ export class UsersService {
                 roles: true,
             },
         });
-
+        console.log(user);
+        
         if (user.roles.length == 0) {
             return false;
         }
@@ -435,7 +481,8 @@ export class UsersService {
                 },
             },
         });
-        return userRolesPermissions[0]['permissions'].length > 0;
+        const flatPermissions = userRolesPermissions.map(({permissions})=>permissions).filter((val)=>val.length>0)     
+        return flatPermissions.length> 0;
     }
 
     prepareUserQuery(roles: string[]) {
@@ -478,6 +525,10 @@ export class UsersService {
         return code;
     }
 
+    cleanMultipleUsersRolesAndPermissions(users: any): User[] {
+        return users.map((user: User) => this.cleanRolesAndPermissions(user))
+    }
+
     cleanRolesAndPermissions(user: any): User {
         // If the user has no roles, return the user
         if (!user || !user.roles || !user.roles.length) {
@@ -486,13 +537,11 @@ export class UsersService {
 
         // Get the roles from the user
         const roles = user.roles.map((role) => {
-            // If the role has no name or permissions, return the role
+            // If the role has no name return the role
             if (
                 !role ||
                 !role.role ||
-                !role.role.name ||
-                !role.role.permissions ||
-                !role.role.permissions.length
+                !role.role.name 
             ) {
                 return role;
             }
@@ -513,17 +562,45 @@ export class UsersService {
             }
 
             return role.role.permissions.map(
-                (permission) => permission.permission.name,
+                (permission) =>permission.permission.name,
             );
-        });
+        }).filter((permission)=>permission!=null);
 
         // Delete the roles from the user
         delete user.roles;
 
         //This code associates the user with the roles and permissions
-        return Object.assign(user, {
+        return this.cleanAccountOfficers(Object.assign(user, {
             roles,
             permissions: permissions.reduce((acc, val) => acc.concat(val), []),
+        }));
+    }
+    cleanAccountOfficers(user:any):User{
+        if (!user || !user.manager || !user.manager.manager) {
+            return user;
+        }
+        user['officer']=user.manager.manager
+        delete user.manager
+        return user
+    }
+    async driverCanBeOnline(id: number) {
+        const user = await this.ormService.user.findFirst({
+            where: {
+                id,
+                is_active: true,
+                vehicles: {
+                    every: {
+                        verification: 'verified',
+                    },
+                },
+                license: {
+                    verification: 'verified',
+                },
+            },
         });
+        if (!user) {
+            return false;
+        }
+        return true;
     }
 }

@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { HttpException, Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule } from '@nestjs/config';
@@ -6,7 +6,7 @@ import configuration from '../configs';
 import { UsersModule } from './modules/users/users.module';
 import { HealthModule } from './health/health.module';
 import { AuthModule } from './modules/auth/auth.module';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { JwtGuard } from './modules/auth/guards/jwt.guard';
 import { DatabaseModule } from './database/database.module';
 import { PermissionsGuard } from './modules/auth/guards/permission.guard';
@@ -25,8 +25,17 @@ import { IncentivesModule } from './modules/incentives/incentives.module';
 import { PromoModule } from './modules/promo/promo.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { CronModule } from './modules/cron/cron.module';
+import { RedisRepositoryModule } from './modules/redis/redis-repo.module';
+import { RidesModule } from './modules/rides/rides.module';
 import { StatsModule } from './modules/stats/stats.module';
 import { GoogleMapsApiModule } from './modules/google-maps-api/google-maps-api.module';
+import { SentryModule } from './modules/sentry/sentry.module';
+import { SentryInterceptor } from '@ntegral/nestjs-sentry';
+import { ChatModule } from './modules/chat/chat.module';
+import { SupportModule } from './modules/support/support.module';
+import { DiscountModule } from './modules/discount/discount.module';
+import { ReviewModule } from './modules/review/review.module';
+import { TimeOnlineModule } from './modules/time-online/time-online.module';
 
 @Module({
     imports: [
@@ -50,10 +59,19 @@ import { GoogleMapsApiModule } from './modules/google-maps-api/google-maps-api.m
         LocationModule,
         PromoModule,
         FaqModule,
+        RedisRepositoryModule,
         NotificationsModule,
         CronModule,
+        RidesModule,
         StatsModule,
+        ReviewModule,
         GoogleMapsApiModule,
+        SentryModule,
+        ChatModule,
+        RedisRepositoryModule,
+        SupportModule,
+        DiscountModule,
+        TimeOnlineModule
     ],
     controllers: [AppController],
     providers: [
@@ -70,6 +88,15 @@ import { GoogleMapsApiModule } from './modules/google-maps-api/google-maps-api.m
             provide: APP_GUARD,
             useClass: VerificationGuard,
         },
+        {
+            provide: APP_INTERCEPTOR,
+            useFactory: () => new SentryInterceptor({
+                filters: [ {
+                    type: HttpException,
+                    filter: (exception: HttpException) => 500 > exception.getStatus() // Only report 500 errors
+                } ]
+            }),
+        }
         // {
         //     provide: APP_GUARD,
         //     useClass: InfoCompleteGaurd,

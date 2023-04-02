@@ -105,11 +105,33 @@ export const permissions = {
     ACCOUNT_MANAGER: {
         BROWSE: 'browse-account-manager',
     },
-    TRANSACTIONS: {
-        CREATE: 'create-transactions',
-        BROWSE: 'browse-transactions',
+    WITHDRAWAL_REQUESTS: {
+        CREATE: 'create-withdrawal-requests',
+        BROWSE: 'browse-withdrawal-requests',
+        UPDATE: 'update-withdrawal-requests',
     },
-    PERMISSION: {
-        BROWSE: 'browse-permissions',
+    SUPPORT: {
+        CREATE: 'create-support',
+        BROWSE: 'browse-support',
+        READ: 'read-support',
+        UPDATE: 'update-support',
+        DELETE: 'delete-support',
+    },
+    DISCOUNTS: {
+        CREATE: 'create-discounts',
+        READ: 'read-discounts',
+        BROWSE: 'browse-discounts',
+        UPDATE: 'update-discounts',
+        DELETE: 'delete-discounts',
+    },
+    REVIEWS: {
+        BROWSE: 'browse-reviews',
+        READ: 'read-reviews',
+        DELETE: 'delete-reviews',
+    },
+    TIMEONLINE: {
+        BROWSE: 'browse-time-online',
+        READ: 'read-time-online',
+        DELETE: 'delete-time-online',
     },
 };

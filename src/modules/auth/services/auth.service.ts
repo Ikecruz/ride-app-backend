@@ -32,7 +32,6 @@ export class AuthService {
         private readonly otpService: OtpService,
         private readonly verificationService: VerificationService,
         private readonly configService: ConfigService,
-        private readonly mediaService: MediaService,
     ) {}
 
     async isAccountInformationComplete(sub: number) {
@@ -86,14 +85,19 @@ export class AuthService {
                     const emailInUse = await this.usersService.findByEmail(
                         registerDto.email,
                     );
-                    if (emailInUse.id !== exist.id) {
+                    if (emailInUse && emailInUse.id !== exist.id) {
                         throw new BadRequestException('Credentials in use');
                     }
                 }
                 const updatedUser = await this.usersService.update(exist.id, {
                     roles: [registerDto.role],
                 } as UpdateUserDto);
-                return { user: updatedUser };
+                 const [accessToken, refreshToken] = await Promise.all([
+                     this.generateNewToken(updatedUser.id, updatedUser.email, 'access'),
+                     this.generateNewToken(updatedUser.id, updatedUser.email, 'refresh'),
+                 ]);
+                return { user: updatedUser ,accessToken,refreshToken};
+
             }
             throw new BadRequestException('Credentials in use');
         }
@@ -114,8 +118,14 @@ export class AuthService {
         if (!user) {
             throw new ForbiddenException('Invalid credentials');
         }
+        if(loginDto.roles){
+        const hasRoles = (user.roles as string[]).some((role)=>loginDto.roles.includes(role))
+        if(!hasRoles){
 
-        if (!loginDto.otp) {
+             throw new ForbiddenException('Invalid credentials');
+        }
+    }
+       if (!loginDto.otp) {
             const { sent, token, message } =
                 await this.verificationService.sendOtp(user.id, OtpType.login);
 
@@ -175,23 +185,6 @@ export class AuthService {
         ]);
 
         return { user, accessToken, refreshToken };
-    }
-
-    async uploadPhoto(id: number, image: Express.Multer.File) {
-        const { url } = await this.mediaService.uploadImage(
-            image,
-            'images/users',
-        );
-        if (!url) {
-            throw new HttpException(
-                'Image upload failed',
-                HttpStatus.NOT_MODIFIED,
-            );
-        }
-        const updated = await this.usersService.updateFields(id, {
-            picture: url,
-        });
-        return updated;
     }
 
     async isProviderVerified(id: number): Promise<boolean> {

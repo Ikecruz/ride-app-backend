@@ -50,8 +50,6 @@ export class ChatGateway implements OnGatewayInit, OnGatewayDisconnect ,OnGatewa
 
         const result = await this.chatService.create(message, client.user.id);
 
-        console.log(result)
-
         if (result.recipient) {
             const recipient_chatlist = await this.chatService.chatList(result.recipient.id)
             this.io.to(result.recipient.socket_id).emit("newMessage", result.message)
@@ -81,7 +79,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayDisconnect ,OnGatewa
 
     ){
         const messages = await this.chatService.list(client.user.id, data.recipient_id)
-        return {event: 'cnversation', data: messages}
+        return {event: 'conversation', data: messages}
     }
     
     @SubscribeMessage('readMessages')

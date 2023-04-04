@@ -18,7 +18,7 @@ export class CreateFareDto {
     })
     @IsNotEmpty()
     @IsString()
-    @RecordExistsFields(['fare.vehicle_type', 'location'])
+    @RecordExistsFields(['fare.vehicle_type', 'location_id'])
     vehicle_type: string;
 
     @ApiProperty({

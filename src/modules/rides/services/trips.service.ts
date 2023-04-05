@@ -98,6 +98,7 @@ export class TripsService {
             },
             include: {
                 fare: true,
+                trip_fare:true,
             },
         });
         if (!trip) {

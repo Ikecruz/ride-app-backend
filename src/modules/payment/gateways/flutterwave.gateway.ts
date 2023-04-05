@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { Transaction, TransactionStatus, User } from '@prisma/client';
 import { catchError, lastValueFrom, map } from 'rxjs';
+import { TripsService } from 'src/modules/rides/services/trips.service';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
 import { UsersService } from 'src/modules/users/users.service';
 import { CreateTransactionDto } from '../dto/create-transaction.dto';
@@ -25,6 +26,7 @@ export class FlutterWaveGateway {
         private readonly transactionService: TransactionService,
         private readonly bankAccountService: BankAccountService,
         private readonly usersService: UsersService,
+        private readonly tripService: TripsService,
     ) {}
 
     async initKeys() {
@@ -43,10 +45,22 @@ export class FlutterWaveGateway {
     async initTransaction(dto: CreateTransactionDto) {
         const INITIALIZE_URL = this.HOST + '/v3/payments';
         const reference = `FLUTERWAVE-REF-${Date.now().toString()}`;
+        const trip = await this.tripService.find(dto.trip_id);
         const [from, to, transaction, _] = await Promise.all([
-            this.usersService.findOne(dto.sender_id),
-            this.usersService.findOne(dto.receiver_id),
-            this.transactionService.create(dto, 'flutterwave', reference),
+            this.usersService.findOne(trip.rider_id),
+            this.usersService.findOne(trip.driver_id),
+            this.transactionService.create(
+                {
+                    amount: trip.trip_fare.total_fare,
+                    currency: trip.trip_fare.currency,
+                    description: 'Payment for trip',
+                    receiver_id: trip.driver_id,
+                    sender_id: trip.rider_id,
+                    type: 'credit',
+                },
+                'paystack',
+                reference,
+            ),
             this.initKeys(),
         ]);
 
@@ -57,7 +71,7 @@ export class FlutterWaveGateway {
                     {
                         email: from.email,
                         tx_ref: reference,
-                        amount: dto.amount,
+                        amount: trip.trip_fare.total_fare,
                         redirect_url: 'example.com',
                         customer: {
                             email: from.email,
@@ -91,7 +105,7 @@ export class FlutterWaveGateway {
     }
 
     async verify(transaction: Transaction) {
-        await this.initKeys()
+        await this.initKeys();
         const VERIFY_PAYMENT_URL = `${this.HOST}/v3/transactions/${transaction.reference}/verify`;
 
         try {
@@ -101,8 +115,8 @@ export class FlutterWaveGateway {
                     headers: this.AUTHORIZATION_HEADER,
                 },
             );
-    
-            if (![ HttpStatus.OK, HttpStatus.CREATED ].includes(status)) {
+
+            if (![HttpStatus.OK, HttpStatus.CREATED].includes(status)) {
                 throw new HttpException(data?.message, status);
             }
             const responseStatus = [
@@ -112,7 +126,7 @@ export class FlutterWaveGateway {
             ].includes(data.status)
                 ? data.status
                 : TransactionStatus.failed;
-    
+
             return await this.transactionService.update(transaction.id, {
                 status: responseStatus,
             });

@@ -31,7 +31,14 @@ export class TransactionService {
     ) {}
 
     async create(
-        dto: CreateTransactionDto,
+        dto: {
+            amount: number;
+            currency: string;
+            description: string;
+            type?: 'credit' | 'debit';
+            receiver_id: number;
+            sender_id: number;
+        },
         gateway: Gateway,
         reference: string,
     ) {
@@ -139,7 +146,9 @@ export class TransactionService {
                 verification = await this.paystackGateway.verify(transaction);
                 break;
             case 'flutterwave':
-                verification = await this.flutterwaveGateway.verify(transaction)
+                verification = await this.flutterwaveGateway.verify(
+                    transaction,
+                );
             default:
                 break;
         }
@@ -148,21 +157,28 @@ export class TransactionService {
     }
 
     async transfer(dto: BalanceTransferDto) {
-        throw new HttpException("Feature coming", HttpStatus.OK)
+        throw new HttpException('Feature coming', HttpStatus.OK);
 
         const user = await this.userService.findOne(dto.user_id);
 
         if (user.account_balance.toFixed(2) < dto.amount.toFixed(2)) {
-            throw new HttpException("Insuffient balance", HttpStatus.BAD_REQUEST)
+            throw new HttpException(
+                'Insuffient balance',
+                HttpStatus.BAD_REQUEST,
+            );
         }
         let transfer: any;
         switch (dto.gateway) {
             case 'paystack':
-                transfer = await this.paystackGateway.transfer(user, dto.amount, dto.reason)
+                transfer = await this.paystackGateway.transfer(
+                    user,
+                    dto.amount,
+                    dto.reason,
+                );
                 break;
             default:
                 break;
         }
-        return ;
+        return;
     }
 }

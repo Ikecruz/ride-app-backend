@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { Transaction, TransactionStatus, User } from '@prisma/client';
 import { catchError, lastValueFrom, map } from 'rxjs';
+import { TripsService } from 'src/modules/rides/services/trips.service';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
 import { UsersService } from 'src/modules/users/users.service';
 import { CreateTransactionDto } from '../dto/create-transaction.dto';
@@ -26,6 +27,7 @@ export class PaystackGateway {
         private readonly transactionService: TransactionService,
         private readonly bankAccountService: BankAccountService,
         private readonly usersService: UsersService,
+        private readonly tripService: TripsService,
     ) {}
 
     async initKeys() {
@@ -42,10 +44,22 @@ export class PaystackGateway {
     async initTransaction(dto: CreateTransactionDto) {
         const INITIALIZE_URL = `${this.HOST}/transaction/initialize`;
         const reference = `PAYSTACK-REF-${Date.now().toString()}`;
+        const trip = await this.tripService.find(dto.trip_id);
         const [from, to, transaction, _] = await Promise.all([
-            this.usersService.findOne(dto.sender_id),
-            this.usersService.findOne(dto.receiver_id),
-            this.transactionService.create(dto, 'paystack', reference),
+            this.usersService.findOne(trip.rider_id),
+            this.usersService.findOne(trip.driver_id),
+            this.transactionService.create(
+                {
+                    amount: trip.trip_fare.total_fare,
+                    currency: trip.trip_fare.currency,
+                    description: 'Payment for trip',
+                    receiver_id: trip.driver_id,
+                    sender_id: trip.rider_id,
+                    type: 'credit',
+                },
+                'paystack',
+                reference,
+            ),
             this.initKeys(),
         ]);
 
@@ -56,7 +70,7 @@ export class PaystackGateway {
                     {
                         email: from.email,
                         reference: reference,
-                        amount: dto.amount * 100,
+                        amount: trip.trip_fare.total_fare * 100,
                         metadata: {
                             from: from.email,
                             to: to.email,
@@ -114,8 +128,11 @@ export class PaystackGateway {
             this.initKeys(),
         ]);
 
-        if (! bank_info || !bank_info.bank) {
-            throw new HttpException("User has no associated bank account", HttpStatus.BAD_REQUEST)
+        if (!bank_info || !bank_info.bank) {
+            throw new HttpException(
+                'User has no associated bank account',
+                HttpStatus.BAD_REQUEST,
+            );
         }
 
         const CREATE_RECEIPEINT_URL = `${this.HOST}/transferrecipient`;
@@ -166,8 +183,8 @@ export class PaystackGateway {
                     headers: this.AUTHORIZATION_HEADER,
                 },
             );
-            
-            if (![ HttpStatus.OK, HttpStatus.CREATED ].includes(status)) {
+
+            if (![HttpStatus.OK, HttpStatus.CREATED].includes(status)) {
                 throw new HttpException(data?.message, status);
             }
         } catch (error) {

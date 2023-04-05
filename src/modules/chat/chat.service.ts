@@ -104,6 +104,12 @@ export class ChatService {
 
     }
 
+    async getRecipient(recipient_id: number) {
+
+        return await this.chatRoomRepository.get(recipient_id)
+
+    }
+
     async chatList(user_id: number) {
 
         const user = await this.ormService.user.findFirst({

@@ -90,4 +90,16 @@ export class ChatGateway implements OnGatewayInit, OnGatewayDisconnect ,OnGatewa
         return this.chatService.readMessages(data.message_ids, client.user.id)
     }
 
+    @SubscribeMessage('typingNotifier')
+    async handleTyping(
+        @ConnectedSocket() client: SocketWithAuth,
+        @MessageBody() data: ListMessagesDto // Need `recipient_id` from here
+    ){
+        const recipient = await this.chatService.getRecipient(data.recipient_id)
+        if (recipient) {
+            this.io.to(recipient.socket_id).emit("typingNotifier", true)
+        }
+        return
+    }
+
 }

@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { ApiQuery } from '@nestjs/swagger';
 import { Request } from 'express';
+import { BypassVerification } from 'src/modules/auth/decorators/bypass-verification.decorator';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { BalanceTransferDto } from '../dto/balance-transfer.dto';
 import { CreateTransactionDto } from '../dto/create-transaction.dto';
@@ -44,6 +45,7 @@ export class TransactionController {
     }
 
     @Post('init')
+    @BypassVerification()
     init(@Body() body: CreateTransactionDto) {
         return this.gatewayService.initTransaction(body);
     }

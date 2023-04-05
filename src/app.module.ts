@@ -36,6 +36,7 @@ import { SupportModule } from './modules/support/support.module';
 import { DiscountModule } from './modules/discount/discount.module';
 import { ReviewModule } from './modules/review/review.module';
 import { TimeOnlineModule } from './modules/time-online/time-online.module';
+import { HttpModule } from '@nestjs/axios';
 
 @Module({
     imports: [
@@ -71,7 +72,8 @@ import { TimeOnlineModule } from './modules/time-online/time-online.module';
         RedisRepositoryModule,
         SupportModule,
         DiscountModule,
-        TimeOnlineModule
+        TimeOnlineModule,
+     
     ],
     controllers: [AppController],
     providers: [

@@ -13,6 +13,7 @@ export const settings = {
     FLUTTERWAVE_SECRET_KEY: 'redacted',
     FLUTTERWAVE_PUBLIC_KEY: 'redacted',
     STRIPE_SECRET_KEY: 'redacted',
+    STRIPE_PUBLIC_KEY:'redacted',
     OTP_DELAY_TIME: '2', //in minutes
     APPLE_STORE_DRIVER_LINK: '',
     PLAY_STORE_DRIVER_LINK: '',

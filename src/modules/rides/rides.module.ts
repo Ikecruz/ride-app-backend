@@ -21,6 +21,7 @@ import { TimeOnlineModule } from '../time-online/time-online.module';
         MapStore,
         TripsService,
     ],
+    exports:[TripsService],
     controllers: [TripsController],
 })
 export class RidesModule {}

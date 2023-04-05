@@ -7,6 +7,7 @@ import {
     HttpStatus,
     Inject,
     Injectable,
+    UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UsersService } from '../../users/users.service';
@@ -169,6 +170,7 @@ export class AuthService {
     }
 
     async refreshToken(refreshTokenDto: RefreshTokenDto) {
+        try{
         const { sub } = this.jwtService.verify<JwtPayload>(
             refreshTokenDto.refreshToken,
             { secret: configuration().jwt.refresh.secret },
@@ -185,6 +187,9 @@ export class AuthService {
         ]);
 
         return { user, accessToken, refreshToken };
+    }catch(e){
+        throw new UnauthorizedException('token expired')
+    }
     }
 
     async isProviderVerified(id: number): Promise<boolean> {

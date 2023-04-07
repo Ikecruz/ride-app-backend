@@ -633,6 +633,7 @@ model Trip {
   destination        String
   start_date         DateTime?
   end_date           DateTime?
+  cancelledBy        CancellledBy?
   duration           Int?
   trip_fare          TripFare?
   fare               Fare       @relation(fields: [fare_id], references: [id])
@@ -792,4 +793,9 @@ model TimeOnline {
   updated_at DateTime? @updatedAt
 
   @@map("time_online")
+}
+
+enum CancellledBy {
+  driver
+  rider
 }

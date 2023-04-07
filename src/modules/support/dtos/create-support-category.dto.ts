@@ -5,7 +5,7 @@ export class CreateSupportCategoryDto {
 
     @IsString()
     @IsNotEmpty()
-    @RecordExists("supportCategories.name")
+    @RecordExists("supportCategory.name")
     name: string
 
     @IsString()

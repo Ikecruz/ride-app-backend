@@ -27,7 +27,7 @@ export class SupportCategoriesService {
 
 
     async list() {
-        return this.ormService.supportCategories.findMany({
+        return this.ormService.supportCategory.findMany({
             include: this.includeFields
         })
     }
@@ -35,7 +35,7 @@ export class SupportCategoriesService {
 
     async create(dto: CreateSupportCategoryDto) {
 
-        const category = await this.ormService.supportCategories.create({
+        const category = await this.ormService.supportCategory.create({
             data: {
                 name: dto.name
             }
@@ -59,7 +59,7 @@ export class SupportCategoriesService {
 
     async findOne(id: number) {
 
-        const category = await this.ormService.supportCategories.findUnique({
+        const category = await this.ormService.supportCategory.findUnique({
             where: {
                 id
             },
@@ -79,7 +79,7 @@ export class SupportCategoriesService {
 
         await this.findOne(id)
 
-        const category = await this.ormService.supportCategories.findFirst({
+        const category = await this.ormService.supportCategory.findFirst({
             where: {
                 name: dto.name,
                 NOT: {
@@ -92,7 +92,7 @@ export class SupportCategoriesService {
             throw new ConflictException("Category already exists")
         }
 
-        return await this.ormService.supportCategories.update({
+        return await this.ormService.supportCategory.update({
             where: {
                 id
             },
@@ -108,7 +108,7 @@ export class SupportCategoriesService {
 
         await this.findOne(id)
 
-        return this.ormService.supportCategories.delete({
+        return this.ormService.supportCategory.delete({
             where: {
                 id
             }

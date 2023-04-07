@@ -5,7 +5,7 @@ export class CreateSupportQuestionDto {
 
     @IsNumber()
     @IsNotEmpty()
-    @RecordIsInDb("supportCategories.id")
+    @RecordIsInDb("supportCategory.id")
     category_id: number
 
     @IsString()

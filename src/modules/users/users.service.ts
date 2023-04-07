@@ -206,7 +206,6 @@ export class UsersService {
         if (!user) return null;
 
              const hasRoles = (user['roles'] as string[]).includes('driver');
-             console.log(hasRoles);
              if (hasRoles) {
                 await this.accountManagerService.assignToUser(user.id)
              }
@@ -459,7 +458,6 @@ export class UsersService {
                 roles: true,
             },
         });
-        console.log(user);
         
         if (user.roles.length == 0) {
             return false;

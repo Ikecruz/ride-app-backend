@@ -11,7 +11,7 @@ export class SupportQuestionService {
     ){}
 
     async list(category_id: number) {
-        return await this.ormService.supportQuestions.findMany({
+        return await this.ormService.supportQuestion.findMany({
             where: {
                 category_id: category_id
             }
@@ -21,7 +21,7 @@ export class SupportQuestionService {
 
     async create(dto: CreateSupportQuestionDto) {
 
-        const questionExists = await this.ormService.supportQuestions.findFirst({
+        const questionExists = await this.ormService.supportQuestion.findFirst({
             where: {
                 question: dto.question,
                 category_id: dto.category_id
@@ -32,7 +32,7 @@ export class SupportQuestionService {
             throw new ConflictException("Question already exists")
         }
 
-        return this.ormService.supportQuestions.create({
+        return this.ormService.supportQuestion.create({
             data: {
                 category_id: dto.category_id,
                 question: dto.question,
@@ -45,7 +45,7 @@ export class SupportQuestionService {
 
     async findOne(id: number) {
 
-        const question = await this.ormService.supportQuestions.findUnique({
+        const question = await this.ormService.supportQuestion.findUnique({
             where: {
                 id
             }
@@ -63,7 +63,7 @@ export class SupportQuestionService {
 
         await this.findOne(id)
 
-        const questionExists = await this.ormService.supportQuestions.findFirst({
+        const questionExists = await this.ormService.supportQuestion.findFirst({
             where: {
                 question: dto.question,
                 category_id: dto.category_id,
@@ -77,7 +77,7 @@ export class SupportQuestionService {
             throw new ConflictException("Question already exists")
         }
 
-        return this.ormService.supportQuestions.update({
+        return this.ormService.supportQuestion.update({
             where: {
                 id
             },
@@ -94,7 +94,7 @@ export class SupportQuestionService {
 
         await this.findOne(id)
 
-        return this.ormService.supportQuestions.delete({
+        return this.ormService.supportQuestion.delete({
             where: {
                 id
             }

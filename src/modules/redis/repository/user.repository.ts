@@ -81,7 +81,6 @@ export class UsersOnlineRepository {
                 return s;
             })
             .all();
-        console.log(all);
 
         return all
             .map((map) => map.toJSON() as SocketUsers)

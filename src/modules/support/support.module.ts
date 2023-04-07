@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
-import { SupportTicketTitleController } from './controllers/support-tickets-title.controller';
-import { SupportTicketController } from './controllers/support-tickets.controller';
-import { SupportTicketTitleService } from './services/support-tickets-title.service';
-import { SupportTicketService } from './services/support-tickets.service';
+import { SupportQuestionController } from './controllers/support-questions.controller';
+import { SupportCategoriesController } from './controllers/support-categories.controller';
+import { SupportQuestionService } from './services/support-questions.service';
+import { SupportCategoriesService } from './services/support-categories.service';
 
 @Module({
-    providers: [SupportTicketService, SupportTicketTitleService],
-    controllers: [SupportTicketController, SupportTicketTitleController],
+    providers: [SupportQuestionService, SupportCategoriesService],
+    controllers: [SupportQuestionController, SupportCategoriesController],
 })
 export class SupportModule {}

@@ -227,7 +227,6 @@ export class FareService {
                 },
             ],
         } = info;
-        console.log(info.rows[0].elements[0]);
 
         const time = Math.ceil(duration.value * 0.0166667);
         const distanceInKm = Math.ceil(distance.value / 1000);

@@ -8,7 +8,6 @@ export class ReferralController {
     @Post()
     create(@Query('ref') ref: string, @Req() request) {
         const { sub, ..._ }: { sub: number; _: any } = request.user;
-        console.log(ref);
         return this.referralService.create(sub, ref);
     }
 

@@ -555,6 +555,7 @@ export class RidesGatewayService {
     ) {
         try {
             const rooms = client.rooms;
+            const user = await this.usersOnlineRepository.get(client.user.id)
             if (rooms.size > 1) {
                 const roomId = [...rooms][1];
                 const trip_id = await this.mapStore.getConnected(roomId);
@@ -563,8 +564,9 @@ export class RidesGatewayService {
                        status:'cancelled',
                        duration: 0,
                        end_date: new Date(),
-                       
+                       cancelledBy:user.role
                    });
+                   io.to(roomId).emit('tripCancelled')
             }
         } catch (e) {}
     }

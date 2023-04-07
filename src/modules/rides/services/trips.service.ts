@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import {
+    CancellledBy,
     PaymentMode,
     Prisma,
     RideRequestStatus,
@@ -57,7 +58,7 @@ export class TripsService {
         return rideRequest;
     }
 
-    async update(id: number, dto: Partial<CreateTripDto>) {
+    async update(id: number, dto: Partial<CreateTripDto&{cancelledBy:CancellledBy}>) {
         await this.find(id);
         const data = {
             destination: dto.destination,
@@ -73,6 +74,7 @@ export class TripsService {
             drival_arrival: dto.drival_arrival,
             start_date: dto.start_date,
             end_date: dto.end_date,
+            cancelledBy:dto.cancelledBy
         };
         if (dto.fare_id) {
             data['fare'] = {

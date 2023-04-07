@@ -58,7 +58,7 @@ export class TripsService {
         return rideRequest;
     }
 
-    async update(id: number, dto: Partial<CreateTripDto&{cancelledBy:CancellledBy}>) {
+    async update(id: number, dto: Partial<CreateTripDto&{cancelledBy:CancellledBy,cancel_reason_id:number}>) {
         await this.find(id);
         const data = {
             destination: dto.destination,
@@ -74,7 +74,8 @@ export class TripsService {
             drival_arrival: dto.drival_arrival,
             start_date: dto.start_date,
             end_date: dto.end_date,
-            cancelledBy:dto.cancelledBy
+            cancelledBy:dto.cancelledBy,
+            cancel_reason_id:dto.cancel_reason_id
         };
         if (dto.fare_id) {
             data['fare'] = {
@@ -90,6 +91,7 @@ export class TripsService {
             },
             data: {
                 ...data,
+                
             },
         });
     }

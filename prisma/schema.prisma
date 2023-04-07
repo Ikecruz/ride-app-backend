@@ -135,8 +135,8 @@ model Country {
   created_at      DateTime  @default(now()) @db.Timestamptz(3)
   updated_at      DateTime? @updatedAt
 
-  states          State[]
-  banks           Bank[]
+  states State[]
+  banks  Bank[]
 
   @@map("countries")
 }
@@ -177,43 +177,43 @@ model City {
 }
 
 model User {
-  id                      Int                   @id @default(autoincrement())
+  id                      Int       @id @default(autoincrement())
   first_name              String?
   last_name               String?
-  email                   String?               @unique
-  phone                   String                @unique
+  email                   String?   @unique
+  phone                   String    @unique
   gender                  Gender?
   email_verified          Boolean?
   phone_verified          Boolean?
-  referral_code           String?               @unique
-  created_at              DateTime              @default(now()) @db.Timestamptz(3)
-  updated_at              DateTime?             @updatedAt
-  last_login              DateTime?             @default(now())
-  provider                Provider              @default(phone)
+  referral_code           String?   @unique
+  created_at              DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at              DateTime? @updatedAt
+  last_login              DateTime? @default(now())
+  provider                Provider  @default(phone)
   state_id                Int?
   picture                 String?
   max_pickup_distance     Int?
-  account_balance         Decimal?              @default(0.00)
+  account_balance         Decimal?  @default(0.00)
   credibility_score       Int?
   paystack_recipient_code String?
-  is_active               Boolean              @default(false)
+  is_active               Boolean   @default(false)
 
-  otps                          Otp[]
-  roles                         UserRoles[]
-  vehicles                      Vehicle[]
-  license                       License?
-  bank_account                  BankAccount?
-  referrals                     Referral[]               @relation(name: "referrals")
-  referrer                      Referral?                @relation(name: "referrer")
-  drivers                       AccountManagement[]      @relation("drivers")
-  manager                       AccountManagement?       @relation("manager")
-  account_managers              Supervisor[]             @relation("account_managers")
-  supervisor                    Supervisor?              @relation("supervisor")
-  UserNotifications             UserNotifications[]
-  promos                        PromoUsers[]
-  sent_ransactions        Transaction[]         @relation("sent")
-  recieved_transaction    Transaction[]         @relation("received")
-  state                   State?                @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  otps                    Otp[]
+  roles                   UserRoles[]
+  vehicles                Vehicle[]
+  license                 License?
+  bank_account            BankAccount?
+  referrals               Referral[]             @relation(name: "referrals")
+  referrer                Referral?              @relation(name: "referrer")
+  drivers                 AccountManagement[]    @relation("drivers")
+  manager                 AccountManagement?     @relation("manager")
+  account_managers        Supervisor[]           @relation("account_managers")
+  supervisor              Supervisor?            @relation("supervisor")
+  UserNotifications       UserNotifications[]
+  promos                  PromoUsers[]
+  sent_ransactions        Transaction[]          @relation("sent")
+  recieved_transaction    Transaction[]          @relation("received")
+  state                   State?                 @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   requested_rides         RideRequest[]          @relation("rider")
   recieved_request        RideRequest[]          @relation("driver")
   trips_taken             Trip[]                 @relation("rider")
@@ -228,7 +228,7 @@ model User {
   discounts               DiscountUsers[]
   reviews                 Review[]               @relation("reviewed")
   reviews_recieved        Review[]               @relation("reviews")
-  timesonline              TimeOnline[]
+  timesonline             TimeOnline[]
 
   @@map("users")
 }
@@ -345,13 +345,13 @@ model License {
 }
 
 model Bank {
-  id              Int             @id @default(autoincrement())
-  code            String          @unique
-  name            String          @unique
-  country_id      Int
+  id         Int    @id @default(autoincrement())
+  code       String @unique
+  name       String @unique
+  country_id Int
 
-  country         Country         @relation(fields: [country_id], references: [id])
-  bank_accounts   BankAccount[]
+  country       Country       @relation(fields: [country_id], references: [id])
+  bank_accounts BankAccount[]
 
   @@map("banks")
 }
@@ -365,9 +365,9 @@ model BankAccount {
   created_at     DateTime  @default(now()) @db.Timestamptz(3)
   updated_at     DateTime? @updatedAt
 
-  user           User      @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  bank           Bank      @relation(fields: [bank_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  bank Bank @relation(fields: [bank_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
   @@map("bank_accounts")
 }
 
@@ -510,6 +510,7 @@ model CancelReason {
   deductible_score Int
   created_at       DateTime  @default(now()) @db.Timestamptz(3)
   updated_at       DateTime? @updatedAt
+  trips             Trip[]
 
   @@map("cancel_reasons")
 }
@@ -613,20 +614,20 @@ model Transaction {
   created_at  DateTime          @default(now()) @db.Timestamptz(3)
   updated_at  DateTime?         @updatedAt
 
-  receiver    User              @relation("received", fields: [receiver_id], references: [id], onDelete: Cascade)
-  sender      User              @relation("sent", fields: [sender_id], references: [id], onDelete: Cascade)
+  receiver User @relation("received", fields: [receiver_id], references: [id], onDelete: Cascade)
+  sender   User @relation("sent", fields: [sender_id], references: [id], onDelete: Cascade)
 
   @@map("transaction")
 }
 
 model Trip {
-  id                 Int        @id @default(autoincrement())
+  id                 Int           @id @default(autoincrement())
   status             TripStatus
   drival_arrival     DateTime?
   rider_id           Int
-  rider              User       @relation("rider", fields: [rider_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  rider              User          @relation("rider", fields: [rider_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   driver_id          Int
-  driver             User       @relation("driver", fields: [driver_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  driver             User          @relation("driver", fields: [driver_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   pickup_coords      Json
   destination_coords Json
   pickup             String
@@ -634,12 +635,14 @@ model Trip {
   start_date         DateTime?
   end_date           DateTime?
   cancelledBy        CancellledBy?
+  cancelReason       CancelReason? @relation(fields: [cancel_reason_id], references: [id])
+  cancel_reason_id   Int?
   duration           Int?
   trip_fare          TripFare?
-  fare               Fare       @relation(fields: [fare_id], references: [id])
+  fare               Fare          @relation(fields: [fare_id], references: [id])
   fare_id            Int
-  created_at         DateTime   @default(now()) @db.Timestamptz(3)
-  updated_at         DateTime?  @updatedAt
+  created_at         DateTime      @default(now()) @db.Timestamptz(3)
+  updated_at         DateTime?     @updatedAt
 
   @@map("trips")
 }

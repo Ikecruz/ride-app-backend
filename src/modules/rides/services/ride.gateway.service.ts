@@ -22,6 +22,7 @@ import { TripStatus } from '@prisma/client';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
 import RidesHelpers from '../helpers/rides.helpers';
 import { TimeOnlineService } from 'src/modules/time-online/services/time_online.service';
+import { CancelRideDto } from '../gateways/dto/cancel_ride.dto';
 interface DriverMapStore {
     driver: SocketUsers;
     metadata?: RidesMeta;
@@ -552,6 +553,7 @@ export class RidesGatewayService {
         client: SocketWithAuth,
         io: Namespace,
         mapStore: MapStore<{ driver: SocketUsers; metadata?: RidesMeta }>,
+        data:CancelRideDto
     ) {
         try {
             const rooms = client.rooms;
@@ -564,7 +566,8 @@ export class RidesGatewayService {
                        status:'cancelled',
                        duration: 0,
                        end_date: new Date(),
-                       cancelledBy:user.role
+                       cancelledBy:user.role,
+                       cancel_reason_id:data.cancel_reason_id
                    });
                    io.to(roomId).emit('tripCancelled')
             }

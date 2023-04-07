@@ -98,13 +98,29 @@ export class TripsService {
             },
             include: {
                 fare: true,
-                trip_fare:true,
+                trip_fare: true,
             },
         });
         if (!trip) {
             throw new BadRequestException('Record not found');
         }
         return trip;
+    }
+    async findUnstarted(id:number) {
+         const trip = await this.ormService.trip.findFirst({
+            where: {
+                id,
+                status:'unstarted'
+            },
+            include: {
+                fare: true,
+                trip_fare: true,
+            },
+        });
+        if (!trip) {
+            throw new BadRequestException('Record not found');
+        }
+        return trip; 
     }
     async findByDriver(id: number, status: TripStatus) {
         const trip = await this.ormService.trip.findFirst({

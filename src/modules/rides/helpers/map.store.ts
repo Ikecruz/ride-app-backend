@@ -5,16 +5,20 @@ export class MapStore<T> {
     private _store: Map<string, Set<T>>;
     private lastValues: Map<string, T>;
     private connectedTrips: Map<string, number>;
-    private timeSave : Map<string,{
-        online?:string|Date,
-        offline?:string|Date,
-    }>
-    
+    private timeSave: Map<
+        string,
+        {
+            online?: string | Date;
+            offline?: string | Date;
+        }
+    >;
+    private allDriversSubscribers: Array<string>;
     constructor() {
         this._store = new Map();
         this.lastValues = new Map();
         this.connectedTrips = new Map();
-        this.timeSave = new Map()
+        this.timeSave = new Map();
+        this.allDriversSubscribers = [];
     }
 
     /* Returning the first value in the set and then deleting it from the set. */
@@ -81,15 +85,32 @@ export class MapStore<T> {
         return this.connectedTrips.get(roomId);
     }
 
-
-    async saveTime(user_id:string,key:'online'|'offline',date:string|Date){
-        const existing = await this.get(user_id) || {}
-        existing[key]=date
-        this.timeSave.set(user_id,existing)     
-        return this.get(user_id)  
+    async saveTime(
+        user_id: string,
+        key: 'online' | 'offline',
+        date: string | Date,
+    ) {
+        const existing = (await this.getTimeSave(user_id)) || {};
+        existing[key] = date;
+        this.timeSave.set(user_id, existing);
+        return this.getTimeSave(user_id);
     }
 
-    async get(user_id){
-        return this.timeSave.get(user_id)
+    async getTimeSave(user_id) {
+        return this.timeSave.get(user_id);
     }
+
+    async getAllDriversSubscribers() {
+        return this.allDriversSubscribers;
+    }
+
+    async addDriverSunscriber(id: string) {
+        const arr = [...this.allDriversSubscribers];
+        arr.push(id);
+        this.allDriversSubscribers = [...new Set(arr)];
+    }
+    async removeDriverSunscriber(id:string){
+        this.allDriversSubscribers=this.allDriversSubscribers.filter((val)=>val!==id)
+    };
 }
+

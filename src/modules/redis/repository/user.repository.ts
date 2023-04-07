@@ -5,7 +5,7 @@ import { SocketUsers } from 'src/common/types/socketConnectedUsers.type';
 import RidesHelper from '../../rides/helpers/rides.helpers';
 import { RedisRepositoryService } from '../services/redis-repository.service';
 
-export class UsersOnline extends Entity { }
+export class UsersOnline extends Entity {}
 @Injectable()
 export class UsersOnlineRepository {
     private schema: Schema<UsersOnline>;
@@ -13,23 +13,26 @@ export class UsersOnlineRepository {
 
     constructor(private readonly redis: RedisRepositoryService) {
         const client = redis.getClient();
-        const schema = new Schema(UsersOnline, {
-            id: { type: 'number' },
-            location: { type: 'point' },
-            is_online: { type: 'boolean' },
-            driverScore: { type: 'number', sortable: true },
-            is_in_ride: { type: 'boolean' },
-            fence: { type: 'text' },
-            arrival_time: { type: 'number' },
-            role: { type: 'string' },
-            socket_id: { type: 'string' },
-            acceptable_rides: { type: 'string' },
-        }, { dataStructure: 'JSON', indexedDefault: true });
+        const schema = new Schema(
+            UsersOnline,
+            {
+                id: { type: 'number' },
+                location: { type: 'point' },
+                is_online: { type: 'boolean' },
+                driverScore: { type: 'number', sortable: true },
+                is_in_ride: { type: 'boolean' },
+                fence: { type: 'text' },
+                arrival_time: { type: 'number' },
+                role: { type: 'string' },
+                socket_id: { type: 'string' },
+                acceptable_rides: { type: 'string' },
+            },
+            { dataStructure: 'JSON', indexedDefault: true },
+        );
 
         this.client = client;
         this.schema = schema;
     }
-
 
     async getRepository() {
         const userRepository = this.client.fetchRepository(this.schema);
@@ -44,29 +47,63 @@ export class UsersOnlineRepository {
 
     async get(id: number) {
         const userRepository = await this.getRepository();
-        const record = await userRepository.search().where('id').equals(id).first();
+        const record = await userRepository
+            .search()
+            .where('id')
+            .equals(id)
+            .first();
         return record?.toJSON() as SocketUsers | null;
     }
 
     async list() {
-        const userRepository = await this.getRepository()
+        const userRepository = await this.getRepository();
         return await userRepository.search().all();
     }
 
     async update(id: number, data: SocketUsers) {
         const oldData = await this.get(id);
-        const entityId = oldData[ 'entityId' ];
+        const entityId = oldData['entityId'];
         await this.delete(entityId);
         await this.push(data);
         return data;
     }
 
     async delete(id: string) {
-        const userRepository = await this.getRepository()
+        const userRepository = await this.getRepository();
         return await userRepository.remove(id);
     }
-
-    async findAllDrivers(location: string, mode: PaymentMode) {
+    async findAllDrivers() {
+        const usersRepository = await this.getRepository();
+        const allOnline = await usersRepository
+            .search()
+            .where((s) => {
+                s.where('role')
+                    .equals('driver')
+                    .and((s) => {
+                        s.where('is_online').equals(true);
+                        return s;
+                    });
+                return s;
+            })
+            .all();
+        const allOffline = await usersRepository
+            .search()
+            .where((s) => {
+                s.where('role')
+                    .equals('driver')
+                    .and((s) => {
+                        s.where('is_online').equals(false);
+                        return s;
+                    });
+                return s;
+            })
+            .all();
+        return {
+            online: allOnline,
+            offline: allOffline,
+        };
+    }
+    async findAllDriversForRide(location: string, mode: PaymentMode) {
         console.log(location);
         const usersRepository = await this.getRepository();
         const all = await usersRepository
@@ -104,7 +141,10 @@ export class UsersOnlineRepository {
         location: Location,
         mode: PaymentMode,
     ) {
-        const allDrivers = await this.findAllDrivers(location.name, mode);
+        const allDrivers = await this.findAllDriversForRide(
+            location.name,
+            mode,
+        );
         const data = allDrivers;
         return RidesHelper.filterAndSort(data, pickup);
     }

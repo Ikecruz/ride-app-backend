@@ -54,7 +54,7 @@ export class RidesGateway
             metadata?: RidesMeta;
         }>,
     ) {}
-    
+
     @WebSocketServer()
     io: Namespace;
     afterInit(server: any) {}
@@ -74,6 +74,7 @@ export class RidesGateway
             client.user.id,
             data,
             client,
+            this.io,
         );
         return { event: 'updateLocation', data: message };
     }
@@ -118,5 +119,23 @@ export class RidesGateway
         @MessageBody() data: RideEndDto,
     ) {
         return this.ridesGatewayService.handleTripEnd(client, this.io, data);
+    }
+
+    @SubscribeMessage('subscribeToFindAllDrivers')
+    async findAllDrivers(@ConnectedSocket() client: SocketWithAuth) {
+        return this.ridesGatewayService.findAllDrivers(
+            client,
+            this.io,
+            this.mapStore,
+        );
+    }
+
+    @SubscribeMessage('cancelTrip')
+    async cancelTrip(@ConnectedSocket() client: SocketWithAuth) {
+        return this.ridesGatewayService.handleCancelRide(
+            client,
+            this.io,
+            this.mapStore,
+        );
     }
 }

@@ -7,9 +7,7 @@ import { SocketWithAuth } from 'src/common/types/socketWithAuth.type';
 import { PUBLIC_ROLES } from 'src/modules/auth/roles';
 import { UsersService } from 'src/modules/users/users.service';
 import { Point } from 'redis-om';
-import {
-    UsersOnlineRepository,
-} from 'src/modules/redis/repository/user.repository';
+import { UsersOnlineRepository } from 'src/modules/redis/repository/user.repository';
 import { Namespace, Server, Socket } from 'socket.io';
 import { RideRequestDto } from '../gateways/dto/ride-request.dto';
 import { Coordinate } from 'src/modules/location/dtos/create-location.dto';
@@ -40,7 +38,7 @@ export class RidesGatewayService {
         private readonly locationService: LocationServices,
         private readonly settingsService: SettingsService,
         private readonly mapStore: MapStore<DriverMapStore>,
-        private readonly timeOnlineService:TimeOnlineService
+        private readonly timeOnlineService: TimeOnlineService,
     ) {}
 
     async connect(client: SocketWithAuth) {
@@ -64,7 +62,8 @@ export class RidesGatewayService {
         let owing = false;
 
         if (client.user.account_balance.toNumber() < 0) {
-            owing = Math.abs(client.user.account_balance.toNumber()) < owe_limit;
+            owing =
+                Math.abs(client.user.account_balance.toNumber()) < owe_limit;
         }
         const data: SocketUsers = {
             id: client.user.id,
@@ -82,7 +81,8 @@ export class RidesGatewayService {
                     parseInt(<string>client.handshake.headers.longtitude) ||
                     null,
             },
-            driverScore: requestRole == 'driver' ? client.user.credibility_score : null,
+            driverScore:
+                requestRole == 'driver' ? client.user.credibility_score : null,
             role: requestRole,
         };
 
@@ -91,7 +91,7 @@ export class RidesGatewayService {
             return;
         }
         if (isSaved) {
-            const entityId = isSaved[ 'entityId' ];
+            const entityId = isSaved['entityId'];
             data.fence = isSaved.fence;
             if (
                 data.location.latitude == null ||
@@ -103,7 +103,7 @@ export class RidesGatewayService {
             const user = await this.usersOnlineRepository.push(
                 Object.assign({}, isSaved, data),
             );
-            await this.mapStore.saveTime(`${data.id}`,"online",new Date())
+            await this.mapStore.saveTime(`${data.id}`, 'online', new Date());
             return user;
         }
         if (data.location.latitude == null || data.location.longitude == null) {
@@ -120,25 +120,37 @@ export class RidesGatewayService {
         if (!user) return;
         user.is_online = false;
         await this.usersOnlineRepository.update(user.id, user);
-        const timeInfo = await this.mapStore.saveTime(`${user.id}`, 'offline', new Date());
-        await this.timeOnlineService.create(user.id,{
-            login_date:timeInfo.online,
-            logout_date:timeInfo.offline
-        })
+        const timeInfo = await this.mapStore.saveTime(
+            `${user.id}`,
+            'offline',
+            new Date(),
+        );
+        await this.timeOnlineService.create(user.id, {
+            login_date: timeInfo.online,
+            logout_date: timeInfo.offline,
+        });
         return;
     }
 
-    async updateLocation(id: number, data: Coordinate, client: SocketWithAuth) {
+    async updateLocation(
+        id: number,
+        data: Coordinate,
+        client: SocketWithAuth,
+        io: Namespace,
+    ) {
         const user = await this.usersOnlineRepository.get(id);
-        console.log(data)
+        console.log(data);
         const location = await this.locationService.findByPoint(data);
-        console.log(location)
+        console.log(location);
         if (user) {
             user.location = this.toPoint(data);
             user.socket_id = client.id;
         }
-        if (!location || (user.is_in_ride && !location)) {
-            throw new HttpException('Not operating in these area', HttpStatus.BAD_REQUEST);
+        if (!location && !user.is_in_ride ) {
+            throw new HttpException(
+                'Not operating in these area',
+                HttpStatus.BAD_REQUEST,
+            );
         }
         if (user.is_in_ride) {
             const trip = await this.tripService.findByDriver(
@@ -160,9 +172,21 @@ export class RidesGatewayService {
                 const duration_in_mins = Math.ceil(duration.value);
                 user.arrival_time = duration_in_mins;
             }
+            io.to(trip.rider_id.toString()).emit('locationChange', {
+                for: user.role,
+                data,
+            });
         }
-        user.fence = location.name;
-        return this.usersOnlineRepository.update(id, user);
+        if(location){
+            user.fence=location.name    
+        };
+        this.usersOnlineRepository.update(id, user);
+        const allListeners = await this.mapStore.getAllDriversSubscribers();
+        const alldrivers = await this.usersOnlineRepository.findAllDrivers();
+        allListeners.forEach((id) => {
+            const driverSocket = io.sockets.get(id);
+            driverSocket.emit('allDrivers', { alldrivers });
+        });
     }
 
     /**
@@ -422,7 +446,8 @@ export class RidesGatewayService {
         data: RideEndDto,
     ) {
         const { role } = await this.usersOnlineRepository.get(client.user.id);
-        const status: TripStatus = role == 'driver' ? 'completed' : 'cancelled';
+        //  const status: TripStatus =  role == 'driver' ? 'completed' : 'cancelled';
+        const status: TripStatus = 'completed';
         try {
             const rooms = client.rooms;
             if (rooms.size > 1) {
@@ -511,5 +536,36 @@ export class RidesGatewayService {
                 data: { message: 'Error occured', error: e },
             };
         }
+    }
+
+    async findAllDrivers(
+        client: SocketWithAuth,
+        io: Namespace,
+        mapStore: MapStore<{ driver: SocketUsers; metadata?: RidesMeta }>,
+    ) {
+        mapStore.addDriverSunscriber(client.id);
+        const data = await this.usersOnlineRepository.findAllDrivers();
+        client.emit('allDrivers', { data });
+    }
+
+    async handleCancelRide(
+        client: SocketWithAuth,
+        io: Namespace,
+        mapStore: MapStore<{ driver: SocketUsers; metadata?: RidesMeta }>,
+    ) {
+        try {
+            const rooms = client.rooms;
+            if (rooms.size > 1) {
+                const roomId = [...rooms][1];
+                const trip_id = await this.mapStore.getConnected(roomId);
+                const trip = await this.tripService.findUnstarted(trip_id)
+                   await this.tripService.update(trip.id, {
+                       status:'cancelled',
+                       duration: 0,
+                       end_date: new Date(),
+                       
+                   });
+            }
+        } catch (e) {}
     }
 }

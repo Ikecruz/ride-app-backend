@@ -92,6 +92,11 @@ enum SupportTicketStatus {
   closed
 }
 
+enum CarClass {
+  premium
+  lite
+}
+
 // models List
 
 model Country {
@@ -544,16 +549,17 @@ model UserNotifications {
 }
 
 model Location {
-  id          Int                                    @id @default(autoincrement())
-  name        String
-  is_active   Boolean                                @default(false)
-  coordinates Unsupported("geometry(Polygon, 4326)")
-  created_at  DateTime                               @default(now()) @db.Timestamptz(3)
-  updated_at  DateTime?                              @updatedAt
-  fare        Fare?
-  RideRequest RideRequest[]
-  users       User[]
-  RiderPromo  Discount[]
+  id                  Int                                    @id @default(autoincrement())
+  name                String
+  is_active           Boolean                                @default(false)
+  coordinates         Unsupported("geometry(Polygon, 4326)")
+  created_at          DateTime                               @default(now()) @db.Timestamptz(3)
+  updated_at          DateTime?                              @updatedAt
+  fare                Fare?
+  RideRequest         RideRequest[]
+  users               User[]
+  RiderPromo          Discount[]
+  LocationDriverPromo LocationDriverPromo[]
 
   @@index([coordinates], name: "location_idx", type: Gist)
   @@map("locations")
@@ -696,12 +702,26 @@ model SupportCategory {
 
   support_questions SupportQuestion[]
 
+  @@map("support_categories")
+}
+model DriverPromo {
+  id                  Int                   @id @default(autoincrement())
+  name                String
+  car_types           CarClass[]
+  LocationDriverPromo LocationDriverPromo[]
+  trips               Int
+  online_hours        Int
+  expires_at          DateTime
+  acceptance_rate     Int
+  cancellation_rate   Int
+  driver_score        Int
+  is_active           Boolean @default(true)
+
   created_at DateTime  @default(now()) @db.Timestamptz(3)
   updated_at DateTime? @updatedAt
 
-  @@map("support_categories")
+ @@map("driver_promos")
 }
-
 model SupportQuestion {
   id       Int    @id @default(autoincrement())
   question String
@@ -714,4 +734,16 @@ model SupportQuestion {
   updated_at DateTime? @updatedAt
 
   @@map("support_questions")
+}
+
+model LocationDriverPromo {
+  location_id     Int
+  driver_promo_id Int
+  assigned_at     DateTime @updatedAt @db.Timestamptz
+
+  location     Location    @relation(fields: [location_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  driver_promo DriverPromo @relation(fields: [driver_promo_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([location_id, driver_promo_id])
+  @@map("location_driver_promos")
 }

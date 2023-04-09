@@ -28,17 +28,17 @@ DROP TABLE "support_tickets_comments";
 DROP TABLE "support_titles";
 
 -- CreateTable
-CREATE TABLE "time_online" (
-    "id" SERIAL NOT NULL,
-    "user_id" INTEGER NOT NULL,
-    "online" TIMESTAMP(3) NOT NULL,
-    "offline" TIMESTAMP(3) NOT NULL,
-    "time" INTEGER NOT NULL,
-    "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMP(3),
+-- CREATE TABLE "time_online" (
+--     "id" SERIAL NOT NULL,
+--     "user_id" INTEGER NOT NULL,
+--     "online" TIMESTAMP(3) NOT NULL,
+--     "offline" TIMESTAMP(3) NOT NULL,
+--     "time" INTEGER NOT NULL,
+--     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+--     "updated_at" TIMESTAMP(3),
 
-    CONSTRAINT "time_online_pkey" PRIMARY KEY ("id")
-);
+--     CONSTRAINT "time_online_pkey" PRIMARY KEY ("id")
+-- );
 
 -- CreateTable
 CREATE TABLE "support_categories" (
@@ -63,7 +63,7 @@ CREATE TABLE "support_questions" (
 );
 
 -- AddForeignKey
-ALTER TABLE "time_online" ADD CONSTRAINT "time_online_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+-- ALTER TABLE "time_online" ADD CONSTRAINT "time_online_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "support_questions" ADD CONSTRAINT "support_questions_category_id_fkey" FOREIGN KEY ("category_id") REFERENCES "support_categories"("id") ON DELETE CASCADE ON UPDATE CASCADE;

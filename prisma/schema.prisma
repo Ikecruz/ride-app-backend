@@ -745,7 +745,7 @@ model DriverPromo {
   created_at DateTime  @default(now()) @db.Timestamptz(3)
   updated_at DateTime? @updatedAt
 
-  @@map("driver_promo")
+  @@map("driver_promos")
 }
 
 model LocationDriverPromo {
@@ -757,5 +757,5 @@ model LocationDriverPromo {
   driver_promo DriverPromo @relation(fields: [driver_promo_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@id([location_id, driver_promo_id])
-  @@map("location_driver_promo")
+  @@map("location_driver_promos")
 }

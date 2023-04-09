@@ -4,7 +4,7 @@ import { UpdateDriverPromoDto } from "../dto/update-driver-promo.dto";
 import { DriverPromoService } from "../services/driver-promo.service";
 import { Permissions } from "src/modules/auth/decorators/permission.decorator";
 
-@Controller("driver-promo")
+@Controller("driver-promos")
 export class DriverPromoController {
 
     constructor(

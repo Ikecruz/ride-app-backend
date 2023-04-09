@@ -21,7 +21,14 @@ export const settings = {
     DRIVER_SERVICE_FARE: "40",
     MINIMUM_WITHDRAWAL_AMOUNT: "1000",
     MAXIMUM_WITHDRAWAL_AMOUNT: "100000",
-    
+    MINIMUM_OWED_AMOUNT: '2000',
+    FIRST_OWE_MAIL_SUBJECT: 'Please Pay',
+    FIRST_OWE_MAIL_BODY: '{"rawstring":"you are owing"}',
+    SECOND_OWE_MAIL_SUBJECT: 'Please Pay up ',
+    SECOND_OWE_MAIL_BODY: '{"rawstring":"you are owing"}',
+    LAST_OWE_MAIL_SUBJECT: 'Please Pay',
+    LAST_OWE_MAIL_BODY: '{"rawstring":"you are owing"}',
+    PERCENTAGE_FOR_SECOND_OWE_MAIL: '50',
 };
 
 export type settingsKey = keyof typeof settings;

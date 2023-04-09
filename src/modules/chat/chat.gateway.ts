@@ -6,6 +6,8 @@ import { SocketWithAuth } from "src/common/types/socketWithAuth.type";
 import { BadRequestTransformationFilter } from "src/modules/socket/exceptions/ws-catch-all.filter";
 import { ChatService } from "./chat.service";
 import { CreateMessageDto } from "./dtos/create-message.dto";
+import { ListMessagesDto } from "./dtos/list-messages.dto";
+import { ReadMessagesDto } from "./dtos/read-messages.dto";
 
 @UseFilters(new BadRequestTransformationFilter())
 @UsePipes(new ValidationPipe())
@@ -33,9 +35,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayDisconnect ,OnGatewa
     }
 
     async handleConnection(client: SocketWithAuth) {
-        const messages = await this.chatService.connect(client);
-        this.io.to(client.id).emit("allMessage", messages)
-        return messages;
+        return this.chatService.connect(client);
     }
 
     @SubscribeMessage('sendMessage')
@@ -44,15 +44,62 @@ export class ChatGateway implements OnGatewayInit, OnGatewayDisconnect ,OnGatewa
         @ConnectedSocket() client: SocketWithAuth,
     ) {
         const message: ChatMessage = {
-            recipient_id: parseInt(client.handshake.headers.recipient_id as string),
+            recipient_id: data.recipient_id,
             content: data.content
         }
 
         const result = await this.chatService.create(message, client.user.id);
+
         if (result.recipient) {
+            const recipient_chatlist = await this.chatService.chatList(result.recipient.id)
             this.io.to(result.recipient.socket_id).emit("newMessage", result.message)
+            this.io.to(result.recipient.socket_id).emit('chatList', recipient_chatlist)
         }
+
+        const chatList = await this.chatService.chatList(client.user.id)
+        this.io.to(client.id).emit("chatList", chatList)
+
         return {event: 'sendMessage', data: result.message}
+    }
+
+    @SubscribeMessage('chatList')
+    async handleChatList(
+        @ConnectedSocket() client: SocketWithAuth
+    ) {
+
+        const chatList = await this.chatService.chatList(client.user.id)
+        return {event: 'chatList', data: chatList}
+
+    }
+
+    @SubscribeMessage('converstion')
+    async handleChatMessages(
+        @MessageBody() data: ListMessagesDto,
+        @ConnectedSocket() client: SocketWithAuth
+
+    ){
+        const messages = await this.chatService.list(client.user.id, data.recipient_id)
+        return {event: 'conversation', data: messages}
+    }
+    
+    @SubscribeMessage('readMessages')
+    async handleReadMessages(
+        @MessageBody() data: ReadMessagesDto,
+        @ConnectedSocket() client: SocketWithAuth
+    ){
+        return this.chatService.readMessages(data.message_ids, client.user.id)
+    }
+
+    @SubscribeMessage('typingNotifier')
+    async handleTyping(
+        @ConnectedSocket() client: SocketWithAuth,
+        @MessageBody() data: ListMessagesDto // Need `recipient_id` from here
+    ){
+        const recipient = await this.chatService.getRecipient(data.recipient_id)
+        if (recipient) {
+            this.io.to(recipient.socket_id).emit("typingNotifier", true)
+        }
+        return
     }
 
 }

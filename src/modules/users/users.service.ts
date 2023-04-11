@@ -22,6 +22,7 @@ import { RolesService } from '../auth/services/roles.service';
 import { permissions } from '../auth/permissions';
 import { MediaService } from '../media/media.service';
 import { AccountManagerService } from '../account-manager/services/account-manager.service';
+import { roles } from '../auth/roles';
 
 type UserAdditionalFields = {
     roles: string[];
@@ -455,12 +456,21 @@ export class UsersService {
                 id: id,
             },
             select: {
-                roles: true,
+                roles: {
+                    select: {
+                        role_id: true,
+                        role: true
+                    }
+                },
             },
         });
         
         if (user.roles.length == 0) {
             return false;
+        }
+
+        if (user.roles.some(({role}) => role.name === roles.SUPER_ADMIN)) {
+            return true;
         }
 
         user.roles.forEach((element) => roleIds.push(element.role_id));

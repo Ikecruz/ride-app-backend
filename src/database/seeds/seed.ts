@@ -204,27 +204,29 @@ import { readFile } from 'node:fs/promises';
     });
 
     if (perms.length) {
-        await prisma.role.upsert({
-            where: {
-                name: roles.SUPER_ADMIN,
-            },
-            update: {
-                permissions: {
-                    create: perms.map((perm) => {
-                        return {
-                            permission: {
-                                connect: {
-                                    id: perm.id,
-                                },
-                            },
-                        };
-                    }),
+        await Promise.all(perms.map(perm => {
+            return prisma.role.upsert({
+                where: {
+                    name: roles.SUPER_ADMIN,
                 },
-            },
-            create: {
-                name: roles.SUPER_ADMIN,
-            },
-        });
+                update: {
+                    permissions: {
+                        create: perms.map((perm) => {
+                            return {
+                                permission: {
+                                    connect: {
+                                        id: perm.id,
+                                    },
+                                },
+                            };
+                        }),
+                    },
+                },
+                create: {
+                    name: roles.SUPER_ADMIN,
+                },
+            })
+        }))
     }
 
     console.info(`----End Permissions---`);

@@ -281,57 +281,58 @@ import { readFile } from 'node:fs/promises';
     );
 
     console.info(`----Driver Permissions started----`);
+    const driverQueries = [];
     Object.keys(driverPermissions).forEach((entity, index) => {
-        Object.keys(driverPermissions[ entity ]).forEach(
-            async (permission, index) => {
-                // add unique contraint check for try and catch
-                try {
-                    await prisma.permission.upsert({
-                        where: {
-                            name: driverPermissions[ entity ][ permission ],
-                        },
-                        update: {
-                            name: driverPermissions[ entity ][ permission ],
-                            roles: {
-                                create: [
-                                    {
-                                        role: {
-                                            connect: {
-                                                id: driverRole.id,
-                                            },
-                                        },
+        Object.keys(driverPermissions[ entity ]).forEach((permission, index) => {
+            const promise = prisma.permission.upsert({
+                where: {
+                    name: driverPermissions[ entity ][ permission ],
+                },
+                update: {
+                    name: driverPermissions[ entity ][ permission ],
+                    roles: {
+                        create: [
+                            {
+                                role: {
+                                    connect: {
+                                        id: driverRole.id,
                                     },
-                                ],
+                                },
                             },
-                        },
-                        create: {
-                            name: driverPermissions[ entity ][ permission ],
-                            roles: {
-                                create: [
-                                    {
-                                        role: {
-                                            connect: {
-                                                id: driverRole.id,
-                                            },
-                                        },
+                        ],
+                    },
+                },
+                create: {
+                    name: driverPermissions[ entity ][ permission ],
+                    roles: {
+                        create: [
+                            {
+                                role: {
+                                    connect: {
+                                        id: driverRole.id,
                                     },
-                                ],
+                                },
                             },
-                        },
-                    });
-                } catch (error) {
-                    if (error instanceof Prisma.PrismaClientKnownRequestError) {
-                        // The .code property can be accessed in a type-safe manner
-                        if (error.code === 'P2002') {
-                            console.log(
-                                `There is a unique constraint violation`,
-                            );
-                        }
+                        ],
+                    },
+                },
+            }).catch((error) => {
+                if (error instanceof Prisma.PrismaClientKnownRequestError) {
+                    if (error.code === 'P2002') {
+                        console.log(`There is a unique constraint violation`);
                     }
                 }
-            },
-        );
+            });
+            driverQueries.push(promise);
+        });
     });
+
+    Promise.all(driverQueries).then(() => {
+        console.log("All permissions were upserted successfully");
+    }).catch((error) => {
+        console.log(`Upserting permissions failed with error: ${error}`);
+    });
+
     console.info(`----Driver Permissions done----`);
 
     const supervisorPermissions = Object.assign(
@@ -345,71 +346,72 @@ import { readFile } from 'node:fs/promises';
     );
 
     console.info(`----Supervisor Permissions started----`);
+    const supervisorQueries = [];
     Object.keys(supervisorPermissions).forEach((entity, index) => {
-        Object.keys(supervisorPermissions[ entity ]).forEach(
-            async (permission, index) => {
-                // add unique contraint check for try and catch
-                try {
-                    await prisma.permission.upsert({
-                        where: {
-                            name: supervisorPermissions[ entity ][ permission ],
-                        },
-                        update: {
-                            name: supervisorPermissions[ entity ][ permission ],
-                            roles: {
-                                create: [
-                                    {
-                                        role: {
-                                            connect: {
-                                                id: supervisorRole.id,
-                                            },
-                                        },
+        Object.keys(supervisorPermissions[ entity ]).forEach((permission, index) => {
+            const promise = prisma.permission.upsert({
+                where: {
+                    name: supervisorPermissions[ entity ][ permission ],
+                },
+                update: {
+                    name: supervisorPermissions[ entity ][ permission ],
+                    roles: {
+                        create: [
+                            {
+                                role: {
+                                    connect: {
+                                        id: supervisorRole.id,
                                     },
-                                    {
-                                        role: {
-                                            connect: {
-                                                id: accountOfficerRole.id,
-                                            },
-                                        },
-                                    },
-                                ],
+                                },
                             },
-                        },
-                        create: {
-                            name: supervisorPermissions[ entity ][ permission ],
-                            roles: {
-                                create: [
-                                    {
-                                        role: {
-                                            connect: {
-                                                id: supervisorRole.id,
-                                            },
-                                        },
+                            {
+                                role: {
+                                    connect: {
+                                        id: accountOfficerRole.id,
                                     },
-                                    {
-                                        role: {
-                                            connect: {
-                                                id: accountOfficerRole.id,
-                                            },
-                                        },
-                                    },
-                                ],
+                                },
                             },
-                        },
-                    });
-                } catch (error) {
-                    if (error instanceof Prisma.PrismaClientKnownRequestError) {
-                        // The .code property can be accessed in a type-safe manner
-                        if (error.code === 'P2002') {
-                            console.log(
-                                `There is a unique constraint violation`,
-                            );
-                        }
+                        ],
+                    },
+                },
+                create: {
+                    name: supervisorPermissions[ entity ][ permission ],
+                    roles: {
+                        create: [
+                            {
+                                role: {
+                                    connect: {
+                                        id: supervisorRole.id,
+                                    },
+                                },
+                            },
+                            {
+                                role: {
+                                    connect: {
+                                        id: accountOfficerRole.id,
+                                    },
+                                },
+                            },
+                        ],
+                    },
+                },
+            }).catch((error) => {
+                if (error instanceof Prisma.PrismaClientKnownRequestError) {
+                    if (error.code === 'P2002') {
+                        console.log(`There is a unique constraint violation`);
                     }
                 }
-            },
-        );
+            });
+            supervisorQueries.push(promise);
+        });
     });
+
+    Promise.all(supervisorQueries).then(() => {
+        console.log("All permissions were upserted successfully");
+    }).catch((error) => {
+        console.log(`Upserting permissions failed with error: ${error}`);
+    });
+
     console.info(`----Supervisor Permissions End----`);
 
 })()

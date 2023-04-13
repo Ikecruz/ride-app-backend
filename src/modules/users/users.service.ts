@@ -151,6 +151,7 @@ export class UsersService {
                 },
             },
         },
+        trips: true,
     };
     constructor(
         private ormService: OrmService,
@@ -160,8 +161,8 @@ export class UsersService {
         private readonly settingService: SettingsService,
         private readonly rolesService: RolesService,
         private readonly mediaService: MediaService,
-        @Inject(forwardRef(()=>AccountManagerService))
-        private readonly accountManagerService:AccountManagerService
+        @Inject(forwardRef(() => AccountManagerService))
+        private readonly accountManagerService: AccountManagerService,
     ) {}
 
     async create(dto: RegisterDto | CreateUserDto): Promise<object | any> {
@@ -206,11 +207,11 @@ export class UsersService {
         );
         if (!user) return null;
 
-             const hasRoles = (user['roles'] as string[]).includes('driver');
-             console.log(hasRoles);
-             if (hasRoles) {
-                await this.accountManagerService.assignToUser(user.id)
-             }
+        const hasRoles = (user['roles'] as string[]).includes('driver');
+        console.log(hasRoles);
+        if (hasRoles) {
+            await this.accountManagerService.assignToUser(user.id);
+        }
         const { sent, message } = await this.verificationService.sendOtp(
             user.id,
             OtpType.register,
@@ -222,17 +223,17 @@ export class UsersService {
     }
 
     async list(query: any, request: Request) {
-        let userFieldlist = this.userFields
+        let userFieldlist = this.userFields;
         // delete userFieldlist.roles
 
         const users = await this.paginationService.paginate(
             request,
             this.model,
             query,
-            userFieldlist
+            userFieldlist,
         );
-        users['data'] = this.cleanMultipleUsersRolesAndPermissions(users.data)
-        return users
+        users['data'] = this.cleanMultipleUsersRolesAndPermissions(users.data);
+        return users;
     }
 
     async findOne(id: any) {
@@ -434,11 +435,12 @@ export class UsersService {
                 HttpStatus.NOT_MODIFIED,
             );
         }
-        return this.cleanRolesAndPermissions(await this.updateFields(id, {
-            picture: url,
-        }));
+        return this.cleanRolesAndPermissions(
+            await this.updateFields(id, {
+                picture: url,
+            }),
+        );
     }
-
 
     async hasPermissions(id: number, permissions: string[]): Promise<boolean> {
         const roleIds = [];
@@ -461,7 +463,7 @@ export class UsersService {
             },
         });
         console.log(user);
-        
+
         if (user.roles.length == 0) {
             return false;
         }
@@ -481,8 +483,10 @@ export class UsersService {
                 },
             },
         });
-        const flatPermissions = userRolesPermissions.map(({permissions})=>permissions).filter((val)=>val.length>0)     
-        return flatPermissions.length> 0;
+        const flatPermissions = userRolesPermissions
+            .map(({ permissions }) => permissions)
+            .filter((val) => val.length > 0);
+        return flatPermissions.length > 0;
     }
 
     prepareUserQuery(roles: string[]) {
@@ -526,7 +530,7 @@ export class UsersService {
     }
 
     cleanMultipleUsersRolesAndPermissions(users: any): User[] {
-        return users.map((user: User) => this.cleanRolesAndPermissions(user))
+        return users.map((user: User) => this.cleanRolesAndPermissions(user));
     }
 
     cleanRolesAndPermissions(user: any): User {
@@ -538,50 +542,53 @@ export class UsersService {
         // Get the roles from the user
         const roles = user.roles.map((role) => {
             // If the role has no name return the role
-            if (
-                !role ||
-                !role.role ||
-                !role.role.name 
-            ) {
+            if (!role || !role.role || !role.role.name) {
                 return role;
             }
 
             return role.role.name;
         });
         // Get the permissions from the role
-        const permissions = user.roles.map((role) => {
-            // If the role has no name or permissions, return the role
-            if (
-                !role ||
-                !role.role ||
-                !role.role.name ||
-                !role.role.permissions ||
-                !role.role.permissions.length
-            ) {
-                return;
-            }
+        const permissions = user.roles
+            .map((role) => {
+                // If the role has no name or permissions, return the role
+                if (
+                    !role ||
+                    !role.role ||
+                    !role.role.name ||
+                    !role.role.permissions ||
+                    !role.role.permissions.length
+                ) {
+                    return;
+                }
 
-            return role.role.permissions.map(
-                (permission) =>permission.permission.name,
-            );
-        }).filter((permission)=>permission!=null);
+                return role.role.permissions.map(
+                    (permission) => permission.permission.name,
+                );
+            })
+            .filter((permission) => permission != null);
 
         // Delete the roles from the user
         delete user.roles;
 
         //This code associates the user with the roles and permissions
-        return this.cleanAccountOfficers(Object.assign(user, {
-            roles,
-            permissions: permissions.reduce((acc, val) => acc.concat(val), []),
-        }));
+        return this.cleanAccountOfficers(
+            Object.assign(user, {
+                roles,
+                permissions: permissions.reduce(
+                    (acc, val) => acc.concat(val),
+                    [],
+                ),
+            }),
+        );
     }
-    cleanAccountOfficers(user:any):User{
+    cleanAccountOfficers(user: any): User {
         if (!user || !user.manager || !user.manager.manager) {
             return user;
         }
-        user['officer']=user.manager.manager
-        delete user.manager
-        return user
+        user['officer'] = user.manager.manager;
+        delete user.manager;
+        return user;
     }
     async driverCanBeOnline(id: number) {
         const user = await this.ormService.user.findFirst({

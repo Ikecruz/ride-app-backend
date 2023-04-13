@@ -251,6 +251,17 @@ export class TripsService {
         }
         return trip;
     }
+    async findUnpaidTrips(user_id: number) {
+        return await this.ormService.trip.findMany({
+            where: {
+                driver_id: user_id,
+                trip_fare: {
+                    paid: true,
+                },
+                status: 'completed',
+            },
+        });
+    }
     async updateTripPay(id: number, { paid }: { paid: boolean }) {
         await this.find(id);
         const update = await this.ormService.trip.update({

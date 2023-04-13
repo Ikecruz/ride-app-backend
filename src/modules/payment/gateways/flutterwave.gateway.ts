@@ -67,6 +67,7 @@ export class FlutterWaveGateway {
         const meta: paymentMeta = {
             for: 'ride-payment',
             id: transaction.id,
+            trip_id: dto.trip_id,
         };
         const { status, data } = await lastValueFrom(
             this.httpService

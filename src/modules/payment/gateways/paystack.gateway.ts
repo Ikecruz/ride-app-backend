@@ -14,6 +14,7 @@ import { UsersService } from 'src/modules/users/users.service';
 import { CreateTransactionDto } from '../dto/create-transaction.dto';
 import { BankAccountService } from '../services/bank-account.service';
 import { TransactionService } from '../services/transaction.service';
+import { paymentMeta } from 'src/common/types/paymentMeta';
 
 @Injectable()
 export class PaystackGateway {
@@ -62,7 +63,10 @@ export class PaystackGateway {
             ),
             this.initKeys(),
         ]);
-
+        const meta: paymentMeta = {
+            for: 'ride-payment',
+            id: transaction.id,
+        };
         const { status, data } = await lastValueFrom(
             this.httpService
                 .post(
@@ -71,11 +75,7 @@ export class PaystackGateway {
                         email: from.email,
                         reference: reference,
                         amount: trip.trip_fare.total_fare * 100,
-                        metadata: {
-                            from: from.email,
-                            to: to.email,
-                            txnId: transaction.id,
-                        },
+                        metadata: meta,
                     },
                     { headers: this.AUTHORIZATION_HEADER },
                 )
@@ -100,7 +100,7 @@ export class PaystackGateway {
         const VERIFY_PAYMENT_URL = `${this.HOST}/transaction/verify/${transaction.reference}`;
         const {
             status,
-            data: { data },
+            data: { data, metadata },
         } = await this.httpService.axiosRef.get(VERIFY_PAYMENT_URL, {
             headers: this.AUTHORIZATION_HEADER,
         });
@@ -109,13 +109,21 @@ export class PaystackGateway {
             throw new HttpException(data?.message, status);
         }
 
-        const responseStatus = [
+        const responseStatus: TransactionStatus = [
             TransactionStatus.success,
             TransactionStatus.declined,
             TransactionStatus.abandoned,
         ].includes(data.status)
             ? data.status
             : TransactionStatus.failed;
+        if (
+            (metadata as paymentMeta).for == 'ride-payment' &&
+            responseStatus == 'success'
+        ) {
+            await this.tripService.updateTripPay(metadata.trip_id, {
+                paid: true,
+            });
+        }
 
         return await this.transactionService.update(transaction.id, {
             status: responseStatus,

@@ -14,6 +14,7 @@ import { UsersService } from 'src/modules/users/users.service';
 import { CreateTransactionDto } from '../dto/create-transaction.dto';
 import { BankAccountService } from '../services/bank-account.service';
 import { TransactionService } from '../services/transaction.service';
+import { paymentMeta } from 'src/common/types/paymentMeta';
 
 @Injectable()
 export class FlutterWaveGateway {
@@ -63,7 +64,10 @@ export class FlutterWaveGateway {
             ),
             this.initKeys(),
         ]);
-
+        const meta: paymentMeta = {
+            for: 'ride-payment',
+            id: transaction.id,
+        };
         const { status, data } = await lastValueFrom(
             this.httpService
                 .post(
@@ -77,11 +81,7 @@ export class FlutterWaveGateway {
                             email: from.email,
                             name: `${from.first_name} ${from.last_name}`,
                         },
-                        metadata: {
-                            from: from.email,
-                            to: to.email,
-                            txnId: transaction.id,
-                        },
+                        meta,
                     },
                     { headers: this.AUTHORIZATION_HEADER },
                 )
@@ -119,14 +119,21 @@ export class FlutterWaveGateway {
             if (![HttpStatus.OK, HttpStatus.CREATED].includes(status)) {
                 throw new HttpException(data?.message, status);
             }
-            const responseStatus = [
+            const responseStatus: TransactionStatus = [
                 TransactionStatus.success,
                 TransactionStatus.declined,
                 TransactionStatus.abandoned,
             ].includes(data.status)
                 ? data.status
                 : TransactionStatus.failed;
-
+            if (
+                (data.meta as paymentMeta).for == 'ride-payment' &&
+                responseStatus == 'success'
+            ) {
+                await this.tripService.updateTripPay(data.meta.trip_id, {
+                    paid: true,
+                });
+            }
             return await this.transactionService.update(transaction.id, {
                 status: responseStatus,
             });

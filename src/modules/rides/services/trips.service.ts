@@ -58,7 +58,15 @@ export class TripsService {
         return rideRequest;
     }
 
-    async update(id: number, dto: Partial<CreateTripDto&{cancelledBy:CancellledBy,cancel_reason_id:number}>) {
+    async update(
+        id: number,
+        dto: Partial<
+            CreateTripDto & {
+                cancelledBy: CancellledBy;
+                cancel_reason_id: number;
+            }
+        >,
+    ) {
         await this.find(id);
         const data = {
             destination: dto.destination,
@@ -74,8 +82,8 @@ export class TripsService {
             drival_arrival: dto.drival_arrival,
             start_date: dto.start_date,
             end_date: dto.end_date,
-            cancelledBy:dto.cancelledBy,
-            cancel_reason_id:dto.cancel_reason_id
+            cancelledBy: dto.cancelledBy,
+            cancel_reason_id: dto.cancel_reason_id,
         };
         if (dto.fare_id) {
             data['fare'] = {
@@ -91,7 +99,6 @@ export class TripsService {
             },
             data: {
                 ...data,
-                
             },
         });
     }
@@ -110,11 +117,11 @@ export class TripsService {
         }
         return trip;
     }
-    async findUnstarted(id:number) {
-         const trip = await this.ormService.trip.findFirst({
+    async findUnstarted(id: number) {
+        const trip = await this.ormService.trip.findFirst({
             where: {
                 id,
-                status:'unstarted'
+                status: 'unstarted',
             },
             include: {
                 fare: true,
@@ -124,7 +131,7 @@ export class TripsService {
         if (!trip) {
             throw new BadRequestException('Record not found');
         }
-        return trip; 
+        return trip;
     }
     async findByDriver(id: number, status: TripStatus) {
         const trip = await this.ormService.trip.findFirst({
@@ -182,6 +189,7 @@ export class TripsService {
         const commission = Math.ceil((service_fare / 100) * data.total);
         const owe = data.payment_mode == 'card' ? 0 : commission;
         const cash_colleted = data.payment_mode == 'card' ? 0 : data.total;
+        const paid = data.payment_mode == 'card' ? false : true;
         const tripfare = await this.ormService.tripFare.create({
             data: {
                 trip_id: id,
@@ -192,8 +200,47 @@ export class TripsService {
                 driver_commission: data.total - commission,
                 total_fare: data.total,
                 cash_colleted,
+                paid,
             },
         });
         return tripfare;
+    }
+
+    async findPayable(id: number, shouldThrow: boolean = true) {
+        const trip = await this.ormService.trip.findFirst({
+            where: {
+                id,
+                trip_fare: {
+                    paid: false,
+                },
+            },
+            include: {
+                fare: true,
+                trip_fare: true,
+            },
+        });
+        if (!trip && shouldThrow) {
+            throw new BadRequestException('Record not found');
+        }
+        if (!trip && !shouldThrow) {
+            return null;
+        }
+        return trip;
+    }
+    async updateTripPay(id: number, { paid }: { paid: boolean }) {
+        await this.find(id);
+        const update = await this.ormService.trip.update({
+            where: {
+                id,
+            },
+            data: {
+                trip_fare: {
+                    update: {
+                        paid,
+                    },
+                },
+            },
+        });
+        return update;
     }
 }

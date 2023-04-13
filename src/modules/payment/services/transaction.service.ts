@@ -49,8 +49,7 @@ export class TransactionService {
                 description: dto.description,
                 status: 'pending',
                 type: dto.type,
-                receiver_id: dto.receiver_id,
-                sender_id: dto.sender_id,
+                user_id: dto.sender_id,
                 gateway,
                 reference,
             },
@@ -132,8 +131,7 @@ export class TransactionService {
                 description: dto.description,
                 status: dto.status,
                 type: dto.type,
-                receiver_id: dto.receiver_id,
-                sender_id: dto.sender_id,
+                user_id: dto.sender_id,
             },
         });
     }

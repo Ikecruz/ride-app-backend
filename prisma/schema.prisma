@@ -211,8 +211,7 @@ model User {
   supervisor              Supervisor?            @relation("supervisor")
   UserNotifications       UserNotifications[]
   promos                  PromoUsers[]
-  sent_ransactions        Transaction[]          @relation("sent")
-  recieved_transaction    Transaction[]          @relation("received")
+  transactions            Transaction[]          @relation()
   state                   State?                 @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   requested_rides         RideRequest[]          @relation("rider")
   recieved_request        RideRequest[]          @relation("driver")
@@ -510,7 +509,7 @@ model CancelReason {
   deductible_score Int
   created_at       DateTime  @default(now()) @db.Timestamptz(3)
   updated_at       DateTime? @updatedAt
-  trips             Trip[]
+  trips            Trip[]
 
   @@map("cancel_reasons")
 }
@@ -604,8 +603,7 @@ model Transaction {
   id          Int               @id @default(autoincrement())
   type        TransactionType
   description String
-  sender_id   Int
-  receiver_id Int
+  user_id     Int
   amount      Int
   currency    String
   status      TransactionStatus @default(pending)
@@ -614,8 +612,8 @@ model Transaction {
   created_at  DateTime          @default(now()) @db.Timestamptz(3)
   updated_at  DateTime?         @updatedAt
 
-  receiver User @relation("received", fields: [receiver_id], references: [id], onDelete: Cascade)
-  sender   User @relation("sent", fields: [sender_id], references: [id], onDelete: Cascade)
+  user     User       @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  TripFare TripFare[]
 
   @@map("transaction")
 }
@@ -665,10 +663,10 @@ model RideRequest {
 }
 
 model TripFare {
-  id                Int         @id @default(autoincrement())
-  trip_id           Int         @unique
-  trip              Trip        @relation(references: [id], fields: [trip_id])
-  currency          String      @default("NGN")
+  id                Int          @id @default(autoincrement())
+  trip_id           Int          @unique
+  trip              Trip         @relation(references: [id], fields: [trip_id])
+  currency          String       @default("NGN")
   base_fare         Int
   admin_commission  Int
   driver_commission Int
@@ -676,8 +674,11 @@ model TripFare {
   total_fare        Int
   owe_amount        Int
   cash_colleted     Int
-  created_at        DateTime    @default(now()) @db.Timestamptz(3)
-  updated_at        DateTime?   @updatedAt
+  paid              Boolean
+  transaction_id    Int?
+  transaction       Transaction? @relation(references: [id], fields: [transaction_id], onDelete: Cascade, onUpdate: Cascade)
+  created_at        DateTime     @default(now()) @db.Timestamptz(3)
+  updated_at        DateTime?    @updatedAt
 
   @@map("trip_fare")
 }

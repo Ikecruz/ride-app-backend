@@ -43,11 +43,13 @@ export class ReviewController {
         return this.reviewService.findOne(+id);
     }
 
-    @Get('/find/user')
+    @Get('find/trip/:id')
     @Permissions('read-reviews')
     @HttpCode(HttpStatus.OK)
-    async getForUser(@AuthUser() user: User) {
-        return await this.reviewService.findByUser(user.id);
+    async getForTrip(
+        @Param('id') trip_id: string
+    ) {
+        return await this.reviewService.findByTrip(+trip_id);
     }
 
     @Delete(':id')

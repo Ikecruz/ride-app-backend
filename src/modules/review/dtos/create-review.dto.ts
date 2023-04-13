@@ -11,6 +11,8 @@ export class CreateReviewDto {
     @IsNumber()
     @RecordIsInDb('user.id')
     reviewer_id: number;
+
+
     @ApiProperty({
         description: 'The driver id',
         example: 1,
@@ -19,6 +21,7 @@ export class CreateReviewDto {
     @IsNotEmpty()
     @RecordIsInDb('user.id')
     reviewed_id: number;
+
 
     @ApiProperty({
         description: 'The rating',
@@ -29,8 +32,14 @@ export class CreateReviewDto {
     @Max(5)
     rating: number;
 
+
     @IsOptional()
     @IsString()
     comment:string
+
+    @IsOptional()
+    @IsNumber()
+    @RecordIsInDb('trip.id')
+    trip_id?: number
 
 }

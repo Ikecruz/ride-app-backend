@@ -119,6 +119,18 @@ export class TransactionService {
         return transaction;
     }
 
+    async listForUser(user_id: number) {
+        return this.ormService.transaction.findMany({
+            where: {
+                user_id,
+            },
+            // select:{
+            //     amount:true,
+            //     currency:true,
+            // }
+        });
+    }
+
     async update(id: number, dto: any) {
         await this.get(id);
         return this.ormService.transaction.update({

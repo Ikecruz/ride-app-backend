@@ -145,6 +145,30 @@ export class TripsService {
         }
         return trip;
     }
+    async listByDriver(
+        id: number,
+        status: TripStatus,
+        end_date: Date,
+        start_date: Date,
+    ) {
+        const trip = await this.ormService.trip.findMany({
+            where: {
+                driver_id: id,
+                status,
+                created_at: {
+                    gte: start_date,
+                    lte: end_date,
+                },
+            },
+            include: {
+                trip_fare: true,
+            },
+        });
+        if (!trip) {
+            throw new BadRequestException('Record not found');
+        }
+        return trip;
+    }
     async list(type: 'request' | 'trips') {
         if (type == 'trips') {
             return await this.ormService.trip.findMany({

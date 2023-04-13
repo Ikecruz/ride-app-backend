@@ -126,7 +126,7 @@ import { readFile } from 'node:fs/promises';
 (async function () {
     console.info(`----Starting Settings---`);
     const data = Object.entries(settings).map((entry) => {
-        const [ key, value ] = entry;
+        const [key, value] = entry;
         return {
             key: key,
             value: <any>value,
@@ -173,7 +173,7 @@ import { readFile } from 'node:fs/promises';
 (async () => {
     console.info(`----Starting Permissions---`);
     const data = Object.entries(permissions).flatMap(
-        ([ entity, entityPermissions ]) =>
+        ([entity, entityPermissions]) =>
             Object.values(entityPermissions).map((permissionName) => {
                 return {
                     name: permissionName,
@@ -239,7 +239,7 @@ import { readFile } from 'node:fs/promises';
     });
 
 (async () => {
-    const [ driverRole, accountOfficerRole, supervisorRole ] = await Promise.all([
+    const [driverRole, accountOfficerRole, supervisorRole] = await Promise.all([
         prisma.role.upsert({
             where: {
                 name: roles.DRIVER,
@@ -280,16 +280,16 @@ import { readFile } from 'node:fs/promises';
 
     console.info(`----Driver Permissions started----`);
     Object.keys(driverPermissions).forEach((entity, index) => {
-        Object.keys(driverPermissions[ entity ]).forEach(
+        Object.keys(driverPermissions[entity]).forEach(
             async (permission, index) => {
                 // add unique contraint check for try and catch
                 try {
                     await prisma.permission.upsert({
                         where: {
-                            name: driverPermissions[ entity ][ permission ],
+                            name: driverPermissions[entity][permission],
                         },
                         update: {
-                            name: driverPermissions[ entity ][ permission ],
+                            name: driverPermissions[entity][permission],
                             roles: {
                                 create: [
                                     {
@@ -303,7 +303,7 @@ import { readFile } from 'node:fs/promises';
                             },
                         },
                         create: {
-                            name: driverPermissions[ entity ][ permission ],
+                            name: driverPermissions[entity][permission],
                             roles: {
                                 create: [
                                     {
@@ -344,16 +344,16 @@ import { readFile } from 'node:fs/promises';
 
     console.info(`----Supervisor Permissions started----`);
     Object.keys(supervisorPermissions).forEach((entity, index) => {
-        Object.keys(supervisorPermissions[ entity ]).forEach(
+        Object.keys(supervisorPermissions[entity]).forEach(
             async (permission, index) => {
                 // add unique contraint check for try and catch
                 try {
                     await prisma.permission.upsert({
                         where: {
-                            name: supervisorPermissions[ entity ][ permission ],
+                            name: supervisorPermissions[entity][permission],
                         },
                         update: {
-                            name: supervisorPermissions[ entity ][ permission ],
+                            name: supervisorPermissions[entity][permission],
                             roles: {
                                 create: [
                                     {
@@ -374,7 +374,7 @@ import { readFile } from 'node:fs/promises';
                             },
                         },
                         create: {
-                            name: supervisorPermissions[ entity ][ permission ],
+                            name: supervisorPermissions[entity][permission],
                             roles: {
                                 create: [
                                     {
@@ -409,7 +409,6 @@ import { readFile } from 'node:fs/promises';
         );
     });
     console.info(`----Supervisor Permissions End----`);
-
 })()
     .then(async () => {
         await prisma.$disconnect();
@@ -421,7 +420,7 @@ import { readFile } from 'node:fs/promises';
     });
 
 (async () => {
-    const [ accountOfficerRole, adminRole ] = await Promise.all([
+    const [accountOfficerRole, adminRole] = await Promise.all([
         prisma.role.findFirst({
             where: {
                 name: roles.ACCOUNT_OFFICER,

@@ -10,6 +10,8 @@ import { FlutterWaveGateway } from './gateways/flutterwave.gateway';
 import { GatewayService } from './services/gateway/gateway.service';
 import { PaystackGateway } from './gateways/paystack.gateway';
 import { HttpModule } from '@nestjs/axios';
+import { EarningsService } from './services/earnings.service';
+import { EarningsController } from './controller/earnings.controller';
 
 @Module({
     imports: [RidesModule, HttpModule.register({})],
@@ -20,11 +22,13 @@ import { HttpModule } from '@nestjs/axios';
         GatewayService,
         FlutterWaveGateway,
         PaystackGateway,
+        EarningsService,
     ],
     controllers: [
         BankAccountController,
         WithdrawalRequestController,
         TransactionController,
+        EarningsController,
     ],
 })
 export class PaymentModule {}

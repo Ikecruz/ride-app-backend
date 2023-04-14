@@ -10,6 +10,8 @@ import { RidesGatewayService } from './services/ride.gateway.service';
 import { TripsService } from './services/trips.service';
 import { TripsController } from './controllers/trips.controller';
 import { TimeOnlineModule } from '../time-online/time-online.module';
+import { AcceptanceRateService } from './services/acceptance-rate/acceptance-rate.service';
+import { AcceptanceRateController } from './controllers/acceptance-rate/acceptance-rate.controller';
 
 @Module({
     imports: [RedisRepositoryModule, FareModule, LocationModule,TimeOnlineModule],
@@ -20,8 +22,9 @@ import { TimeOnlineModule } from '../time-online/time-online.module';
         LocationServices,
         MapStore,
         TripsService,
+        AcceptanceRateService,
     ],
     exports:[TripsService],
-    controllers: [TripsController],
+    controllers: [TripsController, AcceptanceRateController],
 })
 export class RidesModule {}

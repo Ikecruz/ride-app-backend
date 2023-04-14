@@ -140,14 +140,14 @@ export class RidesGatewayService {
         io: Namespace,
     ) {
         const user = await this.usersOnlineRepository.get(id);
-        console.log(data);
+        //  console.log(data);
         const location = await this.locationService.findByPoint(data);
-        console.log(location);
+        //console.log(location);
         if (user) {
             user.location = this.toPoint(data);
             user.socket_id = client.id;
         }
-        if (!location && !user.is_in_ride ) {
+        if (!location && !user.is_in_ride) {
             throw new HttpException(
                 'Not operating in these area',
                 HttpStatus.BAD_REQUEST,
@@ -173,21 +173,24 @@ export class RidesGatewayService {
                 const duration_in_mins = Math.ceil(duration.value);
                 user.arrival_time = duration_in_mins;
             }
+            console.log(trip);
+
             io.to(trip.rider_id.toString()).emit('locationChange', {
                 for: user.role,
                 data,
             });
         }
-        if(location){
-            user.fence=location.name    
-        };
-        this.usersOnlineRepository.update(id, user);
+        if (location) {
+            user.fence = location.name;
+        }
+        const info = await this.usersOnlineRepository.update(id, user);
         const allListeners = await this.mapStore.getAllDriversSubscribers();
         const alldrivers = await this.usersOnlineRepository.findAllDrivers();
         allListeners.forEach((id) => {
             const driverSocket = io.sockets.get(id);
             driverSocket.emit('allDrivers', { alldrivers });
         });
+        return info;
     }
 
     /**
@@ -520,6 +523,7 @@ export class RidesGatewayService {
                 });
                 io.to(roomId).emit('tripEnded', {
                     fare: fare_info,
+                    id: trip.id,
                 });
                 await this.usersOnlineRepository.update(driver.id, {
                     ...driver,
@@ -553,23 +557,23 @@ export class RidesGatewayService {
         client: SocketWithAuth,
         io: Namespace,
         mapStore: MapStore<{ driver: SocketUsers; metadata?: RidesMeta }>,
-        data:CancelRideDto
+        data: CancelRideDto,
     ) {
         try {
             const rooms = client.rooms;
-            const user = await this.usersOnlineRepository.get(client.user.id)
+            const user = await this.usersOnlineRepository.get(client.user.id);
             if (rooms.size > 1) {
                 const roomId = [...rooms][1];
                 const trip_id = await this.mapStore.getConnected(roomId);
-                const trip = await this.tripService.findUnstarted(trip_id)
-                   await this.tripService.update(trip.id, {
-                       status:'cancelled',
-                       duration: 0,
-                       end_date: new Date(),
-                       cancelledBy:user.role,
-                       cancel_reason_id:data.cancel_reason_id
-                   });
-                   io.to(roomId).emit('tripCancelled')
+                const trip = await this.tripService.findUnstarted(trip_id);
+                await this.tripService.update(trip.id, {
+                    status: 'cancelled',
+                    duration: 0,
+                    end_date: new Date(),
+                    cancelledBy: user.role,
+                    cancel_reason_id: data.cancel_reason_id,
+                });
+                io.to(roomId).emit('tripCancelled');
             }
         } catch (e) {}
     }

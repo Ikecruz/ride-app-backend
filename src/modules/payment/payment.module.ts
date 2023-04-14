@@ -11,7 +11,7 @@ import { GatewayService } from './services/gateway/gateway.service';
 import { PaystackGateway } from './gateways/paystack.gateway';
 import { HttpModule } from '@nestjs/axios';
 import { EarningsService } from './services/earnings.service';
-import { EarningsController } from './controller/earnings.controller';
+import { EarningsController } from './controllers/earnings.controller';
 
 @Module({
     imports: [RidesModule, HttpModule.register({})],

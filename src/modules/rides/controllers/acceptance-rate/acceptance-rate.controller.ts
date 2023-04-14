@@ -3,7 +3,7 @@ import { AcceptanceRateService } from '../../services/acceptance-rate/acceptance
 import { AuthUser } from 'src/common/decorators/auth-user.decorator';
 import { User } from '@prisma/client';
 
-@Controller('acceptance-rate')
+@Controller('acceptancerate')
 export class AcceptanceRateController {
     constructor(
         private readonly acceptanceRateService: AcceptanceRateService,

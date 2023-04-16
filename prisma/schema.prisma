@@ -98,6 +98,18 @@ enum CarClass {
 }
 
 // models List
+model VehicleType {
+  id           Int       @id @default(autoincrement())
+  name         String
+  minimum_year DateTime
+  maximum_year DateTime?
+  is_active    Boolean
+
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
+
+  @@map("vehicle_type")
+}
 
 model Country {
   id              Int       @id @default(autoincrement())
@@ -681,7 +693,7 @@ model Review {
   updated_at  DateTime? @updatedAt
   comment     String?
   rating      Int
-  trip_id     Int? @unique
+  trip_id     Int?      @unique
   trip        Trip?     @relation(fields: [trip_id], references: [id])
 
   @@map("reviews")

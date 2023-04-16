@@ -56,14 +56,13 @@ export class VehicleTypeService {
 
         await this.findOne(id);
 
+        const { name = '' } = dto;
         const typeExists = await this.ormService.vehicleType.findFirst({
             where: {
-                name: dto.name,
-                NOT: {
-                    id
-                }
+                name,
+                NOT: { id }
             }
-        })
+        });
 
         if (typeExists) {
             throw new ConflictException("Vehicle type already exists")

@@ -96,8 +96,11 @@ export class PaystackGateway {
         }
     }
 
-    async verify(transaction: Transaction) {
+    async verify(ref: string) {
         await this.initKeys();
+        const transaction = await this.transactionService.findOneByReference(
+            ref,
+        );
         const VERIFY_PAYMENT_URL = `${this.HOST}/transaction/verify/${transaction.reference}`;
         const {
             status,

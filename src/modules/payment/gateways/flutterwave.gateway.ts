@@ -105,8 +105,11 @@ export class FlutterWaveGateway {
         }
     }
 
-    async verify(transaction: Transaction) {
+    async verify(ref: string) {
         await this.initKeys();
+        const transaction = await this.transactionService.findOneByReference(
+            ref,
+        );
         const VERIFY_PAYMENT_URL = `${this.HOST}/v3/transactions/${transaction.reference}/verify`;
 
         try {

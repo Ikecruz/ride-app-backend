@@ -516,14 +516,29 @@ export class RidesGatewayService {
                     trip.fare.location_id,
                     wait_time,
                 );
-                await this.tripService.createTripFare(trip.id, {
-                    total: fare_info.price,
-                    base_fare: fare_info.base.base_fare,
-                    payment_mode,
-                });
+                const tripfare = await this.tripService.createTripFare(
+                    trip.id,
+                    {
+                        total: fare_info.price,
+                        base_fare: fare_info.base.base_fare,
+                        payment_mode,
+                    },
+                );
                 io.to(roomId).emit('tripEnded', {
                     fare: fare_info,
                     id: trip.id,
+                });
+                const { account_balance } = await this.usersService.findOne(
+                    driver.id,
+                );
+                const newaccbal =
+                    payment_mode == 'card'
+                        ? account_balance.toNumber() +
+                          tripfare.driver_commission
+                        : account_balance.toNumber() -
+                          tripfare.admin_commission;
+                await this.usersService.updateFields(driver.id, {
+                    account_balance: newaccbal,
                 });
                 await this.usersOnlineRepository.update(driver.id, {
                     ...driver,

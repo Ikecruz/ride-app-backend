@@ -291,11 +291,15 @@ export class RidesGatewayService {
             const location = await this.locationService.findByPoint(
                 data.pickup,
             );
-            const fare = await this.faresService.findByLocation(location.id);
+            const fare = await this.faresService.findByLocation(
+                location.id,
+                data.vehicle_type_id,
+            );
             const info = await this.faresService.calculateDistanceFare(
                 data.pickup,
                 data.dropoff,
                 location.id,
+                data.vehicle_type_id,
             );
 
             const driversWithMeta = drivers.map((driver) => {

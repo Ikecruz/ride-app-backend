@@ -153,11 +153,11 @@ export class TransactionService {
         let verification: Transaction;
         switch (transaction.gateway) {
             case 'paystack':
-                verification = await this.paystackGateway.verify(transaction);
+                verification = await this.paystackGateway.verify(transaction.reference);
                 break;
             case 'flutterwave':
                 verification = await this.flutterwaveGateway.verify(
-                    transaction,
+                    transaction.reference,
                 );
             default:
                 break;

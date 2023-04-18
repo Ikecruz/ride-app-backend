@@ -108,6 +108,10 @@ model VehicleType {
   created_at DateTime  @default(now()) @db.Timestamptz(3)
   updated_at DateTime? @updatedAt
 
+  vehicles               Vehicle[]
+  fares                  Fare[]
+  VehicleTypeDriverPromo VehicleTypeDriverPromo[]
+
   @@map("vehicle_type")
 }
 
@@ -304,6 +308,7 @@ model Vehicle {
   id               Int          @id @default(autoincrement())
   user_id          Int
   vehicle_brand_id Int
+  vehicle_type_id  Int
   model            String
   color            String
   frsc_number      String
@@ -315,6 +320,7 @@ model Vehicle {
 
   user          User         @relation(fields: [user_id], references: [id])
   vehicle_brand VehicleBrand @relation(fields: [vehicle_brand_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  vehicle_type  VehicleType  @relation(fields: [vehicle_type_id], references: [id])
 
   @@map("vehicles")
 }
@@ -430,7 +436,7 @@ model PromoUsers {
 model Fare {
   id                 Int       @id @default(autoincrement())
   location_id        Int       @unique
-  vehicle_type       String
+  vehicle_type_id    Int
   base_fare          Int
   capacity           Int
   minimum_fare       Int
@@ -442,7 +448,9 @@ model Fare {
   apply_fares        Boolean   @default(false)
   created_at         DateTime  @default(now()) @db.Timestamptz(3)
   updated_at         DateTime? @updatedAt
-  location           Location? @relation(fields: [location_id], references: [id])
+
+  location     Location?   @relation(fields: [location_id], references: [id])
+  vehicle_type VehicleType @relation(fields: [vehicle_type_id], references: [id])
 
   night_fare NightFare?
   peak_fares PeakFare[]
@@ -724,7 +732,7 @@ model SupportCategory {
 model DriverPromo {
   id                  Int                   @id @default(autoincrement())
   name                String
-  car_types           CarClass[]
+  VehicleTypeDriverPromo VehicleTypeDriverPromo[]
   LocationDriverPromo LocationDriverPromo[]
   trips               Int
   online_hours        Int
@@ -734,8 +742,8 @@ model DriverPromo {
   driver_score        Int
   is_active           Boolean               @default(true)
 
-  created_at DateTime  @default(now()) @db.Timestamptz(3)
-  updated_at DateTime? @updatedAt
+  created_at             DateTime                 @default(now()) @db.Timestamptz(3)
+  updated_at             DateTime?                @updatedAt
 
   @@map("driver_promos")
 }
@@ -764,4 +772,16 @@ model LocationDriverPromo {
 
   @@id([location_id, driver_promo_id])
   @@map("location_driver_promos")
+}
+
+model VehicleTypeDriverPromo {
+  vehicle_type_id Int
+  driver_promo_id Int
+  assigned_at     DateTime @updatedAt @db.Timestamptz
+
+  vehicle_type VehicleType @relation(fields: [vehicle_type_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  driver_promo DriverPromo @relation(fields: [driver_promo_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([vehicle_type_id, driver_promo_id])
+  @@map("vehicle_type_driver_promos")
 }

@@ -45,17 +45,17 @@ ALTER TABLE "trips" ADD COLUMN     "cancel_reason_id" INTEGER,
 ADD COLUMN     "cancelledBy" "CancellledBy";
 
 -- CreateTable
-CREATE TABLE "time_online" (
-    "id" SERIAL NOT NULL,
-    "user_id" INTEGER NOT NULL,
-    "online" TIMESTAMP(3) NOT NULL,
-    "offline" TIMESTAMP(3) NOT NULL,
-    "time" INTEGER NOT NULL,
-    "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMP(3),
+-- CREATE TABLE "time_online" (
+--     "id" SERIAL NOT NULL,
+--     "user_id" INTEGER NOT NULL,
+--     "online" TIMESTAMP(3) NOT NULL,
+--     "offline" TIMESTAMP(3) NOT NULL,
+--     "time" INTEGER NOT NULL,
+--     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+--     "updated_at" TIMESTAMP(3),
 
-    CONSTRAINT "time_online_pkey" PRIMARY KEY ("id")
-);
+--     CONSTRAINT "time_online_pkey" PRIMARY KEY ("id")
+-- );
 
 -- CreateIndex
 CREATE UNIQUE INDEX "transaction_reference_key" ON "transaction"("reference");
@@ -70,4 +70,4 @@ ALTER TABLE "trips" ADD CONSTRAINT "trips_cancel_reason_id_fkey" FOREIGN KEY ("c
 ALTER TABLE "trip_fare" ADD CONSTRAINT "trip_fare_transaction_id_fkey" FOREIGN KEY ("transaction_id") REFERENCES "transaction"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "time_online" ADD CONSTRAINT "time_online_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+-- ALTER TABLE "time_online" ADD CONSTRAINT "time_online_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;

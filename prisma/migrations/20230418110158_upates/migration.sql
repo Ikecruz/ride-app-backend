@@ -12,7 +12,7 @@ ALTER TABLE "driver_promos" DROP COLUMN "car_types";
 
 -- AlterTable
 ALTER TABLE "fares" DROP COLUMN "vehicle_type",
-ADD COLUMN     "vehicle_type_id" INTEGER NOT NULL;
+ADD COLUMN     "vehicle_type_id" INTEGER;
 
 -- AlterTable
 ALTER TABLE "vehicles" ADD COLUMN     "vehicle_type_id" INTEGER NOT NULL;
@@ -30,7 +30,7 @@ CREATE TABLE "vehicle_type_driver_promos" (
 ALTER TABLE "vehicles" ADD CONSTRAINT "vehicles_vehicle_type_id_fkey" FOREIGN KEY ("vehicle_type_id") REFERENCES "vehicle_type"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "fares" ADD CONSTRAINT "fares_vehicle_type_id_fkey" FOREIGN KEY ("vehicle_type_id") REFERENCES "vehicle_type"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "fares" ADD CONSTRAINT "fares_vehicle_type_id_fkey" FOREIGN KEY ("vehicle_type_id") REFERENCES "vehicle_type"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "vehicle_type_driver_promos" ADD CONSTRAINT "vehicle_type_driver_promos_vehicle_type_id_fkey" FOREIGN KEY ("vehicle_type_id") REFERENCES "vehicle_type"("id") ON DELETE CASCADE ON UPDATE CASCADE;

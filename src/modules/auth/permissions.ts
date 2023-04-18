@@ -134,4 +134,11 @@ export const permissions = {
         READ: 'read-time-online',
         DELETE: 'delete-time-online',
     },
+    VEHICLE_TYPES: {
+        CREATE: 'create-vehicle-types',
+        BROWSE: 'browse-vehicle-types',
+        READ: 'read-vehicle-types',
+        UPDATE: 'update-vehicle-types',
+        DELETE: 'delete-vehicle-types',
+    },
 };

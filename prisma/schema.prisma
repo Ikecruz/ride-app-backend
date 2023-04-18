@@ -122,6 +122,18 @@ enum CancellledBy {
   rider
 }
 // models List
+model VehicleType {
+  id           Int       @id @default(autoincrement())
+  name         String
+  minimum_year DateTime
+  maximum_year DateTime?
+  is_active    Boolean
+
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
+
+  @@map("vehicle_type")
+}
 
 model Country {
   id              Int       @id @default(autoincrement())
@@ -647,8 +659,9 @@ model Trip {
   trip_fare          TripFare?
   fare               Fare          @relation(fields: [fare_id], references: [id])
   fare_id            Int
-  created_at         DateTime      @default(now()) @db.Timestamptz(3)
-  updated_at         DateTime?     @updatedAt
+  created_at         DateTime   @default(now()) @db.Timestamptz(3)
+  updated_at         DateTime?  @updatedAt
+  Review             Review?
 
   @@map("trips")
 }
@@ -746,6 +759,8 @@ model Review {
   updated_at  DateTime? @updatedAt
   comment     String?
   rating      Int
+  trip_id     Int?      @unique
+  trip        Trip?     @relation(fields: [trip_id], references: [id])
 
   @@map("reviews")
 }
@@ -771,6 +786,7 @@ model SupportCategory {
 
   @@map("support_categories")
 }
+
 model DriverPromo {
   id                  Int                   @id @default(autoincrement())
   name                String
@@ -782,13 +798,14 @@ model DriverPromo {
   acceptance_rate     Int
   cancellation_rate   Int
   driver_score        Int
-  is_active           Boolean @default(true)
+  is_active           Boolean               @default(true)
 
   created_at DateTime  @default(now()) @db.Timestamptz(3)
   updated_at DateTime? @updatedAt
 
- @@map("driver_promos")
+  @@map("driver_promos")
 }
+
 model SupportQuestion {
   id       Int    @id @default(autoincrement())
   question String

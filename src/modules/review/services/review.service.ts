@@ -32,7 +32,13 @@ export class ReviewService {
         },
         comment: true,
         created_at: true,
-        updated_at: true
+        updated_at: true,
+        trip: {
+            select: {
+                destination: true,
+                pickup: true
+            }
+        }
     }
     constructor(
         private readonly ormService: OrmService,
@@ -50,6 +56,7 @@ export class ReviewService {
                 reviewed_id: dto.reviewed_id,
                 rating: dto.rating,
                 comment: dto.comment,
+                trip_id: dto.trip_id
             },
             select: this.selectFields,
         });
@@ -79,10 +86,10 @@ export class ReviewService {
         });
     }
 
-    async findByUser(id: number) {
+    async findByTrip(id: number) {
         return await this.ormService.review.findFirst({
             where: {
-                reviewed_id: id,
+                trip_id: id,
             },
             select: this.selectFields
         },

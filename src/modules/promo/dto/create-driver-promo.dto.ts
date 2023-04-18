@@ -1,5 +1,4 @@
 import { ApiProperty } from "@nestjs/swagger"
-import { CarClass } from "@prisma/client"
 import { IsArray, IsBoolean, IsIn, IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator"
 
 export class CreateDriverPromoDto {
@@ -13,12 +12,11 @@ export class CreateDriverPromoDto {
     name: string
 
     @ApiProperty({
-        description: 'Array of car types ',
-        example: ['Premium', 'Lite'],
+        description: 'Array of vehicle type id',
+        example: [1, 2], 
     })
     @IsArray()
-    @IsIn(Object.values(CarClass), { each: true })
-    car_types: CarClass[]
+    vehicle_type_ids: number[]
 
     @ApiProperty({
         description: 'Array of location id',

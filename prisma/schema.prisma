@@ -703,7 +703,7 @@ model TripFare {
   total_fare        Int
   owe_amount        Int
   cash_colleted     Int
-  paid              Boolean
+  paid              Boolean      @default(false)
   transaction_id    Int?
   transaction       Transaction? @relation(references: [id], fields: [transaction_id], onDelete: Cascade, onUpdate: Cascade)
   created_at        DateTime     @default(now()) @db.Timestamptz(3)

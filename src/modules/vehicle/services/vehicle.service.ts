@@ -13,6 +13,7 @@ import { UsersService } from '../../users/users.service';
 import { CreateVehicleDto } from '../dto/create-vehicle.dto';
 import { UpdateVehicleDto } from '../dto/update-vehicle.dto';
 import { VehicleBrandService } from './vehicle-brand.service';
+import { VehicleTypeService } from './vehicle-type.service';
 
 @Injectable()
 export class VehicleService {
@@ -21,7 +22,8 @@ export class VehicleService {
         private readonly userService: UsersService,
         private readonly cloudinaryService: MediaService,
         private readonly vehicleBrandService: VehicleBrandService,
-    ) {}
+        private readonly vehicleTypeService: VehicleTypeService
+    ) { }
 
     async list() {
         return await this.ormService.vehicle.findMany({
@@ -60,6 +62,9 @@ export class VehicleService {
         if (moment(dto.manufacture_date).isSameOrAfter(moment())) {
             throw new BadRequestException('Date must be less than now');
         }
+
+        const vehicle_type = await this.getVehicleType(dto.manufacture_date);
+
         const uploadedImages = (
             await this.cloudinaryService.uploadManyImages(
                 images,
@@ -76,10 +81,17 @@ export class VehicleService {
                 model: dto.model,
                 manufacture_date: moment(dto.manufacture_date).toDate(),
                 images: uploadedImages,
+                vehicle_type_id: vehicle_type.id
             },
             include: {
                 vehicle_brand: true,
                 user: true,
+                vehicle_type: {
+                    select: {
+                        id: true,
+                        name: true
+                    }
+                }
             },
         });
         return info;
@@ -107,7 +119,7 @@ export class VehicleService {
             color: dto.color,
             frsc_number: dto.frsc_number,
             model: dto.model,
-            manufacture_date: moment(dto.manufacture_date).toDate(),
+            manufacture_date: dto.manufacture_date ? moment(dto.manufacture_date).toDate() : undefined,
         };
 
         if (images.length) {
@@ -118,6 +130,11 @@ export class VehicleService {
                 )
             ).map((val) => val.url);
             data['images'] = uploadedImages;
+        }
+
+        if (dto.manufacture_date) {
+            const vehicle_type = await this.getVehicleType(dto.manufacture_date);
+            data['vehicle_type_id'] = vehicle_type.id
         }
 
         return await this.ormService.vehicle.update({
@@ -180,5 +197,37 @@ export class VehicleService {
                 id: id,
             },
         });
+    }
+    
+    /**
+     * This function retrieves the vehicle type based on the manufacture date and throws an error if
+     * the vehicle is not eligible for registration.
+     * @param {string} manufacture_date - manufacture_date is a string representing the date of
+     * manufacture of a vehicle.
+     * @returns the vehicle type that matches the manufacture date provided as a parameter. If no
+     * matching vehicle type is found, it throws an HttpException with a message indicating that the
+     * vehicle can't be registered and the minimum year accepted.
+     */
+    async getVehicleType(manufacture_date: string) {
+        const vehicle_types = await this.vehicleTypeService.list();
+
+        const foundType = vehicle_types.find((vt) => {
+            const found = moment(manufacture_date).isSameOrAfter(moment(vt.minimum_year)) &&
+                moment(manufacture_date).isSameOrBefore(moment(vt.maximum_year || new Date()))
+            return found
+        })
+
+        const minimumYear = (vehicle_types.sort((type1, type2) => 
+            Number(type1.minimum_year) - Number(type2.minimum_year)
+        ))[0].minimum_year
+
+        if (!foundType) {
+            throw new HttpException(
+                `Vehicle can't be registered...We only accept vehicle from ${moment(minimumYear).format("YYYY")} above`,
+                HttpStatus.BAD_REQUEST
+            )
+        }
+
+        return foundType
     }
 }

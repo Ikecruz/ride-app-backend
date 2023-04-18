@@ -1,3 +1,4 @@
+import { UpdateManySettings } from './../dto/update-many-settings.dto';
 import {
     Body,
     Controller,
@@ -26,7 +27,12 @@ export class SettingsController {
     update(@Body() dto: UpdateSettings) {
         return this.settingsService.update(dto);
     }
-
+    @Patch('/many')
+    @HttpCode(HttpStatus.CREATED)
+    @Permissions('update-settings')
+    updateMany(@Body() dto: UpdateManySettings) {
+        return this.settingsService.updateMany(dto);
+    }
     @Get()
     @HttpCode(HttpStatus.OK)
     @Permissions('browse-settings')

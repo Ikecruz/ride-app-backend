@@ -26,7 +26,7 @@
   "dependencies": {
     "@googlemaps/google-maps-services-js": "^3.3.27",
     "@nestjs-modules/mailer": "^1.8.1",
-    "@nestjs/axios": "^0.1.0",
+    "@nestjs/axios": "^0.1.1",
     "@nestjs/common": "^9.0.0",
     "@nestjs/config": "^2.2.0",
     "@nestjs/core": "^9.0.0",
@@ -68,8 +68,10 @@
     "reflect-metadata": "^0.1.13",
     "rimraf": "^3.0.2",
     "rxjs": "^7.2.0",
+    "stripe": "^11.3.0",
     "socket.io": "^4.6.1",
-    "twilio": "^3.83.0"
+    "twilio": "^3.83.0",
+    "yarn": "^1.22.19"
   },
   "devDependencies": {
     "@faker-js/faker": "^7.5.0",

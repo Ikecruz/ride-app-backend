@@ -31,6 +31,7 @@ import {
     SocketUsers,
 } from 'src/common/types/socketConnectedUsers.type';
 import { RideEndDto } from './dto/ride-end.dto';
+import { CancelRideDto } from './dto/cancel_ride.dto';
 
 @UseFilters(new BadRequestTransformationFilter())
 @UsePipes(new ValidationPipe())
@@ -54,7 +55,7 @@ export class RidesGateway
             metadata?: RidesMeta;
         }>,
     ) {}
-    
+
     @WebSocketServer()
     io: Namespace;
     afterInit(server: any) {}
@@ -74,6 +75,7 @@ export class RidesGateway
             client.user.id,
             data,
             client,
+            this.io,
         );
         return { event: 'updateLocation', data: message };
     }
@@ -118,5 +120,27 @@ export class RidesGateway
         @MessageBody() data: RideEndDto,
     ) {
         return this.ridesGatewayService.handleTripEnd(client, this.io, data);
+    }
+
+    @SubscribeMessage('subscribeToFindAllDrivers')
+    async findAllDrivers(@ConnectedSocket() client: SocketWithAuth) {
+        return this.ridesGatewayService.findAllDrivers(
+            client,
+            this.io,
+            this.mapStore,
+        );
+    }
+
+    @SubscribeMessage('cancelTrip')
+    async cancelTrip(
+        @ConnectedSocket() client: SocketWithAuth,
+        @MessageBody() data: CancelRideDto,
+    ) {
+        return this.ridesGatewayService.handleCancelRide(
+            client,
+            this.io,
+            this.mapStore,
+            data
+        );
     }
 }

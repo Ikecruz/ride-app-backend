@@ -7,7 +7,7 @@ const prisma = new PrismaClient();
 async function main() {
     const role = await prisma.role.findFirst({
         where: {
-            name: 'driver',
+            name: 'rider',
         },
     });
     await _.times(20, async () => {

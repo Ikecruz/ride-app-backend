@@ -67,6 +67,26 @@ enum Status {
   failed
 }
 
+enum TransactionType {
+  credit
+  debit
+}
+
+enum TransactionStatus {
+  success
+  pending
+  failed
+  declined
+  abandoned
+}
+
+enum Gateway {
+  paystack
+  flutterwave
+  tingg
+  stripe
+}
+
 enum DiscountType {
   active
   inactive
@@ -97,6 +117,10 @@ enum CarClass {
   lite
 }
 
+enum CancellledBy {
+  driver
+  rider
+}
 // models List
 
 model Country {
@@ -121,6 +145,7 @@ model Country {
   updated_at      DateTime? @updatedAt
 
   states State[]
+  banks  Bank[]
 
   @@map("countries")
 }
@@ -160,26 +185,26 @@ model City {
 }
 
 model User {
-  id                  Int       @id @default(autoincrement())
-  first_name          String?
-  last_name           String?
-  email               String?   @unique
-  phone               String    @unique
-  gender              Gender?
-  email_verified      Boolean?
-  phone_verified      Boolean?
-  referral_code       String?   @unique
-  created_at          DateTime  @default(now()) @db.Timestamptz(3)
-  updated_at          DateTime? @updatedAt
-  last_login          DateTime? @default(now())
-  provider            Provider  @default(phone)
-  state_id            Int?
-  state               State?    @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  picture             String?
-  max_pickup_distance Int?
-  account_balance     Decimal?  @default(0.00)
-  credibility_score   Int?
-  is_active           Boolean   @default(false)
+  id                      Int       @id @default(autoincrement())
+  first_name              String?
+  last_name               String?
+  email                   String?   @unique
+  phone                   String    @unique
+  gender                  Gender?
+  email_verified          Boolean?
+  phone_verified          Boolean?
+  referral_code           String?   @unique
+  created_at              DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at              DateTime? @updatedAt
+  last_login              DateTime? @default(now())
+  provider                Provider  @default(phone)
+  state_id                Int?
+  picture                 String?
+  max_pickup_distance     Int?
+  account_balance         Decimal?  @default(0.00)
+  credibility_score       Int?
+  paystack_recipient_code String?
+  is_active               Boolean   @default(false)
 
   otps                Otp[]
   roles               UserRoles[]
@@ -207,6 +232,8 @@ model User {
   reviews             Review[]             @relation("reviewed")
   reviews_recieved    Review[]             @relation("reviews")
   timesonline         TimeOnline[]
+  transactions        Transaction[]          @relation()
+  state               State?                 @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@map("users")
 }
@@ -323,16 +350,29 @@ model License {
   @@map("liscenses")
 }
 
+model Bank {
+  id         Int    @id @default(autoincrement())
+  code       String @unique
+  name       String @unique
+  country_id Int
+
+  country       Country       @relation(fields: [country_id], references: [id])
+  bank_accounts BankAccount[]
+
+  @@map("banks")
+}
+
 model BankAccount {
   id             Int       @id @default(autoincrement())
   user_id        Int       @unique
   account_number String
   account_name   String
-  bank_name      String
+  bank_id        Int
   created_at     DateTime  @default(now()) @db.Timestamptz(3)
   updated_at     DateTime? @updatedAt
 
   user User @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  bank Bank @relation(fields: [bank_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@map("bank_accounts")
 }
@@ -476,6 +516,7 @@ model CancelReason {
   deductible_score Int
   created_at       DateTime  @default(now()) @db.Timestamptz(3)
   updated_at       DateTime? @updatedAt
+  trips            Trip[]
 
   @@map("cancel_reasons")
 }
@@ -566,26 +607,48 @@ model Location {
   @@map("locations")
 }
 
+model Transaction {
+  id          Int               @id @default(autoincrement())
+  type        TransactionType
+  description String
+  user_id     Int
+  amount      Int
+  currency    String
+  status      TransactionStatus @default(pending)
+  gateway     Gateway
+  reference   String?           @unique
+  created_at  DateTime          @default(now()) @db.Timestamptz(3)
+  updated_at  DateTime?         @updatedAt
+
+  user     User       @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  TripFare TripFare[]
+
+  @@map("transaction")
+}
+
 model Trip {
-  id                 Int        @id @default(autoincrement())
+  id                 Int           @id @default(autoincrement())
   status             TripStatus
   drival_arrival     DateTime?
   rider_id           Int
-  rider              User       @relation("rider", fields: [rider_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  rider              User          @relation("rider", fields: [rider_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   driver_id          Int
-  driver             User       @relation("driver", fields: [driver_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  driver             User          @relation("driver", fields: [driver_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   pickup_coords      Json
   destination_coords Json
   pickup             String
   destination        String
   start_date         DateTime?
   end_date           DateTime?
+  cancelledBy        CancellledBy?
+  cancelReason       CancelReason? @relation(fields: [cancel_reason_id], references: [id])
+  cancel_reason_id   Int?
   duration           Int?
   trip_fare          TripFare?
-  fare               Fare       @relation(fields: [fare_id], references: [id])
+  fare               Fare          @relation(fields: [fare_id], references: [id])
   fare_id            Int
-  created_at         DateTime   @default(now()) @db.Timestamptz(3)
-  updated_at         DateTime?  @updatedAt
+  created_at         DateTime      @default(now()) @db.Timestamptz(3)
+  updated_at         DateTime?     @updatedAt
 
   @@map("trips")
 }
@@ -608,10 +671,10 @@ model RideRequest {
 }
 
 model TripFare {
-  id                Int         @id @default(autoincrement())
-  trip_id           Int         @unique
-  trip              Trip        @relation(references: [id], fields: [trip_id])
-  currency          String      @default("NGN")
+  id                Int          @id @default(autoincrement())
+  trip_id           Int          @unique
+  trip              Trip         @relation(references: [id], fields: [trip_id])
+  currency          String       @default("NGN")
   base_fare         Int
   admin_commission  Int
   driver_commission Int
@@ -619,8 +682,11 @@ model TripFare {
   total_fare        Int
   owe_amount        Int
   cash_colleted     Int
-  created_at        DateTime    @default(now()) @db.Timestamptz(3)
-  updated_at        DateTime?   @updatedAt
+  paid              Boolean
+  transaction_id    Int?
+  transaction       Transaction? @relation(references: [id], fields: [transaction_id], onDelete: Cascade, onUpdate: Cascade)
+  created_at        DateTime     @default(now()) @db.Timestamptz(3)
+  updated_at        DateTime?    @updatedAt
 
   @@map("trip_fare")
 }

@@ -3,8 +3,7 @@ export const settings = {
     INACTIVE_USER_WAIT: '2', // in weeks
     PAGE_SIZE: '100',
     DEFAULT_DRIVERS_MAX_PICKUP_DISTANCE: '6', // in Kilometer
-    // Highest amount a driver can owe the company before (Driver gets barred from picking ride)
-    MAXIMUM_OWED_AMOUNT: '10000',
+    MAXIMUM_OWED_AMOUNT: '10000', // Highest amount a driver can owe the company before (Driver gets barred from picking ride)
     DEFAULT_DRIVERS_CREDIBILITY_SCORE: '100', // Percentage,
     DEFAULT_NIGHT_START_TIME:'7:00pm',
     DEFAULT_NIGHT_END_TIME:'6:00am',
@@ -29,6 +28,13 @@ export const settings = {
     LAST_OWE_MAIL_SUBJECT: 'Please Pay',
     LAST_OWE_MAIL_BODY: '{"rawstring":"you are owing"}',
     PERCENTAGE_FOR_SECOND_OWE_MAIL: '50',
+    ACTIVE_PAYMENT_GATEWAY: 'PAYSTACK',
+    PAYSTACK_SECRET_KEY: 'redacted',
+    PAYSTACK_PUBLIC_KEY: 'redacted',
+    FLUTTERWAVE_SECRET_KEY: 'redacted',
+    FLUTTERWAVE_PUBLIC_KEY: 'redacted',
+    STRIPE_SECRET_KEY: 'redacted',
+    STRIPE_PUBLIC_KEY:'redacted',
 };
 
 export type settingsKey = keyof typeof settings;

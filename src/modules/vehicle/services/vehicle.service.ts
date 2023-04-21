@@ -3,7 +3,9 @@ import {
     HttpCode,
     HttpException,
     HttpStatus,
+    Inject,
     Injectable,
+    forwardRef,
 } from '@nestjs/common';
 import { Verification } from '@prisma/client';
 import * as moment from 'moment';
@@ -19,11 +21,12 @@ import { VehicleTypeService } from './vehicle-type.service';
 export class VehicleService {
     constructor(
         private readonly ormService: OrmService,
+        @Inject(forwardRef(() => UsersService))
         private readonly userService: UsersService,
         private readonly cloudinaryService: MediaService,
         private readonly vehicleBrandService: VehicleBrandService,
-        private readonly vehicleTypeService: VehicleTypeService
-    ) { }
+        private readonly vehicleTypeService: VehicleTypeService,
+    ) {}
 
     async list() {
         return await this.ormService.vehicle.findMany({
@@ -81,7 +84,7 @@ export class VehicleService {
                 model: dto.model,
                 manufacture_date: moment(dto.manufacture_date).toDate(),
                 images: uploadedImages,
-                vehicle_type_id: vehicle_type.id
+                vehicle_type_id: vehicle_type.id,
             },
             include: {
                 vehicle_brand: true,
@@ -89,9 +92,9 @@ export class VehicleService {
                 vehicle_type: {
                     select: {
                         id: true,
-                        name: true
-                    }
-                }
+                        name: true,
+                    },
+                },
             },
         });
         return info;
@@ -119,7 +122,9 @@ export class VehicleService {
             color: dto.color,
             frsc_number: dto.frsc_number,
             model: dto.model,
-            manufacture_date: dto.manufacture_date ? moment(dto.manufacture_date).toDate() : undefined,
+            manufacture_date: dto.manufacture_date
+                ? moment(dto.manufacture_date).toDate()
+                : undefined,
         };
 
         if (images.length) {
@@ -133,8 +138,10 @@ export class VehicleService {
         }
 
         if (dto.manufacture_date) {
-            const vehicle_type = await this.getVehicleType(dto.manufacture_date);
-            data['vehicle_type_id'] = vehicle_type.id
+            const vehicle_type = await this.getVehicleType(
+                dto.manufacture_date,
+            );
+            data['vehicle_type_id'] = vehicle_type.id;
         }
 
         return await this.ormService.vehicle.update({
@@ -180,6 +187,7 @@ export class VehicleService {
                     },
                 },
                 user: true,
+                vehicle_type: true,
             },
         });
 
@@ -198,7 +206,7 @@ export class VehicleService {
             },
         });
     }
-    
+
     /**
      * This function retrieves the vehicle type based on the manufacture date and throws an error if
      * the vehicle is not eligible for registration.
@@ -212,22 +220,30 @@ export class VehicleService {
         const vehicle_types = await this.vehicleTypeService.list();
 
         const foundType = vehicle_types.find((vt) => {
-            const found = moment(manufacture_date).isSameOrAfter(moment(vt.minimum_year)) &&
-                moment(manufacture_date).isSameOrBefore(moment(vt.maximum_year || new Date()))
-            return found
-        })
+            const found =
+                moment(manufacture_date).isSameOrAfter(
+                    moment(vt.minimum_year),
+                ) &&
+                moment(manufacture_date).isSameOrBefore(
+                    moment(vt.maximum_year || new Date()),
+                );
+            return found;
+        });
 
-        const minimumYear = (vehicle_types.sort((type1, type2) => 
-            Number(type1.minimum_year) - Number(type2.minimum_year)
-        ))[0].minimum_year
+        const minimumYear = vehicle_types.sort(
+            (type1, type2) =>
+                Number(type1.minimum_year) - Number(type2.minimum_year),
+        )[0].minimum_year;
 
         if (!foundType) {
             throw new HttpException(
-                `Vehicle can't be registered...We only accept vehicle from ${moment(minimumYear).format("YYYY")} above`,
-                HttpStatus.BAD_REQUEST
-            )
+                `Vehicle can't be registered...We only accept vehicle from ${moment(
+                    minimumYear,
+                ).format('YYYY')} above`,
+                HttpStatus.BAD_REQUEST,
+            );
         }
 
-        return foundType
+        return foundType;
     }
 }

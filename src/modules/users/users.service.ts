@@ -174,9 +174,7 @@ export class UsersService {
         private readonly rolesService: RolesService,
         private readonly mediaService: MediaService,
         @Inject(forwardRef(() => AccountManagerService))
-        private readonly accountManagerService: AccountManagerService,
-        @Inject(forwardRef(() => VehicleTypeService))
-        private readonly vehicleTypeService: VehicleTypeService,
+        private readonly accountManagerService: AccountManagerService, // @Inject(forwardRef(() => VehicleTypeService)) // private readonly vehicleTypeService: VehicleTypeService,
     ) {}
 
     async create(dto: RegisterDto | CreateUserDto): Promise<object | any> {
@@ -645,7 +643,9 @@ export class UsersService {
         user_id: number,
         id: number,
     ): Promise<Boolean> {
-        const vehicle_type = await this.vehicleTypeService.findOne(id);
+        const vehicle_type = await this.ormService.vehicleType.findFirst({
+            where: { id },
+        });
         const vehicle = (
             await this.ormService.user.findFirst({
                 where: {
@@ -657,6 +657,9 @@ export class UsersService {
             })
         ).vehicles[0];
         const end_date = vehicle_type.maximum_year;
-        return moment(vehicle.manufacture_date).isSameOrAfter(moment(end_date));
+        return moment(vehicle.manufacture_date).isSameOrAfter(
+            moment(end_date),
+            'year',
+        );
     }
 }

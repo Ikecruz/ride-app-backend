@@ -10,7 +10,17 @@ import { VehicleTypeController } from './controllers/vehicle-type.controlller';
 
 @Module({
     imports: [MediaModule],
-    controllers: [VehicleController, VehicleBrandController, VehicleTypeController],
-    providers: [VehicleService, UsersService, VehicleBrandService, VehicleTypeService],
+    controllers: [
+        VehicleController,
+        VehicleBrandController,
+        VehicleTypeController,
+    ],
+    providers: [
+        VehicleService,
+        UsersService,
+        VehicleBrandService,
+        VehicleTypeService,
+    ],
+    exports: [VehicleService, VehicleTypeService],
 })
 export class VehicleModule {}

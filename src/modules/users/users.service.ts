@@ -154,7 +154,16 @@ export class UsersService {
                 },
             },
         },
-        trips: true,
+        trips: {
+            include: {
+                cancelReason: true,
+                fare: true,
+                trip_fare: true,
+                Review: true,
+                driver: true,
+                rider: true,
+            },
+        },
     };
     constructor(
         private ormService: OrmService,
@@ -166,6 +175,7 @@ export class UsersService {
         private readonly mediaService: MediaService,
         @Inject(forwardRef(() => AccountManagerService))
         private readonly accountManagerService: AccountManagerService,
+        @Inject(forwardRef(() => VehicleTypeService))
         private readonly vehicleTypeService: VehicleTypeService,
     ) {}
 

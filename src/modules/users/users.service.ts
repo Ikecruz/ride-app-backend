@@ -24,7 +24,8 @@ import { MediaService } from '../media/media.service';
 import { AccountManagerService } from '../account-manager/services/account-manager.service';
 import { roles } from '../auth/roles';
 import { VehicleTypeService } from '../vehicle/services/vehicle-type.service';
-import moment from 'moment';
+import * as moment from 'moment';
+import { log } from 'console';
 
 type UserAdditionalFields = {
     roles: string[];
@@ -164,6 +165,7 @@ export class UsersService {
                 rider: true,
             },
         },
+        using_vehicle_type_id: true,
     };
     constructor(
         private ormService: OrmService,
@@ -330,10 +332,11 @@ export class UsersService {
         };
 
         if (dto.hasOwnProperty('using_vehicle_type_id')) {
-            const can_change = this.canSwitchToVehicleType(
+            const can_change = await this.canSwitchToVehicleType(
                 id,
                 dto.using_vehicle_type_id,
             );
+            console.log(can_change);
             if (can_change) {
                 userData['using_vehicle_type_id'] = dto.using_vehicle_type_id;
             }
@@ -656,7 +659,9 @@ export class UsersService {
                 },
             })
         ).vehicles[0];
-        const end_date = vehicle_type.maximum_year;
+        const end_date = vehicle_type.minimum_year;
+        console.log(vehicle_type.maximum_year);
+        console.log(vehicle.manufacture_date);
         return moment(vehicle.manufacture_date).isSameOrAfter(
             moment(end_date),
             'year',

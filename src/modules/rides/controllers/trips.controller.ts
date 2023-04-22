@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import { TripsService } from '../services/trips.service';
 import { AuthUser } from 'src/common/decorators/auth-user.decorator';
 import { User } from '@prisma/client';
@@ -9,6 +9,10 @@ export class TripsController {
     @Get('')
     async get(@Query('type') type: 'request' | 'trips' = 'trips') {
         return this.tripService.list(type);
+    }
+    @Get(':id')
+    async getOne(@Param('id') id: string) {
+        return this.tripService.find(+id);
     }
 
     @Get('unpaid')

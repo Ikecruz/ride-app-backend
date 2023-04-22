@@ -8,6 +8,7 @@ import { RolesService } from 'src/modules/auth/services/roles.service';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
 import CreateWithdrawalRequestDto from '../dto/create-withdrawal-request.dto';
 import UpdateWithdrawalRequestDto from '../dto/update-withdrawal-request.dto';
+import { TripsService } from 'src/modules/rides/services/trips.service';
 
 @Injectable()
 export class WithdrawalRequestService {
@@ -18,10 +19,11 @@ export class WithdrawalRequestService {
         private readonly paginationService: PaginationService,
         private readonly settingService: SettingsService,
         private readonly roleService: RolesService,
+        private readonly tripService: TripsService,
     ) {}
 
     async list(query: any, request: Request) {
-        return await this.paginationService.paginate(
+        const result = await this.paginationService.paginate(
             request,
             this.model,
             query,
@@ -39,19 +41,28 @@ export class WithdrawalRequestService {
                 updated_at: true,
             },
         );
+        result.data.forEach(async (value, index) => {
+            const unpaid = await this.tripService.findUnpaidTrips(
+                value.user.id,
+            );
+            result.data[index]['unpaid'] = unpaid;
+        });
     }
 
     async findOne(id: number) {
         const withdrawalRequest =
             await this.ormService.withdrawalRequests.findUnique({
                 where: { id },
+                include: { user: true },
             });
 
         if (!withdrawalRequest) {
             throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
         }
-
-        return withdrawalRequest;
+        const unpaid = await this.tripService.findUnpaidTrips(
+            withdrawalRequest.user.id,
+        );
+        return { withdrawalRequest, unpaid };
     }
 
     async update(dto: UpdateWithdrawalRequestDto, id: number) {

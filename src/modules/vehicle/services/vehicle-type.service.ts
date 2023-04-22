@@ -30,9 +30,9 @@ export class VehicleTypeService {
         return await this.ormService.vehicleType.create({
             data: {
                 name: dto.name,
-                minimum_year: moment(dto.minimum_year).format(),
+                minimum_year: moment(dto.minimum_year, true).format(),
                 maximum_year: dto.maximum_year
-                    ? moment(dto.maximum_year).format()
+                    ? moment(dto.maximum_year, true).format()
                     : null,
                 is_active: dto.is_active,
             },

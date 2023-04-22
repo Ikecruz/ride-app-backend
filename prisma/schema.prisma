@@ -126,8 +126,8 @@ enum CancellledBy {
 model VehicleType {
   id           Int       @id @default(autoincrement())
   name         String
-  minimum_year DateTime
-  maximum_year DateTime?
+  minimum_year DateTime  @db.Timestamptz(3)
+  maximum_year DateTime? @db.Timestamptz(3)
   is_active    Boolean
 
   created_at DateTime  @default(now()) @db.Timestamptz(3)

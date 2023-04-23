@@ -55,7 +55,10 @@ export class RidesGatewayService {
         if (role == 'NONE') {
             client.disconnect(true);
         }
-        const vehicle = await this.vehicleService.findByUser(client.user.id);
+        let vehicle;
+        if (requestRole == 'driver') {
+            vehicle = await this.vehicleService.findByUser(client.user.id);
+        }
         // if (
         //     requestRole == 'driver' &&
         //     !(await this.usersService.driverCanBeOnline(client.user.id))
@@ -90,7 +93,8 @@ export class RidesGatewayService {
             driverScore:
                 requestRole == 'driver' ? client.user.credibility_score : null,
             role: requestRole,
-            vehicle_type: vehicle.vehicle_type.name,
+            vehicle_type:
+                requestRole == 'driver' ? vehicle.vehicle_type.name : '',
         };
 
         const isSaved = await this.usersOnlineRepository.get(data.id);

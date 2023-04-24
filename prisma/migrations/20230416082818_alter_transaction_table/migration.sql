@@ -28,6 +28,7 @@ ALTER TABLE "transaction" DROP CONSTRAINT "transaction_receiver_id_fkey";
 -- DropForeignKey
 ALTER TABLE "transaction" DROP CONSTRAINT "transaction_sender_id_fkey";
 
+
 -- AlterTable
 ALTER TABLE "transaction" DROP COLUMN "receiver_id",
 DROP COLUMN "sender_id",
@@ -37,7 +38,8 @@ ADD COLUMN     "user_id" INTEGER NOT NULL,
 ALTER COLUMN "status" SET DEFAULT 'pending';
 
 -- AlterTable
-ALTER TABLE "trip_fare" ADD COLUMN     "paid" BOOLEAN NOT NULL,
+ALTER TABLE "trip_fare" ADD COLUMN "paid" BOOLEAN NOT NULL DEFAULT false,
+
 ADD COLUMN     "transaction_id" INTEGER;
 
 -- AlterTable

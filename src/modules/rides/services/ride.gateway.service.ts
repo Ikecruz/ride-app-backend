@@ -316,8 +316,10 @@ export class RidesGatewayService {
                 data.vehicle_type_id,
             );
 
-            const driversWithMeta = drivers.map((driver) => {
-                return Object.assign(
+            const driversWithMeta = [] 
+            
+            for (const driver of drivers) {
+                driversWithMeta.push(Object.assign(
                     {},
                     {
                         driver,
@@ -329,8 +331,8 @@ export class RidesGatewayService {
                             payment_mode: data.mode,
                         },
                     },
-                );
-            });
+                ));
+            }
             await this.mapStore.set(roomId, new Set(driversWithMeta));
             const current_info = await this.mapStore.pop(roomId);
             if (current_info == null) {

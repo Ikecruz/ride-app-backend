@@ -73,7 +73,7 @@ export class VerificationService {
     async verifyOtp(
         userId: number,
         verifyOtpDto: VerifyOtpDto,
-    ): Promise<boolean> {
+    ): Promise<object> {
         const user = await this.userService.findOne(userId);
         const type = verifyOtpDto.otp_type || user.provider;
         const verified = await this.otpService.verify(
@@ -98,6 +98,8 @@ export class VerificationService {
             }
             await this.userService.updateFields(userId, data);
         }
-        return verified;
+        return {
+            verified
+        };
     }
 }

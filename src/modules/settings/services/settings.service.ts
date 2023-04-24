@@ -50,16 +50,28 @@ export class SettingsService {
     }
 
     async updateMany(dto: UpdateManySettings) {
-        const promises = dto.keys.map((key, index) =>
-            this.ormService.setting.update({
+        const promises = dto.keys.map(async (key, index) => {
+            const recordToUpdate = await this.ormService.setting.findUnique({
                 where: {
                     key,
                 },
-                data: {
-                    value: dto.values[index],
-                },
-            }),
-        );
+            });
+
+            if (recordToUpdate) {
+                return this.ormService.setting.update({
+                    where: {
+                        key,
+                    },
+                    data: {
+                        value: dto.values[ index ],
+                    },
+                });
+            } else {
+                return Promise.resolve(null);
+            }
+        });
+
         return Promise.all(promises);
     }
+
 }

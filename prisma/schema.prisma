@@ -480,7 +480,7 @@ model PromoUsers {
 model Fare {
   id                 Int       @id @default(autoincrement())
   location_id        Int       @unique
-  vehicle_type_id    Int
+  vehicle_type_id    Int?
   base_fare          Int
   capacity           Int
   minimum_fare       Int
@@ -494,7 +494,7 @@ model Fare {
   updated_at         DateTime? @updatedAt
 
   location     Location?   @relation(fields: [location_id], references: [id])
-  vehicle_type VehicleType @relation(fields: [vehicle_type_id], references: [id])
+  vehicle_type VehicleType? @relation(fields: [vehicle_type_id], references: [id])
 
   night_fare NightFare?
   peak_fares PeakFare[]

@@ -272,12 +272,17 @@ import { readFile } from 'node:fs/promises';
                             }),
                         },
                     },
-                    create: {
-                        name: roles.SUPER_ADMIN,
-                    },
-                });
-            }),
-        );
+                create: {
+                    name: roles.SUPER_ADMIN,
+                },
+            }).catch((error) => {
+                if (error instanceof Prisma.PrismaClientKnownRequestError) {
+                    if (error.code === 'P2002') {
+                        console.log(`There is a unique constraint violation`);
+                    }
+                }
+            });
+        }))
     }
 
     console.info(`----End Permissions---`);
@@ -533,7 +538,7 @@ import { readFile } from 'node:fs/promises';
         admins.map(async (userData) => {
             return prisma.user.upsert({
                 where: {
-                    email: userData.email,
+                    phone: userData.phone,
                 },
                 update: {},
                 create: {
@@ -557,7 +562,13 @@ import { readFile } from 'node:fs/promises';
                         ],
                     },
                 },
-            });
+            }).catch((error) => {
+                if (error instanceof Prisma.PrismaClientKnownRequestError) {
+                    if (error.code === 'P2002') {
+                        console.log(`There is a unique constraint violation`);
+                    }
+                }
+            });;
         }),
     );
 

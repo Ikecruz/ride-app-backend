@@ -31,5 +31,5 @@ export class UpdateUserDto extends PartialType(CreateUserDto) {
     @IsOptional()
     @IsPositive()
     @RecordIsInDb('vehicleType.id')
-    using_vehicle_type_id: number;
+    vehicle_type_id: number;
 }

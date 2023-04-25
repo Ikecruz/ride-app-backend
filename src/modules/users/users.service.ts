@@ -165,7 +165,7 @@ export class UsersService {
                 rider: true,
             },
         },
-        using_vehicle_type_id: true,
+        vehicle_type_id: true,
     };
     constructor(
         private ormService: OrmService,
@@ -331,14 +331,14 @@ export class UsersService {
             roles: roles ? { create: this.prepareUserQuery(roles) } : undefined,
         };
 
-        if (dto.hasOwnProperty('using_vehicle_type_id')) {
+        if (dto.hasOwnProperty('vehicle_type_id')) {
             const can_change = await this.canSwitchToVehicleType(
                 id,
-                dto.using_vehicle_type_id,
+                dto.vehicle_type_id,
             );
             console.log(can_change);
             if (can_change) {
-                userData['using_vehicle_type_id'] = dto.using_vehicle_type_id;
+                userData['vehicle_type_id'] = dto.vehicle_type_id;
             }
         }
         return this.cleanRolesAndPermissions(
@@ -643,28 +643,21 @@ export class UsersService {
     }
 
     async canSwitchToVehicleType(
-        user_id: number,
-        id: number,
-    ): Promise<Boolean> {
-        const vehicle_type = await this.ormService.vehicleType.findFirst({
-            where: { id },
-        });
-        const vehicle = (
-            await this.ormService.user.findFirst({
-                where: {
-                    id: user_id,
-                },
-                select: {
-                    vehicles: true,
-                },
-            })
-        ).vehicles[0];
-        const end_date = vehicle_type.minimum_year;
-        console.log(vehicle_type.maximum_year);
-        console.log(vehicle.manufacture_date);
-        return moment(vehicle.manufacture_date).isSameOrAfter(
-            moment(end_date),
-            'year',
-        );
-    }
+        userId: number,
+        vehicleTypeId: number
+    ): Promise<boolean> {
+    const vehicleType = await this.ormService.vehicleType.findFirst({
+        where: { id: vehicleTypeId },
+        select: { minimum_year: true, maximum_year: true },
+    });
+    const user = await this.ormService.user.findUnique({
+        where: { id: userId },
+        select: { vehicles: { select: { manufacture_date: true } } },
+    });
+    const vehicle = user?.vehicles[ 0 ];
+    if (!vehicle || !vehicleType) return false;
+    const endDate = vehicleType.minimum_year;
+    return moment(vehicle.manufacture_date).isSameOrAfter(moment(endDate), 'year');
+}
+
 }

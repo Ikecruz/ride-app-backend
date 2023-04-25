@@ -223,6 +223,9 @@ model User {
   credibility_score       Int?
   paystack_recipient_code String?
   is_active               Boolean   @default(false)
+  vehicle_type_id         Int?
+  location_id             Int?
+
 
   otps                  Otp[]
   roles                 UserRoles[]
@@ -245,15 +248,13 @@ model User {
   received_messages     Message[]            @relation("receivedMessages")
   withdrawal_requests   WithdrawalRequests[]
   location              Location?            @relation(fields: [location_id], references: [id])
-  location_id           Int?
   discounts             DiscountUsers[]
   reviews               Review[]             @relation("reviewed")
   reviews_recieved      Review[]             @relation("reviews")
   timesonline           TimeOnline[]
   transactions          Transaction[]        @relation()
   state                 State?               @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  using_vehicle_type    VehicleType?         @relation(fields: [using_vehicle_type_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  using_vehicle_type_id Int?
+  vehicle_type          VehicleType?         @relation(fields: [vehicle_type_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@map("users")
 }

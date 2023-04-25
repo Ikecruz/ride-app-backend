@@ -32,8 +32,8 @@ export const AuthUser = createParamDecorator(
                 is_active: true,
                 location: true,
                 location_id: true,
-                using_vehicle_type: true,
-                using_vehicle_type_id: true,
+                vehicle_type: true,
+                vehicle_type_id: true,
                 state: {
                     select: {
                         name: true,

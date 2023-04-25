@@ -19,6 +19,37 @@ import { VehicleTypeService } from './vehicle-type.service';
 
 @Injectable()
 export class VehicleService {
+    selectFields = {
+        id: true,
+        manufacture_date: true,
+        verification: true,
+        model: true,
+        color: true,
+        frsc_number: true,
+        images: true,
+        vehicle_brand: {
+            select: {
+                name: true
+            }
+        },
+        user: {
+            select: {
+                id: true,
+                first_name: true,
+                last_name: true,
+                phone: true,
+                email: true
+            }
+        },
+        vehicle_type: {
+            select: {
+                id: true,
+                name: true,
+            },
+        },
+        created_at: true,
+        updated_at: true,
+    }
     constructor(
         private readonly ormService: OrmService,
         @Inject(forwardRef(() => UsersService))
@@ -30,21 +61,7 @@ export class VehicleService {
 
     async list() {
         return await this.ormService.vehicle.findMany({
-            select: {
-                id: true,
-                vehicle_brand_id: true,
-                manufacture_date: true,
-                verification: true,
-                model: true,
-                color: true,
-                frsc_number: true,
-                user_id: true,
-                user: true,
-                images: true,
-                vehicle_brand: true,
-                created_at: true,
-                updated_at: true,
-            },
+            select: this.selectFields,
             orderBy: {
                 created_at: 'desc',
             },
@@ -75,7 +92,7 @@ export class VehicleService {
             )
         ).map((val) => val.url);
 
-        const info = await this.ormService.vehicle.create({
+        return await this.ormService.vehicle.create({
             data: {
                 user_id: +dto.user_id,
                 vehicle_brand_id: brand.id,
@@ -86,19 +103,10 @@ export class VehicleService {
                 images: uploadedImages,
                 vehicle_type_id: vehicle_type.id,
             },
-            include: {
-                vehicle_brand: true,
-                user: true,
-                vehicle_type: {
-                    select: {
-                        id: true,
-                        name: true,
-                    },
-                },
-            },
+            select: this.selectFields,
         });
-        return info;
     }
+
     async update(
         dto: UpdateVehicleDto,
         id: number,
@@ -149,10 +157,7 @@ export class VehicleService {
                 id: +id,
             },
             data: data,
-            include: {
-                vehicle_brand: true,
-                user: true,
-            },
+            select: this.selectFields
         });
     }
 
@@ -161,10 +166,7 @@ export class VehicleService {
             where: {
                 id: +id,
             },
-            include: {
-                vehicle_brand: true,
-                user: true,
-            },
+            select: this.selectFields
         });
 
         if (!vehicle) {
@@ -179,16 +181,7 @@ export class VehicleService {
             where: {
                 user_id: +id,
             },
-            include: {
-                vehicle_brand: {
-                    select: {
-                        id: true,
-                        name: true,
-                    },
-                },
-                user: true,
-                vehicle_type: true,
-            },
+            select: this.selectFields
         });
 
         if (!vehicle) {

@@ -23,6 +23,8 @@ import { SettingsService } from 'src/modules/settings/services/settings.service'
 import RidesHelpers from '../helpers/rides.helpers';
 import { TimeOnlineService } from 'src/modules/time-online/services/time_online.service';
 import { CancelRideDto } from '../gateways/dto/cancel_ride.dto';
+import { VehicleService } from 'src/modules/vehicle/services/vehicle.service';
+import { VehicleTypeService } from 'src/modules/vehicle/services/vehicle-type.service';
 interface DriverMapStore {
     driver: SocketUsers;
     metadata?: RidesMeta;
@@ -40,6 +42,8 @@ export class RidesGatewayService {
         private readonly settingsService: SettingsService,
         private readonly mapStore: MapStore<DriverMapStore>,
         private readonly timeOnlineService: TimeOnlineService,
+        private readonly vehicleService: VehicleService,
+        private readonly vehicleTypeService: VehicleTypeService,
     ) {}
 
     async connect(client: SocketWithAuth) {
@@ -50,6 +54,10 @@ export class RidesGatewayService {
         const role = await this.roleAssinged(client.user.id, requestRole);
         if (role == 'NONE') {
             client.disconnect(true);
+        }
+        let vehicle;
+        if (requestRole == 'driver') {
+            vehicle = await this.vehicleService.findByUser(client.user.id);
         }
         // if (
         //     requestRole == 'driver' &&
@@ -85,6 +93,8 @@ export class RidesGatewayService {
             driverScore:
                 requestRole == 'driver' ? client.user.credibility_score : null,
             role: requestRole,
+            vehicle_type:
+                requestRole == 'driver' ? vehicle.vehicle_type.name : '',
         };
 
         const isSaved = await this.usersOnlineRepository.get(data.id);
@@ -201,11 +211,15 @@ export class RidesGatewayService {
      * @returns The closest driver to the rider.
      */
     async findDriver(data: RideRequestDto) {
+        const vehicle_type = (
+            await this.vehicleTypeService.findOne(data.vehicle_type_id)
+        ).name;
         const location = await this.locationService.findByPoint(data.pickup);
         return this.usersOnlineRepository.findClosestDriver(
             this.toPoint(data.pickup),
             location,
             data.mode,
+            vehicle_type,
         );
     }
     async roleAssinged(id: number, role: string) {
@@ -291,11 +305,15 @@ export class RidesGatewayService {
             const location = await this.locationService.findByPoint(
                 data.pickup,
             );
-            const fare = await this.faresService.findByLocation(location.id);
+            const fare = await this.faresService.findByLocation(
+                location.id,
+                data.vehicle_type_id,
+            );
             const info = await this.faresService.calculateDistanceFare(
                 data.pickup,
                 data.dropoff,
                 location.id,
+                data.vehicle_type_id,
             );
 
             const driversWithMeta = [] 

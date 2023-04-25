@@ -4,8 +4,10 @@ import {
     IsEnum,
     IsLatitude,
     IsNotEmpty,
+    IsNumber,
     ValidateNested,
 } from 'class-validator';
+import { RecordIsActive } from 'src/common/decorators/record_active.decorator';
 import { Coordinate } from 'src/modules/location/dtos/create-location.dto';
 
 export class RideRequestDto {
@@ -22,4 +24,9 @@ export class RideRequestDto {
     @IsNotEmpty()
     @IsEnum(PaymentMode)
     mode: PaymentMode;
+
+    @IsNotEmpty()
+    @IsNumber()
+    @RecordIsActive('vehicleType.is_active', 'id')
+    vehicle_type_id: number;
 }

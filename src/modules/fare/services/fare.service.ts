@@ -16,6 +16,7 @@ import { CreateFareDto } from '../dto/create-fare.dto';
 import { CalculateFareDto } from '../dto/calculate-fare.dto';
 import { UpdateFareDto } from '../dto/update-fare.dto';
 import { Status } from '@googlemaps/google-maps-services-js';
+import { LocationServices } from 'src/modules/location/services/location.service';
 
 @Injectable()
 export class FareService {
@@ -24,6 +25,7 @@ export class FareService {
         private readonly ormService: OrmService,
         private readonly paginationService: PaginationService,
         private readonly googleMapsApi: GoogleMapsApiService,
+        private readonly locationsService: LocationServices,
     ) {}
 
     async create(dto: CreateFareDto) {
@@ -69,10 +71,11 @@ export class FareService {
             },
         );
     }
-    async findByLocation(location: number) {
-        const fare = await this.ormService.fare.findUnique({
+    async findByLocation(location: number, vehicle_type_id: number) {
+        const fare = await this.ormService.fare.findFirst({
             where: {
                 location_id: location,
+                vehicle_type_id,
             },
             select: {
                 id: true,
@@ -85,6 +88,7 @@ export class FareService {
                 per_kilometer: true,
                 per_minute: true,
                 vehicle_type: true,
+                vehicle_type_id: true,
                 waiting_charges: true,
                 waiting_time_limit: true,
                 night_fare: true,
@@ -165,10 +169,11 @@ export class FareService {
         time: number,
         distance: number,
         locationId: number,
+        vehicle_type_id: number,
         wait_time?: number,
     ) {
         const now = moment();
-        const fare = await this.findByLocation(locationId);
+        const fare = await this.findByLocation(locationId, vehicle_type_id);
         let baseFare =
             fare.base_fare +
             time * fare.per_minute +
@@ -213,6 +218,7 @@ export class FareService {
         pickup: Coordinate,
         dropoff: Coordinate,
         location_id: number,
+        vehicle_type_id: number,
     ) {
         const info = await this.googleMapsApi.distanceMatrix(pickup, dropoff);
         if (info.status !== Status.OK) {
@@ -234,6 +240,7 @@ export class FareService {
             time,
             distanceInKm,
             location_id,
+            vehicle_type_id,
         );
 
         return {
@@ -247,10 +254,12 @@ export class FareService {
     }
 
     async calculate(dto: CalculateFareDto) {
+        const location = await this.locationsService.findByPoint(dto.pickup);
         return await this.calculateDistanceFare(
             dto.pickup,
             dto.destination,
-            dto.location_id,
+            location.id,
+            dto.vehicle_type_id,
         );
     }
 }

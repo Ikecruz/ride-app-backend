@@ -23,6 +23,9 @@ import { permissions } from '../auth/permissions';
 import { MediaService } from '../media/media.service';
 import { AccountManagerService } from '../account-manager/services/account-manager.service';
 import { roles } from '../auth/roles';
+import { VehicleTypeService } from '../vehicle/services/vehicle-type.service';
+import * as moment from 'moment';
+import { log } from 'console';
 
 type UserAdditionalFields = {
     roles: string[];
@@ -152,7 +155,17 @@ export class UsersService {
                 },
             },
         },
-        trips: true,
+        trips: {
+            include: {
+                cancelReason: true,
+                fare: true,
+                trip_fare: true,
+                Review: true,
+                driver: true,
+                rider: true,
+            },
+        },
+        vehicle_type_id: true,
     };
     constructor(
         private ormService: OrmService,
@@ -163,7 +176,7 @@ export class UsersService {
         private readonly rolesService: RolesService,
         private readonly mediaService: MediaService,
         @Inject(forwardRef(() => AccountManagerService))
-        private readonly accountManagerService: AccountManagerService,
+        private readonly accountManagerService: AccountManagerService, // @Inject(forwardRef(() => VehicleTypeService)) // private readonly vehicleTypeService: VehicleTypeService,
     ) {}
 
     async create(dto: RegisterDto | CreateUserDto): Promise<object | any> {
@@ -318,6 +331,16 @@ export class UsersService {
             roles: roles ? { create: this.prepareUserQuery(roles) } : undefined,
         };
 
+        if (dto.hasOwnProperty('vehicle_type_id')) {
+            const can_change = await this.canSwitchToVehicleType(
+                id,
+                dto.vehicle_type_id,
+            );
+            console.log(can_change);
+            if (can_change) {
+                userData['vehicle_type_id'] = dto.vehicle_type_id;
+            }
+        }
         return this.cleanRolesAndPermissions(
             await this.ormService.user.update({
                 where: { id: user.id },
@@ -462,17 +485,17 @@ export class UsersService {
                 roles: {
                     select: {
                         role_id: true,
-                        role: true
-                    }
+                        role: true,
+                    },
                 },
             },
         });
-    
+
         if (user.roles.length == 0) {
             return false;
         }
 
-        if (user.roles.some(({role}) => role.name === roles.SUPER_ADMIN)) {
+        if (user.roles.some(({ role }) => role.name === roles.SUPER_ADMIN)) {
             return true;
         }
 
@@ -618,4 +641,23 @@ export class UsersService {
         }
         return true;
     }
+
+    async canSwitchToVehicleType(
+        userId: number,
+        vehicleTypeId: number
+    ): Promise<boolean> {
+    const vehicleType = await this.ormService.vehicleType.findFirst({
+        where: { id: vehicleTypeId },
+        select: { minimum_year: true, maximum_year: true },
+    });
+    const user = await this.ormService.user.findUnique({
+        where: { id: userId },
+        select: { vehicles: { select: { manufacture_date: true } } },
+    });
+    const vehicle = user?.vehicles[ 0 ];
+    if (!vehicle || !vehicleType) return false;
+    const endDate = vehicleType.minimum_year;
+    return moment(vehicle.manufacture_date).isSameOrAfter(moment(endDate), 'year');
+}
+
 }

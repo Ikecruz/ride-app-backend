@@ -27,4 +27,9 @@ export class UpdateUserDto extends PartialType(CreateUserDto) {
     @IsOptional()
     @IsBoolean()
     is_active: boolean;
+
+    @IsOptional()
+    @IsPositive()
+    @RecordIsInDb('vehicleType.id')
+    vehicle_type_id: number;
 }

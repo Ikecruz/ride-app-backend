@@ -26,6 +26,7 @@ export class UsersOnlineRepository {
                 role: { type: 'string' },
                 socket_id: { type: 'string' },
                 acceptable_rides: { type: 'string' },
+                vehicle_type: { type: 'string' },
             },
             { dataStructure: 'JSON', indexedDefault: true },
         );
@@ -103,7 +104,11 @@ export class UsersOnlineRepository {
             offline: allOffline,
         };
     }
-    async findAllDriversForRide(location: string, mode: PaymentMode) {
+    async findAllDriversForRide(
+        location: string,
+        mode: PaymentMode,
+        vehicle_type: string,
+    ) {
         console.log(location);
         const usersRepository = await this.getRepository();
         const all = await usersRepository
@@ -113,6 +118,14 @@ export class UsersOnlineRepository {
                     .equals('driver')
                     .and((s) => {
                         s.where('is_online').equals(true);
+                        return s;
+                    })
+                    .and((s) => {
+                        s.where('vehicle_type').equals(vehicle_type);
+                        return s;
+                    })
+                    .and((s) => {
+                        s.where('is_in_ride').equals(false);
                         return s;
                     });
                 return s;
@@ -139,10 +152,12 @@ export class UsersOnlineRepository {
         pickup: Point,
         location: Location,
         mode: PaymentMode,
+        vehicle_type: string,
     ) {
         const allDrivers = await this.findAllDriversForRide(
             location.name,
             mode,
+            vehicle_type,
         );
         const data = allDrivers;
         return RidesHelper.filterAndSort(data, pickup);

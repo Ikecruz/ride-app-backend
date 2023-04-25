@@ -17,6 +17,7 @@ export type SocketUsers = {
     fence: string;
     is_in_ride: boolean;
     arrival_time?: number;
+    vehicle_type: string;
 };
 
 export type RequestRoom = {

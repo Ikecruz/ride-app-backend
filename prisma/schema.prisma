@@ -121,12 +121,13 @@ enum CancellledBy {
   driver
   rider
 }
+
 // models List
 model VehicleType {
   id           Int       @id @default(autoincrement())
   name         String
-  minimum_year DateTime
-  maximum_year DateTime?
+  minimum_year DateTime  @db.Timestamptz(3)
+  maximum_year DateTime? @db.Timestamptz(3)
   is_active    Boolean
 
   created_at DateTime  @default(now()) @db.Timestamptz(3)
@@ -135,6 +136,7 @@ model VehicleType {
   vehicles               Vehicle[]
   fares                  Fare[]
   VehicleTypeDriverPromo VehicleTypeDriverPromo[]
+  users                  User[]
 
   @@map("vehicle_type")
 }
@@ -221,35 +223,38 @@ model User {
   credibility_score       Int?
   paystack_recipient_code String?
   is_active               Boolean   @default(false)
+  vehicle_type_id         Int?
+  location_id             Int?
 
-  otps                Otp[]
-  roles               UserRoles[]
-  vehicles            Vehicle[]
-  license             License?
-  bank_account        BankAccount?
-  referrals           Referral[]           @relation(name: "referrals")
-  referrer            Referral?            @relation(name: "referrer")
-  drivers             AccountManagement[]  @relation("drivers")
-  manager             AccountManagement?   @relation("manager")
-  account_managers    Supervisor[]         @relation("account_managers")
-  supervisor          Supervisor?          @relation("supervisor")
-  UserNotifications   UserNotifications[]
-  promos              PromoUsers[]
-  requested_rides     RideRequest[]        @relation("rider")
-  recieved_request    RideRequest[]        @relation("driver")
-  trips_taken         Trip[]               @relation("rider")
-  trips               Trip[]               @relation("driver")
-  sent_messages       Message[]            @relation("sentMessages")
-  received_messages   Message[]            @relation("receivedMessages")
-  withdrawal_requests WithdrawalRequests[]
-  location            Location?            @relation(fields: [location_id], references: [id])
-  location_id         Int?
-  discounts           DiscountUsers[]
-  reviews             Review[]             @relation("reviewed")
-  reviews_recieved    Review[]             @relation("reviews")
-  timesonline         TimeOnline[]
-  transactions        Transaction[]          @relation()
-  state               State?                 @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  otps                  Otp[]
+  roles                 UserRoles[]
+  vehicles              Vehicle[]
+  license               License?
+  bank_account          BankAccount?
+  referrals             Referral[]           @relation(name: "referrals")
+  referrer              Referral?            @relation(name: "referrer")
+  drivers               AccountManagement[]  @relation("drivers")
+  manager               AccountManagement?   @relation("manager")
+  account_managers      Supervisor[]         @relation("account_managers")
+  supervisor            Supervisor?          @relation("supervisor")
+  UserNotifications     UserNotifications[]
+  promos                PromoUsers[]
+  requested_rides       RideRequest[]        @relation("rider")
+  recieved_request      RideRequest[]        @relation("driver")
+  trips_taken           Trip[]               @relation("rider")
+  trips                 Trip[]               @relation("driver")
+  sent_messages         Message[]            @relation("sentMessages")
+  received_messages     Message[]            @relation("receivedMessages")
+  withdrawal_requests   WithdrawalRequests[]
+  location              Location?            @relation(fields: [location_id], references: [id])
+  discounts             DiscountUsers[]
+  reviews               Review[]             @relation("reviewed")
+  reviews_recieved      Review[]             @relation("reviews")
+  timesonline           TimeOnline[]
+  transactions          Transaction[]        @relation()
+  state                 State?               @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  vehicle_type          VehicleType?         @relation(fields: [vehicle_type_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@map("users")
 }
@@ -667,8 +672,8 @@ model Trip {
   trip_fare          TripFare?
   fare               Fare          @relation(fields: [fare_id], references: [id])
   fare_id            Int
-  created_at         DateTime   @default(now()) @db.Timestamptz(3)
-  updated_at         DateTime?  @updatedAt
+  created_at         DateTime      @default(now()) @db.Timestamptz(3)
+  updated_at         DateTime?     @updatedAt
   Review             Review?
 
   @@map("trips")
@@ -796,20 +801,20 @@ model SupportCategory {
 }
 
 model DriverPromo {
-  id                  Int                   @id @default(autoincrement())
-  name                String
+  id                     Int                      @id @default(autoincrement())
+  name                   String
   VehicleTypeDriverPromo VehicleTypeDriverPromo[]
-  LocationDriverPromo LocationDriverPromo[]
-  trips               Int
-  online_hours        Int
-  expires_at          DateTime
-  acceptance_rate     Int
-  cancellation_rate   Int
-  driver_score        Int
-  is_active           Boolean               @default(true)
+  LocationDriverPromo    LocationDriverPromo[]
+  trips                  Int
+  online_hours           Int
+  expires_at             DateTime
+  acceptance_rate        Int
+  cancellation_rate      Int
+  driver_score           Int
+  is_active              Boolean                  @default(true)
 
-  created_at             DateTime                 @default(now()) @db.Timestamptz(3)
-  updated_at             DateTime?                @updatedAt
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
 
   @@map("driver_promos")
 }

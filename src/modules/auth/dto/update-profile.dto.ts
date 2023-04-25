@@ -85,4 +85,9 @@ export class UpdateProfileDto {
     @IsNumber()
     @RecordIsInDb('state.id')
     state_id: number;
+
+    @IsOptional()
+    @IsPositive()
+    @RecordIsInDb('vehicleType.id')
+    vehicle_type_id:number
 }

@@ -24,6 +24,7 @@ type RideRequestType = {
 @Injectable()
 export class TripsService {
     private selectfields = {
+        id: true,
         destination: true,
         destination_coords: true,
         driver_arrival: true,
@@ -42,6 +43,8 @@ export class TripsService {
         cancelledBy: true,
         review: true,
         cancelReason: true,
+        driver_id: true,
+        rider_id: true,
     };
     constructor(
         private readonly ormService: OrmService,

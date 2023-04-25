@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Controller, Get, Param, Query, Req } from '@nestjs/common';
 import { TripsService } from '../services/trips.service';
 import { AuthUser } from 'src/common/decorators/auth-user.decorator';
 import { User } from '@prisma/client';
@@ -7,12 +7,29 @@ import { User } from '@prisma/client';
 export class TripsController {
     constructor(private readonly tripService: TripsService) {}
     @Get('')
-    async get(@Query('type') type: 'request' | 'trips' = 'trips') {
-        return this.tripService.list(type);
+    async get(
+        @Query() query,
+        @Req() req: Request,
+        @Query('type') type: 'request' | 'trips' = 'trips',
+    ) {
+        return this.tripService.list(type, req, query);
     }
     @Get(':id')
     async getOne(@Param('id') id: string) {
         return this.tripService.find(+id);
+    }
+    @Get('requests/:id')
+    async getOneRequest(@Param('id') id: string) {
+        return this.tripService.findRequest(+id);
+    }
+
+    @Get('driver/:id')
+    async listByDriver(@Param('id') id: string, @Query() query) {
+        return this.tripService.listByDriver(+id, query);
+    }
+    @Get('rider/:id')
+    async listByRider(@Param('id') id: string, @Query() query) {
+        return this.tripService.listByRider(+id, query);
     }
 
     @Get('unpaid')

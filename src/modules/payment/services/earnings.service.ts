@@ -19,7 +19,7 @@ export class EarningsService {
         const balance = user.account_balance;
         const transaction = await this.transactionService.listForUser(user_id);
         const earnings = (
-            await this.tripServices.listByDriver(
+            await this.tripServices.listByDriverForEarnings(
                 user_id,
                 'completed',
                 end_date,

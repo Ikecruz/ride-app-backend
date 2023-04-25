@@ -1,4 +1,4 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { forwardRef, HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { Role, User } from '@prisma/client';
 import { OrmService } from 'src/database/orm.service';
 import { roles } from 'src/modules/auth/roles';
@@ -10,13 +10,12 @@ export class AccountManagerService {
     constructor(
         private readonly ormService: OrmService,
         private readonly roleService: RolesService,
+        @Inject(forwardRef(() => UsersService))
         private readonly usersService: UsersService,
     ) {}
 
     async list(filter: any): Promise<User[]> {
-        const role = await this.roleService.findByName(
-            roles.ACCOUNT_OFFICER,
-        );
+        const role = await this.roleService.findByName(roles.ACCOUNT_OFFICER);
 
         const query = {
             where: {

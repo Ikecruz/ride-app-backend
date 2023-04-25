@@ -1,3 +1,4 @@
+import { PERMISSION } from './decorators/permission.decorator';
 export const permissions = {
     USERS: {
         CREATE: 'create-users',
@@ -62,7 +63,7 @@ export const permissions = {
         UPDATE: 'update-incentives',
         DELETE: 'delete-incentives',
     },
-    FAQS:{
+    FAQS: {
         CREATE: 'create-faqs',
         BROWSE: 'browse-faqs',
         READ: 'read-faqs',
@@ -103,5 +104,41 @@ export const permissions = {
     },
     ACCOUNT_MANAGER: {
         BROWSE: 'browse-account-manager',
+    },
+    WITHDRAWAL_REQUESTS: {
+        CREATE: 'create-withdrawal-requests',
+        BROWSE: 'browse-withdrawal-requests',
+        UPDATE: 'update-withdrawal-requests',
+    },
+    SUPPORT: {
+        CREATE: 'create-support',
+        BROWSE: 'browse-support',
+        READ: 'read-support',
+        UPDATE: 'update-support',
+        DELETE: 'delete-support',
+    },
+    DISCOUNTS: {
+        CREATE: 'create-discounts',
+        READ: 'read-discounts',
+        BROWSE: 'browse-discounts',
+        UPDATE: 'update-discounts',
+        DELETE: 'delete-discounts',
+    },
+    REVIEWS: {
+        BROWSE: 'browse-reviews',
+        READ: 'read-reviews',
+        DELETE: 'delete-reviews',
+    },
+    TIMEONLINE: {
+        BROWSE: 'browse-time-online',
+        READ: 'read-time-online',
+        DELETE: 'delete-time-online',
+    },
+    VEHICLE_TYPES: {
+        CREATE: 'create-vehicle-types',
+        BROWSE: 'browse-vehicle-types',
+        READ: 'read-vehicle-types',
+        UPDATE: 'update-vehicle-types',
+        DELETE: 'delete-vehicle-types',
     },
 };

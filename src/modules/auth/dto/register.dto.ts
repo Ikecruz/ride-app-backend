@@ -37,7 +37,7 @@ export class RegisterDto {
     @IsOptional()
     @IsEmail()
     @IsString()
-   // @RecordExists('user.email')
+    // @RecordExists('user.email')
     email: string;
 
     @ApiProperty({
@@ -77,7 +77,7 @@ export class RegisterDto {
 
     @ApiProperty({
         description: "User's state id",
-        example: 1
+        example: 1,
     })
     @IsOptional()
     @IsNumber()

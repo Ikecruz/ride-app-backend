@@ -19,6 +19,13 @@ import { UpdateProfileDto } from '../auth/dto/update-profile.dto';
 import { SettingsService } from '../settings/services/settings.service';
 import { Request } from 'express';
 import { RolesService } from '../auth/services/roles.service';
+import { permissions } from '../auth/permissions';
+import { MediaService } from '../media/media.service';
+import { AccountManagerService } from '../account-manager/services/account-manager.service';
+import { roles } from '../auth/roles';
+import { VehicleTypeService } from '../vehicle/services/vehicle-type.service';
+import * as moment from 'moment';
+import { log } from 'console';
 
 type UserAdditionalFields = {
     roles: string[];
@@ -44,10 +51,13 @@ export class UsersService {
         referral_code: true,
         last_login: true,
         max_pickup_distance: true,
+        paystack_recipient_code: true,
         account_balance: true,
         credibility_score: true,
         picture: true,
         is_active: true,
+        reviews: true,
+        reviews_recieved: true,
         roles: {
             select: {
                 role: {
@@ -81,16 +91,16 @@ export class UsersService {
                             select: {
                                 name: true,
                                 id: true,
-                            }
+                            },
                         },
                         drivers: {
                             select: {
-                                driver: true
-                            }
-                        }
-                    }
-                }
-            }
+                                driver: true,
+                            },
+                        },
+                    },
+                },
+            },
         },
         drivers: {
             select: {
@@ -140,11 +150,22 @@ export class UsersService {
             include: {
                 vehicle_brand: {
                     select: {
-                        name: true
-                    }
-                }
-            }
-        }
+                        name: true,
+                    },
+                },
+            },
+        },
+        trips: {
+            include: {
+                cancelReason: true,
+                fare: true,
+                trip_fare: true,
+                Review: true,
+                driver: true,
+                rider: true,
+            },
+        },
+        vehicle_type_id: true,
     };
     constructor(
         private ormService: OrmService,
@@ -152,7 +173,10 @@ export class UsersService {
         private verificationService: VerificationService,
         private readonly paginationService: PaginationService,
         private readonly settingService: SettingsService,
-        private readonly rolesService:RolesService
+        private readonly rolesService: RolesService,
+        private readonly mediaService: MediaService,
+        @Inject(forwardRef(() => AccountManagerService))
+        private readonly accountManagerService: AccountManagerService, // @Inject(forwardRef(() => VehicleTypeService)) // private readonly vehicleTypeService: VehicleTypeService,
     ) {}
 
     async create(dto: RegisterDto | CreateUserDto): Promise<object | any> {
@@ -171,7 +195,7 @@ export class UsersService {
             last_name: dto.last_name,
             // referralLink: referral,
             // referral_code: code,
-            state: dto.state_id,
+            state_id: dto.state_id,
             email: dto.email,
             phone: dto.phone,
             gender: dto.gender,
@@ -197,6 +221,10 @@ export class UsersService {
         );
         if (!user) return null;
 
+        const hasRoles = (user['roles'] as string[]).includes('driver');
+        if (hasRoles) {
+            await this.accountManagerService.assignToUser(user.id);
+        }
         const { sent, message } = await this.verificationService.sendOtp(
             user.id,
             OtpType.register,
@@ -208,12 +236,17 @@ export class UsersService {
     }
 
     async list(query: any, request: Request) {
-        return await this.paginationService.paginate(
+        let userFieldlist = this.userFields;
+        // delete userFieldlist.roles
+
+        const users = await this.paginationService.paginate(
             request,
             this.model,
             query,
-            this.userFields,
+            userFieldlist,
         );
+        users['data'] = this.cleanMultipleUsersRolesAndPermissions(users.data);
+        return users;
     }
 
     async findOne(id: any) {
@@ -298,6 +331,16 @@ export class UsersService {
             roles: roles ? { create: this.prepareUserQuery(roles) } : undefined,
         };
 
+        if (dto.hasOwnProperty('vehicle_type_id')) {
+            const can_change = await this.canSwitchToVehicleType(
+                id,
+                dto.vehicle_type_id,
+            );
+            console.log(can_change);
+            if (can_change) {
+                userData['vehicle_type_id'] = dto.vehicle_type_id;
+            }
+        }
         return this.cleanRolesAndPermissions(
             await this.ormService.user.update({
                 where: { id: user.id },
@@ -349,25 +392,24 @@ export class UsersService {
         if (!user) {
             return null;
         }
-       
-        
+
         return this.cleanRolesAndPermissions(user);
     }
-    async hasRole(id:number,name:string){
-        const role = await this.rolesService.findByName(name)
+    async hasRole(id: number, name: string) {
+        const role = await this.rolesService.findByName(name);
         const user = await this.ormService.user.findFirst({
             where: {
                 id: id,
-                roles:{
-                    some:{
-                        role_id:role.id
-                    }
-                }
+                roles: {
+                    some: {
+                        role_id: role.id,
+                    },
+                },
             },
             select: this.userFields,
-        })
-    
-       return Boolean(user)
+        });
+
+        return Boolean(user);
     }
     async findMany(query: QueryBag): Promise<object | any> {
         return await this.ormService.user.findMany(query);
@@ -405,6 +447,24 @@ export class UsersService {
         return await this.ormService.user.deleteMany(query);
     }
 
+    async uploadPhoto(id: number, image: Express.Multer.File) {
+        const { url } = await this.mediaService.uploadImage(
+            image,
+            'images/users',
+        );
+        if (!url) {
+            throw new HttpException(
+                'Image upload failed',
+                HttpStatus.NOT_MODIFIED,
+            );
+        }
+        return this.cleanRolesAndPermissions(
+            await this.updateFields(id, {
+                picture: url,
+            }),
+        );
+    }
+
     async hasPermissions(id: number, permissions: string[]): Promise<boolean> {
         const roleIds = [];
         const permissionIds = [];
@@ -422,12 +482,21 @@ export class UsersService {
                 id: id,
             },
             select: {
-                roles: true,
+                roles: {
+                    select: {
+                        role_id: true,
+                        role: true,
+                    },
+                },
             },
         });
 
         if (user.roles.length == 0) {
             return false;
+        }
+
+        if (user.roles.some(({ role }) => role.name === roles.SUPER_ADMIN)) {
+            return true;
         }
 
         user.roles.forEach((element) => roleIds.push(element.role_id));
@@ -445,7 +514,10 @@ export class UsersService {
                 },
             },
         });
-        return userRolesPermissions[0]['permissions'].length > 0;
+        const flatPermissions = userRolesPermissions
+            .map(({ permissions }) => permissions)
+            .filter((val) => val.length > 0);
+        return flatPermissions.length > 0;
     }
 
     prepareUserQuery(roles: string[]) {
@@ -488,6 +560,10 @@ export class UsersService {
         return code;
     }
 
+    cleanMultipleUsersRolesAndPermissions(users: any): User[] {
+        return users.map((user: User) => this.cleanRolesAndPermissions(user));
+    }
+
     cleanRolesAndPermissions(user: any): User {
         // If the user has no roles, return the user
         if (!user || !user.roles || !user.roles.length) {
@@ -496,44 +572,92 @@ export class UsersService {
 
         // Get the roles from the user
         const roles = user.roles.map((role) => {
-            // If the role has no name or permissions, return the role
-            if (
-                !role ||
-                !role.role ||
-                !role.role.name ||
-                !role.role.permissions ||
-                !role.role.permissions.length
-            ) {
+            // If the role has no name return the role
+            if (!role || !role.role || !role.role.name) {
                 return role;
             }
 
             return role.role.name;
         });
         // Get the permissions from the role
-        const permissions = user.roles.map((role) => {
-            // If the role has no name or permissions, return the role
-            if (
-                !role ||
-                !role.role ||
-                !role.role.name ||
-                !role.role.permissions ||
-                !role.role.permissions.length
-            ) {
-                return;
-            }
+        const permissions = user.roles
+            .map((role) => {
+                // If the role has no name or permissions, return the role
+                if (
+                    !role ||
+                    !role.role ||
+                    !role.role.name ||
+                    !role.role.permissions ||
+                    !role.role.permissions.length
+                ) {
+                    return;
+                }
 
-            return role.role.permissions.map(
-                (permission) => permission.permission.name,
-            );
-        });
+                return role.role.permissions.map(
+                    (permission) => permission.permission.name,
+                );
+            })
+            .filter((permission) => permission != null);
 
         // Delete the roles from the user
         delete user.roles;
 
         //This code associates the user with the roles and permissions
-        return Object.assign(user, {
-            roles,
-            permissions: permissions.reduce((acc, val) => acc.concat(val), []),
-        });
+        return this.cleanAccountOfficers(
+            Object.assign(user, {
+                roles,
+                permissions: permissions.reduce(
+                    (acc, val) => acc.concat(val),
+                    [],
+                ),
+            }),
+        );
     }
+    cleanAccountOfficers(user: any): User {
+        if (!user || !user.manager || !user.manager.manager) {
+            return user;
+        }
+        user['officer'] = user.manager.manager;
+        delete user.manager;
+        return user;
+    }
+    async driverCanBeOnline(id: number) {
+        const user = await this.ormService.user.findFirst({
+            where: {
+                id,
+                is_active: true,
+                vehicles: {
+                    every: {
+                        verification: 'verified',
+                    },
+                },
+                license: {
+                    verification: 'verified',
+                },
+            },
+        });
+        if (!user) {
+            return false;
+        }
+        return true;
+    }
+
+    async canSwitchToVehicleType(
+        userId: number,
+        vehicleTypeId: number
+    ): Promise<boolean> {
+    const vehicleType = await this.ormService.vehicleType.findFirst({
+        where: { id: vehicleTypeId },
+        select: { minimum_year: true, maximum_year: true },
+    });
+    const user = await this.ormService.user.findUnique({
+        where: { id: userId },
+        select: { vehicles: { select: { manufacture_date: true } } },
+    });
+    const vehicle = user?.vehicles[ 0 ];
+    if (!vehicle || !vehicleType) return false;
+    const endDate = vehicleType.minimum_year;
+    return moment(vehicle.manufacture_date).isSameOrAfter(moment(endDate), 'year');
+}
+
 }

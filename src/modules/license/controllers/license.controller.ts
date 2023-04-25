@@ -50,12 +50,20 @@ export class LicenseController {
     @Post()
     @HttpCode(HttpStatus.CREATED)
     @Permissions('create-licenses')
-    @UseInterceptors(FilesInterceptor('images', 2, (new FileInterceptorConfig('./uploads/licenses').createMulterOptions())))
+    @UseInterceptors(
+        FilesInterceptor(
+            'images',
+            2,
+            new FileInterceptorConfig(
+                './uploads/licenses',
+            ).createMulterOptions(),
+        ),
+    )
     async create(
         @Body() createLicenseDto: CreateLicenseDto,
         @UploadedFiles() images,
     ) {
-        if (!images || images.length < 2) {
+        if ((images && !images) || images.length < 2) {
             throw new HttpException('Images not found', HttpStatus.BAD_REQUEST);
         }
         return this.licenseService.create(createLicenseDto, images);
@@ -71,14 +79,22 @@ export class LicenseController {
     @HttpCode(HttpStatus.OK)
     @Permissions('read-licenses')
     findByUser(@Req() request) {
-        const { sub, ..._ }: { sub: number; _: any } = request.user
+        const { sub, ..._ }: { sub: number; _: any } = request.user;
         return this.licenseService.findByUser(+sub);
     }
 
     @Patch(':id')
     @HttpCode(HttpStatus.CREATED)
     @Permissions('update-licenses')
-    @UseInterceptors(FilesInterceptor('images', 2, (new FileInterceptorConfig('./uploads/licenses').createMulterOptions())))
+    @UseInterceptors(
+        FilesInterceptor(
+            'images',
+            2,
+            new FileInterceptorConfig(
+                './uploads/licenses',
+            ).createMulterOptions(),
+        ),
+    )
     update(
         @Param('id') id: string,
         @Body() updateLicenseDto: UpdateLicenseDto,

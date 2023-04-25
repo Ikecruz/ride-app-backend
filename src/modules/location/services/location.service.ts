@@ -81,7 +81,7 @@ export class LocationServices {
         return true;
     }
 
-    async list(): Promise<Location[] > {
+    async list(): Promise<Location[]> {
         const locationsFromDb = (await this.ormService.$queryRawUnsafe(
             'SELECT id, name, is_active, created_at, updated_at, ST_AsText(coordinates) AS coordinates FROM locations',
         )) as Array<{
@@ -90,7 +90,7 @@ export class LocationServices {
             is_active: boolean;
             coordinates: string;
             created_at: Date;
-            updated_at: Date | null
+            updated_at: Date | null;
         }>;
 
         const locations = locationsFromDb.map((data) => {
@@ -187,7 +187,7 @@ export class LocationServices {
 
         return locations[0];
     }
-    
+
     /**
      * It takes a point (longitude and latitude) and returns the location that contains that point
      * @param {Coordinate} point - Coordinate - the point to search for

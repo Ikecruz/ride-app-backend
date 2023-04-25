@@ -7,6 +7,7 @@ import {
     HttpStatus,
     Inject,
     Injectable,
+    UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UsersService } from '../../users/users.service';
@@ -32,7 +33,6 @@ export class AuthService {
         private readonly otpService: OtpService,
         private readonly verificationService: VerificationService,
         private readonly configService: ConfigService,
-        private readonly mediaService: MediaService,
     ) {}
 
     async isAccountInformationComplete(sub: number) {
@@ -78,15 +78,27 @@ export class AuthService {
     async register(registerDto: RegisterDto): Promise<object> {
         const exist = await this.usersService.findByPhone(registerDto.phone);
         if (exist) {
-            if (registerDto.role && !(await this.usersService.hasRole(exist.id, registerDto.role))) {
+            if (
+                registerDto.role &&
+                !(await this.usersService.hasRole(exist.id, registerDto.role))
+            ) {
                 if (registerDto.email) {
-                    const emailInUse = await this.usersService.findByEmail(registerDto.email);
-                    if (emailInUse.id !== exist.id) {
+                    const emailInUse = await this.usersService.findByEmail(
+                        registerDto.email,
+                    );
+                    if (emailInUse && emailInUse.id !== exist.id) {
                         throw new BadRequestException('Credentials in use');
                     }
                 }
-                const updatedUser = await this.usersService.update(exist.id, { roles: [ registerDto.role ] } as UpdateUserDto);
-                return { user: updatedUser };
+                const updatedUser = await this.usersService.update(exist.id, {
+                    roles: [registerDto.role],
+                } as UpdateUserDto);
+                 const [accessToken, refreshToken] = await Promise.all([
+                     this.generateNewToken(updatedUser.id, updatedUser.email, 'access'),
+                     this.generateNewToken(updatedUser.id, updatedUser.email, 'refresh'),
+                 ]);
+                return { user: updatedUser ,accessToken,refreshToken};
+
             }
             throw new BadRequestException('Credentials in use');
         }
@@ -94,7 +106,7 @@ export class AuthService {
         if (!user) {
             throw new BadRequestException('Registration failed');
         }
-        const [ accessToken, refreshToken ] = await Promise.all([
+        const [accessToken, refreshToken] = await Promise.all([
             this.generateNewToken(user.id, user.email, 'access'),
             this.generateNewToken(user.id, user.email, 'refresh'),
         ]);
@@ -102,14 +114,19 @@ export class AuthService {
         return { user, accessToken, refreshToken, message };
     }
 
-
     async login(loginDto: LoginDto): Promise<object> {
         const user = await this.usersService.findByPhone(loginDto.phone);
         if (!user) {
             throw new ForbiddenException('Invalid credentials');
         }
+        if(loginDto.roles){
+        const hasRoles = (user.roles as string[]).some((role)=>loginDto.roles.includes(role))
+        if(!hasRoles){
 
-        if (!loginDto.otp) {
+             throw new ForbiddenException('Invalid credentials');
+        }
+    }
+       if (!loginDto.otp) {
             const { sent, token, message } =
                 await this.verificationService.sendOtp(user.id, OtpType.login);
 
@@ -153,6 +170,7 @@ export class AuthService {
     }
 
     async refreshToken(refreshTokenDto: RefreshTokenDto) {
+        try{
         const { sub } = this.jwtService.verify<JwtPayload>(
             refreshTokenDto.refreshToken,
             { secret: configuration().jwt.refresh.secret },
@@ -169,23 +187,9 @@ export class AuthService {
         ]);
 
         return { user, accessToken, refreshToken };
+    }catch(e){
+        throw new UnauthorizedException('token expired')
     }
-
-    async uploadPhoto(id: number, image: Express.Multer.File) {
-        const { url } = await this.mediaService.uploadImage(
-            image,
-            'images/users',
-        );
-        if (!url) {
-            throw new HttpException(
-                'Image upload failed',
-                HttpStatus.NOT_MODIFIED,
-            );
-        }
-        const updated = await this.usersService.updateFields(id, {
-            picture: url,
-        });
-        return updated;
     }
 
     async isProviderVerified(id: number): Promise<boolean> {

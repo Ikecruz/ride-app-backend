@@ -14,7 +14,9 @@ import { PermissionsController } from './controllers/permission.controller';
 
 @Global()
 @Module({
-    imports: [JwtModule.register({}), NotificationsModule],
+    imports: [JwtModule.register({
+        
+    }), NotificationsModule],
     providers: [
         AuthService,
         JwtStrategy,
@@ -23,6 +25,7 @@ import { PermissionsController } from './controllers/permission.controller';
         RolesService,
         PermissionsService,
         VerificationService,
+        PermissionsService,
     ],
     exports: [AuthService, PasswordHash, VerificationService, RolesService],
     controllers: [

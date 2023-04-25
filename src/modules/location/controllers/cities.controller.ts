@@ -29,7 +29,6 @@ export class CitiesController {
                 HttpStatus.BAD_REQUEST,
             );
         }
-        console.log(query);
         return this.citiesService.list(query);
     }
 

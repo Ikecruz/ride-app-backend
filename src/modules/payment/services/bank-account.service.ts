@@ -8,6 +8,24 @@ import { UpdateBankAccountDto } from '../dto/update-bank-account.dto';
 @Injectable()
 export class BankAccountService {
     model: string = 'bankAccount';
+    selectFields = {
+        id: true,
+        account_name: true,
+        account_number: true,
+        user: {
+            select: {
+                id: true,
+                first_name: true,
+                last_name: true,
+            },
+        },
+        bank: {
+            select: {
+                name: true,
+                code: true,
+            },
+        },
+    };
     constructor(
         private readonly ormService: OrmService,
         private readonly paginationService: PaginationService,
@@ -25,6 +43,12 @@ export class BankAccountService {
                 user_id: true,
                 created_at: true,
                 updated_at: true,
+                bank: {
+                    select: {
+                        name: true,
+                        code: true,
+                    },
+                },
             },
         );
     }
@@ -44,10 +68,11 @@ export class BankAccountService {
         return await this.ormService.bankAccount.create({
             data: {
                 user_id: +dto.user_id,
-                bank_name: dto.bank_name,
                 account_name: dto.account_name,
                 account_number: dto.account_number,
+                bank_id: +dto.bank_id,
             },
+            select: this.selectFields,
         });
     }
 
@@ -59,10 +84,10 @@ export class BankAccountService {
                 id: id,
             },
             data: {
-                bank_name: dto.bank_name,
                 account_name: dto.account_name,
                 account_number: dto.account_number,
             },
+            select: this.selectFields,
         });
         return account;
     }
@@ -72,12 +97,31 @@ export class BankAccountService {
             where: {
                 id: id,
             },
+            select: this.selectFields,
         });
 
         if (!account) {
             throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
         }
         return account;
+    }
+
+    async getByUser(user_id: number) {
+        return await this.ormService.bankAccount.findFirst({
+            where: {
+                user_id,
+            },
+            select: {
+                account_name: true,
+                account_number: true,
+                bank: {
+                    select: {
+                        name: true,
+                        code: true,
+                    },
+                },
+            },
+        });
     }
 
     async remove(id: number) {

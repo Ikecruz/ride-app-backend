@@ -25,16 +25,21 @@ export const AuthUser = createParamDecorator(
                 referral_code: true,
                 last_login: true,
                 max_pickup_distance: true,
+                paystack_recipient_code: true,
                 account_balance: true,
                 credibility_score: true,
                 state_id: true,
-                is_active:true,
+                is_active: true,
+                location: true,
+                location_id: true,
+                vehicle_type: true,
+                vehicle_type_id: true,
                 state: {
                     select: {
                         name: true,
                     },
                 },
-                picture:true,
+                picture: true,
                 roles: {
                     select: {
                         role: true,

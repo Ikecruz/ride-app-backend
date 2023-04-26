@@ -316,22 +316,24 @@ export class RidesGatewayService {
                 data.vehicle_type_id,
             );
 
-            const driversWithMeta = [] 
-            
+            const driversWithMeta = [];
+
             for (const driver of drivers) {
-                driversWithMeta.push(Object.assign(
-                    {},
-                    {
-                        driver,
-                        metadata: {
-                            ...info,
-                            pickup_coords: data.pickup,
-                            destination_coords: data.dropoff,
-                            location_fare: fare,
-                            payment_mode: data.mode,
+                driversWithMeta.push(
+                    Object.assign(
+                        {},
+                        {
+                            driver,
+                            metadata: {
+                                ...info,
+                                pickup_coords: data.pickup,
+                                destination_coords: data.dropoff,
+                                location_fare: fare,
+                                payment_mode: data.mode,
+                            },
                         },
-                    },
-                ));
+                    ),
+                );
             }
             await this.mapStore.set(roomId, new Set(driversWithMeta));
             const current_info = await this.mapStore.pop(roomId);
@@ -498,7 +500,7 @@ export class RidesGatewayService {
 
                 const wait_time = Math.ceil(
                     moment(trip.start_date).diff(
-                        moment(trip.drival_arrival),
+                        moment(trip.driver_arrival),
                         'minutes',
                         true,
                     ),

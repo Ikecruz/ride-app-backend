@@ -10,6 +10,8 @@ import * as moment from 'moment';
 import { OrmService } from 'src/database/orm.service';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
 import { CreateTripDto } from '../dtos/create-trip.dto';
+import { PaginationService } from 'src/database/pagination.service';
+import { Request } from 'express';
 
 type RideRequestType = {
     destination: string;
@@ -21,9 +23,33 @@ type RideRequestType = {
 
 @Injectable()
 export class TripsService {
+    private selectfields = {
+        id: true,
+        destination: true,
+        destination_coords: true,
+        driver_arrival: true,
+        driver: true,
+        rider: true,
+        duration: true,
+        trip_fare: true,
+        end_date: true,
+        fare: true,
+        pickup: true,
+        pickup_coords: true,
+        start_date: true,
+        status: true,
+        created_at: true,
+        updated_at: true,
+        cancelledBy: true,
+        review: true,
+        cancelReason: true,
+        driver_id: true,
+        rider_id: true,
+    };
     constructor(
         private readonly ormService: OrmService,
         private readonly settingsService: SettingsService,
+        private readonly paginationService: PaginationService,
     ) {}
 
     async create(dto: CreateTripDto) {
@@ -107,10 +133,19 @@ export class TripsService {
             where: {
                 id,
             },
-            include: {
-                fare: true,
-                trip_fare: true,
+            select: this.selectfields,
+        });
+        if (!trip) {
+            throw new BadRequestException('Record not found');
+        }
+        return trip;
+    }
+    async findRequest(id: number) {
+        const trip = await this.ormService.trip.findFirst({
+            where: {
+                id,
             },
+            select: this.selectfields,
         });
         if (!trip) {
             throw new BadRequestException('Record not found');
@@ -123,10 +158,7 @@ export class TripsService {
                 id,
                 status: 'unstarted',
             },
-            include: {
-                fare: true,
-                trip_fare: true,
-            },
+            select: this.selectfields,
         });
         if (!trip) {
             throw new BadRequestException('Record not found');
@@ -145,7 +177,7 @@ export class TripsService {
         }
         return trip;
     }
-    async listByDriver(
+    async listByDriverForEarnings(
         id: number,
         status: TripStatus,
         end_date: Date,
@@ -160,37 +192,54 @@ export class TripsService {
                     lte: end_date,
                 },
             },
-            include: {
-                trip_fare: true,
-            },
+            select: this.selectfields,
         });
-        if (!trip) {
-            throw new BadRequestException('Record not found');
-        }
+
         return trip;
     }
-    async list(type: 'request' | 'trips') {
-        if (type == 'trips') {
-            return await this.ormService.trip.findMany({
-                select: {
-                    destination: true,
-                    destination_coords: true,
-                    drival_arrival: true,
-                    driver: true,
-                    rider: true,
-                    duration: true,
-                    trip_fare: true,
-                    end_date: true,
-                    fare: true,
-                    pickup: true,
-                    pickup_coords: true,
-                    start_date: true,
-                    status: true,
+
+    async listByDriver(id: number, query: any) {
+        const { start_date, end_date = new Date() } = query;
+        const trip = await this.ormService.trip.findMany({
+            where: {
+                driver_id: id,
+                created_at: {
+                    gte: start_date,
+                    lte: end_date,
                 },
-            });
+            },
+            select: this.selectfields,
+        });
+        return trip;
+    }
+    async listByRider(id: number, query: any) {
+        const { start_date, end_date = new Date() } = query;
+        const trip = await this.ormService.trip.findMany({
+            where: {
+                rider_id: id,
+                created_at: {
+                    gte: start_date,
+                    lte: end_date,
+                },
+            },
+            select: this.selectfields,
+        });
+        return trip;
+    }
+    async list(type: 'request' | 'trips', query: any, req: Request) {
+        if (type == 'trips') {
+            return await this.paginationService.paginate(
+                req,
+                'trip',
+                query,
+                this.selectfields,
+            );
         }
-        return await this.ormService.rideRequest.findMany({
-            select: {
+        return await this.paginationService.paginate(
+            req,
+            'rideRequest',
+            query,
+            {
                 created_at: true,
                 updated_at: true,
                 destination: true,
@@ -200,7 +249,7 @@ export class TripsService {
                 status: true,
                 time: true,
             },
-        });
+        );
     }
     async createTripFare(
         id: number,

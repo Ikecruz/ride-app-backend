@@ -141,4 +141,11 @@ export const permissions = {
         UPDATE: 'update-vehicle-types',
         DELETE: 'delete-vehicle-types',
     },
+    MAIL_TEMPLATES: {
+        CREATE: 'create-mail-templates',
+        BROWSE: 'browse-mail-templates',
+        READ: 'read-mail-templates',
+        UPDATE: 'update-mail-templates',
+        DELETE: 'delete-mail-templates',
+    },
 };

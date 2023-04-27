@@ -23,6 +23,7 @@ import { FileInterceptorConfig } from 'src/common/interceptors/file.interceptor.
 import { CreateLicenseDto } from '../dto/create-license.dto';
 import { UpdateLicenseDto } from '../dto/update-license.dto';
 import { LicenseService } from '../services/license.service';
+import { IMAGE_MIME_TYPE } from 'src/common/types/mime.types';
 
 @Controller('licenses')
 export class LicenseController {
@@ -55,6 +56,7 @@ export class LicenseController {
             'images',
             2,
             new FileInterceptorConfig(
+                IMAGE_MIME_TYPE,
                 './uploads/licenses',
             ).createMulterOptions(),
         ),
@@ -91,6 +93,7 @@ export class LicenseController {
             'images',
             2,
             new FileInterceptorConfig(
+                IMAGE_MIME_TYPE,
                 './uploads/licenses',
             ).createMulterOptions(),
         ),

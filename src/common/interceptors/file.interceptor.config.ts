@@ -4,27 +4,25 @@ import {
     MulterOptionsFactory,
 } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
+import { extname } from 'path';
 
 // @Injectable()
 export class FileInterceptorConfig implements MulterOptionsFactory {
-    constructor(private readonly destination?: string) {}
+    constructor(
+        private readonly allowedTypes: string[], 
+        private readonly destination?: string
+    ) {}
 
     createMulterOptions(): MulterModuleOptions {
         return {
             storage: diskStorage({
                 destination: this.destination,
                 filename: (_req, _file, callback) => {
-                    callback(null, 'photo' + Date.now() + '.png');
+                    callback(null, 'upload' + Date.now() + extname(_file.originalname));
                 },
             }),
             fileFilter: (_, file, callback) => {
-                const allowedTypes = [
-                    'image/png',
-                    'image/jpeg',
-                    'image/jpg',
-                    'image/gif',
-                ];
-                if (allowedTypes.includes(file.mimetype)) {
+                if (this.allowedTypes.includes(file.mimetype)) {
                     callback(null, true);
                 } else {
                     callback(

@@ -20,8 +20,13 @@ export class VerificationService {
         private readonly configService: ConfigService,
     ) {}
 
-    async sendOtp(userId: number, otpType?: OtpType): Promise<object | any> {
+    async sendOtp(
+        userId: number,
+        otpType?: OtpType,
+        provider?: Provider,
+    ): Promise<object | any> {
         const user = await this.userService.findOne(userId);
+        const providerInUse = provider || user.provider;
         const type = otpType || <OtpType>user.provider;
         const token = await this.otpService.create(user.id, type);
         try {
@@ -32,7 +37,7 @@ export class VerificationService {
                     message: 'Verification code successfully sent',
                 };
             }
-            if (user.provider == Provider.email) {
+            if (providerInUse == Provider.email) {
                 await this.mailService.send(
                     user.email,
                     'OTP Verification',
@@ -44,7 +49,7 @@ export class VerificationService {
                 );
             }
 
-            if (user.provider == Provider.phone) {
+            if (providerInUse == Provider.phone) {
                 const user = await this.userService.findOne(userId);
                 const body = `Your OTP for ${type.toUpperCase()} is ${token}`;
                 const smsObject = await this.smsService.send(user.phone, body);
@@ -99,7 +104,7 @@ export class VerificationService {
             await this.userService.updateFields(userId, data);
         }
         return {
-            verified
+            verified,
         };
     }
 }

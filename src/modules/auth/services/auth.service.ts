@@ -149,7 +149,10 @@ export class AuthService {
                 );
 
             if (sent) {
-                const responseMessage = `OTP has been sent to your ${user.provider.toUpperCase()}. Please re-login and submit the code to complete your login request`;
+                const responseMessage = `OTP has been sent to your ${
+                    loginDto?.provider.toUpperCase() ||
+                    user.provider.toUpperCase()
+                }. Please re-login and submit the code to complete your login request`;
 
                 if (
                     this.configService.get('app.environment') !== 'production'

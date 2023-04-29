@@ -8,18 +8,16 @@ import { UpdateTemplateDto } from "../dtos/update-template.dto";
 import { ApiQuery } from "@nestjs/swagger";
 import { Request } from "express";
 import { Permissions } from "src/modules/auth/decorators/permission.decorator";
+import { permissions } from "src/modules/auth/permissions";
 
-@Controller("mail-template")
+@Controller("mail-templates")
 export class MailTemplateController {
 
-    constructor (
-        private readonly mailTemplateService: MailTemplateService
-    ){}
-
+    constructor (private readonly mailTemplateService: MailTemplateService){}
 
     @Get()
     @HttpCode(HttpStatus.OK)
-    @Permissions('browse-mail-templates')
+    @Permissions(permissions.MAIL_TEMPLATES.BROWSE)
     @ApiQuery({
         name: 'next_cursor',
     })
@@ -39,15 +37,14 @@ export class MailTemplateController {
 
     @Get(':id')
     @HttpCode(HttpStatus.OK)
-    @Permissions('read-mail-templates')
+    @Permissions(permissions.MAIL_TEMPLATES.READ)
     find(@Param('id') id: string) {
         return this.mailTemplateService.findOne(+id);
     }
 
-
     @Post()
     @HttpCode(HttpStatus.CREATED)
-    @Permissions('create-mail-templates')
+    @Permissions(permissions.MAIL_TEMPLATES.CREATE)
     @UseInterceptors(
         FilesInterceptor(
             'template',
@@ -71,7 +68,7 @@ export class MailTemplateController {
 
     @Patch(":id")
     @HttpCode(HttpStatus.OK)
-    @Permissions('update-mail-templates')
+    @Permissions(permissions.MAIL_TEMPLATES.UPDATE)
     async update(
         @Body() dto: UpdateTemplateDto,
         @Param('id') id: string
@@ -82,7 +79,7 @@ export class MailTemplateController {
 
     @Delete(":id")
     @HttpCode(HttpStatus.OK)
-    @Permissions('delete-mail-templates')
+    @Permissions(permissions.MAIL_TEMPLATES.DELETE)
     async remove(
         @Param('id') id: string
     ) {

@@ -1,4 +1,3 @@
-import { PERMISSION } from './decorators/permission.decorator';
 export const permissions = {
     USERS: {
         CREATE: 'create-users',

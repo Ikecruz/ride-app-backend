@@ -5,11 +5,12 @@ import {
 } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
+import { IMAGE_MIME_TYPE } from '../types/mime.types';
 
 // @Injectable()
 export class FileInterceptorConfig implements MulterOptionsFactory {
     constructor(
-        private readonly allowedTypes: string[], 
+        private readonly allowedTypes: string[] = IMAGE_MIME_TYPE, 
         private readonly destination?: string
     ) {}
 

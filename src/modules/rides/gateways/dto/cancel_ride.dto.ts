@@ -1,9 +1,7 @@
-import { IsNotEmpty, IsNumber } from 'class-validator';
-import { RecordIsActive } from 'src/common/decorators/record_active.decorator';
+import { IsNotEmpty, IsString } from 'class-validator';
 
 export class CancelRideDto {
     @IsNotEmpty()
-    @IsNumber()
-    // @RecordIsActive('cancelReason.is_active',"id")
+    @IsString()
     cancel_reason: string;
 }

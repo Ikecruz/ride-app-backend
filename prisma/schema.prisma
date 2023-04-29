@@ -540,7 +540,6 @@ model CancelReason {
   deductible_score Int
   created_at       DateTime  @default(now()) @db.Timestamptz(3)
   updated_at       DateTime? @updatedAt
-  trips            Trip[]
 
   @@map("cancel_reasons")
 }
@@ -665,8 +664,7 @@ model Trip {
   start_date         DateTime?
   end_date           DateTime?
   cancelledBy        CancellledBy?
-  cancelReason       CancelReason? @relation(fields: [cancel_reason_id], references: [id])
-  cancel_reason_id   Int?
+  cancel_reason      String?
   duration           Int?
   trip_fare          TripFare?
   fare               Fare          @relation(fields: [fare_id], references: [id])

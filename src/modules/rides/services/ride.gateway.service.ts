@@ -435,7 +435,7 @@ export class RidesGatewayService {
                 const trip_id = await this.mapStore.getConnected(id);
                 io.to(id).emit('driverHasArrived');
                 await this.tripService.update(trip_id, {
-                    drival_arrival: moment().toDate(),
+                    driver_arrival: moment().toDate(),
                 });
             }
         } catch (e) {
@@ -608,7 +608,7 @@ export class RidesGatewayService {
                     duration: 0,
                     end_date: new Date(),
                     cancelledBy: user.role,
-                    cancel_reason_id: data.cancel_reason_id,
+                    cancel_reason: data.cancel_reason,
                 });
                 io.to(roomId).emit('tripCancelled');
             }

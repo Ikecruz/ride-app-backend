@@ -160,7 +160,7 @@ export class UsersService {
                 cancelReason: true,
                 fare: true,
                 trip_fare: true,
-                Review: true,
+                review: true,
                 driver: true,
                 rider: true,
             },
@@ -644,20 +644,22 @@ export class UsersService {
 
     async canSwitchToVehicleType(
         userId: number,
-        vehicleTypeId: number
+        vehicleTypeId: number,
     ): Promise<boolean> {
-    const vehicleType = await this.ormService.vehicleType.findFirst({
-        where: { id: vehicleTypeId },
-        select: { minimum_year: true, maximum_year: true },
-    });
-    const user = await this.ormService.user.findUnique({
-        where: { id: userId },
-        select: { vehicles: { select: { manufacture_date: true } } },
-    });
-    const vehicle = user?.vehicles[ 0 ];
-    if (!vehicle || !vehicleType) return false;
-    const endDate = vehicleType.minimum_year;
-    return moment(vehicle.manufacture_date).isSameOrAfter(moment(endDate), 'year');
-}
-
+        const vehicleType = await this.ormService.vehicleType.findFirst({
+            where: { id: vehicleTypeId },
+            select: { minimum_year: true, maximum_year: true },
+        });
+        const user = await this.ormService.user.findUnique({
+            where: { id: userId },
+            select: { vehicles: { select: { manufacture_date: true } } },
+        });
+        const vehicle = user?.vehicles[0];
+        if (!vehicle || !vehicleType) return false;
+        const endDate = vehicleType.minimum_year;
+        return moment(vehicle.manufacture_date).isSameOrAfter(
+            moment(endDate),
+            'year',
+        );
+    }
 }

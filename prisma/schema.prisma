@@ -426,8 +426,8 @@ model AccountManagement {
   created_at DateTime  @default(now()) @db.Timestamptz(3)
   updated_at DateTime? @updatedAt
 
-  manager User @relation("drivers", fields: [manager_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
-  driver  User @relation("manager", fields: [user_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
+  manager User @relation("drivers", fields: [manager_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  driver  User @relation("manager", fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@map("account_managements")
 }
@@ -439,8 +439,8 @@ model Supervisor {
   created_at    DateTime  @default(now()) @db.Timestamptz(3)
   updated_at    DateTime? @updatedAt
 
-  supervisor      User @relation("account_managers", fields: [supervisor_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
-  account_manager User @relation("supervisor", fields: [manager_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
+  supervisor      User @relation("account_managers", fields: [supervisor_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  account_manager User @relation("supervisor", fields: [manager_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@map("supervisors")
 }

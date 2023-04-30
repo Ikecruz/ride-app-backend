@@ -259,8 +259,8 @@ model User {
   reviews_recieved    Review[]             @relation("reviews")
   timesonline         TimeOnline[]
   transactions        Transaction[]        @relation()
-  state               State?               @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  vehicle_type        VehicleType?         @relation(fields: [vehicle_type_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  state               State?               @relation(fields: [state_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  vehicle_type        VehicleType?         @relation(fields: [vehicle_type_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
 
   @@map("users")
 }
@@ -271,8 +271,8 @@ model Message {
   is_read      Boolean @default(false)
   sender_id    Int
   recipient_id Int
-  sender       User    @relation("sentMessages", fields: [sender_id], references: [id])
-  recipient    User    @relation("receivedMessages", fields: [recipient_id], references: [id])
+  sender       User    @relation("sentMessages", fields: [sender_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
+  recipient    User    @relation("receivedMessages", fields: [recipient_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
 
   created_at DateTime  @default(now()) @db.Timestamptz(3)
   updated_at DateTime? @updatedAt
@@ -356,7 +356,7 @@ model Vehicle {
   created_at       DateTime     @default(now()) @db.Timestamptz(3)
   updated_at       DateTime?    @updatedAt
 
-  user          User         @relation(fields: [user_id], references: [id])
+  user          User         @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
   vehicle_brand VehicleBrand @relation(fields: [vehicle_brand_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   vehicle_type  VehicleType  @relation(fields: [vehicle_type_id], references: [id])
 
@@ -374,7 +374,7 @@ model License {
   created_at     DateTime     @default(now()) @db.Timestamptz(3)
   updated_at     DateTime?    @updatedAt
 
-  user User @relation(fields: [user_id], references: [id])
+  user User @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
 
   @@map("liscenses")
 }
@@ -413,8 +413,8 @@ model Referral {
   created_at  DateTime  @default(now()) @db.Timestamptz(3)
   updated_at  DateTime? @updatedAt
 
-  referred User @relation("referrer", fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  referrer User @relation("referrals", fields: [referrer_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  referred User @relation("referrer", fields: [user_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
+  referrer User @relation("referrals", fields: [referrer_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
 
   @@map("referrals")
 }
@@ -426,8 +426,8 @@ model AccountManagement {
   created_at DateTime  @default(now()) @db.Timestamptz(3)
   updated_at DateTime? @updatedAt
 
-  manager User @relation("drivers", fields: [manager_id], references: [id])
-  driver  User @relation("manager", fields: [user_id], references: [id])
+  manager User @relation("drivers", fields: [manager_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
+  driver  User @relation("manager", fields: [user_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
 
   @@map("account_managements")
 }
@@ -439,8 +439,8 @@ model Supervisor {
   created_at    DateTime  @default(now()) @db.Timestamptz(3)
   updated_at    DateTime? @updatedAt
 
-  supervisor      User @relation("account_managers", fields: [supervisor_id], references: [id])
-  account_manager User @relation("supervisor", fields: [manager_id], references: [id])
+  supervisor      User @relation("account_managers", fields: [supervisor_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
+  account_manager User @relation("supervisor", fields: [manager_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
 
   @@map("supervisors")
 }
@@ -651,7 +651,7 @@ model Transaction {
   created_at  DateTime          @default(now()) @db.Timestamptz(3)
   updated_at  DateTime?         @updatedAt
 
-  user     User       @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  user     User       @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
   TripFare TripFare[]
 
   @@map("transaction")
@@ -662,9 +662,9 @@ model Trip {
   status             TripStatus
   driver_arrival     DateTime?
   rider_id           Int
-  rider              User          @relation("rider", fields: [rider_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  rider              User          @relation("rider", fields: [rider_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
   driver_id          Int
-  driver             User          @relation("driver", fields: [driver_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  driver             User          @relation("driver", fields: [driver_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
   pickup_coords      Json
   destination_coords Json
   pickup             String
@@ -689,9 +689,9 @@ model RideRequest {
   id                 Int               @id @default(autoincrement())
   status             RideRequestStatus @default(rejected)
   rider_id           Int
-  rider              User              @relation("rider", fields: [rider_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  rider              User              @relation("rider", fields: [rider_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
   driver_id          Int
-  driver             User              @relation("driver", fields: [driver_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  driver             User              @relation("driver", fields: [driver_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
   pickup_location_id Int
   pickup_location    Location          @relation(fields: [pickup_location_id], references: [id])
   destination        String
@@ -727,7 +727,7 @@ model WithdrawalRequests {
   id Int @id @default(autoincrement())
 
   user_id Int
-  user    User @relation(references: [id], fields: [user_id])
+  user    User @relation(references: [id], fields: [user_id], onDelete: NoAction, onUpdate: Cascade)
 
   amount Float
   status WithdrawalStatus @default(pending)
@@ -772,8 +772,8 @@ model Review {
   id          Int       @id @default(autoincrement())
   reviewer_id Int
   reviewed_id Int
-  reviewer    User      @relation("reviewed", references: [id], fields: [reviewer_id], onDelete: Cascade, onUpdate: Cascade)
-  reviewed    User      @relation("reviews", references: [id], fields: [reviewed_id], onDelete: Cascade, onUpdate: Cascade)
+  reviewer    User      @relation("reviewed", references: [id], fields: [reviewer_id], onDelete: NoAction, onUpdate: Cascade)
+  reviewed    User      @relation("reviews", references: [id], fields: [reviewed_id], onDelete: NoAction, onUpdate: Cascade)
   created_at  DateTime  @default(now()) @db.Timestamptz(3)
   updated_at  DateTime? @updatedAt
   comment     String?

@@ -10,6 +10,7 @@ export class LoginDto {
         example: '080000000000',
     })
     @OneIsNeeded('email')
+    @IsOptional()
     phone: string;
 
     @ApiProperty({
@@ -18,6 +19,7 @@ export class LoginDto {
     })
     @OneIsNeeded('phone')
     @IsEmail()
+    @IsOptional()
     email: string;
 
     @ApiProperty({
@@ -42,5 +44,6 @@ export class LoginDto {
         example: 'email',
         enum: Provider,
     })
+    @IsIn(Object.values(Provider))
     provider: Provider;
 }

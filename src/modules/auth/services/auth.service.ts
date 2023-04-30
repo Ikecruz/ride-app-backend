@@ -123,10 +123,19 @@ export class AuthService {
 
     async login(loginDto: LoginDto): Promise<object> {
         let user: any;
-        if (loginDto.provider && loginDto.provider == 'phone') {
+        let provider = loginDto?.provider.toUpperCase() || user.provider.toUpperCase()
+        if (loginDto.provider && loginDto.provider == Provider.phone) {
+            if (!loginDto.phone) {
+                throw new HttpException("Phone number is required", HttpStatus.BAD_REQUEST)
+            }
             user = await this.usersService.findByPhone(loginDto.phone);
-        } else {
+        } else if (loginDto.provider && loginDto.provider == Provider.email){
+            if (! loginDto.email) {
+                throw new HttpException("Email is required", HttpStatus.BAD_REQUEST)
+            }
             user = await this.usersService.findByEmail(loginDto.email);
+        } else {
+            throw new HttpException("You need to select valid provider and provider information to proceed", HttpStatus.BAD_REQUEST)
         }
 
         if (!user) {
@@ -149,10 +158,7 @@ export class AuthService {
                 );
 
             if (sent) {
-                const responseMessage = `OTP has been sent to your ${
-                    loginDto?.provider.toUpperCase() ||
-                    user.provider.toUpperCase()
-                }. Please re-login and submit the code to complete your login request`;
+                const responseMessage = `OTP has been sent to your ${provider}. Please re-login and submit the code to complete your login request`;
 
                 if (
                     this.configService.get('app.environment') !== 'production'

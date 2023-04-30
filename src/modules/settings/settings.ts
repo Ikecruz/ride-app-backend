@@ -7,7 +7,7 @@ export const settings = {
     DEFAULT_DRIVERS_CREDIBILITY_SCORE: '100', // Percentage,
     DEFAULT_NIGHT_START_TIME:'7:00pm',
     DEFAULT_NIGHT_END_TIME:'6:00am',
-    OTP_DELAY_TIME:'2', //in minutes
+    OTP_DELAY_TIME:'5', //in minutes
     APPLE_STORE_DRIVER_LINK:"",
     PLAY_STORE_DRIVER_LINK:"",
     APPLE_STORE_RIDER_LINK:"",

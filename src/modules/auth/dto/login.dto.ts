@@ -1,18 +1,26 @@
 import { ApiProperty } from '@nestjs/swagger';
-import {
-    IsIn,
-    IsNotEmpty,
-    IsOptional,
-} from 'class-validator';
+import { IsEmail, IsIn, IsNotEmpty, IsOptional } from 'class-validator';
 import { roles } from '../roles';
+import { OneIsNeeded } from 'src/common/decorators/one_is_needed.decorator';
+import { Provider } from '@prisma/client';
 
 export class LoginDto {
     @ApiProperty({
         description: 'Phone number of the user',
         example: '080000000000',
     })
-    @IsNotEmpty()
+    @OneIsNeeded('email')
+    @IsOptional()
     phone: string;
+
+    @ApiProperty({
+        description: 'Phone number of the user',
+        example: '080000000000',
+    })
+    @OneIsNeeded('phone')
+    @IsEmail()
+    @IsOptional()
+    email: string;
 
     @ApiProperty({
         description: 'otp of the user',
@@ -30,4 +38,12 @@ export class LoginDto {
         each: true,
     })
     roles: string[];
+
+    @ApiProperty({
+        description: 'The means for sending the otp',
+        example: 'email',
+        enum: Provider,
+    })
+    @IsIn(Object.values(Provider))
+    provider: Provider;
 }

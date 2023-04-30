@@ -157,7 +157,6 @@ export class UsersService {
         },
         trips: {
             include: {
-                cancelReason: true,
                 fare: true,
                 trip_fare: true,
                 review: true,

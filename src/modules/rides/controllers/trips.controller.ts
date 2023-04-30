@@ -2,6 +2,7 @@ import { Controller, Get, Param, Query, Req } from '@nestjs/common';
 import { TripsService } from '../services/trips.service';
 import { AuthUser } from 'src/common/decorators/auth-user.decorator';
 import { User } from '@prisma/client';
+import { Request } from 'express';
 
 @Controller('trips')
 export class TripsController {

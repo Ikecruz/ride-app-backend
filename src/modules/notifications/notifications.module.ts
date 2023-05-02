@@ -12,6 +12,7 @@ import { join } from 'path';
 import { TwilioModule } from 'nestjs-twilio';
 import { MailService } from './services/mail.service';
 import { OtpService } from './services/otp.service';
+import { cwd } from 'process';
 @Module({
     imports: [
         SettingsModule,
@@ -41,7 +42,7 @@ import { OtpService } from './services/otp.service';
                     from: 'dev@example.com',
                 },
                 template: {
-                    dir: join(__dirname, './mail-templates'),
+                    dir: join(cwd(), './dist/mail-templates'),
                     adapter: new HandlebarsAdapter(),
                     options: {
                         strict: false,

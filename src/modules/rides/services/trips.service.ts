@@ -66,6 +66,7 @@ export class TripsService {
                 duration: dto.duration,
                 driver_id: dto.driver_id,
                 fare_id: dto.fare_id,
+                cancel_reason: '',
             },
         });
         return trip;
@@ -89,7 +90,7 @@ export class TripsService {
         dto: Partial<
             CreateTripDto & {
                 cancelledBy: CancellledBy;
-                cancel_reason_id: number;
+                cancel_reason: string;
             }
         >,
     ) {
@@ -105,11 +106,11 @@ export class TripsService {
             status: dto.status,
             duration: dto.duration,
             driver_id: dto.driver_id,
-            drival_arrival: dto.drival_arrival,
+            drival_arrival: dto.driver_arrival,
             start_date: dto.start_date,
             end_date: dto.end_date,
             cancelledBy: dto.cancelledBy,
-            cancel_reason_id: dto.cancel_reason_id,
+            cancel_reason: dto.cancel_reason,
         };
         if (dto.fare_id) {
             data['fare'] = {

@@ -56,7 +56,7 @@ export class OtpService {
             );
         }
 
-        return otp.token;
+        return otp;
     }
 
 

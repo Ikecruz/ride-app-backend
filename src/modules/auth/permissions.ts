@@ -1,4 +1,3 @@
-import { PERMISSION } from './decorators/permission.decorator';
 export const permissions = {
     USERS: {
         CREATE: 'create-users',
@@ -140,5 +139,12 @@ export const permissions = {
         READ: 'read-vehicle-types',
         UPDATE: 'update-vehicle-types',
         DELETE: 'delete-vehicle-types',
+    },
+    MAIL_TEMPLATES: {
+        CREATE: 'create-mail-templates',
+        BROWSE: 'browse-mail-templates',
+        READ: 'read-mail-templates',
+        UPDATE: 'update-mail-templates',
+        DELETE: 'delete-mail-templates',
     },
 };

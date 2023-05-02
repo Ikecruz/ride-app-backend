@@ -8,6 +8,8 @@ import { OtpService } from '../../notifications/services/otp.service';
 import { SmsService } from '../../notifications/services/sms.service';
 import { UsersService } from '../../users/users.service';
 import { VerifyOtpDto } from '../dto/verify-otp.dto';
+import * as moment from 'moment';
+
 
 @Injectable()
 export class VerificationService {
@@ -20,10 +22,16 @@ export class VerificationService {
         private readonly configService: ConfigService,
     ) {}
 
-    async sendOtp(userId: number, otpType?: OtpType): Promise<object | any> {
+    async sendOtp(
+        userId: number,
+        otpType?: OtpType,
+        provider?: Provider,
+    ): Promise<object | any> {
         const user = await this.userService.findOne(userId);
+        const providerInUse = provider || user.provider;
         const type = otpType || <OtpType>user.provider;
-        const token = await this.otpService.create(user.id, type);
+        const {token, expiry} = await this.otpService.create(user.id, type);
+        const delay = Math.round(moment.duration(moment(expiry).diff(moment())).asMinutes())
         try {
             if (this.configService.get('app.environment') !== 'production') {
                 return {
@@ -32,19 +40,21 @@ export class VerificationService {
                     message: 'Verification code successfully sent',
                 };
             }
-            if (user.provider == Provider.email) {
+            if (providerInUse == Provider.email) {
                 await this.mailService.send(
                     user.email,
                     'OTP Verification',
                     'verify-mail',
                     {
-                        token: token,
+                        token,
                         email: user.email,
+                        otpType,
+                        delay
                     },
                 );
             }
 
-            if (user.provider == Provider.phone) {
+            if (providerInUse == Provider.phone) {
                 const user = await this.userService.findOne(userId);
                 const body = `Your OTP for ${type.toUpperCase()} is ${token}`;
                 const smsObject = await this.smsService.send(user.phone, body);
@@ -99,7 +109,7 @@ export class VerificationService {
             await this.userService.updateFields(userId, data);
         }
         return {
-            verified
+            verified,
         };
     }
 }

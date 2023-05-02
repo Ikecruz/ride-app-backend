@@ -4,6 +4,7 @@ import { ApiQuery } from "@nestjs/swagger";
 import { CreateSupportQuestionDto } from "../dtos/create-support-question.dto";
 import { UpdateSupportQuestionDto } from "../dtos/update-support-question.dto";
 import { Permissions } from "src/modules/auth/decorators/permission.decorator";
+import { Guest } from "src/modules/auth/decorators/public.decorator";
 
 
 @Controller("support-questions")
@@ -16,7 +17,7 @@ export class SupportQuestionController {
     @Get()
     @HttpCode(HttpStatus.OK)
     @ApiQuery({ name: 'category_id' })
-    @Permissions("browse-support")
+    @Guest()
     list(
         @Query() query
     ) {
@@ -31,7 +32,7 @@ export class SupportQuestionController {
 
     @Get(':id')
     @HttpCode(HttpStatus.OK)
-    @Permissions("read-support")
+    @Guest()
     findOne(
         @Param('id') id: string
     ) {

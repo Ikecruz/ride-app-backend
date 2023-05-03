@@ -42,7 +42,7 @@ export class TripsService {
         updated_at: true,
         cancelledBy: true,
         review: true,
-        cancelReason: true,
+        cancel_reason: true,
         driver_id: true,
         rider_id: true,
     };

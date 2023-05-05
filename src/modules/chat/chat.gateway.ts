@@ -69,7 +69,6 @@ export class ChatGateway implements OnGatewayInit, OnGatewayDisconnect ,OnGatewa
     async handleChatList(
         @ConnectedSocket() client: SocketWithAuth
     ) {
-
         const chatList = await this.chatService.chatList(client.user.id)
         return {event: 'chatList', data: chatList}
 
@@ -90,7 +89,15 @@ export class ChatGateway implements OnGatewayInit, OnGatewayDisconnect ,OnGatewa
         @MessageBody() data: ReadMessagesDto,
         @ConnectedSocket() client: SocketWithAuth
     ){
-        return this.chatService.readMessages(data.message_ids, client.user.id)
+        const recipient = await this.chatService.getRecipient(data.recipient_id)
+        const result = await this.chatService.readMessages(data.message_ids, client.user.id)
+        if (recipient) {
+            const conversation = await this.chatService.list(client.user.id, data.recipient_id);
+            const chatList = await this.chatService.chatList(data.recipient_id)
+            this.io.to(recipient.socket_id).emit("conversation", conversation)
+            this.io.to(recipient.socket_id).emit("chatList", chatList)
+        }
+        return result
     }
 
     @SubscribeMessage('typingNotifier')

@@ -8,6 +8,7 @@ import {
     Param,
     Patch,
     Post,
+    Query,
 } from '@nestjs/common';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { CreateLocationDto } from '../dtos/create-location.dto';
@@ -21,8 +22,9 @@ export class LocationController {
     @Get()
     @HttpCode(HttpStatus.OK)
     @Permissions('browse-locations')
-    list() {
-        return this.locationService.list();
+    list(@Query('city_id') city_id: string) {
+        console.log(city_id);
+        return this.locationService.list(+city_id);
     }
 
     @Post()

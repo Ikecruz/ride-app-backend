@@ -1,5 +1,5 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import { Location } from '@prisma/client';
+import { City, Location } from '@prisma/client';
 import { OrmService } from 'src/database/orm.service';
 import { Coordinate, CreateLocationDto } from '../dtos/create-location.dto';
 import { UpdateLocationDto } from '../dtos/update-location.dto';
@@ -81,15 +81,22 @@ export class LocationServices {
         return true;
     }
 
-    async list(): Promise<Location[]> {
+    async list(city_id?: number): Promise<Location[]> {
+        console.log(city_id);
+
+        const where = isNaN(city_id) ? '' : 'where l.city_id=' + city_id;
+        console.log(where);
+
         const locationsFromDb = (await this.ormService.$queryRawUnsafe(
-            'SELECT id, name, is_active, created_at, updated_at, ST_AsText(coordinates) AS coordinates FROM locations',
+            'SELECT l.id, l.name, l.is_active, l.created_at, l.city_id, l.updated_at, ST_AsText(l.coordinates) AS coordinates FROM locations l JOIN cities c on l.city_id=c.id ' +
+                where,
         )) as Array<{
             id: number;
             name: string;
             is_active: boolean;
             coordinates: string;
             created_at: Date;
+            city_id: number;
             updated_at: Date | null;
         }>;
 
@@ -133,12 +140,13 @@ export class LocationServices {
         }
 
         const success = await this.ormService.$executeRawUnsafe(
-            'INSERT INTO locations (name, coordinates, is_active) VALUES ($1, ST_GeometryFromText($2), $3)',
+            'INSERT INTO locations (name, coordinates, is_active,city_id) VALUES ($1, ST_GeometryFromText($2), $3,$4)',
             createLocationDto.name,
             'POLYGON((' +
                 this.coordinatesToPolygon(createLocationDto.coordinates) +
                 '))',
             createLocationDto.is_active,
+            createLocationDto.city_id,
         );
 
         if (!success) {
@@ -163,7 +171,7 @@ export class LocationServices {
      */
     async findOne(id: number) {
         const locationsFromDb = (await this.ormService.$queryRawUnsafe(
-            'SELECT id, name, is_active, created_at, updated_at, ST_AsText(coordinates) AS coordinates FROM locations WHERE id = $1',
+            'SELECT l.id, l.name, l.is_active, l.created_at, l.city_id, l.updated_at, ST_AsText(l.coordinates) AS coordinates, FROM locations l JOIN cities c on l.city_id=c.idWHERE id = $1',
             id,
         )) as Array<{
             id: number;
@@ -172,6 +180,7 @@ export class LocationServices {
             coordinates: string;
             created_at: Date;
             updated_at: Date | null;
+            city_id: number;
         }>;
 
         const locations = locationsFromDb.map((data) => {

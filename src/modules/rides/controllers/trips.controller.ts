@@ -13,7 +13,7 @@ export class TripsController {
         @Req() req: Request,
         @Query('type') type: 'request' | 'trips' = 'trips',
     ) {
-        return this.tripService.list(type, req, query);
+        return this.tripService.list(type, query, req);
     }
     @Get(':id')
     async getOne(@Param('id') id: string) {

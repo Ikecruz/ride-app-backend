@@ -38,4 +38,5 @@ export type RidesMeta = {
     pickup_coords: Coordinate;
     location_fare: Fare;
     payment_mode: PaymentMode;
+    vehicle_type_id: number;
 };

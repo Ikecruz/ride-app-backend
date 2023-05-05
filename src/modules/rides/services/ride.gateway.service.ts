@@ -330,6 +330,7 @@ export class RidesGatewayService {
                                 destination_coords: data.dropoff,
                                 location_fare: fare,
                                 payment_mode: data.mode,
+                                vehicle_type_id: data.vehicle_type_id,
                             },
                         },
                     ),
@@ -480,7 +481,7 @@ export class RidesGatewayService {
                 const roomId = [...rooms][1];
                 const trip_id = await this.mapStore.getConnected(roomId);
                 const {
-                    metadata: { payment_mode },
+                    metadata: { payment_mode, vehicle_type_id },
                     driver,
                 } = await this.mapStore.lastValue(roomId);
                 const end_date = moment();
@@ -536,6 +537,7 @@ export class RidesGatewayService {
                     time,
                     distanceInKm,
                     trip.fare.location_id,
+                    vehicle_type_id,
                     wait_time,
                 );
                 const tripfare = await this.tripService.createTripFare(

@@ -109,8 +109,9 @@ export class MapStore<T> {
         arr.push(id);
         this.allDriversSubscribers = [...new Set(arr)];
     }
-    async removeDriverSunscriber(id:string){
-        this.allDriversSubscribers=this.allDriversSubscribers.filter((val)=>val!==id)
-    };
+    async removeDriverSunscriber(id: string) {
+        this.allDriversSubscribers = this.allDriversSubscribers.filter(
+            (val) => val !== id,
+        );
+    }
 }
-

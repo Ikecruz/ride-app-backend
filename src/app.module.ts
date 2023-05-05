@@ -38,6 +38,7 @@ import { ReviewModule } from './modules/review/review.module';
 import { TimeOnlineModule } from './modules/time-online/time-online.module';
 import { HttpModule } from '@nestjs/axios';
 import { MailTemplateModule } from './modules/mail-template/mail-template.module';
+import { LegalModule } from './modules/legal/legal.module';
 
 @Module({
     imports: [
@@ -74,7 +75,8 @@ import { MailTemplateModule } from './modules/mail-template/mail-template.module
         SupportModule,
         DiscountModule,
         TimeOnlineModule,
-        MailTemplateModule
+        MailTemplateModule,
+        LegalModule
     ],
     controllers: [AppController],
     providers: [

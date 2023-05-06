@@ -5,7 +5,7 @@
 
 */
 -- AlterTable
-ALTER TABLE "locations" ADD COLUMN     "city_id" INTEGER NOT NULL;
+ALTER TABLE "locations" ADD COLUMN     "city_id" INTEGER;
 
 -- AddForeignKey
-ALTER TABLE "locations" ADD CONSTRAINT "locations_city_id_fkey" FOREIGN KEY ("city_id") REFERENCES "cities"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "locations" ADD CONSTRAINT "locations_city_id_fkey" FOREIGN KEY ("city_id") REFERENCES "cities"("id") ON DELETE SET NULL ON UPDATE CASCADE;

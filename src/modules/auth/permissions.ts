@@ -147,4 +147,11 @@ export const permissions = {
         UPDATE: 'update-mail-templates',
         DELETE: 'delete-mail-templates',
     },
+    LEGAL: {
+        CREATE: 'create-legal-agreements',
+        BROWSE: 'browse-legal-agreements',
+        READ: 'read-legal-agreements',
+        UPDATE: 'update-legal-agreements',
+        DELETE: 'delete-legal-agreements',
+    },
 };

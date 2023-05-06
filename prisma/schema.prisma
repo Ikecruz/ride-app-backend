@@ -106,17 +106,6 @@ enum PaymentMode {
   cash
 }
 
-enum SupportTicketStatus {
-  open
-  in_progress
-  closed
-}
-
-enum CarClass {
-  premium
-  lite
-}
-
 enum CancellledBy {
   driver
   rider
@@ -127,6 +116,12 @@ enum TemplateType {
   trip_completed
   welcome
   notification
+}
+
+enum TermsCategory {
+  driver
+  rider
+  general
 }
 
 // models List
@@ -872,4 +867,17 @@ model MailTemplate {
   updated_at DateTime? @updatedAt
 
   @@map("mail_templates")
+}
+
+model TermsOfService {
+  id        Int           @id @default(autoincrement())
+  title     String
+  is_active Boolean
+  content   String
+  category  TermsCategory
+
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
+
+  @@map("terms_of_services")
 }

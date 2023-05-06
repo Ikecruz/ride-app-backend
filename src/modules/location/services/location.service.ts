@@ -82,13 +82,10 @@ export class LocationServices {
     }
 
     async list(city_id?: number): Promise<Location[]> {
-        console.log(city_id);
-
-        const where = isNaN(city_id) ? '' : 'where l.city_id=' + city_id;
-        console.log(where);
+        const where = isNaN(city_id) ? '' : 'where locations.city_id=' + city_id;
 
         const locationsFromDb = (await this.ormService.$queryRawUnsafe(
-            'SELECT l.id, l.name, l.is_active, l.created_at, l.city_id, l.updated_at, ST_AsText(l.coordinates) AS coordinates FROM locations l JOIN cities c on l.city_id=c.id ' +
+            'SELECT locations.id, locations.name, locations.is_active, locations.created_at, locations.city_id, locations.updated_at, ST_AsText(locations.coordinates) AS coordinates FROM locations JOIN cities on locations.city_id = cities.id ' +
                 where,
         )) as Array<{
             id: number;
@@ -171,7 +168,7 @@ export class LocationServices {
      */
     async findOne(id: number) {
         const locationsFromDb = (await this.ormService.$queryRawUnsafe(
-            'SELECT l.id, l.name, l.is_active, l.created_at, l.city_id, l.updated_at, ST_AsText(l.coordinates) AS coordinates, FROM locations l JOIN cities c on l.city_id=c.idWHERE id = $1',
+            'SELECT locations.id, locations.name, locations.is_active, locations.created_at, locations.city_id, locations.updated_at, ST_AsText(locations.coordinates) AS coordinates FROM locations JOIN cities on locations.city_id = cities.id WHERE locations.id = $1',
             id,
         )) as Array<{
             id: number;

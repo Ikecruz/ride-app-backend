@@ -10,7 +10,6 @@ import { UsersService } from '../../users/users.service';
 import { VerifyOtpDto } from '../dto/verify-otp.dto';
 import * as moment from 'moment';
 
-
 @Injectable()
 export class VerificationService {
     constructor(
@@ -30,8 +29,10 @@ export class VerificationService {
         const user = await this.userService.findOne(userId);
         const providerInUse = provider || user.provider;
         const type = otpType || <OtpType>user.provider;
-        const {token, expiry} = await this.otpService.create(user.id, type);
-        const delay = Math.round(moment.duration(moment(expiry).diff(moment())).asMinutes())
+        const { token, expiry } = await this.otpService.create(user.id, type);
+        const delay = Math.round(
+            moment.duration(moment(expiry).diff(moment())).asMinutes(),
+        );
         try {
             if (providerInUse == Provider.email) {
                 await this.mailService.send(
@@ -42,7 +43,7 @@ export class VerificationService {
                         token,
                         email: user.email,
                         otpType,
-                        delay
+                        delay,
                     },
                 );
             }
@@ -58,7 +59,7 @@ export class VerificationService {
                 }
             }
         } catch (error) {
-            console.error(error)
+            console.error(error);
             return {
                 sent: false,
                 token: null,
@@ -68,7 +69,10 @@ export class VerificationService {
 
         return {
             sent: true,
-            token: this.configService.get('app.environment') !== 'production' ? null : token,
+            token:
+                this.configService.get('app.environment') !== 'production'
+                    ? null
+                    : token,
             message: 'Verification code successfully sent',
         };
     }

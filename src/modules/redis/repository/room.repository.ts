@@ -42,7 +42,7 @@ export class RequestRoomRepository {
     async delete(id: string) {
         return this.getRepository().remove(id);
     }
-    
+
     async get(id: number) {
         const info = await this.getRepository()
             .search()

@@ -13,11 +13,11 @@ declare const module: any;
 async function bootstrap() {
     const app = await NestFactory.create(AppModule);
     const configService = app.get(ConfigService);
-    
+
     app.setGlobalPrefix(configService.get('app.global_url_prefix'));
     app.use(json({ limit: '50mb' }));
     app.use(urlencoded({ limit: '50mb', extended: true }));
-    
+
     const config = new DocumentBuilder()
         .setTitle(configService.get('app.name'))
         .setDescription(`V1 API description`)
@@ -32,18 +32,18 @@ async function bootstrap() {
     app.useGlobalPipes(
         new ValidationPipe({
             disableErrorMessages: false,
-            transform: true
+            transform: true,
         }),
     );
     app.useLogger(SentryService.SentryServiceInstance());
-    app.useWebSocketAdapter(new SocketIOAdapter(app,configService))
+    app.useWebSocketAdapter(new SocketIOAdapter(app, configService));
 
     app.useWebSocketAdapter(new SocketIOAdapter(app, configService));
     app.enableCors({
         origin: configService.get('cors.origin'),
         methods: configService.get('cors.methods'),
     });
-    
+
     const port = configService.get<number>('app.port');
     await app.listen(port);
 

@@ -1,19 +1,19 @@
-import { TemplateType } from "@prisma/client"
-import { Transform } from "class-transformer"
-import { IsBoolean, IsIn, IsNotEmpty, IsString } from "class-validator"
+import { TemplateType } from '@prisma/client';
+import { Transform } from 'class-transformer';
+import { IsBoolean, IsIn, IsNotEmpty, IsString } from 'class-validator';
 
 export class CreateTemplateDto {
-
     @IsString()
     @IsNotEmpty()
-    name: string
+    name: string;
 
     @IsString()
     @IsIn(Object.values(TemplateType))
-    template_type: TemplateType
+    template_type: TemplateType;
 
-    @Transform(({ value} ) => value === 'true' ? true : value === 'false' ? false : value)
-    @IsBoolean() 
-    is_active: boolean
-
+    @Transform(({ value }) =>
+        value === 'true' ? true : value === 'false' ? false : value,
+    )
+    @IsBoolean()
+    is_active: boolean;
 }

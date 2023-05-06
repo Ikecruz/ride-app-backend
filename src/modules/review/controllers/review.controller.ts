@@ -1,4 +1,15 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Query, Req } from '@nestjs/common';
+import {
+    Body,
+    Controller,
+    Delete,
+    Get,
+    HttpCode,
+    HttpStatus,
+    Param,
+    Post,
+    Query,
+    Req,
+} from '@nestjs/common';
 import { ApiQuery } from '@nestjs/swagger';
 import { User } from '@prisma/client';
 import { Request } from 'express';
@@ -46,9 +57,7 @@ export class ReviewController {
     @Get('find/trip/:id')
     @Permissions('read-reviews')
     @HttpCode(HttpStatus.OK)
-    async getForTrip(
-        @Param('id') trip_id: string
-    ) {
+    async getForTrip(@Param('id') trip_id: string) {
         return await this.reviewService.findByTrip(+trip_id);
     }
 

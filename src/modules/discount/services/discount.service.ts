@@ -214,18 +214,23 @@ export class DiscountService {
                 if (!isUsed) event_discount = discount;
             }
         }
-        default_discount= await this.ormService.discount.findFirst({
-            where:{
-                type:'default',
-                start_date:{
-                    gte:user.created_at
+        default_discount = await this.ormService.discount.findFirst({
+            where: {
+                type: 'default',
+                start_date: {
+                    gte: user.created_at,
                 },
-                end_date:{
-                    lt:new Date()
-                }
-
-            }
-        })
-        return {inactive,active,dangerzone_discount,event_discount,default_discount}
+                end_date: {
+                    lt: new Date(),
+                },
+            },
+        });
+        return {
+            inactive,
+            active,
+            dangerzone_discount,
+            event_discount,
+            default_discount,
+        };
     }
 }

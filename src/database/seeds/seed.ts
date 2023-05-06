@@ -255,34 +255,42 @@ import { readFile } from 'node:fs/promises';
     if (perms.length) {
         await Promise.all(
             perms.map((perm) => {
-                return prisma.role.upsert({
-                    where: {
-                        name: roles.SUPER_ADMIN,
-                    },
-                    update: {
-                        permissions: {
-                            create: perms.map((perm) => {
-                                return {
-                                    permission: {
-                                        connect: {
-                                            id: perm.id,
-                                        },
-                                    },
-                                };
-                            }),
+                return prisma.role
+                    .upsert({
+                        where: {
+                            name: roles.SUPER_ADMIN,
                         },
-                    },
-                create: {
-                    name: roles.SUPER_ADMIN,
-                },
-            }).catch((error) => {
-                if (error instanceof Prisma.PrismaClientKnownRequestError) {
-                    if (error.code === 'P2002') {
-                        console.log(`There is a unique constraint violation`);
-                    }
-                }
-            });
-        }))
+                        update: {
+                            permissions: {
+                                create: perms.map((perm) => {
+                                    return {
+                                        permission: {
+                                            connect: {
+                                                id: perm.id,
+                                            },
+                                        },
+                                    };
+                                }),
+                            },
+                        },
+                        create: {
+                            name: roles.SUPER_ADMIN,
+                        },
+                    })
+                    .catch((error) => {
+                        if (
+                            error instanceof
+                            Prisma.PrismaClientKnownRequestError
+                        ) {
+                            if (error.code === 'P2002') {
+                                console.log(
+                                    `There is a unique constraint violation`,
+                                );
+                            }
+                        }
+                    });
+            }),
+        );
     }
 
     console.info(`----End Permissions---`);
@@ -536,39 +544,43 @@ import { readFile } from 'node:fs/promises';
 
     await Promise.all(
         admins.map(async (userData) => {
-            return prisma.user.upsert({
-                where: {
-                    phone: userData.phone,
-                },
-                update: {},
-                create: {
-                    first_name: userData.first_name,
-                    last_name: userData.last_name,
-                    email: userData.email,
-                    phone: userData.phone,
-                    provider: 'phone',
-                    is_active: userData.is_active,
-                    phone_verified: true,
-                    email_verified: true,
-                    roles: {
-                        create: [
-                            {
-                                role: {
-                                    connect: {
-                                        id: adminRole.id,
+            return prisma.user
+                .upsert({
+                    where: {
+                        phone: userData.phone,
+                    },
+                    update: {},
+                    create: {
+                        first_name: userData.first_name,
+                        last_name: userData.last_name,
+                        email: userData.email,
+                        phone: userData.phone,
+                        provider: 'phone',
+                        is_active: userData.is_active,
+                        phone_verified: true,
+                        email_verified: true,
+                        roles: {
+                            create: [
+                                {
+                                    role: {
+                                        connect: {
+                                            id: adminRole.id,
+                                        },
                                     },
                                 },
-                            },
-                        ],
+                            ],
+                        },
                     },
-                },
-            }).catch((error) => {
-                if (error instanceof Prisma.PrismaClientKnownRequestError) {
-                    if (error.code === 'P2002') {
-                        console.log(`There is a unique constraint violation`);
+                })
+                .catch((error) => {
+                    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+                        if (error.code === 'P2002') {
+                            console.log(
+                                `There is a unique constraint violation`,
+                            );
+                        }
                     }
-                }
-            });;
+                });
         }),
     );
 

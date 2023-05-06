@@ -1,8 +1,6 @@
-import { IsBoolean } from "class-validator"
+import { IsBoolean } from 'class-validator';
 
 export class UpdateTemplateDto {
-
-    @IsBoolean() 
-    is_active: boolean
-
+    @IsBoolean()
+    is_active: boolean;
 }

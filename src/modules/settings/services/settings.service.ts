@@ -7,7 +7,7 @@ import { UpdateSettings } from '../dto/update-settings.dto';
 import { settingsKey } from '../settings';
 @Injectable()
 export class SettingsService {
-    get(key: settingsKey|string) {
+    get(key: settingsKey | string) {
         const setting = this.ormService.setting.findUnique({
             where: {
                 key,
@@ -63,7 +63,7 @@ export class SettingsService {
                         key,
                     },
                     data: {
-                        value: dto.values[ index ],
+                        value: dto.values[index],
                     },
                 });
             } else {
@@ -73,5 +73,4 @@ export class SettingsService {
 
         return Promise.all(promises);
     }
-
 }

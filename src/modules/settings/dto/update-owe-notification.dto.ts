@@ -1,7 +1,15 @@
-import { Type } from "class-transformer";
-import { IsNotEmpty, IsNumber, IsOptional, IsString, Max, Min, ValidateNested } from "class-validator";
-import { IsLess } from "src/common/decorators/isless.decorator";
-import { OneIsNeeded } from "src/common/decorators/one_is_needed.decorator";
+import { Type } from 'class-transformer';
+import {
+    IsNotEmpty,
+    IsNumber,
+    IsOptional,
+    IsString,
+    Max,
+    Min,
+    ValidateNested,
+} from 'class-validator';
+import { IsLess } from 'src/common/decorators/isless.decorator';
+import { OneIsNeeded } from 'src/common/decorators/one_is_needed.decorator';
 export class MailField {
     @IsString()
     @IsNotEmpty()
@@ -47,4 +55,3 @@ export class UpdateOweNotification {
     @Max(99)
     percentage: number;
 }
-

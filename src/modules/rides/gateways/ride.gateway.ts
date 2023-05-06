@@ -140,7 +140,7 @@ export class RidesGateway
             client,
             this.io,
             this.mapStore,
-            data
+            data,
         );
     }
 }

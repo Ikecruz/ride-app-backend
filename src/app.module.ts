@@ -76,7 +76,7 @@ import { LegalModule } from './modules/legal/legal.module';
         DiscountModule,
         TimeOnlineModule,
         MailTemplateModule,
-        LegalModule
+        LegalModule,
     ],
     controllers: [AppController],
     providers: [
@@ -95,13 +95,17 @@ import { LegalModule } from './modules/legal/legal.module';
         },
         {
             provide: APP_INTERCEPTOR,
-            useFactory: () => new SentryInterceptor({
-                filters: [ {
-                    type: HttpException,
-                    filter: (exception: HttpException) => 500 > exception.getStatus() // Only report 500 errors
-                } ]
-            }),
-        }
+            useFactory: () =>
+                new SentryInterceptor({
+                    filters: [
+                        {
+                            type: HttpException,
+                            filter: (exception: HttpException) =>
+                                500 > exception.getStatus(), // Only report 500 errors
+                        },
+                    ],
+                }),
+        },
         // {
         //     provide: APP_GUARD,
         //     useClass: InfoCompleteGaurd,

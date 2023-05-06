@@ -19,7 +19,7 @@ export class MailService {
                 context,
             });
         } catch (error) {
-            console.error(error)
+            console.error(error);
         }
     }
 
@@ -31,7 +31,7 @@ export class MailService {
                 html: body,
             });
         } catch (error) {
-            console.error(error)
+            console.error(error);
         }
     }
 

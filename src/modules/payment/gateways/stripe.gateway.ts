@@ -14,24 +14,23 @@ export class StripeGateway {
         private readonly transactionService: TransactionService,
         private readonly bankAccountService: BankAccountService,
         private readonly usersService: UsersService,
-        private readonly tripService:TripsService
+        private readonly tripService: TripsService,
     ) {}
 
     async initTransaction(dto: CreateTransactionDto) {
         const reference = `STRIPE-REF-${Date.now().toString()}`;
-         const trip = await this.tripService.find(dto.trip_id);
+        const trip = await this.tripService.find(dto.trip_id);
         const transaction = await this.transactionService.create(
             {
-                    amount: trip.trip_fare.total_fare,
-                    currency: trip.trip_fare.currency,
-                    description: 'Payment for trip',
-                    receiver_id: trip.driver_id,
-                    sender_id: trip.rider_id,
-                    type: 'credit',
-                },
-                'stripe',
-                reference,
-
+                amount: trip.trip_fare.total_fare,
+                currency: trip.trip_fare.currency,
+                description: 'Payment for trip',
+                receiver_id: trip.driver_id,
+                sender_id: trip.rider_id,
+                type: 'credit',
+            },
+            'stripe',
+            reference,
         );
         const stripe = await this.stripe.checkout.sessions.create({
             line_items: [

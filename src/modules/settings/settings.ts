@@ -5,21 +5,21 @@ export const settings = {
     DEFAULT_DRIVERS_MAX_PICKUP_DISTANCE: '6', // in Kilometer
     MAXIMUM_OWED_AMOUNT: '10000', // Highest amount a driver can owe the company before (Driver gets barred from picking ride)
     DEFAULT_DRIVERS_CREDIBILITY_SCORE: '100', // Percentage,
-    DEFAULT_NIGHT_START_TIME:'7:00pm',
-    DEFAULT_NIGHT_END_TIME:'6:00am',
-    OTP_DELAY_TIME:'5', //in minutes
-    APPLE_STORE_DRIVER_LINK:"",
-    PLAY_STORE_DRIVER_LINK:"",
-    APPLE_STORE_RIDER_LINK:"",
-    PLAY_STORE_RIDER_LINK:"",
-    FACEBOOK_LINK:"",
-    LINKEDIN_LINK:"",
-    INSTAGRAM_LINK:"",
-    YOUTUBE_LINK:"",
-    PINTEREST_LINK:"",
-    DRIVER_SERVICE_FARE: "40",
-    MINIMUM_WITHDRAWAL_AMOUNT: "1000",
-    MAXIMUM_WITHDRAWAL_AMOUNT: "100000",
+    DEFAULT_NIGHT_START_TIME: '7:00pm',
+    DEFAULT_NIGHT_END_TIME: '6:00am',
+    OTP_DELAY_TIME: '5', //in minutes
+    APPLE_STORE_DRIVER_LINK: '',
+    PLAY_STORE_DRIVER_LINK: '',
+    APPLE_STORE_RIDER_LINK: '',
+    PLAY_STORE_RIDER_LINK: '',
+    FACEBOOK_LINK: '',
+    LINKEDIN_LINK: '',
+    INSTAGRAM_LINK: '',
+    YOUTUBE_LINK: '',
+    PINTEREST_LINK: '',
+    DRIVER_SERVICE_FARE: '40',
+    MINIMUM_WITHDRAWAL_AMOUNT: '1000',
+    MAXIMUM_WITHDRAWAL_AMOUNT: '100000',
     MINIMUM_OWED_AMOUNT: '2000',
     FIRST_OWE_MAIL_SUBJECT: 'Please Pay',
     FIRST_OWE_MAIL_BODY: '{"rawstring":"you are owing"}',
@@ -34,7 +34,7 @@ export const settings = {
     FLUTTERWAVE_SECRET_KEY: 'redacted',
     FLUTTERWAVE_PUBLIC_KEY: 'redacted',
     STRIPE_SECRET_KEY: 'redacted',
-    STRIPE_PUBLIC_KEY:'redacted',
+    STRIPE_PUBLIC_KEY: 'redacted',
 };
 
 export type settingsKey = keyof typeof settings;

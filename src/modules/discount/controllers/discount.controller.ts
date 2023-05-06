@@ -1,4 +1,14 @@
-import { Controller, Post, Body, Get, Patch, Delete, Query, Req, Param } from '@nestjs/common';
+import {
+    Controller,
+    Post,
+    Body,
+    Get,
+    Patch,
+    Delete,
+    Query,
+    Req,
+    Param,
+} from '@nestjs/common';
 import { ApiQuery } from '@nestjs/swagger';
 import { Request } from 'express';
 import { BypassVerification } from 'src/modules/auth/decorators/bypass-verification.decorator';
@@ -42,8 +52,8 @@ export class DiscountController {
 
     @Permissions('update-discounts')
     @Patch(':id')
-    async update(@Body() dto,@Param('id') id:string) {
-        return this.discountService.update(+id,dto)
+    async update(@Body() dto, @Param('id') id: string) {
+        return this.discountService.update(+id, dto);
     }
 
     @Permissions('delete-discounts')

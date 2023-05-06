@@ -13,7 +13,7 @@ import { TwilioModule } from 'nestjs-twilio';
 import { MailService } from './services/mail.service';
 import { OtpService } from './services/otp.service';
 import { cwd } from 'process';
-import * as AWS from "@aws-sdk/client-ses";
+import * as AWS from '@aws-sdk/client-ses';
 
 @Module({
     imports: [
@@ -36,8 +36,8 @@ import * as AWS from "@aws-sdk/client-ses";
                             apiVersion: config.get('aws.api_version'),
                             region: config.get('aws.region'),
                         }),
-                        aws: AWS
-                    }
+                        aws: AWS,
+                    },
                 },
                 defaults: {
                     from: config.get('mail.from'),

@@ -20,17 +20,17 @@ export class MediaService {
         return Promise.all(files.map((file) => this.uploadImage(file, folder)));
     }
 
-    async deleteFile (path: string) {
+    async deleteFile(path: string) {
         return new Promise<void>((res, reject) => {
             unlink(resolve(path), (err) => {
                 if (err) {
                     throw new HttpException(
-                        "An error occurred...Try again",
-                        HttpStatus.INTERNAL_SERVER_ERROR
-                    )
+                        'An error occurred...Try again',
+                        HttpStatus.INTERNAL_SERVER_ERROR,
+                    );
                 }
                 res();
-            })
-        })
+            });
+        });
     }
 }

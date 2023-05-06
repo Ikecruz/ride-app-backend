@@ -4,8 +4,8 @@ import { DiscountController } from './controllers/discount.controller';
 import { LocationModule } from '../location/location.module';
 
 @Module({
-  imports:[LocationModule],
-  providers: [DiscountService],
-  controllers: [DiscountController]
+    imports: [LocationModule],
+    providers: [DiscountService],
+    controllers: [DiscountController],
 })
 export class DiscountModule {}

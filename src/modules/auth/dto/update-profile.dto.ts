@@ -89,5 +89,5 @@ export class UpdateProfileDto {
     @IsOptional()
     @IsPositive()
     @RecordIsInDb('vehicleType.id')
-    vehicle_type_id:number
+    vehicle_type_id: number;
 }

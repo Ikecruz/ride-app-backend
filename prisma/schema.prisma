@@ -619,8 +619,7 @@ model UserNotifications {
 
 model Location {
   id                  Int                                    @id @default(autoincrement())
-  city                City                                   @relation(fields: [city_id], references: [id])
-  city_id             Int
+  city_id             Int?
   name                String
   is_active           Boolean                                @default(false)
   coordinates         Unsupported("geometry(Polygon, 4326)")
@@ -631,6 +630,7 @@ model Location {
   users               User[]
   RiderPromo          Discount[]
   LocationDriverPromo LocationDriverPromo[]
+  city                City?                                  @relation(fields: [city_id], references: [id])
 
   @@index([coordinates], name: "location_idx", type: Gist)
   @@map("locations")

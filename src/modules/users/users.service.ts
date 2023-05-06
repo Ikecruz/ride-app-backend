@@ -43,6 +43,7 @@ export class UsersService {
         email: true,
         phone: true,
         gender: true,
+        address: true,
         email_verified: true,
         phone_verified: true,
         created_at: true,
@@ -179,8 +180,7 @@ export class UsersService {
     ) {}
 
     async create(dto: RegisterDto | CreateUserDto): Promise<object | any> {
-        // const code = await this.createReferralCode();
-        // const referral = `example.com/referral/?ref=${code}`;
+        const code = await this.createReferralCode();
 
         const credibilityScore = await this.settingService.get(
             'DEFAULT_DRIVERS_CREDIBILITY_SCORE',
@@ -192,12 +192,12 @@ export class UsersService {
         let userData = {
             first_name: dto.first_name,
             last_name: dto.last_name,
-            // referralLink: referral,
-            // referral_code: code,
+            referral_code: code,
             state_id: dto.state_id,
             email: dto.email,
             phone: dto.phone,
             gender: dto.gender,
+            address: dto.address,
             provider: dto.provider,
             max_pickup_distance: +maxPickupDistance.value,
             credibility_score: +credibilityScore.value,
@@ -292,6 +292,7 @@ export class UsersService {
             email,
             phone,
             gender,
+            address,
             provider,
             state_id,
             max_pickup_distance,
@@ -321,6 +322,7 @@ export class UsersService {
             email,
             phone,
             gender,
+            address,
             provider,
             state_id,
             max_pickup_distance,

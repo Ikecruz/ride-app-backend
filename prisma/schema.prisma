@@ -228,7 +228,8 @@ model User {
   is_active               Boolean   @default(false)
   vehicle_type_id         Int?
   location_id             Int?
-
+  address                 String?
+  
   otps                Otp[]
   roles               UserRoles[]
   vehicles            Vehicle[]

@@ -90,4 +90,12 @@ export class UpdateProfileDto {
     @IsPositive()
     @RecordIsInDb('vehicleType.id')
     vehicle_type_id: number;
+
+    @ApiProperty({
+        description: 'Residential Adddress',
+        example: '1600 Amphitheatre Parkway Mountain View, CA 94043, USA',
+    })
+    @IsOptional()
+    @IsString()
+    address: string;
 }

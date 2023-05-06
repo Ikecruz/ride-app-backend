@@ -8,12 +8,9 @@ import { Request } from 'express';
 export class TripsController {
     constructor(private readonly tripService: TripsService) {}
     @Get('')
-    async get(
-        @Query() query,
-        @Req() req: Request,
-        @Query('type') type: 'request' | 'trips' = 'trips',
-    ) {
-        return this.tripService.list(type, query, req);
+    async get(@Query() query, @Req() req: Request) {
+        const { type, ...rest } = query;
+        return this.tripService.list(type, rest, req);
     }
     @Get(':id')
     async getOne(@Param('id') id: string) {

@@ -123,67 +123,52 @@ export class AuthService {
 
     async login(loginDto: LoginDto): Promise<object> {
         let user: any;
-        let provider = loginDto?.provider.toUpperCase() || user.provider.toUpperCase()
+        const provider = String(loginDto?.provider || user.provider).toLowerCase();
+        const isProductionEnvironment = this.configService.get('app.environment') !== 'production'
+
         if (loginDto.provider && loginDto.provider == Provider.phone) {
             if (!loginDto.phone) {
-                throw new HttpException("Phone number is required", HttpStatus.BAD_REQUEST)
+                throw new HttpException("Phone number is required", HttpStatus.BAD_REQUEST);
             }
             user = await this.usersService.findByPhone(loginDto.phone);
-        } else if (loginDto.provider && loginDto.provider == Provider.email){
-            if (! loginDto.email) {
-                throw new HttpException("Email is required", HttpStatus.BAD_REQUEST)
+        } else if (loginDto.provider && loginDto.provider == Provider.email) {
+            if (!loginDto.email) {
+                throw new HttpException("Email is required", HttpStatus.BAD_REQUEST);
             }
             user = await this.usersService.findByEmail(loginDto.email);
         } else {
-            throw new HttpException("You need to select valid provider and provider information to proceed", HttpStatus.BAD_REQUEST)
+            throw new HttpException("You need to select a valid provider and provider information to proceed", HttpStatus.BAD_REQUEST);
         }
 
         if (!user) {
             throw new ForbiddenException('Invalid credentials');
         }
-        if (loginDto.roles) {
-            const hasRoles = (user.roles as string[]).some((role) =>
-                loginDto.roles.includes(role),
-            );
-            if (!hasRoles) {
-                throw new ForbiddenException('Invalid credentials');
-            }
+
+        if (loginDto.roles && !(user.roles as string[]).some((role) => loginDto.roles.includes(role))) {
+            throw new ForbiddenException('Invalid credentials');
         }
+
         if (!loginDto.otp) {
-            const { sent, token, message } =
-                await this.verificationService.sendOtp(
-                    user.id,
-                    OtpType.login,
-                    loginDto.provider,
-                );
+            const { sent, token, message } = await this.verificationService.sendOtp(user.id, OtpType.login, loginDto.provider);
 
-            if (sent) {
-                const responseMessage = `OTP has been sent to your ${provider}. Please re-login and submit the code to complete your login request`;
-
-                if (
-                    this.configService.get('app.environment') !== 'production'
-                ) {
-                    throw new HttpException(
-                        `Login request has been submitted. Please use code:${token} to complete your login request`,
-                        HttpStatus.CREATED,
-                    );
-                } else {
-                    throw new HttpException(
-                        responseMessage,
-                        HttpStatus.CREATED,
-                    );
-                }
-            } else {
+            if (! sent) {
                 throw new HttpException(message, HttpStatus.BAD_REQUEST);
             }
+
+            let responseMessage: string;
+
+            if (isProductionEnvironment) {
+                responseMessage = `OTP has been sent to your ${provider}. Please re-login and submit the code to complete your login request`;
+            } else {
+                responseMessage = `Login request has been submitted. Please use code:${token} to complete your login request`;
+            }
+            throw new HttpException(responseMessage, HttpStatus.CREATED);
         }
 
         await this.otpService.verify(user.id, loginDto.otp, OtpType.login);
-        await this.usersService.updateFields(user.id, {
-            last_login: new Date(),
-        });
+        await this.usersService.updateFields(user.id, { last_login: new Date() });
 
-        const [accessToken, refreshToken] = await Promise.all([
+        const [ accessToken, refreshToken ] = await Promise.all([
             this.generateNewToken(user.id, user.email, 'access'),
             this.generateNewToken(user.id, user.email, 'refresh'),
         ]);

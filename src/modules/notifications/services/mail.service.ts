@@ -11,20 +11,28 @@ export class MailService {
         template: string,
         context: object | null,
     ) {
-        return this.mailerService.sendMail({
-            to: email,
-            subject,
-            template,
-            context,
-        });
+        try {
+            return this.mailerService.sendMail({
+                to: email,
+                subject,
+                template,
+                context,
+            });
+        } catch (error) {
+            console.error(error)
+        }
     }
 
     async sendWithoutTemplate(email: string, subject: string, body: string) {
-        return this.mailerService.sendMail({
-            to: email,
-            subject,
-            html: body,
-        });
+        try {
+            return this.mailerService.sendMail({
+                to: email,
+                subject,
+                html: body,
+            });
+        } catch (error) {
+            console.error(error)
+        }
     }
 
     async sendMany(emails: string[], subject: string, body: string) {

@@ -8,7 +8,7 @@ import { Request } from "express";
 @Injectable()
 export class TermsOfServicesService {
 
-    private model: string = "termsOfServices";
+    private model: string = "termsOfService";
 
     constructor (
         private readonly ormServices: OrmService,
@@ -34,7 +34,7 @@ export class TermsOfServicesService {
 
     async create(dto: CreateTermsOfServicesDto) {
 
-        const termsExists = await this.ormServices.termsOfServices.findFirst({
+        const termsExists = await this.ormServices.termsOfService.findFirst({
             where: {
                 title: dto.title
             }
@@ -47,7 +47,7 @@ export class TermsOfServicesService {
             )
         }
 
-        return await this.ormServices.termsOfServices.create({
+        return await this.ormServices.termsOfService.create({
             data: {
                 title: dto.title,
                 content: dto.content,
@@ -60,7 +60,7 @@ export class TermsOfServicesService {
 
     async findOne (id: number) {
 
-        const termsOfService = await this.ormServices.termsOfServices.findUnique({
+        const termsOfService = await this.ormServices.termsOfService.findUnique({
             where: { id }
         })
 
@@ -79,9 +79,10 @@ export class TermsOfServicesService {
 
         await this.findOne(id)
 
-        const termsExists = await this.ormServices.termsOfServices.findFirst({
+        const termsExists = await this.ormServices.termsOfService.findFirst({
             where: {
                 title: dto.title,
+                category: dto.category,
                 NOT: {
                     id
                 }
@@ -95,7 +96,7 @@ export class TermsOfServicesService {
             )
         }
 
-        return await this.ormServices.termsOfServices.update({
+        return await this.ormServices.termsOfService.update({
             where: { id },
             data: {
                 title: dto.title,
@@ -111,7 +112,7 @@ export class TermsOfServicesService {
 
         await this.findOne(id)
 
-        return this.ormServices.termsOfServices.delete({
+        return this.ormServices.termsOfService.delete({
             where: { id }
         })
 

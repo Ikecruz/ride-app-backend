@@ -869,7 +869,7 @@ model MailTemplate {
   @@map("mail_templates")
 }
 
-model TermsOfServices {
+model TermsOfService {
   id        Int           @id @default(autoincrement())
   title     String
   is_active Boolean

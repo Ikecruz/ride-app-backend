@@ -49,6 +49,7 @@ export default () => ({
         user: process.env.EMAIL_USER,
         password: process.env.EMAIL_PASSWORD,
         secure: Boolean(process.env.EMAIL_SECURE),
+        from: process.env.EMAIL_FROM
     },
     encryption: {
         password: process.env.ENCRYPTION_PASSWORD,
@@ -76,4 +77,8 @@ export default () => ({
         keyPrefix: process.env.REDIS_PRIFIX,
         redis_url: `redis://${process.env.REDIS_HOST}:${process.env.REDIS_PORT}`,
     },
+    aws: {
+        region: process.env.AWS_REGION || "eu-west-3",
+        api_version: process.env.AWS_API_VERSION || "2010-12-01"
+    }
 });

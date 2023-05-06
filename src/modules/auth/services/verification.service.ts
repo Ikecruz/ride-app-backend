@@ -33,13 +33,6 @@ export class VerificationService {
         const {token, expiry} = await this.otpService.create(user.id, type);
         const delay = Math.round(moment.duration(moment(expiry).diff(moment())).asMinutes())
         try {
-            if (this.configService.get('app.environment') !== 'production') {
-                return {
-                    sent: true,
-                    token,
-                    message: 'Verification code successfully sent',
-                };
-            }
             if (providerInUse == Provider.email) {
                 await this.mailService.send(
                     user.email,
@@ -55,7 +48,6 @@ export class VerificationService {
             }
 
             if (providerInUse == Provider.phone) {
-                const user = await this.userService.findOne(userId);
                 const body = `Your OTP for ${type.toUpperCase()} is ${token}`;
                 const smsObject = await this.smsService.send(user.phone, body);
                 if (smsObject.errorMessage !== null) {
@@ -66,6 +58,7 @@ export class VerificationService {
                 }
             }
         } catch (error) {
+            console.error(error)
             return {
                 sent: false,
                 token: null,
@@ -75,7 +68,7 @@ export class VerificationService {
 
         return {
             sent: true,
-            token: null,
+            token: this.configService.get('app.environment') !== 'production' ? null : token,
             message: 'Verification code successfully sent',
         };
     }

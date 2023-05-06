@@ -23,7 +23,6 @@ export class LocationController {
     @HttpCode(HttpStatus.OK)
     @Permissions('browse-locations')
     list(@Query('city_id') city_id: string) {
-        console.log(city_id);
         return this.locationService.list(+city_id);
     }
 

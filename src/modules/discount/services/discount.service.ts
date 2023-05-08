@@ -26,10 +26,16 @@ export class DiscountService {
                 start_date: moment(dto.start_date).toDate(),
                 end_date: moment(dto.end_date).toDate(),
                 is_active: dto.is_active,
-                location_id: dto.location_id,
                 no_of_trips: dto.no_of_trips,
                 percentage: dto.percentage,
                 total: dto.total,
+                discount_locations: {
+                    createMany: {
+                        data: dto.location_ids.map((val) => {
+                            return { location_id: val };
+                        }),
+                    },
+                },
             },
         });
         switch (dto.type) {
@@ -107,7 +113,7 @@ export class DiscountService {
                 percentage: true,
                 start_date: true,
                 end_date: true,
-                location: true,
+                discount_locations: true,
                 type: true,
                 total: true,
                 no_of_trips: true,
@@ -142,7 +148,6 @@ export class DiscountService {
                 start_date: moment(dto.start_date).toDate(),
                 end_date: moment(dto.end_date).toDate(),
                 is_active: dto.is_active,
-                location_id: dto.location_id,
                 no_of_trips: dto.no_of_trips,
                 percentage: dto.percentage,
                 total: dto.total,
@@ -179,7 +184,11 @@ export class DiscountService {
         if (pickup) {
             const discount = await this.ormService.discount.findFirst({
                 where: {
-                    location_id: pickup.id,
+                    discount_locations: {
+                        some: {
+                            location_id: pickup.id,
+                        },
+                    },
                     type: 'dangerzone',
                 },
             });
@@ -198,7 +207,11 @@ export class DiscountService {
         if (dropoff) {
             const discount = await this.ormService.discount.findFirst({
                 where: {
-                    location_id: pickup.id,
+                    discount_locations: {
+                        some: {
+                            location_id: pickup.id,
+                        },
+                    },
                     type: 'event',
                 },
             });

@@ -229,7 +229,7 @@ model User {
   vehicle_type_id         Int?
   location_id             Int?
   address                 String?
-  
+
   otps                Otp[]
   roles               UserRoles[]
   vehicles            Vehicle[]
@@ -628,9 +628,9 @@ model Location {
   fare                Fare?
   RideRequest         RideRequest[]
   users               User[]
-  RiderPromo          Discount[]
   LocationDriverPromo LocationDriverPromo[]
   city                City?                                  @relation(fields: [city_id], references: [id])
+  discount_locations  DiscountLocations[]
 
   @@index([coordinates], name: "location_idx", type: Gist)
   @@map("locations")
@@ -736,21 +736,30 @@ model WithdrawalRequests {
 }
 
 model Discount {
-  id          Int             @id @default(autoincrement())
-  is_active   Boolean         @default(true)
-  location    Location        @relation(fields: [location_id], references: [id])
-  location_id Int
-  type        DiscountType
-  total       Int?
-  percentage  Int?
-  start_date  DateTime
-  end_date    DateTime
-  no_of_trips Int?
-  created_at  DateTime        @default(now()) @db.Timestamptz(3)
-  updated_at  DateTime?       @updatedAt
-  users       DiscountUsers[]
+  id                 Int                 @id @default(autoincrement())
+  is_active          Boolean             @default(true)
+  type               DiscountType
+  total              Int?
+  percentage         Int?
+  start_date         DateTime
+  end_date           DateTime
+  no_of_trips        Int?
+  created_at         DateTime            @default(now()) @db.Timestamptz(3)
+  updated_at         DateTime?           @updatedAt
+  users              DiscountUsers[]
+  discount_locations DiscountLocations[]
 
   @@map("discounts")
+}
+
+model DiscountLocations {
+  locations   Location @relation(fields: [location_id], references: [id])
+  discount    Discount @relation(fields: [discount_id], references: [id])
+  location_id Int
+  discount_id Int
+
+  @@id([location_id, discount_id])
+  @@map("discount_locations")
 }
 
 model DiscountUsers {

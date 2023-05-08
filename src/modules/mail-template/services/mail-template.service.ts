@@ -51,7 +51,7 @@ export class MailTemplateService {
         return this.ormService.mailTemplate.create({
             data: {
                 name: dto.name,
-                is_active: dto.is_active,
+                is_active: Boolean(dto.is_active),
                 template_type: dto.template_type,
                 path: template[0].path,
             },

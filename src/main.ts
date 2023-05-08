@@ -32,7 +32,7 @@ async function bootstrap() {
     app.useGlobalPipes(
         new ValidationPipe({
             disableErrorMessages: false,
-            transform: true,
+            // transform: true,
         }),
     );
     app.useLogger(SentryService.SentryServiceInstance());

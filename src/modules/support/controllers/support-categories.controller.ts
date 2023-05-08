@@ -14,6 +14,7 @@ import { CreateSupportCategoryDto } from '../dtos/create-support-category.dto';
 import { UpdateSupportCategoryDto } from '../dtos/update-support-category.dto';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { Guest } from 'src/modules/auth/decorators/public.decorator';
+import { BypassVerification } from 'src/modules/auth/decorators/bypass-verification.decorator';
 
 @Controller('support-categories')
 export class SupportCategoriesController {
@@ -24,6 +25,7 @@ export class SupportCategoriesController {
     @Get()
     @HttpCode(HttpStatus.OK)
     @Guest()
+    @BypassVerification()
     list() {
         return this.supportCategoriesService.list();
     }
@@ -37,8 +39,8 @@ export class SupportCategoriesController {
 
     @Get(':id')
     @HttpCode(HttpStatus.OK)
-    @Permissions('read-support')
     @Guest()
+    @BypassVerification()
     findOne(@Param('id') id: string) {
         return this.supportCategoriesService.findOne(+id);
     }

@@ -7,6 +7,7 @@ import {
 } from 'src/interfaces/pagination.interface';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
 import { OrmService } from './orm.service';
+import { isIn } from 'class-validator';
 
 @Injectable()
 export class PaginationService {
@@ -27,6 +28,16 @@ export class PaginationService {
             direction = 'next',
             ...params
         } = query;
+
+        Object.keys(params).forEach((val)=>{
+            if(!isNaN(params[val])) {
+                params[val] = Number(params[val])
+            }
+
+            if (isIn(params[val], ["true", "false"])) {
+                params[val] = params[val] === 'true' ? true : false
+            }
+        })
 
         // Split sort string into key and value
         const [key, value] = sort.split(',');

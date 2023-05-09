@@ -31,27 +31,29 @@ export class VerificationService {
         const delay = Math.round(
             moment.duration(moment(expiry).diff(moment())).asMinutes(),
         );
-        const isProductionEnvironment = this.configService.get('app.environment') === 'production';
+        const isProductionEnvironment =
+            this.configService.get('app.environment') === 'production';
         try {
-                if (providerInUse == Provider.email) {
-                    isProductionEnvironment && (
-                        await this.mailService.send(user.email,'OTP Verification','verify-mail',{
-                                token,
-                                email: user.email,
-                                otpType,
-                                delay,
-                            },
-                        )
-                    );
-                }
+            if (providerInUse == Provider.email) {
+                isProductionEnvironment &&
+                    (await this.mailService.send(
+                        user.email,
+                        'OTP Verification',
+                        'verify-mail',
+                        {
+                            token,
+                            email: user.email,
+                            otpType,
+                            delay,
+                        },
+                    ));
+            }
 
-                if (providerInUse == Provider.phone) {
-                    const body = `Your OTP for ${type.toUpperCase()} is ${token}`;
-                    isProductionEnvironment && (
-                        await this.smsService.send(user.phone, body)
-                    );
-
-                }
+            if (providerInUse == Provider.phone) {
+                const body = `Your OTP for ${type.toUpperCase()} is ${token}`;
+                isProductionEnvironment &&
+                    (await this.smsService.send(user.phone, body));
+            }
         } catch (error) {
             console.error(error);
             return {

@@ -17,11 +17,7 @@ export class PaginationService {
         private readonly configService: ConfigService,
     ) {}
 
-    private preparePaginationQuery(
-        query: any,
-        select: any,
-    ): PaginationQueryParams {
-        // Destructure query object
+    private preparePaginationQuery(query: any, select: any): PaginationQueryParams {
         const {
             next_cursor = null,
             sort = 'created_at,desc',
@@ -29,52 +25,44 @@ export class PaginationService {
             ...params
         } = query;
 
-        Object.keys(params).forEach((val)=>{
-            if(!isNaN(params[val])) {
-                params[val] = Number(params[val])
+        const normalizedParams = Object.keys(params).reduce((acc, key) => {
+            let value = params[ key ];
+
+            if (!isNaN(value)) {
+                value = Number(value);
             }
 
-            if (isIn(params[val], ["true", "false"])) {
-                params[val] = params[val] === 'true' ? true : false
+            if (isIn(value, [ 'true', 'false' ])) {
+                value = value === 'true';
             }
-        })
 
-        // Split sort string into key and value
-        const [key, value] = sort.split(',');
+            acc[ key ] = value;
+            return acc;
+        }, {});
 
-        // Validate value of sort
-        if (!['desc', 'asc'].includes(value)) {
-            throw new HttpException(
-                `Invalid sort value: ${value}. Allowed values are 'asc' and 'desc'.`,
-                HttpStatus.BAD_REQUEST,
-            );
+        const [ sortKey, sortOrder ] = sort.split(',');
+
+        const SORT_VALUES = [ 'asc', 'desc' ];
+        if (!SORT_VALUES.includes(sortOrder)) {
+            throw new HttpException(`Invalid sort value: ${sortOrder}. Allowed values are ${SORT_VALUES.join(' and ')}.`, HttpStatus.BAD_REQUEST);
         }
 
-        // Validate key of sort
-        if (!select.hasOwnProperty(key)) {
-            throw new HttpException(
-                `Invalid sort key: ${key}.`,
-                HttpStatus.BAD_REQUEST,
-            );
+        if (!select.hasOwnProperty(sortKey)) {
+            throw new HttpException(`Invalid sort key: ${sortKey}.`, HttpStatus.BAD_REQUEST);
         }
 
-        // Validate direction
-        if (!['next', 'previous'].includes(direction)) {
-            throw new HttpException(
-                `Invalid direction: ${direction}. Allowed values are 'next' and 'previous'.`,
-                HttpStatus.BAD_REQUEST,
-            );
+        const DIRECTION_VALUES = [ 'next', 'previous' ];
+        if (!DIRECTION_VALUES.includes(direction)) {
+            throw new HttpException(`Invalid direction: ${direction}. Allowed values are ${DIRECTION_VALUES.join(' and ')}.`, HttpStatus.BAD_REQUEST);
         }
 
-        // Create orderBy object
-        const orderBy = { [key]: value };
+        const orderBy = { [ sortKey ]: sortOrder };
 
-        // Return pagination query parameters
         return {
             nextCursor: next_cursor,
             sort: orderBy,
             direction,
-            filter: params,
+            filter: normalizedParams,
         };
     }
 

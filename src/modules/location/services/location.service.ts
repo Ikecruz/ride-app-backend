@@ -82,7 +82,9 @@ export class LocationServices {
     }
 
     async list(city_id?: number): Promise<Location[]> {
-        const where = isNaN(city_id) ? '' : 'where locations.city_id=' + city_id;
+        const where = isNaN(city_id)
+            ? ''
+            : 'where locations.city_id=' + city_id;
 
         const locationsFromDb = (await this.ormService.$queryRawUnsafe(
             'SELECT locations.id, locations.name, locations.is_active, locations.created_at, locations.city_id, locations.updated_at, ST_AsText(locations.coordinates) AS coordinates FROM locations JOIN cities on locations.city_id = cities.id ' +

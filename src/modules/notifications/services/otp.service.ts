@@ -11,7 +11,6 @@ export class OtpService {
         private readonly ormService: OrmService,
         private readonly settingService: SettingsService,
         private readonly configService: ConfigService,
-
     ) {}
 
     async create(userId: number, type: OtpType) {
@@ -25,7 +24,7 @@ export class OtpService {
                 select: {
                     created_at: true,
                     token: true,
-                },  
+                },
                 orderBy: {
                     created_at: 'desc',
                 },
@@ -39,9 +38,13 @@ export class OtpService {
                 .duration(moment().diff(lastOtpTime))
                 .asMinutes();
             const timeLeft = (delayTime - timeSinceLastOtp).toFixed(2);
-            const isProductionEnvironment = this.configService.get('app.environment') === 'production';
+            const isProductionEnvironment =
+                this.configService.get('app.environment') === 'production';
             /** This is sensitive. Only viewable in local environment */
-            const sensitiveString = !isProductionEnvironment && ` Last requested OTP:${activeOtp.token}` || ''
+            const sensitiveString =
+                (!isProductionEnvironment &&
+                    ` Last requested OTP:${activeOtp.token}`) ||
+                '';
             if (timeSinceLastOtp < delayTime) {
                 throw new HttpException(
                     `Please wait for ${timeLeft} minutes before generating a new OTP.${sensitiveString}`,

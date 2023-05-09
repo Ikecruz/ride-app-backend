@@ -17,6 +17,8 @@ import { CreateSupportQuestionDto } from '../dtos/create-support-question.dto';
 import { UpdateSupportQuestionDto } from '../dtos/update-support-question.dto';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { Guest } from 'src/modules/auth/decorators/public.decorator';
+import { RaiseSupportIssueDto } from '../dtos/raise-issue.dto';
+import { BypassVerification } from 'src/modules/auth/decorators/bypass-verification.decorator';
 
 @Controller('support-questions')
 export class SupportQuestionController {
@@ -28,6 +30,7 @@ export class SupportQuestionController {
     @HttpCode(HttpStatus.OK)
     @ApiQuery({ name: 'category_id' })
     @Guest()
+    @BypassVerification()
     list(@Query() query) {
         if (!query.length && !query.category_id) {
             throw new BadRequestException(
@@ -41,6 +44,7 @@ export class SupportQuestionController {
     @Get(':id')
     @HttpCode(HttpStatus.OK)
     @Guest()
+    @BypassVerification()
     findOne(@Param('id') id: string) {
         return this.supportQuestionService.findOne(+id);
     }
@@ -64,5 +68,11 @@ export class SupportQuestionController {
     @Permissions('delete-support')
     remove(@Param('id') id: string) {
         return this.supportQuestionService.remove(+id);
+    }
+
+    @Post('raise-issue')
+    @HttpCode(HttpStatus.CREATED)
+    raiseIssue(@Body() data: RaiseSupportIssueDto) {
+        return this.supportQuestionService.raiseIssue(data);
     }
 }

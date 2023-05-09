@@ -6,10 +6,19 @@ import {
 import { OrmService } from 'src/database/orm.service';
 import { CreateSupportQuestionDto } from '../dtos/create-support-question.dto';
 import { UpdateSupportQuestionDto } from '../dtos/update-support-question.dto';
+import { SettingsService } from 'src/modules/settings/services/settings.service';
+import { MailService } from 'src/modules/notifications/services/mail.service';
+import { RaiseSupportIssueDto } from '../dtos/raise-issue.dto';
+import { settings } from 'src/modules/settings/settings';
 
 @Injectable()
 export class SupportQuestionService {
-    constructor(private readonly ormService: OrmService) {}
+
+    constructor(
+        private readonly ormService: OrmService,
+        private readonly mailService: MailService,
+        private readonly settingService: SettingsService
+    ) {}
 
     async list(category_id: number) {
         return await this.ormService.supportQuestion.findMany({
@@ -90,5 +99,21 @@ export class SupportQuestionService {
                 id,
             },
         });
+    }
+
+    async raiseIssue (dto: RaiseSupportIssueDto) {
+
+        const support_email = await this.settingService.get("SUPPORT_EMAIL");
+        
+        return this.mailService.sendWithoutTemplate(
+            support_email.value,
+            dto.subject,
+            `
+                Visitor: ${dto.email}
+                <br /><br />
+                ${dto.content}
+            `
+        )
+
     }
 }

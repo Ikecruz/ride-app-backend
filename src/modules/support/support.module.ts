@@ -3,9 +3,11 @@ import { SupportQuestionController } from './controllers/support-questions.contr
 import { SupportCategoriesController } from './controllers/support-categories.controller';
 import { SupportQuestionService } from './services/support-questions.service';
 import { SupportCategoriesService } from './services/support-categories.service';
+import { MailService } from '../notifications/services/mail.service';
+import { SettingsService } from '../settings/services/settings.service';
 
 @Module({
-    providers: [SupportQuestionService, SupportCategoriesService],
+    providers: [SupportQuestionService, SupportCategoriesService, MailService, SettingsService],
     controllers: [SupportQuestionController, SupportCategoriesController],
 })
 export class SupportModule {}

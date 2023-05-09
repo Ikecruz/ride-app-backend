@@ -1,6 +1,4 @@
 import { forwardRef, Inject, Injectable } from '@nestjs/common';
-import { HttpStatus } from '@nestjs/common/enums';
-import { HttpException } from '@nestjs/common/exceptions';
 import { ConfigService } from '@nestjs/config';
 import { OtpType, Provider } from '@prisma/client';
 import { MailService } from '../../notifications/services/mail.service';
@@ -33,31 +31,27 @@ export class VerificationService {
         const delay = Math.round(
             moment.duration(moment(expiry).diff(moment())).asMinutes(),
         );
+        const isProductionEnvironment = this.configService.get('app.environment') === 'production';
         try {
-            if (providerInUse == Provider.email) {
-                await this.mailService.send(
-                    user.email,
-                    'OTP Verification',
-                    'verify-mail',
-                    {
-                        token,
-                        email: user.email,
-                        otpType,
-                        delay,
-                    },
-                );
-            }
-
-            if (providerInUse == Provider.phone) {
-                const body = `Your OTP for ${type.toUpperCase()} is ${token}`;
-                const smsObject = await this.smsService.send(user.phone, body);
-                if (smsObject.errorMessage !== null) {
-                    throw new HttpException(
-                        'An error has occurred',
-                        HttpStatus.INTERNAL_SERVER_ERROR,
+                if (providerInUse == Provider.email) {
+                    isProductionEnvironment && (
+                        await this.mailService.send(user.email,'OTP Verification','verify-mail',{
+                                token,
+                                email: user.email,
+                                otpType,
+                                delay,
+                            },
+                        )
                     );
                 }
-            }
+
+                if (providerInUse == Provider.phone) {
+                    const body = `Your OTP for ${type.toUpperCase()} is ${token}`;
+                    isProductionEnvironment && (
+                        await this.smsService.send(user.phone, body)
+                    );
+
+                }
         } catch (error) {
             console.error(error);
             return {
@@ -69,10 +63,7 @@ export class VerificationService {
 
         return {
             sent: true,
-            token:
-                this.configService.get('app.environment') !== 'production'
-                    ? null
-                    : token,
+            token: !isProductionEnvironment && token,
             message: 'Verification code successfully sent',
         };
     }

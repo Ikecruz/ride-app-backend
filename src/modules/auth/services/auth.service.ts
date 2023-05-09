@@ -127,7 +127,7 @@ export class AuthService {
             loginDto?.provider || user.provider,
         ).toLowerCase();
         const isProductionEnvironment =
-            this.configService.get('app.environment') !== 'production';
+            this.configService.get('app.environment') === 'production';
 
         if (loginDto.provider && loginDto.provider == Provider.phone) {
             if (!loginDto.phone) {

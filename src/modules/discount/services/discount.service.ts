@@ -1,5 +1,5 @@
 import { BadRequestException, HttpException, Injectable } from '@nestjs/common';
-import { Discount, User } from '@prisma/client';
+import { Discount, DiscountType, User } from '@prisma/client';
 import { Request } from 'express';
 import * as moment from 'moment';
 import { OrmService } from 'src/database/orm.service';
@@ -20,6 +20,14 @@ export class DiscountService {
     ) {}
 
     async create(dto: CreateDiscountDto): Promise<Discount> {
+        const exist = await this.locationsService.getExisting(dto.location_ids);
+        const tobeused = [];
+        exist.forEach(async (id) => {
+            const isInUse = await this.locationInUse(id, dto.type);
+            if (!isInUse) {
+                tobeused.push(id);
+            }
+        });
         const discount = await this.ormService.discount.create({
             data: {
                 type: dto.type,
@@ -31,7 +39,7 @@ export class DiscountService {
                 total: dto.total,
                 discount_locations: {
                     createMany: {
-                        data: dto.location_ids.map((val) => {
+                        data: tobeused.map((val) => {
                             return { location_id: val };
                         }),
                     },
@@ -92,12 +100,16 @@ export class DiscountService {
             percentage: true,
             start_date: true,
             end_date: true,
-            location: true,
             type: true,
             total: true,
             no_of_trips: true,
             users: true,
             created_at: true,
+            discount_locations: {
+                select: {
+                    locations: true,
+                },
+            },
             updated_at: true,
         });
     }
@@ -113,7 +125,11 @@ export class DiscountService {
                 percentage: true,
                 start_date: true,
                 end_date: true,
-                discount_locations: true,
+                discount_locations: {
+                    select: {
+                        locations: true,
+                    },
+                },
                 type: true,
                 total: true,
                 no_of_trips: true,
@@ -245,5 +261,18 @@ export class DiscountService {
             event_discount,
             default_discount,
         };
+    }
+
+    async locationInUse(id: number, type: DiscountType) {
+        const discount = await this.ormService.discountLocations.findFirst({
+            where: {
+                location_id: id,
+                discount: {
+                    type,
+                    is_active: true,
+                },
+            },
+        });
+        return Boolean(discount);
     }
 }

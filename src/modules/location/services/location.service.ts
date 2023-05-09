@@ -82,7 +82,9 @@ export class LocationServices {
     }
 
     async list(city_id?: number): Promise<Location[]> {
-        const where = isNaN(city_id) ? '' : 'where locations.city_id=' + city_id;
+        const where = isNaN(city_id)
+            ? ''
+            : 'where locations.city_id=' + city_id;
 
         const locationsFromDb = (await this.ormService.$queryRawUnsafe(
             'SELECT locations.id, locations.name, locations.is_active, locations.created_at, locations.city_id, locations.updated_at, ST_AsText(locations.coordinates) AS coordinates FROM locations JOIN cities on locations.city_id = cities.id ' +
@@ -194,6 +196,20 @@ export class LocationServices {
         return locations[0];
     }
 
+    async getExisting(ids: number[]) {
+        const valid = await Promise.all(
+            ids.map(async (id) => {
+                return this.ormService.location.findFirst({
+                    where: {
+                        id,
+                    },
+                });
+            }),
+        );
+        return valid
+            .filter((location) => location !== null)
+            .map((location) => location.id);
+    }
     /**
      * It takes a point (longitude and latitude) and returns the location that contains that point
      * @param {Coordinate} point - Coordinate - the point to search for

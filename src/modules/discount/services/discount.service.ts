@@ -154,6 +154,14 @@ export class DiscountService {
     }
 
     async update(id: number, dto: UpdateDiscountDto) {
+        const exist = await this.locationsService.getExisting(dto.location_ids);
+        const tobeused = [];
+        exist.forEach(async (id) => {
+            const isInUse = await this.locationInUse(id, dto.type);
+            if (!isInUse) {
+                tobeused.push(id);
+            }
+        });
         await this.find(id);
         return this.ormService.discount.update({
             where: {
@@ -167,6 +175,13 @@ export class DiscountService {
                 no_of_trips: dto.no_of_trips,
                 percentage: dto.percentage,
                 total: dto.total,
+                discount_locations: {
+                    createMany: {
+                        data: tobeused.map((val) => {
+                            return { location_id: val };
+                        }),
+                    },
+                },
             },
         });
     }

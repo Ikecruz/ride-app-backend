@@ -52,7 +52,9 @@ export class PaginationService {
 
         // Normalize and convert parameter values
         const normalizedParams = Object.entries(params).reduce((acc, [ key, value ]) => {
-            if (!isNaN(Number(value))) {
+            if (!isNaN(Number(value)) && 
+                (value as string).indexOf("+") !== 0
+            ) {
                 value = Number(value);
             }
 
@@ -130,7 +132,7 @@ export class PaginationService {
 
         // Determine the number of records to take and the skip value
         const recordsToTake = direction === 'previous' ? -pageSize : pageSize;
-        const skip = cursorData.cursor !== null && direction === 'previous' ? 0 : 1;
+        const skip = cursorData.cursor !== null && direction === 'previous' ? 1 : 0;
 
         // Fetch the rows based on the pagination parameters
         const rows = await this.ormService[ model ].findMany({

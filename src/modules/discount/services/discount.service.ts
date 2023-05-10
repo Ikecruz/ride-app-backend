@@ -1,4 +1,9 @@
-import { BadRequestException, HttpException, Injectable } from '@nestjs/common';
+import {
+    BadRequestException,
+    HttpException,
+    HttpStatus,
+    Injectable,
+} from '@nestjs/common';
 import { Discount, DiscountType, User } from '@prisma/client';
 import { Request } from 'express';
 import * as moment from 'moment';
@@ -20,14 +25,26 @@ export class DiscountService {
     ) {}
 
     async create(dto: CreateDiscountDto): Promise<Discount> {
-        const exist = await this.locationsService.getExisting(dto.location_ids);
-        const tobeused = [];
-        exist.forEach(async (id) => {
+        const existingLocationIds = await this.locationsService.getExisting(
+            dto.location_ids,
+        );
+        if (!existingLocationIds || existingLocationIds.length < 1) {
+            throw new HttpException(
+                'No available locations',
+                HttpStatus.BAD_REQUEST,
+            );
+        }
+
+        existingLocationIds.forEach(async (id) => {
             const isInUse = await this.locationInUse(id, dto.type);
-            if (!isInUse) {
-                tobeused.push(id);
+            if (isInUse) {
+                throw new HttpException(
+                    'some selected location in use',
+                    HttpStatus.BAD_REQUEST,
+                );
             }
         });
+
         const discount = await this.ormService.discount.create({
             data: {
                 type: dto.type,
@@ -39,7 +56,7 @@ export class DiscountService {
                 total: dto.total,
                 discount_locations: {
                     createMany: {
-                        data: tobeused.map((val) => {
+                        data: existingLocationIds.map((val) => {
                             return { location_id: val };
                         }),
                     },

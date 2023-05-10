@@ -1,15 +1,27 @@
 import {
     ConflictException,
+    HttpException,
+    HttpStatus,
     Injectable,
     NotFoundException,
 } from '@nestjs/common';
 import { OrmService } from 'src/database/orm.service';
 import { CreateSupportQuestionDto } from '../dtos/create-support-question.dto';
 import { UpdateSupportQuestionDto } from '../dtos/update-support-question.dto';
+import { SettingsService } from 'src/modules/settings/services/settings.service';
+import { MailService } from 'src/modules/notifications/services/mail.service';
+import { RaiseSupportIssueDto } from '../dtos/raise-issue.dto';
+import { settings } from 'src/modules/settings/settings';
+import { User } from '@prisma/client';
 
 @Injectable()
 export class SupportQuestionService {
-    constructor(private readonly ormService: OrmService) {}
+
+    constructor(
+        private readonly ormService: OrmService,
+        private readonly mailService: MailService,
+        private readonly settingService: SettingsService
+    ) {}
 
     async list(category_id: number) {
         return await this.ormService.supportQuestion.findMany({
@@ -90,5 +102,38 @@ export class SupportQuestionService {
                 id,
             },
         });
+    }
+
+    async raiseIssue (dto: RaiseSupportIssueDto, user: User) {
+
+        const { value: SUPPORT_EMAIL } = await this.settingService.get("SUPPORT_EMAIL");
+        
+        try {
+            await this.mailService.sendWithoutTemplate(
+                SUPPORT_EMAIL,
+                dto.subject,
+                `
+                    Raised By: ${user.first_name} ${user.last_name} <br />
+                    Phone: ${user.phone} <br />
+                    Primary Email: ${user.email} <br />
+                    Secondary Email: ${user.email} <br />
+                    <br /><br />
+                    <p>
+                    ${dto.content}
+                    </p>
+                `
+            )
+
+            return {
+                status: true,
+                message: "Issue raised successsfully. Our correspondents will get to you shortly"
+            }
+        } catch (error) {
+            throw new HttpException(
+                "Failed to process this request. Please try again",
+                HttpStatus.BAD_REQUEST
+            )
+        }
+
     }
 }

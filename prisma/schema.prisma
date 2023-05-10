@@ -229,7 +229,7 @@ model User {
   vehicle_type_id         Int?
   location_id             Int?
   address                 String?
-  
+
   otps                Otp[]
   roles               UserRoles[]
   vehicles            Vehicle[]
@@ -258,6 +258,7 @@ model User {
   transactions        Transaction[]        @relation()
   state               State?               @relation(fields: [state_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
   vehicle_type        VehicleType?         @relation(fields: [vehicle_type_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  Card                Card[]
 
   @@map("users")
 }
@@ -884,4 +885,21 @@ model TermsOfService {
   updated_at DateTime? @updatedAt
 
   @@map("terms_of_services")
+}
+
+model Card {
+  id           Int     @id @default(autoincrement())
+  user_id      Int
+  user         User    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  bank         String
+  last4        String
+  bin          String
+  expiry_month String
+  expiry_year  String
+  brand        String
+  email        String
+  token        String
+  default      Boolean @default(false)
+
+  @@map("cards")
 }

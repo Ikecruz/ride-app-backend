@@ -19,6 +19,8 @@ import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { Guest } from 'src/modules/auth/decorators/public.decorator';
 import { RaiseSupportIssueDto } from '../dtos/raise-issue.dto';
 import { BypassVerification } from 'src/modules/auth/decorators/bypass-verification.decorator';
+import { AuthUser } from 'src/common/decorators/auth-user.decorator';
+import { User } from '@prisma/client';
 
 @Controller('support-questions')
 export class SupportQuestionController {
@@ -72,7 +74,7 @@ export class SupportQuestionController {
 
     @Post('raise-issue')
     @HttpCode(HttpStatus.CREATED)
-    raiseIssue(@Body() data: RaiseSupportIssueDto) {
-        return this.supportQuestionService.raiseIssue(data);
+    raiseIssue(@Body() data: RaiseSupportIssueDto, @AuthUser() user: User) {
+        return this.supportQuestionService.raiseIssue(data, user);
     }
 }

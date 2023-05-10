@@ -1,5 +1,7 @@
 import {
     ConflictException,
+    HttpException,
+    HttpStatus,
     Injectable,
     NotFoundException,
 } from '@nestjs/common';
@@ -10,6 +12,7 @@ import { SettingsService } from 'src/modules/settings/services/settings.service'
 import { MailService } from 'src/modules/notifications/services/mail.service';
 import { RaiseSupportIssueDto } from '../dtos/raise-issue.dto';
 import { settings } from 'src/modules/settings/settings';
+import { User } from '@prisma/client';
 
 @Injectable()
 export class SupportQuestionService {
@@ -101,19 +104,36 @@ export class SupportQuestionService {
         });
     }
 
-    async raiseIssue (dto: RaiseSupportIssueDto) {
+    async raiseIssue (dto: RaiseSupportIssueDto, user: User) {
 
-        const support_email = await this.settingService.get("SUPPORT_EMAIL");
+        const { value: SUPPORT_EMAIL } = await this.settingService.get("SUPPORT_EMAIL");
         
-        return this.mailService.sendWithoutTemplate(
-            support_email.value,
-            dto.subject,
-            `
-                Visitor: ${dto.email}
-                <br /><br />
-                ${dto.content}
-            `
-        )
+        try {
+            await this.mailService.sendWithoutTemplate(
+                SUPPORT_EMAIL,
+                dto.subject,
+                `
+                    Raised By: ${user.first_name} ${user.last_name} <br />
+                    Phone: ${user.phone} <br />
+                    Primary Email: ${user.email} <br />
+                    Secondary Email: ${user.email} <br />
+                    <br /><br />
+                    <p>
+                    ${dto.content}
+                    </p>
+                `
+            )
+
+            return {
+                status: true,
+                message: "Issue raised successsfully. Our correspondents will get to you shortly"
+            }
+        } catch (error) {
+            throw new HttpException(
+                "Failed to process this request. Please try again",
+                HttpStatus.BAD_REQUEST
+            )
+        }
 
     }
 }

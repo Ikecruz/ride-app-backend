@@ -25,7 +25,7 @@ import { BankService } from './services/bank.service';
         FlutterWaveGateway,
         PaystackGateway,
         EarningsService,
-        BankService
+        BankService,
     ],
     controllers: [
         BankAccountController,

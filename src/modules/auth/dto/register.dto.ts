@@ -37,7 +37,7 @@ export class RegisterDto {
     @IsOptional()
     @IsEmail()
     @IsString()
-    // @RecordExists('user.email')
+    @RecordExists('user.email')
     email: string;
 
     @ApiProperty({
@@ -83,4 +83,12 @@ export class RegisterDto {
     @IsNumber()
     @RecordIsInDb('state.id')
     state_id: number;
+
+    @ApiProperty({
+        description: 'Residential Adddress',
+        example: '1600 Amphitheatre Parkway Mountain View, CA 94043, USA',
+    })
+    @IsOptional()
+    @IsString()
+    address: string;
 }

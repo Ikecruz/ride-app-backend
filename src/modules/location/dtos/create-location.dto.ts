@@ -7,10 +7,12 @@ import {
     IsBoolean,
     IsLatitude,
     IsNotEmpty,
+    IsNumber,
     IsString,
     ValidateNested,
 } from 'class-validator';
 import { IsNonPrimitiveArray } from 'src/common/decorators/is-non-primitive-array.decorator';
+import { RecordIsActive } from 'src/common/decorators/record_active.decorator';
 
 export class Coordinate {
     @IsNotEmpty()
@@ -52,4 +54,13 @@ export class CreateLocationDto {
     })
     @IsBoolean()
     is_active: boolean;
+
+    @ApiProperty({
+        description: 'Status of location',
+        example: 'true or false',
+    })
+    @IsNumber()
+    @IsNotEmpty()
+    @RecordIsActive('city.is_active', 'id')
+    city_id: number;
 }

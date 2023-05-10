@@ -21,6 +21,7 @@ import { UsersService } from 'src/modules/users/users.service';
 import { UpdateProfileDto } from '../dto/update-profile.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { FileInterceptorConfig } from 'src/common/interceptors/file.interceptor.config';
+import { IMAGE_MIME_TYPE } from 'src/common/types/mime.types';
 
 @Controller('auth')
 export class AuthController {
@@ -77,6 +78,7 @@ export class AuthController {
         FileInterceptor(
             'image',
             new FileInterceptorConfig(
+                IMAGE_MIME_TYPE,
                 './uploads/profile-pictures',
             ).createMulterOptions(),
         ),

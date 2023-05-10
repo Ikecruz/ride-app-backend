@@ -1,13 +1,16 @@
-import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
-import { OrmService } from "src/database/orm.service";
-import { CreateSupportCategoryDto } from "../dtos/create-support-category.dto";
-import { SupportQuestionService } from "./support-questions.service";
-import { CreateSupportQuestionDto } from "../dtos/create-support-question.dto";
-import { UpdateSupportCategoryDto } from "../dtos/update-support-category.dto";
+import {
+    ConflictException,
+    Injectable,
+    NotFoundException,
+} from '@nestjs/common';
+import { OrmService } from 'src/database/orm.service';
+import { CreateSupportCategoryDto } from '../dtos/create-support-category.dto';
+import { SupportQuestionService } from './support-questions.service';
+import { CreateSupportQuestionDto } from '../dtos/create-support-question.dto';
+import { UpdateSupportCategoryDto } from '../dtos/update-support-category.dto';
 
 @Injectable()
 export class SupportCategoriesService {
-
     private includeFields = {
         support_questions: {
             select: {
@@ -15,105 +18,91 @@ export class SupportCategoriesService {
                 question: true,
                 answer: true,
                 created_at: true,
-                updated_at: true
-            }
-        }
-    }
+                updated_at: true,
+            },
+        },
+    };
 
     constructor(
         private readonly ormService: OrmService,
-        private readonly supportQuestionService: SupportQuestionService
-    ){}
-
+        private readonly supportQuestionService: SupportQuestionService,
+    ) {}
 
     async list() {
         return this.ormService.supportCategory.findMany({
-            include: this.includeFields
-        })
+            include: this.includeFields,
+        });
     }
 
-
     async create(dto: CreateSupportCategoryDto) {
-
         const category = await this.ormService.supportCategory.create({
             data: {
-                name: dto.name
-            }
-        })
+                name: dto.name,
+            },
+        });
 
         const data: CreateSupportQuestionDto = {
             category_id: category.id,
             answer: dto.answer,
-            question: dto.question
-        }
+            question: dto.question,
+        };
 
-        const question = await this.supportQuestionService.create(data)
+        const question = await this.supportQuestionService.create(data);
 
         return {
             category,
-            question
-        }
-
+            question,
+        };
     }
-
 
     async findOne(id: number) {
-
         const category = await this.ormService.supportCategory.findUnique({
             where: {
-                id
+                id,
             },
-            include: this.includeFields
-        })
+            include: this.includeFields,
+        });
 
         if (!category) {
-            throw new NotFoundException("Category not found")
+            throw new NotFoundException('Category not found');
         }
 
-        return category
-
+        return category;
     }
 
-
     async update(id: number, dto: UpdateSupportCategoryDto) {
-
-        await this.findOne(id)
+        await this.findOne(id);
 
         const category = await this.ormService.supportCategory.findFirst({
             where: {
                 name: dto.name,
                 NOT: {
-                    id
-                }
-            }
-        })
+                    id,
+                },
+            },
+        });
 
         if (category) {
-            throw new ConflictException("Category already exists")
+            throw new ConflictException('Category already exists');
         }
 
         return await this.ormService.supportCategory.update({
             where: {
-                id
+                id,
             },
             data: {
-                name: dto.name
-            }
-        })
-
+                name: dto.name,
+            },
+        });
     }
 
-
     async remove(id: number) {
-
-        await this.findOne(id)
+        await this.findOne(id);
 
         return this.ormService.supportCategory.delete({
             where: {
-                id
-            }
-        })
-
+                id,
+            },
+        });
     }
-
 }

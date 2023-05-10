@@ -43,6 +43,7 @@ export class UsersService {
         email: true,
         phone: true,
         gender: true,
+        address: true,
         email_verified: true,
         phone_verified: true,
         created_at: true,
@@ -157,10 +158,9 @@ export class UsersService {
         },
         trips: {
             include: {
-                cancelReason: true,
                 fare: true,
                 trip_fare: true,
-                Review: true,
+                review: true,
                 driver: true,
                 rider: true,
             },
@@ -180,8 +180,7 @@ export class UsersService {
     ) {}
 
     async create(dto: RegisterDto | CreateUserDto): Promise<object | any> {
-        // const code = await this.createReferralCode();
-        // const referral = `example.com/referral/?ref=${code}`;
+        const code = await this.createReferralCode();
 
         const credibilityScore = await this.settingService.get(
             'DEFAULT_DRIVERS_CREDIBILITY_SCORE',
@@ -193,12 +192,12 @@ export class UsersService {
         let userData = {
             first_name: dto.first_name,
             last_name: dto.last_name,
-            // referralLink: referral,
-            // referral_code: code,
+            referral_code: code,
             state_id: dto.state_id,
             email: dto.email,
             phone: dto.phone,
             gender: dto.gender,
+            address: dto.address,
             provider: dto.provider,
             max_pickup_distance: +maxPickupDistance.value,
             credibility_score: +credibilityScore.value,
@@ -293,6 +292,7 @@ export class UsersService {
             email,
             phone,
             gender,
+            address,
             provider,
             state_id,
             max_pickup_distance,
@@ -322,6 +322,7 @@ export class UsersService {
             email,
             phone,
             gender,
+            address,
             provider,
             state_id,
             max_pickup_distance,
@@ -644,20 +645,22 @@ export class UsersService {
 
     async canSwitchToVehicleType(
         userId: number,
-        vehicleTypeId: number
+        vehicleTypeId: number,
     ): Promise<boolean> {
-    const vehicleType = await this.ormService.vehicleType.findFirst({
-        where: { id: vehicleTypeId },
-        select: { minimum_year: true, maximum_year: true },
-    });
-    const user = await this.ormService.user.findUnique({
-        where: { id: userId },
-        select: { vehicles: { select: { manufacture_date: true } } },
-    });
-    const vehicle = user?.vehicles[ 0 ];
-    if (!vehicle || !vehicleType) return false;
-    const endDate = vehicleType.minimum_year;
-    return moment(vehicle.manufacture_date).isSameOrAfter(moment(endDate), 'year');
-}
-
+        const vehicleType = await this.ormService.vehicleType.findFirst({
+            where: { id: vehicleTypeId },
+            select: { minimum_year: true, maximum_year: true },
+        });
+        const user = await this.ormService.user.findUnique({
+            where: { id: userId },
+            select: { vehicles: { select: { manufacture_date: true } } },
+        });
+        const vehicle = user?.vehicles[0];
+        if (!vehicle || !vehicleType) return false;
+        const endDate = vehicleType.minimum_year;
+        return moment(vehicle.manufacture_date).isSameOrAfter(
+            moment(endDate),
+            'year',
+        );
+    }
 }

@@ -6,7 +6,7 @@ import { CreateReviewDto } from '../dtos/create-review.dto';
 
 @Injectable()
 export class ReviewService {
-    model: string = "review";
+    model: string = 'review';
     selectFields = {
         id: true,
         rating: true,
@@ -18,7 +18,7 @@ export class ReviewService {
                 email: true,
                 phone: true,
                 gender: true,
-            }
+            },
         },
         reviewer: {
             select: {
@@ -28,7 +28,7 @@ export class ReviewService {
                 email: true,
                 phone: true,
                 gender: true,
-            }
+            },
         },
         comment: true,
         created_at: true,
@@ -36,17 +36,22 @@ export class ReviewService {
         trip: {
             select: {
                 destination: true,
-                pickup: true
-            }
-        }
-    }
+                pickup: true,
+            },
+        },
+    };
     constructor(
         private readonly ormService: OrmService,
         private readonly paginationService: PaginationService,
     ) {}
 
     async list(query: any, request: Request) {
-        return await this.paginationService.paginate(request, this.model, query, this.selectFields);
+        return await this.paginationService.paginate(
+            request,
+            this.model,
+            query,
+            this.selectFields,
+        );
     }
 
     async create(dto: CreateReviewDto) {
@@ -56,7 +61,7 @@ export class ReviewService {
                 reviewed_id: dto.reviewed_id,
                 rating: dto.rating,
                 comment: dto.comment,
-                trip_id: dto.trip_id
+                trip_id: dto.trip_id,
             },
             select: this.selectFields,
         });
@@ -81,7 +86,7 @@ export class ReviewService {
         return this.ormService.review.delete({
             where: {
                 id,
-            }, 
+            },
             select: this.selectFields,
         });
     }
@@ -91,8 +96,7 @@ export class ReviewService {
             where: {
                 trip_id: id,
             },
-            select: this.selectFields
-        },
-      );
+            select: this.selectFields,
+        });
     }
 }

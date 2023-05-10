@@ -1,5 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { MailField, UpdateOweNotification } from '../dto/update-owe-notification.dto';
+import {
+    MailField,
+    UpdateOweNotification,
+} from '../dto/update-owe-notification.dto';
 import { SettingsService } from './settings.service';
 
 @Injectable()
@@ -57,7 +60,7 @@ export class OweNotificationSettingsService {
         });
     }
 
-     async getMessage(prefix: 'FIRST' | 'SECOND' | 'LAST') {
+    async getMessage(prefix: 'FIRST' | 'SECOND' | 'LAST') {
         const subject = (
             await this.settingsService.get(prefix + '_OWE_MAIL_SUBJECT')
         ).value;

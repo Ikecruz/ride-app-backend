@@ -29,8 +29,8 @@ export class VehicleService {
         images: true,
         vehicle_brand: {
             select: {
-                name: true
-            }
+                name: true,
+            },
         },
         user: {
             select: {
@@ -38,8 +38,8 @@ export class VehicleService {
                 first_name: true,
                 last_name: true,
                 phone: true,
-                email: true
-            }
+                email: true,
+            },
         },
         vehicle_type: {
             select: {
@@ -49,7 +49,7 @@ export class VehicleService {
         },
         created_at: true,
         updated_at: true,
-    }
+    };
     constructor(
         private readonly ormService: OrmService,
         @Inject(forwardRef(() => UsersService))
@@ -157,7 +157,7 @@ export class VehicleService {
                 id: +id,
             },
             data: data,
-            select: this.selectFields
+            select: this.selectFields,
         });
     }
 
@@ -166,7 +166,7 @@ export class VehicleService {
             where: {
                 id: +id,
             },
-            select: this.selectFields
+            select: this.selectFields,
         });
 
         if (!vehicle) {
@@ -181,7 +181,7 @@ export class VehicleService {
             where: {
                 user_id: +id,
             },
-            select: this.selectFields
+            select: this.selectFields,
         });
 
         if (!vehicle) {

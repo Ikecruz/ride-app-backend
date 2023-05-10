@@ -24,6 +24,7 @@
     "test:e2e": "jest --config ./test/jest-e2e.json"
   },
   "dependencies": {
+    "@aws-sdk/client-ses": "^3.327.0",
     "@googlemaps/google-maps-services-js": "^3.3.27",
     "@nestjs-modules/mailer": "^1.8.1",
     "@nestjs/axios": "^0.1.1",
@@ -68,8 +69,8 @@
     "reflect-metadata": "^0.1.13",
     "rimraf": "^3.0.2",
     "rxjs": "^7.2.0",
-    "stripe": "^11.3.0",
     "socket.io": "^4.6.1",
+    "stripe": "^11.3.0",
     "twilio": "^3.83.0",
     "yarn": "^1.22.19"
   },

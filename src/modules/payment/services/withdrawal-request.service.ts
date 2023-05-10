@@ -47,6 +47,7 @@ export class WithdrawalRequestService {
             );
             result.data[index]['unpaid'] = unpaid;
         });
+        return result;
     }
 
     async findOne(id: number) {

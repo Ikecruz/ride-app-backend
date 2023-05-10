@@ -13,6 +13,7 @@ export interface PaginationQueryParams {
     filter: object;
     sort: object;
     direction: string;
+    pageSize: number
 }
 
 export interface PaginationBuilder {

@@ -10,7 +10,7 @@ async function main() {
             name: 'rider',
         },
     });
-    await _.times(20, async () => {
+    await _.times(1, async () => {
         const phone = faker.phone.number('+234##########');
         console.log(phone);
 

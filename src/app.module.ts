@@ -37,6 +37,8 @@ import { DiscountModule } from './modules/discount/discount.module';
 import { ReviewModule } from './modules/review/review.module';
 import { TimeOnlineModule } from './modules/time-online/time-online.module';
 import { HttpModule } from '@nestjs/axios';
+import { MailTemplateModule } from './modules/mail-template/mail-template.module';
+import { LegalModule } from './modules/legal/legal.module';
 
 @Module({
     imports: [
@@ -73,7 +75,8 @@ import { HttpModule } from '@nestjs/axios';
         SupportModule,
         DiscountModule,
         TimeOnlineModule,
-     
+        MailTemplateModule,
+        LegalModule,
     ],
     controllers: [AppController],
     providers: [
@@ -92,13 +95,17 @@ import { HttpModule } from '@nestjs/axios';
         },
         {
             provide: APP_INTERCEPTOR,
-            useFactory: () => new SentryInterceptor({
-                filters: [ {
-                    type: HttpException,
-                    filter: (exception: HttpException) => 500 > exception.getStatus() // Only report 500 errors
-                } ]
-            }),
-        }
+            useFactory: () =>
+                new SentryInterceptor({
+                    filters: [
+                        {
+                            type: HttpException,
+                            filter: (exception: HttpException) =>
+                                500 > exception.getStatus(), // Only report 500 errors
+                        },
+                    ],
+                }),
+        },
         // {
         //     provide: APP_GUARD,
         //     useClass: InfoCompleteGaurd,

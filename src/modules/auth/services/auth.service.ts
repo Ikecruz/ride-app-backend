@@ -93,12 +93,19 @@ export class AuthService {
                 const updatedUser = await this.usersService.update(exist.id, {
                     roles: [registerDto.role],
                 } as UpdateUserDto);
-                 const [accessToken, refreshToken] = await Promise.all([
-                     this.generateNewToken(updatedUser.id, updatedUser.email, 'access'),
-                     this.generateNewToken(updatedUser.id, updatedUser.email, 'refresh'),
-                 ]);
-                return { user: updatedUser ,accessToken,refreshToken};
-
+                const [accessToken, refreshToken] = await Promise.all([
+                    this.generateNewToken(
+                        updatedUser.id,
+                        updatedUser.email,
+                        'access',
+                    ),
+                    this.generateNewToken(
+                        updatedUser.id,
+                        updatedUser.email,
+                        'refresh',
+                    ),
+                ]);
+                return { user: updatedUser, accessToken, refreshToken };
             }
             throw new BadRequestException('Credentials in use');
         }
@@ -115,40 +122,69 @@ export class AuthService {
     }
 
     async login(loginDto: LoginDto): Promise<object> {
-        const user = await this.usersService.findByPhone(loginDto.phone);
+        let user: any;
+        const provider = String(
+            loginDto?.provider || user.provider,
+        ).toLowerCase();
+        const isProductionEnvironment =
+            this.configService.get('app.environment') === 'production';
+
+        if (loginDto.provider && loginDto.provider == Provider.phone) {
+            if (!loginDto.phone) {
+                throw new HttpException(
+                    'Phone number is required',
+                    HttpStatus.BAD_REQUEST,
+                );
+            }
+            user = await this.usersService.findByPhone(loginDto.phone);
+        } else if (loginDto.provider && loginDto.provider == Provider.email) {
+            if (!loginDto.email) {
+                throw new HttpException(
+                    'Email is required',
+                    HttpStatus.BAD_REQUEST,
+                );
+            }
+            user = await this.usersService.findByEmail(loginDto.email);
+        } else {
+            throw new HttpException(
+                'You need to select a valid provider and provider information to proceed',
+                HttpStatus.BAD_REQUEST,
+            );
+        }
+
         if (!user) {
             throw new ForbiddenException('Invalid credentials');
         }
-        if(loginDto.roles){
-        const hasRoles = (user.roles as string[]).some((role)=>loginDto.roles.includes(role))
-        if(!hasRoles){
 
-             throw new ForbiddenException('Invalid credentials');
+        if (
+            loginDto.roles &&
+            !(user.roles as string[]).some((role) =>
+                loginDto.roles.includes(role),
+            )
+        ) {
+            throw new ForbiddenException('Invalid credentials');
         }
-    }
-       if (!loginDto.otp) {
+
+        if (!loginDto.otp) {
             const { sent, token, message } =
-                await this.verificationService.sendOtp(user.id, OtpType.login);
+                await this.verificationService.sendOtp(
+                    user.id,
+                    OtpType.login,
+                    loginDto.provider,
+                );
 
-            if (sent) {
-                const responseMessage = `OTP has been sent to your ${user.provider.toUpperCase()}. Please re-login and submit the code to complete your login request`;
-
-                if (
-                    this.configService.get('app.environment') !== 'production'
-                ) {
-                    throw new HttpException(
-                        `Login request has been submitted. Please use code:${token} to complete your login request`,
-                        HttpStatus.CREATED,
-                    );
-                } else {
-                    throw new HttpException(
-                        responseMessage,
-                        HttpStatus.CREATED,
-                    );
-                }
-            } else {
+            if (!sent) {
                 throw new HttpException(message, HttpStatus.BAD_REQUEST);
             }
+
+            let responseMessage: string;
+
+            if (isProductionEnvironment) {
+                responseMessage = `OTP has been sent to your ${provider}. Please re-login and submit the code to complete your login request`;
+            } else {
+                responseMessage = `Login request has been submitted. Please use code:${token} to complete your login request`;
+            }
+            throw new HttpException(responseMessage, HttpStatus.CREATED);
         }
 
         await this.otpService.verify(user.id, loginDto.otp, OtpType.login);
@@ -170,26 +206,26 @@ export class AuthService {
     }
 
     async refreshToken(refreshTokenDto: RefreshTokenDto) {
-        try{
-        const { sub } = this.jwtService.verify<JwtPayload>(
-            refreshTokenDto.refreshToken,
-            { secret: configuration().jwt.refresh.secret },
-        );
+        try {
+            const { sub } = this.jwtService.verify<JwtPayload>(
+                refreshTokenDto.refreshToken,
+                { secret: configuration().jwt.refresh.secret },
+            );
 
-        const user: User = await this.usersService.findOne(sub);
-        await this.usersService.updateFields(user.id, {
-            last_login: new Date(),
-        });
+            const user: User = await this.usersService.findOne(sub);
+            await this.usersService.updateFields(user.id, {
+                last_login: new Date(),
+            });
 
-        const [accessToken, refreshToken] = await Promise.all([
-            this.generateNewToken(user.id, user.email, 'access'),
-            this.generateNewToken(user.id, user.email, 'refresh'),
-        ]);
+            const [accessToken, refreshToken] = await Promise.all([
+                this.generateNewToken(user.id, user.email, 'access'),
+                this.generateNewToken(user.id, user.email, 'refresh'),
+            ]);
 
-        return { user, accessToken, refreshToken };
-    }catch(e){
-        throw new UnauthorizedException('token expired')
-    }
+            return { user, accessToken, refreshToken };
+        } catch (e) {
+            throw new UnauthorizedException('token expired');
+        }
     }
 
     async isProviderVerified(id: number): Promise<boolean> {

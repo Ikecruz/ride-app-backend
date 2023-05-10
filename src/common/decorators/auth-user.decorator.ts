@@ -17,6 +17,7 @@ export const AuthUser = createParamDecorator(
                 email: true,
                 phone: true,
                 gender: true,
+                address: true,
                 email_verified: true,
                 phone_verified: true,
                 created_at: true,

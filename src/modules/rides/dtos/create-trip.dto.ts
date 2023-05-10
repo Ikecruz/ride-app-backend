@@ -7,7 +7,7 @@ export interface CreateTripDto {
     rider_id: number;
     driver_id: number;
     status: TripStatus;
-    drival_arrival?: Date | string | null;
+    driver_arrival?: Date | string | null;
     pickup_coords: Coordinate;
     destination_coords: Coordinate;
     pickup: string;

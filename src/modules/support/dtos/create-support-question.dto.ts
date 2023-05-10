@@ -1,18 +1,17 @@
-import { IsNotEmpty, IsNumber, IsString } from "class-validator";
-import { RecordIsInDb } from "src/common/decorators/record_is_in_db.decorator";
+import { IsNotEmpty, IsNumber, IsString } from 'class-validator';
+import { RecordIsInDb } from 'src/common/decorators/record_is_in_db.decorator';
 
 export class CreateSupportQuestionDto {
-
     @IsNumber()
     @IsNotEmpty()
-    @RecordIsInDb("supportCategory.id")
-    category_id: number
+    @RecordIsInDb('supportCategory.id')
+    category_id: number;
 
     @IsString()
     @IsNotEmpty()
-    question: string
+    question: string;
 
     @IsString()
     @IsNotEmpty()
-    answer: string
+    answer: string;
 }

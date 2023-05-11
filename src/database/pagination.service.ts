@@ -7,7 +7,6 @@ import {
 } from 'src/interfaces/pagination.interface';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
 import { OrmService } from './orm.service';
-import { isIn } from 'class-validator';
 import { settings } from 'src/modules/settings/settings';
 
 @Injectable()
@@ -28,8 +27,10 @@ export class PaginationService {
     private async preparePaginationQuery(query: any, select: any): Promise<PaginationQueryParams> {
         // Retrieve the page size setting
         const { value } = await this.settingsService.get('PAGE_SIZE');
-        const PAGE_SIZE = Number(value || settings.PAGE_SIZE);
-        const MAXIMUM_PAGE_SIZE = 10_000
+        const PAGE_SIZE: number = Number(value || settings.PAGE_SIZE);
+        const MAXIMUM_PAGE_SIZE: number = 10_000;
+        const SORT_VALUES: string[] = [ 'asc', 'desc' ];
+        const PAGE_DIRECTIONS: string[] = [ 'next', 'previous' ];
 
         // Destructure the query parameters
         let {
@@ -52,7 +53,9 @@ export class PaginationService {
 
         // Normalize and convert parameter values
         const normalizedParams = Object.entries(params).reduce((acc, [ key, value ]) => {
-            if (!isNaN(Number(value))) {
+            if (!isNaN(Number(value)) && 
+                (value as string).indexOf("+") !== 0
+            ) {
                 value = Number(value);
             }
 
@@ -68,7 +71,6 @@ export class PaginationService {
         const [ sortKey, sortOrder ] = sort.split(',');
 
         // Validate the sort order parameter
-        const SORT_VALUES = [ 'asc', 'desc' ];
         if (!SORT_VALUES.includes(sortOrder)) {
             throw new HttpException(
                 `Invalid sort value: ${sortOrder}. Allowed values are ${SORT_VALUES.join(', ')}.`,
@@ -82,10 +84,9 @@ export class PaginationService {
         }
 
         // Validate the direction parameter
-        const DIRECTION_VALUES = [ 'next', 'previous' ];
-        if (!DIRECTION_VALUES.includes(direction)) {
+        if (!PAGE_DIRECTIONS.includes(direction)) {
             throw new HttpException(
-                `Invalid direction: ${direction}. Allowed values are ${DIRECTION_VALUES.join(', ')}.`,
+                `Invalid direction: ${direction}. Allowed values are ${PAGE_DIRECTIONS.join(', ')}.`,
                 HttpStatus.BAD_REQUEST
             );
         }
@@ -130,7 +131,7 @@ export class PaginationService {
 
         // Determine the number of records to take and the skip value
         const recordsToTake = direction === 'previous' ? -pageSize : pageSize;
-        const skip = cursorData.cursor !== null && direction === 'previous' ? 0 : 1;
+        const skip = cursorData.cursor !== null && direction === 'previous' ? 1 : 0;
 
         // Fetch the rows based on the pagination parameters
         const rows = await this.ormService[ model ].findMany({

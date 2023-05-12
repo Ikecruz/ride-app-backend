@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
-import crypto from 'crypto';
+import { createHmac } from 'crypto';
 import { PaystackGateway } from '../../gateways/paystack.gateway';
 import { FlutterWaveGateway } from '../../gateways/flutterwave.gateway';
 
@@ -14,20 +14,26 @@ export class WebhookService {
     async verifyPaystackOrigin(signature: string, body: any) {
         const secret = (await this.settingsService.get('PAYSTACK_SECRET_KEY'))
             .value;
-        const hash = crypto
-            .createHmac('sha512', secret)
+        const hash = createHmac('sha512', secret)
             .update(JSON.stringify(body))
             .digest('hex');
         if (hash == signature) {
-            throw new HttpException('', HttpStatus.OK);
+            return;
         }
         throw new HttpException('', HttpStatus.BAD_REQUEST);
     }
 
-    async validatePaystackRequest(data: any) {
-        switch (data.event) {
-            case 'charge.success':
-                await this.paystackGateway.verify(data.reference);
+    async validatePaystackRequest(body: any) {
+        const data = body.data;
+        console.log(data);
+        switch (body.event) {
+            case 'charge.success': {
+                const evt = data.metadata.for;
+                console.log(evt);
+                if (evt == 'card-add') {
+                    this.paystackGateway.validateAddCard(data);
+                }
+            }
         }
     }
     async validateFlutterwaveRequest(data: any) {

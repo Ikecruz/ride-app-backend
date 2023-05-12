@@ -6,7 +6,7 @@ import {
     Inject,
     Injectable,
 } from '@nestjs/common';
-import { Transaction, TransactionStatus, User } from '@prisma/client';
+import { Card, Transaction, TransactionStatus, User } from '@prisma/client';
 import { catchError, lastValueFrom, map } from 'rxjs';
 import { TripsService } from 'src/modules/rides/services/trips.service';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
@@ -15,6 +15,8 @@ import { CreateTransactionDto } from '../dto/create-transaction.dto';
 import { BankAccountService } from '../services/bank-account.service';
 import { TransactionService } from '../services/transaction.service';
 import { paymentMeta } from 'src/common/types/paymentMeta';
+import { CardService } from '../services/card.service';
+import { log } from 'console';
 
 @Injectable()
 export class PaystackGateway {
@@ -29,6 +31,7 @@ export class PaystackGateway {
         private readonly bankAccountService: BankAccountService,
         private readonly usersService: UsersService,
         private readonly tripService: TripsService,
+        private readonly cardService: CardService,
     ) {}
 
     async initKeys() {
@@ -178,7 +181,22 @@ export class PaystackGateway {
             );
         }
     }
-
+    async validateAddCard(data: any) {
+        const authorization = data.authorization;
+        const email = data.customer.email;
+        const card = {
+            bank: authorization.bank,
+            bin: authorization.bin,
+            brand: authorization.brand,
+            email,
+            expiry_year: authorization.exp_year,
+            expiry_month: authorization.exp_month,
+            last4: authorization.last4,
+            token: authorization.authorization_code,
+        };
+        const res = await this.cardService.create(card);
+        console.log(res);
+    }
     async transfer(user: User, amount: number, reason: string) {
         await Promise.all([this.initKeys(), this.createRecipient(user)]);
         const TRANSFER_URL = `${this.HOST}/transfer`;
@@ -204,6 +222,42 @@ export class PaystackGateway {
                 error?.response?.data?.message,
                 error?.response?.status,
             );
+        }
+    }
+
+    async initCardSave(email: string) {
+        const INITIALIZE_URL = `${this.HOST}/transaction/initialize`;
+        const reference = `PAYSTACK-REF-${Date.now().toString()}`;
+        await this.initKeys();
+        const meta = {
+            recurring: true,
+            for: 'card-add',
+        };
+        const { status, data } = await lastValueFrom(
+            this.httpService
+                .post(
+                    INITIALIZE_URL,
+                    {
+                        email: email,
+                        reference: reference,
+                        amount: 5000,
+                        metadata: meta,
+                    },
+                    { headers: this.AUTHORIZATION_HEADER },
+                )
+                .pipe(
+                    catchError((error) => {
+                        throw new HttpException(
+                            error?.response?.data || 'Failed',
+                            error?.response?.status || HttpStatus.BAD_REQUEST,
+                        );
+                    }),
+                    map((response) => response),
+                ),
+        );
+
+        if (status === HttpStatus.OK && data.status) {
+            return { success: true, url: data.data.authorization_url };
         }
     }
 }

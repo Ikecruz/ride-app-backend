@@ -24,4 +24,16 @@ export class GatewayService {
                 break;
         }
     }
+    async initCardSave(email: string) {
+        const currentGateway = (
+            await this.settingsService.get('ACTIVE_PAYMENT_GATEWAY')
+        ).value;
+        switch (currentGateway) {
+            case 'PAYSTACK':
+                return this.paystackGateway.initCardSave(email);
+            case '':
+            default:
+                break;
+        }
+    }
 }

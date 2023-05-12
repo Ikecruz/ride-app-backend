@@ -14,9 +14,14 @@ import { EarningsService } from './services/earnings.service';
 import { EarningsController } from './controllers/earnings.controller';
 import { BankController } from './controllers/bank.controller';
 import { BankService } from './services/bank.service';
+import { CardService } from './services/card.service';
+import { CardController } from './controllers/card.controller';
+import { UsersModule } from '../users/users.module';
+import { WebhookController } from './webhooks/webhook.controller';
+import { WebhookService } from './webhooks/services/webhook.service';
 
 @Module({
-    imports: [RidesModule, HttpModule.register({})],
+    imports: [RidesModule, UsersModule, HttpModule.register({})],
     providers: [
         BankAccountService,
         WithdrawalRequestService,
@@ -26,6 +31,8 @@ import { BankService } from './services/bank.service';
         PaystackGateway,
         EarningsService,
         BankService,
+        CardService,
+        WebhookService,
     ],
     controllers: [
         BankAccountController,
@@ -33,6 +40,8 @@ import { BankService } from './services/bank.service';
         TransactionController,
         EarningsController,
         BankController,
+        CardController,
+        WebhookController,
     ],
 })
 export class PaymentModule {}

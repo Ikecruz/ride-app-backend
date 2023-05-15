@@ -483,7 +483,7 @@ model PromoUsers {
 
 model Fare {
   id                 Int       @id @default(autoincrement())
-  location_id        Int       @unique
+  location_id        Int       
   vehicle_type_id    Int?
   base_fare          Int
   capacity           Int

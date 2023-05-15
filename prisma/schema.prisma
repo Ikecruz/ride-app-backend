@@ -229,7 +229,7 @@ model User {
   vehicle_type_id         Int?
   location_id             Int?
   address                 String?
-  
+
   otps                Otp[]
   roles               UserRoles[]
   vehicles            Vehicle[]
@@ -483,7 +483,7 @@ model PromoUsers {
 
 model Fare {
   id                 Int       @id @default(autoincrement())
-  location_id        Int       @unique
+  location_id        Int
   vehicle_type_id    Int?
   base_fare          Int
   capacity           Int
@@ -497,7 +497,7 @@ model Fare {
   created_at         DateTime  @default(now()) @db.Timestamptz(3)
   updated_at         DateTime? @updatedAt
 
-  location     Location?    @relation(fields: [location_id], references: [id])
+  location     Location     @relation(fields: [location_id], references: [id])
   vehicle_type VehicleType? @relation(fields: [vehicle_type_id], references: [id])
 
   night_fare NightFare?
@@ -625,7 +625,7 @@ model Location {
   coordinates         Unsupported("geometry(Polygon, 4326)")
   created_at          DateTime                               @default(now()) @db.Timestamptz(3)
   updated_at          DateTime?                              @updatedAt
-  fare                Fare?
+  fares               Fare[]
   RideRequest         RideRequest[]
   users               User[]
   RiderPromo          Discount[]

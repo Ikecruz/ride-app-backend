@@ -11,6 +11,7 @@ import {
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { AssignManagersDto } from '../dtos/assign-managers.dto';
 import { SupervisorService } from '../services/supervisor.service';
+import { ApiBearerAuth } from '@nestjs/swagger';
 
 @Controller('supervisors')
 export class SupervisorController {

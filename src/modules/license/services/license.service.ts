@@ -1,4 +1,9 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import {
+    BadRequestException,
+    HttpException,
+    HttpStatus,
+    Injectable,
+} from '@nestjs/common';
 import { Verification } from '@prisma/client';
 import { Request } from 'express';
 import * as moment from 'moment';
@@ -91,6 +96,12 @@ export class LicenseService {
                 HttpStatus.CONFLICT,
             );
         }
+        if (license.verification === Verification.pending) {
+            throw new HttpException(
+                'License is being reviewed',
+                HttpStatus.CONFLICT,
+            );
+        }
         let data = {
             license_number: dto.license_number,
             verification: <Verification>dto.verification,
@@ -147,6 +158,28 @@ export class LicenseService {
             where: {
                 id: id,
             },
+        });
+    }
+
+    async updateFields(id: number, data: any): Promise<any> {
+        const license = await this.findOne(id);
+        if (!license) {
+            throw new BadRequestException(`Record not found`);
+        }
+        if (
+            license.verification === Verification.verified ||
+            license.verification === Verification.failed
+        ) {
+            throw new HttpException(
+                'License has been updated already',
+                HttpStatus.CONFLICT,
+            );
+        }
+        return await this.ormService.user.update({
+            where: {
+                id: license.id,
+            },
+            data: data,
         });
     }
 }

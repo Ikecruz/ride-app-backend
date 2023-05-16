@@ -229,35 +229,37 @@ model User {
   vehicle_type_id         Int?
   location_id             Int?
   address                 String?
-  
-  otps                Otp[]
-  roles               UserRoles[]
-  vehicles            Vehicle[]
-  license             License?
-  bank_account        BankAccount?
-  referrals           Referral[]           @relation(name: "referrals")
-  referrer            Referral?            @relation(name: "referrer")
-  drivers             AccountManagement[]  @relation("drivers")
-  manager             AccountManagement?   @relation("manager")
-  account_managers    Supervisor[]         @relation("account_managers")
-  supervisor          Supervisor?          @relation("supervisor")
-  UserNotifications   UserNotifications[]
-  promos              PromoUsers[]
-  requested_rides     RideRequest[]        @relation("rider")
-  recieved_request    RideRequest[]        @relation("driver")
-  trips_taken         Trip[]               @relation("rider")
-  trips               Trip[]               @relation("driver")
-  sent_messages       Message[]            @relation("sentMessages")
-  received_messages   Message[]            @relation("receivedMessages")
-  withdrawal_requests WithdrawalRequests[]
-  location            Location?            @relation(fields: [location_id], references: [id])
-  discounts           DiscountUsers[]
-  reviews             Review[]             @relation("reviewed")
-  reviews_recieved    Review[]             @relation("reviews")
-  timesonline         TimeOnline[]
-  transactions        Transaction[]        @relation()
-  state               State?               @relation(fields: [state_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
-  vehicle_type        VehicleType?         @relation(fields: [vehicle_type_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  otps                  Otp[]
+  roles                 UserRoles[]
+  vehicles              Vehicle[]
+  license               License?
+  bank_account          BankAccount?
+  referrals             Referral[]           @relation(name: "referrals")
+  referrer              Referral?            @relation(name: "referrer")
+  drivers               AccountManagement[]  @relation("drivers")
+  manager               AccountManagement?   @relation("manager")
+  account_managers      Supervisor[]         @relation("account_managers")
+  supervisor            Supervisor?          @relation("supervisor")
+  UserNotifications     UserNotifications[]
+  promos                PromoUsers[]
+  requested_rides       RideRequest[]        @relation("rider")
+  recieved_request      RideRequest[]        @relation("driver")
+  trips_taken           Trip[]               @relation("rider")
+  trips                 Trip[]               @relation("driver")
+  sent_messages         Message[]            @relation("sentMessages")
+  received_messages     Message[]            @relation("receivedMessages")
+  withdrawal_requests   WithdrawalRequests[]
+  location              Location?            @relation(fields: [location_id], references: [id])
+  discounts             DiscountUsers[]
+  reviews               Review[]             @relation("reviewed")
+  reviews_recieved      Review[]             @relation("reviews")
+  timesonline           TimeOnline[]
+  transactions          Transaction[]        @relation()
+  state                 State?               @relation(fields: [state_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  vehicle_type          VehicleType?         @relation(fields: [vehicle_type_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  credibility_score_log CredibilityScore[]
+  driver_promos         UserDriverPromo[]
 
   @@map("users")
 }
@@ -816,8 +818,9 @@ model DriverPromo {
   driver_score           Int
   is_active              Boolean                  @default(true)
 
-  created_at DateTime  @default(now()) @db.Timestamptz(3)
-  updated_at DateTime? @updatedAt
+  created_at      DateTime          @default(now()) @db.Timestamptz(3)
+  updated_at      DateTime?         @updatedAt
+  UserDriverPromo UserDriverPromo[]
 
   @@map("driver_promos")
 }
@@ -860,6 +863,18 @@ model VehicleTypeDriverPromo {
   @@map("vehicle_type_driver_promos")
 }
 
+model UserDriverPromo {
+  driver_id       Int
+  driver_promo_id Int
+  assigned_at   DateTime @updatedAt @db.Timestamptz
+
+  driver       User        @relation(fields: [driver_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  driver_promo DriverPromo @relation(fields: [driver_promo_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([driver_id, driver_promo_id])
+  @@map("user_driver_promos")
+}
+
 model MailTemplate {
   id            Int          @id @default(autoincrement())
   name          String
@@ -884,4 +899,18 @@ model TermsOfService {
   updated_at DateTime? @updatedAt
 
   @@map("terms_of_services")
+}
+
+model CredibilityScore {
+  id             Int @id @default(autoincrement())
+  user_id        Int
+  previous_score Int
+  current_score  Int
+
+  driver User @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
+
+  @@map("credibility_score")
 }

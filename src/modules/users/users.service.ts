@@ -275,7 +275,6 @@ export class UsersService {
             select: this.userFields,
         });
     }
-    async updateRoles() {}
 
     async update(
         id: number,
@@ -337,7 +336,6 @@ export class UsersService {
                 id,
                 dto.vehicle_type_id,
             );
-            console.log(can_change);
             if (can_change) {
                 userData['vehicle_type_id'] = dto.vehicle_type_id;
             }

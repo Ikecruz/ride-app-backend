@@ -612,6 +612,7 @@ import { readFile } from 'node:fs/promises';
                     is_active: userData.is_active,
                     phone_verified: true,
                     email_verified: true,
+                    verification: 'verified',
                     roles: {
                         create: [
                             {

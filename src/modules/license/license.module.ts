@@ -8,5 +8,6 @@ import { MediaModule } from '../media/media.module';
     imports: [MediaModule],
     controllers: [LicenseController],
     providers: [LicenseService, UsersService],
+    exports: [LicenseService],
 })
 export class LicenseModule {}

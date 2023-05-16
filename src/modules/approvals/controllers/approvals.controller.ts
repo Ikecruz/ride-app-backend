@@ -1,4 +1,24 @@
-import { Controller } from '@nestjs/common';
+import { Body, Controller, Get, Patch } from '@nestjs/common';
+import { ApprovalsService } from '../services/approvals.service';
+import { AuthUser } from 'src/common/decorators/auth-user.decorator';
+import { User } from '@prisma/client';
 
 @Controller('approvals')
-export class ApprovalsController {}
+export class ApprovalsController {
+    constructor(private readonly approvalService: ApprovalsService) {}
+
+    @Get()
+    list() {
+        return this.approvalService.listAll();
+    }
+
+    @Get('/bymanager')
+    listForManagers(@AuthUser() user: User) {
+        return this.approvalService.listForAccountManager(user.id);
+    }
+
+    @Patch()
+    update(@AuthUser() user: User, @Body() dto) {
+        return this.approvalService.approve(user.id, dto);
+    }
+}

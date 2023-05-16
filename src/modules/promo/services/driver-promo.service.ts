@@ -89,7 +89,7 @@ export class DriverPromoService {
             await this.ormService.driverPromo.findFirst({
                 where: {
                     id: newPromo.id,
-                },
+                },  
                 include: {
                     LocationDriverPromo: {
                         select: {
@@ -228,12 +228,12 @@ export class DriverPromoService {
 
     async participateInPromo (dto: ParticipateDriverPromoDto, user: User) {
         
-        await this.promoConstraints(user.id, dto.promo_id)
+        await this.promoConstraints(user.id, dto.driver_promo_id)
 
         return this.ormService.userDriverPromo.create({
             data: {
                 driver_id: user.id,
-                driver_promo_id: dto.promo_id
+                driver_promo_id: dto.driver_promo_id
             }
         })
     }

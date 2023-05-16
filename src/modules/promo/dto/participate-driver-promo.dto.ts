@@ -10,6 +10,6 @@ export class ParticipateDriverPromoDto {
     })
     @IsNumber()
     @RecordIsInDb("driverPromo.id")
-    promo_id: number;
-
+    @IsNotEmpty()
+    driver_promo_id: number;
 }

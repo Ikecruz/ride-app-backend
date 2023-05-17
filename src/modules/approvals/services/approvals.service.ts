@@ -15,18 +15,25 @@ export class ApprovalsService {
         private readonly usersService: UsersService,
     ) {}
     async listAll() {
+        const vehicles = (await this.vehicleService.list()).map(
+            (vehicle) => vehicle.user.id,
+        );
         const users = await this.ormService.user.findMany({
             where: {
                 OR: [
                     {
                         license: {
-                            NOT: null,
+                            isNot: null,
                         },
-                        vehicles: {
-                            none: null,
+                    },
+                    {
+                        id: {
+                            in: vehicles,
                         },
+                    },
+                    {
                         bank_account: {
-                            NOT: null,
+                            isNot: null,
                         },
                     },
                 ],
@@ -52,13 +59,15 @@ export class ApprovalsService {
                 OR: [
                     {
                         license: {
-                            NOT: null,
+                            isNot: null,
                         },
                         vehicles: {
-                            none: null,
+                            none: {
+                                NOT: null,
+                            },
                         },
                         bank_account: {
-                            NOT: null,
+                            isNot: null,
                         },
                     },
                 ],
@@ -86,7 +95,7 @@ export class ApprovalsService {
     async approve(approver_id: number, dto: any) {
         const service = await this.getServiceForType(dto.type);
         return service.updateFields(dto.id, {
-            approver_id,
+            approved_by_id:approver_id,
             verification: dto.verification,
         });
     }

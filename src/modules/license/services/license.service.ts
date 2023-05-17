@@ -73,6 +73,8 @@ export class LicenseService {
         const uploadedImages = (
             await this.mediaService.uploadManyImages(images, 'images/license')
         ).map((val) => val.url);
+        console.log(uploadedImages);
+
         return await this.ormService.license.create({
             data: {
                 user_id: +dto.user_id,
@@ -175,7 +177,7 @@ export class LicenseService {
                 HttpStatus.CONFLICT,
             );
         }
-        return await this.ormService.user.update({
+        return await this.ormService.license.update({
             where: {
                 id: license.id,
             },

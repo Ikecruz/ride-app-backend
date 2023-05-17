@@ -206,7 +206,7 @@ export class VehicleService {
                 HttpStatus.CONFLICT,
             );
         }
-        return await this.ormService.user.update({
+        return await this.ormService.vehicle.update({
             where: {
                 id: vehicle.id,
             },

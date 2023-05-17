@@ -134,7 +134,7 @@ export class BankAccountService {
         if (!bankaccount) {
             throw new BadRequestException(`Record not found`);
         }
-        return await this.ormService.user.update({
+        return await this.ormService.bankAccount.update({
             where: {
                 id: bankaccount.id,
             },

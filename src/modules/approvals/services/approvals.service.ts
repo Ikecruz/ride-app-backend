@@ -4,6 +4,7 @@ import { LicenseService } from 'src/modules/license/services/license.service';
 import { BankAccountService } from 'src/modules/payment/services/bank-account.service';
 import { UsersService } from 'src/modules/users/users.service';
 import { VehicleService } from 'src/modules/vehicle/services/vehicle.service';
+import { UpdateDocumentDto } from '../dto/update-document.dto';
 
 @Injectable()
 export class ApprovalsService {
@@ -92,7 +93,7 @@ export class ApprovalsService {
         });
         return users;
     }
-    async approve(approver_id: number, dto: any) {
+    async approve(approver_id: number, dto: UpdateDocumentDto) {
         const service = await this.getServiceForType(dto.type);
         return service.updateFields(dto.id, {
             approved_by_id:approver_id,
@@ -100,7 +101,7 @@ export class ApprovalsService {
         });
     }
 
-    async getServiceForType(type: 'vehicle' | 'license' | 'bank' | 'user') {
+    async getServiceForType(type:string) {
         switch (type) {
             case 'bank': {
                 return this.bankaccountService;

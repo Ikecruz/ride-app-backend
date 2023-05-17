@@ -2,6 +2,7 @@ import { Body, Controller, Get, Patch } from '@nestjs/common';
 import { ApprovalsService } from '../services/approvals.service';
 import { AuthUser } from 'src/common/decorators/auth-user.decorator';
 import { User } from '@prisma/client';
+import { UpdateDocumentDto } from '../dto/update-document.dto';
 
 @Controller('approvals')
 export class ApprovalsController {
@@ -18,7 +19,7 @@ export class ApprovalsController {
     }
 
     @Patch()
-    update(@AuthUser() user: User, @Body() dto) {
+    update(@AuthUser() user: User, @Body() dto: UpdateDocumentDto) {
         return this.approvalService.approve(user.id, dto);
     }
 }

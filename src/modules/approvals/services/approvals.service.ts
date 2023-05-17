@@ -39,18 +39,14 @@ export class ApprovalsService {
                     },
                 ],
             },
-            select: {
-                id: true,
-                verification: true,
-                vehicles: true,
-                license: true,
-                bank_account: true,
-                approved_by: true,
-                created_at: true,
-                updated_at: true,
-                last_login: true,
-                is_active: true,
-            },
+            include:{
+                license:true,
+                vehicles:true,
+                bank_account:true,
+                approved_by:true,
+                state:true,
+                
+            }
         });
         return users;
     }

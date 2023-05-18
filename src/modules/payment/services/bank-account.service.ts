@@ -1,4 +1,9 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import {
+    BadRequestException,
+    HttpException,
+    HttpStatus,
+    Injectable,
+} from '@nestjs/common';
 import { Request } from 'express';
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
@@ -86,6 +91,7 @@ export class BankAccountService {
             data: {
                 account_name: dto.account_name,
                 account_number: dto.account_number,
+                verification: 'pending',
             },
             select: this.selectFields,
         });
@@ -121,6 +127,19 @@ export class BankAccountService {
                     },
                 },
             },
+        });
+    }
+    async updateFields(id: number, data: any): Promise<any> {
+        const bankaccount = await this.findOne(id);
+        if (!bankaccount) {
+            throw new BadRequestException(`Record not found`);
+        }
+        return await this.ormService.bankAccount.update({
+            where: {
+                id: bankaccount.id,
+            },
+            data: data,
+            select: this.selectFields,
         });
     }
 

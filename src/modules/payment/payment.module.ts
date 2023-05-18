@@ -34,5 +34,6 @@ import { BankService } from './services/bank.service';
         EarningsController,
         BankController,
     ],
+    exports: [BankAccountService],
 })
 export class PaymentModule {}

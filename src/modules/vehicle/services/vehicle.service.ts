@@ -133,6 +133,7 @@ export class VehicleService {
             manufacture_date: dto.manufacture_date
                 ? moment(dto.manufacture_date).toDate()
                 : undefined,
+            verification: Verification.pending,
         };
 
         if (images.length) {
@@ -189,6 +190,29 @@ export class VehicleService {
         }
 
         return vehicle;
+    }
+
+    async updateFields(id: number, data: any): Promise<any> {
+        const vehicle = await this.findOne(id);
+        if (!vehicle) {
+            throw new BadRequestException(`Record not found`);
+        }
+        if (
+            vehicle.verification === Verification.verified ||
+            vehicle.verification === Verification.failed
+        ) {
+            throw new HttpException(
+                'Vehicle has been updated already',
+                HttpStatus.CONFLICT,
+            );
+        }
+        return await this.ormService.vehicle.update({
+            where: {
+                id: vehicle.id,
+            },
+            data: data,
+            select: this.selectFields,
+        });
     }
 
     async remove(id: number) {

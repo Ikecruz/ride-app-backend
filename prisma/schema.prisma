@@ -206,58 +206,65 @@ model City {
 }
 
 model User {
-  id                      Int       @id @default(autoincrement())
+  id                      Int          @id @default(autoincrement())
   first_name              String?
   last_name               String?
-  email                   String?   @unique
-  phone                   String    @unique
+  email                   String?      @unique
+  phone                   String       @unique
   gender                  Gender?
   email_verified          Boolean?
   phone_verified          Boolean?
-  referral_code           String?   @unique
-  created_at              DateTime  @default(now()) @db.Timestamptz(3)
-  updated_at              DateTime? @updatedAt
-  last_login              DateTime? @default(now())
-  provider                Provider  @default(phone)
+  referral_code           String?      @unique
+  created_at              DateTime     @default(now()) @db.Timestamptz(3)
+  updated_at              DateTime?    @updatedAt
+  last_login              DateTime?    @default(now())
+  provider                Provider     @default(phone)
   state_id                Int?
   picture                 String?
   max_pickup_distance     Int?
-  account_balance         Decimal?  @default(0.00)
+  account_balance         Decimal?     @default(0.00)
   credibility_score       Int?
   paystack_recipient_code String?
-  is_active               Boolean   @default(false)
+  is_active               Boolean      @default(true)
+  verification            Verification @default(pending)
   vehicle_type_id         Int?
   location_id             Int?
   address                 String?
-  
-  otps                Otp[]
-  roles               UserRoles[]
-  vehicles            Vehicle[]
-  license             License?
-  bank_account        BankAccount?
-  referrals           Referral[]           @relation(name: "referrals")
-  referrer            Referral?            @relation(name: "referrer")
-  drivers             AccountManagement[]  @relation("drivers")
-  manager             AccountManagement?   @relation("manager")
-  account_managers    Supervisor[]         @relation("account_managers")
-  supervisor          Supervisor?          @relation("supervisor")
-  UserNotifications   UserNotifications[]
-  promos              PromoUsers[]
-  requested_rides     RideRequest[]        @relation("rider")
-  recieved_request    RideRequest[]        @relation("driver")
-  trips_taken         Trip[]               @relation("rider")
-  trips               Trip[]               @relation("driver")
-  sent_messages       Message[]            @relation("sentMessages")
-  received_messages   Message[]            @relation("receivedMessages")
-  withdrawal_requests WithdrawalRequests[]
-  location            Location?            @relation(fields: [location_id], references: [id])
-  discounts           DiscountUsers[]
-  reviews             Review[]             @relation("reviewed")
-  reviews_recieved    Review[]             @relation("reviews")
-  timesonline         TimeOnline[]
-  transactions        Transaction[]        @relation()
-  state               State?               @relation(fields: [state_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
-  vehicle_type        VehicleType?         @relation(fields: [vehicle_type_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  approved_by_id          Int?
+  approved_by             User?        @relation("approver", fields: [approved_by_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  otps                   Otp[]
+  roles                  UserRoles[]
+  vehicles               Vehicle[]            @relation("user")
+  license                License?             @relation("owner")
+  bank_account           BankAccount?         @relation("owner")
+  referrals              Referral[]           @relation(name: "referrals")
+  referrer               Referral?            @relation(name: "referrer")
+  drivers                AccountManagement[]  @relation("drivers")
+  manager                AccountManagement?   @relation("manager")
+  account_managers       Supervisor[]         @relation("account_managers")
+  supervisor             Supervisor?          @relation("supervisor")
+  UserNotifications      UserNotifications[]
+  promos                 PromoUsers[]
+  requested_rides        RideRequest[]        @relation("rider")
+  recieved_request       RideRequest[]        @relation("driver")
+  trips_taken            Trip[]               @relation("rider")
+  trips                  Trip[]               @relation("driver")
+  sent_messages          Message[]            @relation("sentMessages")
+  received_messages      Message[]            @relation("receivedMessages")
+  withdrawal_requests    WithdrawalRequests[]
+  location               Location?            @relation(fields: [location_id], references: [id])
+  discounts              DiscountUsers[]
+  reviews                Review[]             @relation("reviewed")
+  reviews_recieved       Review[]             @relation("reviews")
+  timesonline            TimeOnline[]
+  transactions           Transaction[]        @relation()
+  state                  State?               @relation(fields: [state_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  vehicle_type           VehicleType?         @relation(fields: [vehicle_type_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  approved_vehicles      Vehicle[]            @relation("approver")
+  approved_licenses      License[]            @relation("approver")
+  approved_bank_accounts BankAccount[]        @relation("approver")
+  approved_users         User[]               @relation("approver")
 
   @@map("users")
 }
@@ -350,10 +357,12 @@ model Vehicle {
   manufacture_date DateTime?
   images           String[]
   verification     Verification @default(pending)
+  approved_by_id   Int?
+  approved_by      User?        @relation("approver", fields: [approved_by_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   created_at       DateTime     @default(now()) @db.Timestamptz(3)
   updated_at       DateTime?    @updatedAt
 
-  user          User         @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
+  user          User         @relation("user", fields: [user_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
   vehicle_brand VehicleBrand @relation(fields: [vehicle_brand_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   vehicle_type  VehicleType  @relation(fields: [vehicle_type_id], references: [id])
 
@@ -370,8 +379,10 @@ model License {
   expiry         DateTime
   created_at     DateTime     @default(now()) @db.Timestamptz(3)
   updated_at     DateTime?    @updatedAt
+  approved_by_id Int?
+  approved_by    User?        @relation("approver", fields: [approved_by_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
-  user User @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
+  user User @relation("owner", fields: [user_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
 
   @@map("liscenses")
 }
@@ -389,15 +400,18 @@ model Bank {
 }
 
 model BankAccount {
-  id             Int       @id @default(autoincrement())
-  user_id        Int       @unique
+  id             Int          @id @default(autoincrement())
+  user_id        Int          @unique
   account_number String
   account_name   String
   bank_id        Int
-  created_at     DateTime  @default(now()) @db.Timestamptz(3)
-  updated_at     DateTime? @updatedAt
+  created_at     DateTime     @default(now()) @db.Timestamptz(3)
+  updated_at     DateTime?    @updatedAt
+  verification   Verification @default(pending)
+  approved_by_id Int?
+  approved_by    User?        @relation("approver", fields: [approved_by_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
-  user User @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user User @relation("owner", fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   bank Bank @relation(fields: [bank_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@map("bank_accounts")

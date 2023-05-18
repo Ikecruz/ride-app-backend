@@ -1,11 +1,13 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { DiscountType } from '@prisma/client';
+import { Type } from 'class-transformer';
 import {
     IsBoolean,
     IsDateString,
     IsEnum,
     IsNotEmpty,
     IsNumber,
+    IsArray,
     IsString,
 } from 'class-validator';
 import { IsNotOptionalIf } from 'src/common/decorators/is-optional.decorator';
@@ -16,8 +18,9 @@ export class CreateDiscountDto {
         example: 1,
     })
     @IsNotEmpty()
-    @IsNumber()
-    location_id: number;
+    @IsArray()
+    @Type(() => Number)
+    location_ids: number[];
 
     @ApiProperty({
         description: 'if the discount is active',

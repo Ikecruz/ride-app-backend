@@ -196,6 +196,20 @@ export class LocationServices {
         return locations[0];
     }
 
+    async getExisting(ids: number[]) {
+        const valid = await Promise.all(
+            ids.map(async (id) => {
+                return this.ormService.location.findFirst({
+                    where: {
+                        id,
+                    },
+                });
+            }),
+        );
+        return valid
+            .filter((location) => location !== null)
+            .map((location) => location.id);
+    }
     /**
      * It takes a point (longitude and latitude) and returns the location that contains that point
      * @param {Coordinate} point - Coordinate - the point to search for

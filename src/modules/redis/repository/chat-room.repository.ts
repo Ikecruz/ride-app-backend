@@ -27,7 +27,6 @@ export class ChatRoomRepository {
     }
 
     private async initRepository() {
-        console.log(this.schema);
         this.repository = this.client.fetchRepository(this.schema);
         await this.repository.createIndex();
     }

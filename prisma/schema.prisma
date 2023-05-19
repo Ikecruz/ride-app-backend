@@ -880,10 +880,10 @@ model VehicleTypeDriverPromo {
 model UserDriverPromo {
   driver_id       Int
   driver_promo_id Int
-  assigned_at   DateTime @updatedAt @db.Timestamptz
-
-  driver       User        @relation(fields: [driver_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  driver_promo DriverPromo @relation(fields: [driver_promo_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  assigned_at     DateTime    @default(now()) @db.Timestamptz
+  completed_at    DateTime?
+  driver          User        @relation(fields: [driver_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  driver_promo    DriverPromo @relation(fields: [driver_promo_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@id([driver_id, driver_promo_id])
   @@map("user_driver_promos")

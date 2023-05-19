@@ -17,7 +17,7 @@ export class GatewayService {
         ).value;
         switch (currentGateway) {
             case 'PAYSTACK':
-                return this.paystackGateway.initTransaction(dto);
+                return this.paystackGateway.chargeTrip(dto);
             case 'FLUTTERWAVE':
                 return this.flutterwaveGateway.initTransaction(dto);
             default:

@@ -33,6 +33,9 @@ export class WebhookService {
                 if (evt == 'card-add') {
                     this.paystackGateway.validateAddCard(data);
                 }
+                else if (evt == 'ride-payment') {
+                    this.paystackGateway.verify(data.reference);
+                }
             }
         }
     }

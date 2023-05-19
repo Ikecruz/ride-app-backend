@@ -45,11 +45,13 @@ export class PaystackGateway {
         return { secretKey: secretKey.value, publicKey: publicKey.value };
     }
 
-    async initTransaction(dto: CreateTransactionDto) {
-        const INITIALIZE_URL = `${this.HOST}/transaction/initialize`;
+
+
+    async chargeTrip(dto: CreateTransactionDto) {
+        const INITIALIZE_URL = `${this.HOST}/transaction/charge_authorization`;
         const reference = `PAYSTACK-REF-${Date.now().toString()}`;
         const trip = await this.tripService.find(dto.trip_id);
-        const [from, to, transaction, _] = await Promise.all([
+        const [from, to, transaction, card,_] = await Promise.all([
             this.usersService.findOne(trip.rider_id),
             this.usersService.findOne(trip.driver_id),
             this.transactionService.create(
@@ -64,6 +66,7 @@ export class PaystackGateway {
                 'paystack',
                 reference,
             ),
+            this.cardService.findActive(trip.rider_id),
             this.initKeys(),
         ]);
         const meta: paymentMeta = {
@@ -80,6 +83,7 @@ export class PaystackGateway {
                         reference: reference,
                         amount: trip.trip_fare.total_fare * 100,
                         metadata: meta,
+                        authorization_code:''
                     },
                     { headers: this.AUTHORIZATION_HEADER },
                 )
@@ -95,10 +99,9 @@ export class PaystackGateway {
         );
 
         if (status === HttpStatus.OK && data.status) {
-            return { success: true, url: data.data.authorization_url };
+            return data
         }
     }
-
     async verify(ref: string) {
         await this.initKeys();
         const transaction = await this.transactionService.findOneByReference(
@@ -136,6 +139,7 @@ export class PaystackGateway {
             status: responseStatus,
         });
     }
+
 
     async createRecipient(user: User) {
         const [bank_info, _] = await Promise.all([

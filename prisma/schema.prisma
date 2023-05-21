@@ -267,6 +267,7 @@ model User {
   approved_licenses      License[]            @relation("approver")
   approved_bank_accounts BankAccount[]        @relation("approver")
   approved_users         User[]               @relation("approver")
+  inspected                Vehicle[]           @relation("inspector")
 
   @@map("users")
 }
@@ -349,20 +350,24 @@ model Otp {
 }
 
 model Vehicle {
-  id               Int          @id @default(autoincrement())
-  user_id          Int
-  vehicle_brand_id Int
-  vehicle_type_id  Int
-  model            String
-  color            String
-  frsc_number      String
-  manufacture_date DateTime?
-  images           String[]
-  verification     Verification @default(pending)
-  approved_by_id   Int?
-  approved_by      User?        @relation("approver", fields: [approved_by_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  created_at       DateTime     @default(now()) @db.Timestamptz(3)
-  updated_at       DateTime?    @updatedAt
+  id                    Int          @id @default(autoincrement())
+  user_id               Int
+  vehicle_brand_id      Int
+  vehicle_type_id       Int
+  model                 String
+  color                 String
+  frsc_number           String
+  manufacture_date      DateTime?
+  images                String[]
+  verification          Verification @default(pending)
+  approved_by_id        Int?
+  approved_by           User?        @relation("approver", fields: [approved_by_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  physical_verification Verification @default(pending)
+  inspected_by_id       Int?
+  inspected_by          User?        @relation("inspector", fields: [inspected_by_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
 
   user          User         @relation("user", fields: [user_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
   vehicle_brand VehicleBrand @relation(fields: [vehicle_brand_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
@@ -889,7 +894,7 @@ model VehicleTypeDriverPromo {
 model UserDriverPromo {
   driver_id       Int
   driver_promo_id Int
-  assigned_at   DateTime @updatedAt @db.Timestamptz
+  assigned_at     DateTime @updatedAt @db.Timestamptz
 
   driver       User        @relation(fields: [driver_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   driver_promo DriverPromo @relation(fields: [driver_promo_id], references: [id], onDelete: Cascade, onUpdate: Cascade)

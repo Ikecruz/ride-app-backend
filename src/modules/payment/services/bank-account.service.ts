@@ -9,6 +9,7 @@ import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
 import { CreateBankAccountDto } from '../dto/create-bank-account.dto';
 import { UpdateBankAccountDto } from '../dto/update-bank-account.dto';
+import { Verification } from '@prisma/client';
 
 @Injectable()
 export class BankAccountService {
@@ -91,7 +92,7 @@ export class BankAccountService {
             data: {
                 account_name: dto.account_name,
                 account_number: dto.account_number,
-                verification: 'pending',
+                verification: Verification.pending,
             },
             select: this.selectFields,
         });

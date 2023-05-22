@@ -51,6 +51,9 @@ export class PaystackGateway {
         const INITIALIZE_URL = `${this.HOST}/transaction/charge_authorization`;
         const reference = `PAYSTACK-REF-${Date.now().toString()}`;
         const trip = await this.tripService.find(dto.trip_id);
+        if(trip.trip_fare.payment_mode!='card'){
+            throw new HttpException('Cant charge cash trip',HttpStatus.FAILED_DEPENDENCY)
+        }
         const [from, to, transaction, card,_] = await Promise.all([
             this.usersService.findOne(trip.rider_id),
             this.usersService.findOne(trip.driver_id),

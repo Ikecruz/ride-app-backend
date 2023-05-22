@@ -39,18 +39,20 @@ export class ApprovalsService {
                     },
                 ],
             },
-            include:{
-                license:true,
-                vehicles:true,
-                bank_account:true,
-                approved_by:true,
-                state:true,
-                
-            }
+            include: {
+                license: true,
+                vehicles: true,
+                bank_account: true,
+                approved_by: true,
+                state: true,
+            },
         });
         return users;
     }
     async listForAccountManager(officer_id: number) {
+        const vehicles = (await this.vehicleService.list()).map(
+            (vehicle) => vehicle.user.id,
+        );
         const users = await this.ormService.user.findMany({
             where: {
                 OR: [
@@ -58,21 +60,24 @@ export class ApprovalsService {
                         license: {
                             isNot: null,
                         },
-                        vehicles: {
-                            none: {
-                                NOT: null,
-                            },
+                    },
+                    {
+                        id: {
+                            in: vehicles,
                         },
+                    },
+                    {
                         bank_account: {
                             isNot: null,
                         },
                     },
                 ],
-                AND: {
-                    manager: {
-                        id: officer_id,
+                AND: [
+                   { manager: {
+                        manager_id: officer_id,
                     },
-                },
+                }
+                ],
             },
             select: {
                 id: true,
@@ -91,13 +96,19 @@ export class ApprovalsService {
     }
     async approve(approver_id: number, dto: UpdateDocumentDto) {
         const service = await this.getServiceForType(dto.type);
+        if (dto.type == 'inspection') {
+            return service.updateFields(dto.id, {
+                inspected_by_id: approver_id,
+                physical_verification: dto.verification,
+            });
+        }
         return service.updateFields(dto.id, {
-            approved_by_id:approver_id,
+            approved_by_id: approver_id,
             verification: dto.verification,
         });
     }
 
-    async getServiceForType(type:string) {
+    async getServiceForType(type: string) {
         switch (type) {
             case 'bank': {
                 return this.bankaccountService;
@@ -107,7 +118,8 @@ export class ApprovalsService {
                 return this.licenseService;
             }
 
-            case 'vehicle': {
+            case 'vehicle':
+            case 'inspection': {
                 return this.vehicleService;
             }
 

@@ -23,6 +23,7 @@ export class VehicleService {
         id: true,
         manufacture_date: true,
         verification: true,
+        physical_verification: true,
         model: true,
         color: true,
         frsc_number: true,
@@ -198,11 +199,20 @@ export class VehicleService {
             throw new BadRequestException(`Record not found`);
         }
         if (
-            vehicle.verification === Verification.verified ||
-            vehicle.verification === Verification.failed
+            vehicle.verification !== Verification.pending &&
+            vehicle.physical_verification !== Verification.pending
         ) {
             throw new HttpException(
                 'Vehicle has been updated already',
+                HttpStatus.CONFLICT,
+            );
+        }
+        if (
+            vehicle.verification === Verification.failed &&
+            data.physical_verification === Verification.verified
+        ) {
+            throw new HttpException(
+                'Physical Inspection cannot be verified ',
                 HttpStatus.CONFLICT,
             );
         }

@@ -267,7 +267,8 @@ model User {
   approved_licenses      License[]            @relation("approver")
   approved_bank_accounts BankAccount[]        @relation("approver")
   approved_users         User[]               @relation("approver")
-  inspected                Vehicle[]           @relation("inspector")
+  inspected              Vehicle[]            @relation("inspector")
+  cards                   Card[]
 
   @@map("users")
 }
@@ -942,7 +943,6 @@ model CredibilityScore {
 
   @@map("credibility_score")
 }
-
 
 model Card {
   id           Int     @id @default(autoincrement())

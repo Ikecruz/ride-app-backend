@@ -29,7 +29,6 @@ export class WebhookService {
         switch (body.event) {
             case 'charge.success': {
                 const evt = data.metadata.for;
-                console.log(evt);
                 if (evt == 'card-add') {
                     this.paystackGateway.validateAddCard(data);
                 }

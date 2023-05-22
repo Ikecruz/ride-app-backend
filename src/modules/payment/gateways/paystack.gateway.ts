@@ -83,7 +83,7 @@ export class PaystackGateway {
                         reference: reference,
                         amount: trip.trip_fare.total_fare * 100,
                         metadata: meta,
-                        authorization_code:''
+                        authorization_code:card.token
                     },
                     { headers: this.AUTHORIZATION_HEADER },
                 )
@@ -110,7 +110,7 @@ export class PaystackGateway {
         const VERIFY_PAYMENT_URL = `${this.HOST}/transaction/verify/${transaction.reference}`;
         const {
             status,
-            data: { data, metadata },
+            data: { data },
         } = await this.httpService.axiosRef.get(VERIFY_PAYMENT_URL, {
             headers: this.AUTHORIZATION_HEADER,
         });
@@ -127,10 +127,10 @@ export class PaystackGateway {
             ? data.status
             : TransactionStatus.failed;
         if (
-            (metadata as paymentMeta).for == 'ride-payment' &&
+            (data.metadata as paymentMeta).for == 'ride-payment' &&
             responseStatus == 'success'
         ) {
-            await this.tripService.updateTripPay(metadata.trip_id, {
+            await this.tripService.updateTripPay(parseInt(data.metadata.trip_id), {
                 paid: true,
             });
         }

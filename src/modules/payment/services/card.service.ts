@@ -4,12 +4,13 @@ import { UsersService } from 'src/modules/users/users.service';
 
 @Injectable()
 export class CardService {
-    findActive(rider_id: number): any {
-        const card = this.ormService.card.findFirst({
+   async findActive(rider_id: number) {
+        const card = await this.ormService.card.findFirst({
             where:{
                 user_id:rider_id
             }
         })
+        return card
     }
     constructor(
         private readonly ormService: OrmService,

@@ -148,12 +148,13 @@ export class UsersOnlineRepository {
             });
     }
 
-    async findClosestDriver(
+    async findClosestDrivers(
         pickup: Point,
         location: Location,
         mode: PaymentMode,
         vehicle_type: string,
     ) {
+        console.log(location)
         const allDrivers = await this.findAllDriversForRide(
             location.name,
             mode,

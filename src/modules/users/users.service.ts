@@ -275,7 +275,6 @@ export class UsersService {
             select: this.userFields,
         });
     }
-    async updateRoles() {}
 
     async update(
         id: number,
@@ -327,17 +326,16 @@ export class UsersService {
             state_id,
             max_pickup_distance,
             is_active,
-            email_verified,
-            phone_verified,
+            email_verified: dto['email_verified'] || false,
+            phone_verified: dto['phone_verified'] || false,
             roles: roles ? { create: this.prepareUserQuery(roles) } : undefined,
         };
-
+        
         if (dto.hasOwnProperty('vehicle_type_id')) {
             const can_change = await this.canSwitchToVehicleType(
                 id,
                 dto.vehicle_type_id,
             );
-            console.log(can_change);
             if (can_change) {
                 userData['vehicle_type_id'] = dto.vehicle_type_id;
             }

@@ -10,10 +10,27 @@ import * as moment from 'moment';
 import { OrmService } from 'src/database/orm.service';
 import { CreateDriverPromoDto } from '../dto/create-driver-promo.dto';
 import { UpdateDriverPromoDto } from '../dto/update-driver-promo.dto';
+import { ParticipateDriverPromoDto } from '../dto/participate-driver-promo.dto';
+import { User, UserDriverPromo } from '@prisma/client';
+import { RolesService } from 'src/modules/auth/services/roles.service';
+
+type DriverPromoProgress = {
+    time_online: number;
+    trips_completed: number;
+    acceptance_rate: number;
+    cancelation_rate: number;
+    driver_score: number;
+    completed: boolean;
+    completed_at: Date;
+    joined_at: Date;
+}
 
 @Injectable()
 export class DriverPromoService {
-    constructor(private readonly ormService: OrmService) {}
+    constructor(
+        private readonly ormService: OrmService,
+        private readonly roleService: RolesService
+    ) {}
 
     async list() {
         return this.cleanRelations(
@@ -83,7 +100,7 @@ export class DriverPromoService {
             await this.ormService.driverPromo.findFirst({
                 where: {
                     id: newPromo.id,
-                },
+                },  
                 include: {
                     LocationDriverPromo: {
                         select: {
@@ -220,6 +237,249 @@ export class DriverPromoService {
         });
     }
 
+    async participateInPromo (dto: ParticipateDriverPromoDto, user: User) {
+        
+        await this.promoConstraints(user.id, dto.driver_promo_id)
+
+        return this.ormService.userDriverPromo.create({
+            data: {
+                driver_id: user.id,
+                driver_promo_id: dto.driver_promo_id
+            }
+        })
+    }
+
+    /**
+     * This function retrieves the progress of a promotional campaign and its participants.
+     * @param {number} id - The id parameter is a number that represents the id of a driver promo.
+     * @returns The function `promoProgress` returns an object that contains information about a driver
+     * promo and its participants.
+     */
+    async promoProgress (id: number) {
+
+        await this.findOne(id)
+
+        const promo = await this.ormService.driverPromo.findFirst({
+            where: {
+                id
+            },
+            include: {
+                UserDriverPromo: {
+                    include: {
+                        driver: true
+                    }
+                }
+            }
+        })
+
+        const participants = []
+
+        for (let driver of promo.UserDriverPromo) {
+            let progress = await this.computeDriverProgress(driver.driver_id, id)
+            participants.push({
+                ...driver.driver,
+                progress
+            })
+        }
+        
+        delete promo.UserDriverPromo
+
+        return {
+            ...promo,
+            participants
+        }
+
+    }
+
+
+    /**
+     * This function computes the progress of a driver towards completing a promotional offer based on
+     * various criteria such as time online, completed trips, acceptance rate, cancellation rate, and
+     * driver score.
+     * @param {number} user_id - The ID of the driver user for whom the progress needs to be computed.
+     * @param {number} promo_id - The promo_id parameter is a number that represents the ID of a driver
+     * promotion.
+     * @returns The function `computeDriverProgress` returns an object containing the progress of a
+     * driver towards completing a promotional offer. The object includes the driver's time online,
+     * number of completed trips, acceptance rate, cancellation rate, driver score, and a boolean
+     * indicating whether the promotional offer has been completed or not.
+     */
+    async computeDriverProgress (user_id: number, promo_id: number) {
+
+        const promoDetails = await this.ormService.driverPromo.findFirst({
+            where: {
+                id: promo_id
+            }
+        })
+
+        const driverPromo = await this.ormService.userDriverPromo.findFirst({
+            where: {
+                driver_id: user_id,
+                driver_promo_id: promo_id
+            }
+        })
+
+        const timeOnline = (await this.ormService.timeOnline.aggregate({
+            _sum: {
+                time: true
+            },
+            where: {
+                user_id,
+                created_at: {
+                    gte: driverPromo.assigned_at,
+                    lte: promoDetails.expires_at
+                }
+            }
+        }))._sum.time
+        
+        const trips = await this.ormService.trip.findMany({
+            where: {
+                driver_id: user_id,
+                created_at: {
+                    gte: driverPromo.assigned_at,
+                    lte: promoDetails.expires_at
+                },
+            }
+        })
+
+        const rideRequests =  await this.ormService.rideRequest.findMany({
+            where: {
+                driver_id: user_id,
+                created_at: {
+                    gte: driverPromo.assigned_at,
+                    lte: promoDetails.expires_at
+                },
+            }
+        })
+
+        const cancelledTrips = trips.filter((trip) => trip.cancelledBy === "driver")
+
+        const driver_score = (await this.ormService.credibilityScore.aggregate({
+            where: {
+                user_id,
+                created_at: {
+                    gte: driverPromo.assigned_at,
+                    lte: promoDetails.expires_at
+                },
+            },
+            _avg: {
+                current_score: true
+            }
+        }))._avg.current_score
+
+        const acceptance_rate = (rideRequests.filter((rr) => rr.status === "accepted").length / rideRequests.length) * 100
+
+        const progress: DriverPromoProgress = {
+            time_online: (timeOnline / 60),
+            trips_completed: trips.filter((trip) => trip.status === "completed").length,
+            acceptance_rate,
+            cancelation_rate: (cancelledTrips.length / trips.length) * 100,
+            driver_score,
+            completed: false,
+            completed_at: driverPromo.completed_at,
+            joined_at: driverPromo.assigned_at
+        }
+
+        if (
+            progress.time_online >= promoDetails.online_hours &&
+            progress.trips_completed >= promoDetails.trips &&
+            progress.acceptance_rate >= promoDetails.acceptance_rate &&
+            progress.cancelation_rate <= promoDetails.cancellation_rate &&
+            progress.driver_score >= promoDetails.driver_score
+        ) {
+            progress.completed = true
+        }
+
+        return progress
+    }
+    
+    /**
+     * This function checks if a user is eligible to participate in a driver promo based on their
+     * location, vehicle type, and if they are already participating.
+     * @param {number} user_id - The ID of the user (driver) who wants to participate in the promo.
+     * @param {number} promo_id - The ID of the promotional offer that the user is trying to
+     * participate in.
+     */
+    async promoConstraints (user_id: number, promo_id: number) {
+
+        const promoIsActive = await this.ormService.driverPromo.findFirst({
+            where: {
+                id: promo_id,
+                is_active: true
+            },
+            include: {
+                LocationDriverPromo: {
+                    select: {
+                        location_id: true
+                    }
+                },
+                VehicleTypeDriverPromo: {
+                    select: {
+                        vehicle_type_id: true
+                    }
+                }
+            }
+        })
+
+        if (
+            !promoIsActive || 
+            moment(promoIsActive.expires_at).isSameOrBefore(moment())
+        ){
+            throw new HttpException(
+                "Promo is no longer active",
+                HttpStatus.CONFLICT
+            )
+        }
+
+        const driverRole = await this.roleService.findByName('driver');
+        
+        const isDriver = await this.ormService.user.findFirst({
+            where: {
+                id: user_id,
+                roles: {
+                    some: {
+                        role_id: driverRole.id,
+                    },
+                },
+            }
+        })
+
+        if (!isDriver) {
+            throw new HttpException(
+                'Only Drivers can participate in this promo', 
+                HttpStatus.BAD_REQUEST
+            );
+        }
+
+        const promoLocationIds = promoIsActive.LocationDriverPromo.map((location) => location.location_id)
+        const vehicleTypesIds = promoIsActive.VehicleTypeDriverPromo.map((vehicle_type) => vehicle_type.vehicle_type_id)
+
+        if (
+            !promoLocationIds.includes(isDriver.location_id) || 
+            !vehicleTypesIds.includes(isDriver.vehicle_type_id)
+        ){
+            throw new HttpException(
+                "You're not eligible for this promo",
+                HttpStatus.CONFLICT
+            )
+        }
+
+        const alreadyParticipating = await this.ormService.userDriverPromo.findFirst({
+            where: {
+                driver_promo_id: promo_id,
+                driver_id: user_id
+            }
+        })
+
+        if (alreadyParticipating) {
+            throw new HttpException(
+                "Already participating in the promo",
+                HttpStatus.CONFLICT
+            )
+        }
+
+    }
+
     /**
      * This function creates or updates relations between a driver promo and its associated locations
      * and vehicle types.
@@ -350,5 +610,66 @@ export class DriverPromoService {
         delete promos.VehicleTypeDriverPromo;
 
         return promos;
+    }
+
+    
+    /**
+     * This function updates the completed_at field of a user driver promo in the database.
+     * @param {UserDriverPromo} userPromo - The parameter `userPromo` is an object of type
+     * `UserDriverPromo`. It contains information about a promotional offer for a driver.
+     * @returns Returns the result of updating a `userDriverPromo` record in the database with the
+     * `completed_at` field set to the current date and time.
+     */
+    async completePromo (userPromo: UserDriverPromo) {
+
+        return await this.ormService.userDriverPromo.update({
+            where: {
+                driver_id_driver_promo_id: {
+                    driver_id: userPromo.driver_id,
+                    driver_promo_id: userPromo.driver_promo_id
+                }
+            },
+            data: {
+                completed_at: moment().format()
+            }
+        })
+
+    }
+    
+    /**
+     * This function calculates the completion time of active driver promos and completes them if they
+     * meet certain conditions.
+     * @returns a Promise that resolves to an array of UserDriverPromo objects.
+     */
+    async promoCompletionTime () {
+
+        const activePromos = await this.ormService.driverPromo.findMany({
+            where: {
+                is_active: true,
+                expires_at: {
+                    gte: moment().toDate()
+                }
+            },
+            include: {
+                UserDriverPromo: true
+            }
+        })
+
+        if (!activePromos) return;
+
+        const flattenedParticipants = activePromos.map((promo) => promo.UserDriverPromo).flat()
+
+        const completionPromises: Promise<UserDriverPromo>[] = []
+
+        for (let participant of flattenedParticipants) {
+            let progress = await this.computeDriverProgress(participant.driver_id, participant.driver_promo_id)
+            if (progress.completed && !progress.completed_at) {
+                let promise = this.completePromo(participant)
+                completionPromises.push(promise)
+            }
+        }
+
+        return await Promise.all(completionPromises);
+
     }
 }

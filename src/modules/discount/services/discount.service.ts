@@ -1,5 +1,10 @@
-import { BadRequestException, HttpException, Injectable } from '@nestjs/common';
-import { Discount, User } from '@prisma/client';
+import {
+    BadRequestException,
+    HttpException,
+    HttpStatus,
+    Injectable,
+} from '@nestjs/common';
+import { Discount, DiscountType, User } from '@prisma/client';
 import { Request } from 'express';
 import * as moment from 'moment';
 import { OrmService } from 'src/database/orm.service';
@@ -20,16 +25,42 @@ export class DiscountService {
     ) {}
 
     async create(dto: CreateDiscountDto): Promise<Discount> {
+        const existingLocationIds = await this.locationsService.getExisting(
+            dto.location_ids,
+        );
+        if (!existingLocationIds || existingLocationIds.length < 1) {
+            throw new HttpException(
+                'No available locations',
+                HttpStatus.BAD_REQUEST,
+            );
+        }
+
+        existingLocationIds.forEach(async (id) => {
+            const isInUse = await this.locationInUse(id, dto.type);
+            if (isInUse) {
+                throw new HttpException(
+                    'some selected location in use',
+                    HttpStatus.BAD_REQUEST,
+                );
+            }
+        });
+
         const discount = await this.ormService.discount.create({
             data: {
                 type: dto.type,
                 start_date: moment(dto.start_date).toDate(),
                 end_date: moment(dto.end_date).toDate(),
                 is_active: dto.is_active,
-                location_id: dto.location_id,
                 no_of_trips: dto.no_of_trips,
                 percentage: dto.percentage,
                 total: dto.total,
+                discount_locations: {
+                    createMany: {
+                        data: existingLocationIds.map((val) => {
+                            return { location_id: val };
+                        }),
+                    },
+                },
             },
         });
         switch (dto.type) {
@@ -86,12 +117,16 @@ export class DiscountService {
             percentage: true,
             start_date: true,
             end_date: true,
-            location: true,
             type: true,
             total: true,
             no_of_trips: true,
             users: true,
             created_at: true,
+            discount_locations: {
+                select: {
+                    locations: true,
+                },
+            },
             updated_at: true,
         });
     }
@@ -107,7 +142,11 @@ export class DiscountService {
                 percentage: true,
                 start_date: true,
                 end_date: true,
-                location: true,
+                discount_locations: {
+                    select: {
+                        locations: true,
+                    },
+                },
                 type: true,
                 total: true,
                 no_of_trips: true,
@@ -132,6 +171,14 @@ export class DiscountService {
     }
 
     async update(id: number, dto: UpdateDiscountDto) {
+        const exist = await this.locationsService.getExisting(dto.location_ids);
+        const tobeused = [];
+        exist.forEach(async (id) => {
+            const isInUse = await this.locationInUse(id, dto.type);
+            if (!isInUse) {
+                tobeused.push(id);
+            }
+        });
         await this.find(id);
         return this.ormService.discount.update({
             where: {
@@ -142,10 +189,16 @@ export class DiscountService {
                 start_date: moment(dto.start_date).toDate(),
                 end_date: moment(dto.end_date).toDate(),
                 is_active: dto.is_active,
-                location_id: dto.location_id,
                 no_of_trips: dto.no_of_trips,
                 percentage: dto.percentage,
                 total: dto.total,
+                discount_locations: {
+                    createMany: {
+                        data: tobeused.map((val) => {
+                            return { location_id: val };
+                        }),
+                    },
+                },
             },
         });
     }
@@ -179,7 +232,11 @@ export class DiscountService {
         if (pickup) {
             const discount = await this.ormService.discount.findFirst({
                 where: {
-                    location_id: pickup.id,
+                    discount_locations: {
+                        some: {
+                            location_id: pickup.id,
+                        },
+                    },
                     type: 'dangerzone',
                 },
             });
@@ -198,7 +255,11 @@ export class DiscountService {
         if (dropoff) {
             const discount = await this.ormService.discount.findFirst({
                 where: {
-                    location_id: pickup.id,
+                    discount_locations: {
+                        some: {
+                            location_id: pickup.id,
+                        },
+                    },
                     type: 'event',
                 },
             });
@@ -232,5 +293,18 @@ export class DiscountService {
             event_discount,
             default_discount,
         };
+    }
+
+    async locationInUse(id: number, type: DiscountType) {
+        const discount = await this.ormService.discountLocations.findFirst({
+            where: {
+                location_id: id,
+                discount: {
+                    type,
+                    is_active: true,
+                },
+            },
+        });
+        return Boolean(discount);
     }
 }

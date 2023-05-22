@@ -23,6 +23,7 @@ export class VehicleService {
         id: true,
         manufacture_date: true,
         verification: true,
+        physical_verification: true,
         model: true,
         color: true,
         frsc_number: true,
@@ -133,6 +134,7 @@ export class VehicleService {
             manufacture_date: dto.manufacture_date
                 ? moment(dto.manufacture_date).toDate()
                 : undefined,
+            verification: Verification.pending,
         };
 
         if (images.length) {
@@ -189,6 +191,38 @@ export class VehicleService {
         }
 
         return vehicle;
+    }
+
+    async updateFields(id: number, data: any): Promise<any> {
+        const vehicle = await this.findOne(id);
+        if (!vehicle) {
+            throw new BadRequestException(`Record not found`);
+        }
+        if (
+            vehicle.verification !== Verification.pending &&
+            vehicle.physical_verification !== Verification.pending
+        ) {
+            throw new HttpException(
+                'Vehicle has been updated already',
+                HttpStatus.CONFLICT,
+            );
+        }
+        if (
+            vehicle.verification === Verification.failed &&
+            data.physical_verification === Verification.verified
+        ) {
+            throw new HttpException(
+                'Physical Inspection cannot be verified ',
+                HttpStatus.CONFLICT,
+            );
+        }
+        return await this.ormService.vehicle.update({
+            where: {
+                id: vehicle.id,
+            },
+            data: data,
+            select: this.selectFields,
+        });
     }
 
     async remove(id: number) {

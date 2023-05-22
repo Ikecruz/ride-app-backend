@@ -43,5 +43,6 @@ import { WebhookService } from './webhooks/services/webhook.service';
         CardController,
         WebhookController,
     ],
+    exports: [BankAccountService],
 })
 export class PaymentModule {}

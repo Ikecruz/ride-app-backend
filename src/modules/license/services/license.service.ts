@@ -1,4 +1,9 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import {
+    BadRequestException,
+    HttpException,
+    HttpStatus,
+    Injectable,
+} from '@nestjs/common';
 import { Verification } from '@prisma/client';
 import { Request } from 'express';
 import * as moment from 'moment';
@@ -68,6 +73,8 @@ export class LicenseService {
         const uploadedImages = (
             await this.mediaService.uploadManyImages(images, 'images/license')
         ).map((val) => val.url);
+        console.log(uploadedImages);
+
         return await this.ormService.license.create({
             data: {
                 user_id: +dto.user_id,
@@ -88,6 +95,12 @@ export class LicenseService {
         if (license.verification === Verification.verified) {
             throw new HttpException(
                 'License has been updated already',
+                HttpStatus.CONFLICT,
+            );
+        }
+        if (license.verification === Verification.pending) {
+            throw new HttpException(
+                'License is being reviewed',
                 HttpStatus.CONFLICT,
             );
         }
@@ -147,6 +160,28 @@ export class LicenseService {
             where: {
                 id: id,
             },
+        });
+    }
+
+    async updateFields(id: number, data: any): Promise<any> {
+        const license = await this.findOne(id);
+        if (!license) {
+            throw new BadRequestException(`Record not found`);
+        }
+        if (
+            license.verification === Verification.verified ||
+            license.verification === Verification.failed
+        ) {
+            throw new HttpException(
+                'License has been updated already',
+                HttpStatus.CONFLICT,
+            );
+        }
+        return await this.ormService.license.update({
+            where: {
+                id: license.id,
+            },
+            data: data,
         });
     }
 }

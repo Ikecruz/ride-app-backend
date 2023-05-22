@@ -11,8 +11,19 @@ import { OrmService } from 'src/database/orm.service';
 import { CreateDriverPromoDto } from '../dto/create-driver-promo.dto';
 import { UpdateDriverPromoDto } from '../dto/update-driver-promo.dto';
 import { ParticipateDriverPromoDto } from '../dto/participate-driver-promo.dto';
-import { User } from '@prisma/client';
+import { User, UserDriverPromo } from '@prisma/client';
 import { RolesService } from 'src/modules/auth/services/roles.service';
+
+type DriverPromoProgress = {
+    time_online: number;
+    trips_completed: number;
+    acceptance_rate: number;
+    cancelation_rate: number;
+    driver_score: number;
+    completed: boolean;
+    completed_at: Date;
+    joined_at: Date;
+}
 
 @Injectable()
 export class DriverPromoService {
@@ -358,13 +369,14 @@ export class DriverPromoService {
 
         const acceptance_rate = (rideRequests.filter((rr) => rr.status === "accepted").length / rideRequests.length) * 100
 
-        const progress = {
+        const progress: DriverPromoProgress = {
             time_online: (timeOnline / 60),
             trips_completed: trips.filter((trip) => trip.status === "completed").length,
             acceptance_rate,
             cancelation_rate: (cancelledTrips.length / trips.length) * 100,
             driver_score,
             completed: false,
+            completed_at: driverPromo.completed_at,
             joined_at: driverPromo.assigned_at
         }
 
@@ -598,5 +610,66 @@ export class DriverPromoService {
         delete promos.VehicleTypeDriverPromo;
 
         return promos;
+    }
+
+    
+    /**
+     * This function updates the completed_at field of a user driver promo in the database.
+     * @param {UserDriverPromo} userPromo - The parameter `userPromo` is an object of type
+     * `UserDriverPromo`. It contains information about a promotional offer for a driver.
+     * @returns Returns the result of updating a `userDriverPromo` record in the database with the
+     * `completed_at` field set to the current date and time.
+     */
+    async completePromo (userPromo: UserDriverPromo) {
+
+        return await this.ormService.userDriverPromo.update({
+            where: {
+                driver_id_driver_promo_id: {
+                    driver_id: userPromo.driver_id,
+                    driver_promo_id: userPromo.driver_promo_id
+                }
+            },
+            data: {
+                completed_at: moment().format()
+            }
+        })
+
+    }
+    
+    /**
+     * This function calculates the completion time of active driver promos and completes them if they
+     * meet certain conditions.
+     * @returns a Promise that resolves to an array of UserDriverPromo objects.
+     */
+    async promoCompletionTime () {
+
+        const activePromos = await this.ormService.driverPromo.findMany({
+            where: {
+                is_active: true,
+                expires_at: {
+                    gte: moment().toDate()
+                }
+            },
+            include: {
+                UserDriverPromo: true
+            }
+        })
+
+        if (!activePromos) return;
+
+        const flattenedParticipants = activePromos.map((promo) => promo.UserDriverPromo).flat()
+
+        const completionPromises: Promise<UserDriverPromo>[] = []
+
+        for (let participant of flattenedParticipants) {
+            let progress = await this.computeDriverProgress(participant.driver_id, participant.driver_promo_id)
+            if (progress.completed && !progress.completed_at) {
+                let promise = this.completePromo(participant)
+                completionPromises.push(promise)
+            }
+        }
+
+        return await Promise.all(completionPromises);
+
     }
 }

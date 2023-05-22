@@ -8,12 +8,15 @@ export class CronService {
 
     async addJob(
         name: string,
-        date: Date,
+        date: Date | string,
         onTick: () => void,
         onComplete?: () => void,
+        scheduled: boolean = true
     ) {
         const job = new CronJob(date, onTick, onComplete);
-        this.schedulerRegistry.addCronJob(name, job);
+        if (scheduled) {
+            this.schedulerRegistry.addCronJob(name, job);
+        }
         job.start();
     }
     getJobs() {

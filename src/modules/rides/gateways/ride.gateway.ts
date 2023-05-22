@@ -12,17 +12,11 @@ import {
     OnGatewayDisconnect,
     OnGatewayInit,
 } from '@nestjs/websockets/interfaces';
-import { Namespace, Server, Socket } from 'socket.io';
-import { AuthService } from 'src/modules/auth/services/auth.service';
+import { Namespace } from 'socket.io';
 import { BadRequestTransformationFilter } from 'src/modules/socket/exceptions/ws-catch-all.filter';
 import { SocketWithAuth } from 'src/common/types/socketWithAuth.type';
-import { User } from '@prisma/client';
-import { RolesService } from 'src/modules/auth/services/roles.service';
-import { UsersService } from 'src/modules/users/users.service';
-import { PUBLIC_ROLES } from 'src/modules/auth/roles';
 import { RidesGatewayService } from '../services/ride.gateway.service';
 import { RideRequestDto } from './dto/ride-request.dto';
-import { SocketIOAdapter } from 'src/modules/socket/adapters/socket-io.adapter';
 import { FareService } from 'src/modules/fare/services/fare.service';
 import { LocationServices } from 'src/modules/location/services/location.service';
 import { MapStore } from '../helpers/map.store';
@@ -59,9 +53,11 @@ export class RidesGateway
     @WebSocketServer()
     io: Namespace;
     afterInit(server: any) {}
+
     handleDisconnect(client: any) {
         return this.ridesGatewayService.disconnect(client);
     }
+
     async handleConnection(client: SocketWithAuth) {
         return this.ridesGatewayService.connect(client);
     }

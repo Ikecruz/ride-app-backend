@@ -267,7 +267,7 @@ model User {
   approved_licenses      License[]            @relation("approver")
   approved_bank_accounts BankAccount[]        @relation("approver")
   approved_users         User[]               @relation("approver")
-  inspected                Vehicle[]           @relation("inspector")
+  inspected              Vehicle[]            @relation("inspector")
 
   @@map("users")
 }
@@ -757,18 +757,26 @@ model WithdrawalRequests {
 }
 
 model Discount {
-  id                 Int                 @id @default(autoincrement())
-  is_active          Boolean             @default(true)
-  type               DiscountType
-  total              Int?
-  percentage         Int?
-  start_date         DateTime
-  end_date           DateTime
-  no_of_trips        Int?
-  created_at         DateTime            @default(now()) @db.Timestamptz(3)
-  updated_at         DateTime?           @updatedAt
-  users              DiscountUsers[]
-  discount_locations DiscountLocations[]
+  id                      Int                 @id @default(autoincrement())
+  name                    String              @unique
+  is_active               Boolean             @default(true)
+  type                    DiscountType
+  total                   Int?
+  percentage              Int?
+  start_date              DateTime
+  end_date                DateTime
+  no_of_trips             Int?
+  first_stage_total       Int?
+  first_stage_percentage  Int?
+  first_stage_no_of_trips Int?
+  last_stage_total        Int?
+  last_stage_percentage   Int?
+  last_stage_no_of_trips  Int?
+  second_offer_total      Int?
+  created_at              DateTime            @default(now()) @db.Timestamptz(3)
+  updated_at              DateTime?           @updatedAt
+  users                   DiscountUsers[]
+  discount_locations      DiscountLocations[]
 
   @@map("discounts")
 }

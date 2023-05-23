@@ -11,5 +11,6 @@ export const TEXT_MIME_TYPE = [
     'text/css',
     'text/csv',
     'text/x-handlebars-template',
+    'application/octet-stream',
 ];
 export const EXE_MIME_TYPE = ['application/vnd.microsoft.portable-executable'];

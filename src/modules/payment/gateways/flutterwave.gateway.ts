@@ -15,6 +15,7 @@ import { CreateTransactionDto } from '../dto/create-transaction.dto';
 import { BankAccountService } from '../services/bank-account.service';
 import { TransactionService } from '../services/transaction.service';
 import { paymentMeta } from 'src/common/types/paymentMeta';
+import { CardService } from '../services/card.service';
 
 @Injectable()
 export class FlutterWaveGateway {
@@ -28,6 +29,7 @@ export class FlutterWaveGateway {
         private readonly bankAccountService: BankAccountService,
         private readonly usersService: UsersService,
         private readonly tripService: TripsService,
+        private readonly cardService: CardService,
     ) {}
 
     async initKeys() {
@@ -205,6 +207,129 @@ export class FlutterWaveGateway {
             },
         );
         if (status == HttpStatus.OK && data.status == true) {
+        }
+    }
+
+    async initCardSave(email: string) {
+        const INITIALIZE_URL = this.HOST + '/v3/payments';
+        const user = await this.usersService.findByEmail(email);
+        const reference = `FLUTERWAVE-REF-${Date.now().toString()}`;
+        await this.initKeys();
+        const meta = {
+            recurring: true,
+            for: 'card-add',
+        };
+        const { status, data } = await lastValueFrom(
+            this.httpService
+                .post(
+                    INITIALIZE_URL,
+                    {
+                        email: email,
+                        amount: 5000,
+                        tx_ref: reference,
+                        redirect_url: 'example.com',
+                        customer: {
+                            email: email,
+                            name: `${user.first_name} ${user.last_name}`,
+                        },
+                        meta,
+                    },
+                    { headers: this.AUTHORIZATION_HEADER },
+                )
+                .pipe(
+                    catchError((error) => {
+                        throw new HttpException(
+                            error?.response?.data || 'Failed',
+                            error?.response?.status || HttpStatus.BAD_REQUEST,
+                        );
+                    }),
+                    map((response) => response),
+                ),
+        );
+
+        if (status === HttpStatus.OK && data.status) {
+            return { success: true, url: data.data?.link, };
+        }
+    }
+
+    async validateAddCard(data: any) {
+        const authorization = data.authorization;
+        const email = data.customer.email;
+        const card = {
+            bank: authorization.bank,
+            bin: authorization.bin,
+            brand: authorization.brand,
+            email,
+            expiry_year: authorization.exp_year,
+            expiry_month: authorization.exp_month,
+            last4: authorization.last4,
+            token: authorization.authorization_code,
+        };
+        const res = await this.cardService.create(card);
+        console.log(res);
+    }
+
+    async chargeTrip(dto: CreateTransactionDto) {
+        const INITIALIZE_URL = `${this.HOST}/v3/tokenized-charges`;
+        const reference = `FLUTERWAVE-REF-${Date.now().toString()}`;
+        const trip = await this.tripService.find(dto.trip_id);
+        if (trip.trip_fare.payment_mode != 'card') {
+            throw new HttpException(
+                'Cant charge cash trip',
+                HttpStatus.FAILED_DEPENDENCY,
+            );
+        }
+        const [from, to, transaction, card, _] = await Promise.all([
+            this.usersService.findOne(trip.rider_id),
+            this.usersService.findOne(trip.driver_id),
+            this.transactionService.create(
+                {
+                    amount: trip.trip_fare.total_fare,
+                    currency: trip.trip_fare.currency,
+                    description: 'Payment for trip',
+                    receiver_id: trip.driver_id,
+                    sender_id: trip.rider_id,
+                    type: 'credit',
+                },
+                'paystack',
+                reference,
+            ),
+            this.cardService.findActive(trip.rider_id),
+            this.initKeys(),
+        ]);
+        const meta: paymentMeta = {
+            for: 'ride-payment',
+            id: transaction.id,
+            trip_id: dto.trip_id,
+        };
+        const { status, data } = await lastValueFrom(
+            this.httpService
+                .post(
+                    INITIALIZE_URL,
+                    {
+                        email: from.email,
+                        tx_ref: reference,
+                        amount: trip.trip_fare.total_fare,
+                        meta,
+                        token: card.token,
+                        currency: 'NGN',
+                        
+                    },
+                    { headers: this.AUTHORIZATION_HEADER },
+                )
+                .pipe(
+                    catchError((error) => {
+                        throw new HttpException(
+                            error?.response?.data || 'Failed',
+                            error?.response?.status || HttpStatus.BAD_REQUEST,
+                        );
+                    }),
+                    map((response) => response),
+                ),
+        );
+
+        if (status === HttpStatus.OK && data.status) {
+            return data;
         }
     }
 }

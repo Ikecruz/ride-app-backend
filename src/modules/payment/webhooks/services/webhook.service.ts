@@ -39,9 +39,13 @@ export class WebhookService {
         }
     }
     async validateFlutterwaveRequest(data: any) {
+        console.log(data);
+        
         switch (data.event) {
             case 'charge.completed':
-                await this.flutterwaveGateway.verify(data.tx_ref);
+                console.log(data);
+                
+                //await this.flutterwaveGateway.verify(data.tx_ref);
         }
     }
 }

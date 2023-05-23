@@ -19,7 +19,7 @@ export class GatewayService {
             case 'PAYSTACK':
                 return this.paystackGateway.chargeTrip(dto);
             case 'FLUTTERWAVE':
-                return this.flutterwaveGateway.initTransaction(dto);
+                return this.flutterwaveGateway.chargeTrip(dto);
             default:
                 break;
         }
@@ -31,7 +31,8 @@ export class GatewayService {
         switch (currentGateway) {
             case 'PAYSTACK':
                 return this.paystackGateway.initCardSave(email);
-            case '':
+            case 'FLUTTERWAVE':
+                return this.flutterwaveGateway.initCardSave(email);
             default:
                 break;
         }

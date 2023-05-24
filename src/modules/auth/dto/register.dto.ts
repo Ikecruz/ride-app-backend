@@ -41,6 +41,15 @@ export class RegisterDto {
     email: string;
 
     @ApiProperty({
+        description: "Referral's code",
+        example: 'JOHN243'
+    })
+    @IsOptional()
+    @IsString()
+    @RecordIsInDb('user.referral_code')
+    referrer: string;
+
+    @ApiProperty({
         description: 'Phone number',
         example: '08000000001',
     })

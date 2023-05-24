@@ -22,6 +22,7 @@ import { ConfigService } from '@nestjs/config';
 import { RefreshTokenDto } from '../dto/refresh-token.dto';
 import { MediaService } from 'src/modules/media/media.service';
 import { UpdateUserDto } from 'src/modules/users/dto/update-user.dto';
+import { ReferralService } from 'src/modules/referral/services/referral.service';
 
 @Injectable()
 export class AuthService {
@@ -33,6 +34,7 @@ export class AuthService {
         private readonly otpService: OtpService,
         private readonly verificationService: VerificationService,
         private readonly configService: ConfigService,
+        private readonly referralService: ReferralService
     ) {}
 
     async isAccountInformationComplete(sub: number) {
@@ -110,6 +112,9 @@ export class AuthService {
             throw new BadRequestException('Credentials in use');
         }
         const { user, message } = await this.usersService.create(registerDto);
+        if (registerDto.referrer) {
+            await this.referralService.create(user.id, registerDto.referrer)
+        }
         if (!user) {
             throw new BadRequestException('Registration failed');
         }

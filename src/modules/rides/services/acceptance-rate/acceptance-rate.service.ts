@@ -27,6 +27,7 @@ export class AcceptanceRateService {
                     lte: end_date,
                 },
             },
+          
         });
         const declined = await this.ormService.trip.findMany({
             where: {

@@ -73,14 +73,9 @@ export class TransactionService {
                 reference: true,
                 created_at: true,
                 updated_at: true,
-                receiver: {
+                user: {
                     select: {
-                        first_name: true,
-                        last_name: true,
-                    },
-                },
-                sender: {
-                    select: {
+                        id:true,
                         first_name: true,
                         last_name: true,
                     },

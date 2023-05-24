@@ -330,7 +330,7 @@ export class UsersService {
             phone_verified: dto['phone_verified'] || false,
             roles: roles ? { create: this.prepareUserQuery(roles) } : undefined,
         };
-        
+
         if (dto.hasOwnProperty('vehicle_type_id')) {
             const can_change = await this.canSwitchToVehicleType(
                 id,
@@ -660,5 +660,19 @@ export class UsersService {
             moment(endDate),
             'year',
         );
+    }
+
+    findByRoles(role: string) {
+        return this.ormService.user.findMany({
+            where:{
+                roles:{
+                    some:{
+                        role:{
+                            name:role
+                        }
+                    }
+                }
+            }
+        })
     }
 }

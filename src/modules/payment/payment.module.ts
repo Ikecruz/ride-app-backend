@@ -19,6 +19,8 @@ import { CardController } from './controllers/card.controller';
 import { UsersModule } from '../users/users.module';
 import { WebhookController } from './webhooks/webhook.controller';
 import { WebhookService } from './webhooks/services/webhook.service';
+import { OweService } from './services/owe.service';
+import { OweController } from './controllers/owe.controller';
 
 @Module({
     imports: [RidesModule, UsersModule, HttpModule.register({})],
@@ -33,6 +35,7 @@ import { WebhookService } from './webhooks/services/webhook.service';
         BankService,
         CardService,
         WebhookService,
+        OweService,
     ],
     controllers: [
         BankAccountController,
@@ -42,6 +45,7 @@ import { WebhookService } from './webhooks/services/webhook.service';
         BankController,
         CardController,
         WebhookController,
+        OweController,
     ],
     exports: [BankAccountService],
 })

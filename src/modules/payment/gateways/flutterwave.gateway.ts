@@ -225,9 +225,10 @@ export class FlutterWaveGateway {
                     INITIALIZE_URL,
                     {
                         email: email,
-                        amount: 5000,
+                        amount: 50,
                         tx_ref: reference,
                         redirect_url: 'example.com',
+                         payment_options: "card",
                         customer: {
                             email: email,
                             name: `${user.first_name} ${user.last_name}`,

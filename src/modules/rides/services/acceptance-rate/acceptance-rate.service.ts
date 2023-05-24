@@ -27,6 +27,13 @@ export class AcceptanceRateService {
                     lte: end_date,
                 },
             },
+  include: {
+                fare:true,
+                review:true,
+                trip_fare:true,
+                rider:true,
+                driver:true
+            },
         });
         const declined = await this.ormService.trip.findMany({
             where: {
@@ -37,6 +44,13 @@ export class AcceptanceRateService {
                     gte: start_date,
                     lte: end_date,
                 },
+  include: {
+                fare:true,
+                review:true,
+                trip_fare:true,
+                rider:true,
+                driver:true
+            },
             },
         });
         const cannceled = await this.ormService.trip.findMany({
@@ -48,6 +62,13 @@ export class AcceptanceRateService {
                     gte: start_date,
                     lte: end_date,
                 },
+            },
+  include: {
+                fare:true,
+                review:true,
+                trip_fare:true,
+                rider:true,
+                driver:true
             },
         });
         const totalcancelled = cannceled.length + declined.length;

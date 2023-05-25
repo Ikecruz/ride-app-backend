@@ -28,7 +28,7 @@ export const settings = {
     SUPPORT_EMAIL: 'dev@example.com',
     // SOCIAL END
 
-    // IN-APP FINANCES 
+    // IN-APP FINANCES
     DRIVER_SERVICE_FARE: '40',
     MINIMUM_WITHDRAWAL_AMOUNT: '1000',
     MAXIMUM_WITHDRAWAL_AMOUNT: '100000',

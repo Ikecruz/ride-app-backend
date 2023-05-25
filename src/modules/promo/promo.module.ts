@@ -9,6 +9,11 @@ import { CronService } from '../cron/services/cron.service';
 
 @Module({
     controllers: [PromoController, DriverPromoController],
-    providers: [PromoService, DriverPromoService, CompleteDriverPromoService, CronService],
+    providers: [
+        PromoService,
+        DriverPromoService,
+        CompleteDriverPromoService,
+        CronService,
+    ],
 })
 export class PromoModule {}

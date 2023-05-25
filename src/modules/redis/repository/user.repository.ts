@@ -154,7 +154,7 @@ export class UsersOnlineRepository {
         mode: PaymentMode,
         vehicle_type: string,
     ) {
-        console.log(location)
+        console.log(location);
         const allDrivers = await this.findAllDriversForRide(
             location.name,
             mode,

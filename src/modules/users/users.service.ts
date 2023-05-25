@@ -330,7 +330,7 @@ export class UsersService {
             phone_verified: phone_verified,
             roles: roles ? { create: this.prepareUserQuery(roles) } : undefined,
         };
-        
+
         if (dto.hasOwnProperty('vehicle_type_id')) {
             const can_change = await this.canSwitchToVehicleType(
                 id,

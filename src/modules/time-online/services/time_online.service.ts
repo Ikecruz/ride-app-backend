@@ -9,7 +9,7 @@ export class TimeOnlineService {
         private readonly ormService: OrmService,
         private readonly usersService: UsersService,
     ) {}
-    async create(   
+    async create(
         user_id: number,
         data: {
             logout_date: moment.MomentInput;

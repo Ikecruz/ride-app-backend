@@ -11,11 +11,11 @@ export class AcceptanceRateService {
         trip_fare: true,
         rider: true,
         driver: true,
-    }
+    };
     constructor(
         private readonly usersService: UsersService,
         private readonly ormService: OrmService,
-    ) { }
+    ) {}
 
     async get(id: number, query: any) {
         const { start_date = undefined, end_date = new Date() } = query;
@@ -30,12 +30,12 @@ export class AcceptanceRateService {
             },
         };
 
-        const [ total, accepted, declined, cancelled ] = await Promise.all([
+        const [total, accepted, declined, cancelled] = await Promise.all([
             this.ormService.trip.count({ where: tripsFilter }),
             this.ormService.trip.findMany({
                 where: {
                     ...tripsFilter,
-                    status: { in: [ TripStatus.completed, TripStatus.ongoing ] },
+                    status: { in: [TripStatus.completed, TripStatus.ongoing] },
                 },
                 include: this.selectFields,
             }),

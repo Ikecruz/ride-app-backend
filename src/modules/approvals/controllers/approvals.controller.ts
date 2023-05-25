@@ -13,7 +13,7 @@ export class ApprovalsController {
         return this.approvalService.listAll();
     }
 
-    @Get('/bymanager')
+    @Get('/by-manager')
     listForManagers(@AuthUser() user: User) {
         return this.approvalService.listForAccountManager(user.id);
     }

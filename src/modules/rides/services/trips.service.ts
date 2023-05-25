@@ -50,7 +50,7 @@ export class TripsService {
         private readonly ormService: OrmService,
         private readonly settingsService: SettingsService,
         private readonly paginationService: PaginationService,
-    ) { }
+    ) {}
 
     async create(dto: CreateTripDto) {
         const trip = await this.ormService.trip.create({
@@ -113,7 +113,7 @@ export class TripsService {
             cancel_reason: dto.cancel_reason,
         };
         if (dto.fare_id) {
-            data[ 'fare' ] = {
+            data['fare'] = {
                 connect: {
                     id: dto.fare_id,
                 },
@@ -262,9 +262,9 @@ export class TripsService {
 
     async createTripFare(
         id: number,
-        data: { total: number; payment_mode: PaymentMode; base_fare: number }
+        data: { total: number; payment_mode: PaymentMode; base_fare: number },
     ) {
-        const [ trip, serviceFare ] = await Promise.all([
+        const [trip, serviceFare] = await Promise.all([
             this.find(id),
             this.getServiceFare(),
         ]);
@@ -294,7 +294,9 @@ export class TripsService {
     }
 
     private async getServiceFare(): Promise<number> {
-        const serviceFareSetting = await this.settingsService.get('DRIVER_SERVICE_FARE');
+        const serviceFareSetting = await this.settingsService.get(
+            'DRIVER_SERVICE_FARE',
+        );
         return parseInt(serviceFareSetting.value);
     }
 

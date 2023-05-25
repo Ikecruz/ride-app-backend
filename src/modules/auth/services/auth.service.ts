@@ -34,7 +34,7 @@ export class AuthService {
         private readonly otpService: OtpService,
         private readonly verificationService: VerificationService,
         private readonly configService: ConfigService,
-        private readonly referralService: ReferralService
+        private readonly referralService: ReferralService,
     ) {}
 
     async isAccountInformationComplete(sub: number) {
@@ -113,7 +113,7 @@ export class AuthService {
         }
         const { user, message } = await this.usersService.create(registerDto);
         if (registerDto.referrer) {
-            await this.referralService.create(user.id, registerDto.referrer)
+            await this.referralService.create(user.id, registerDto.referrer);
         }
         if (!user) {
             throw new BadRequestException('Registration failed');

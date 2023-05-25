@@ -42,7 +42,7 @@ export class RegisterDto {
 
     @ApiProperty({
         description: "Referral's code",
-        example: 'JOHN243'
+        example: 'JOHN243',
     })
     @IsOptional()
     @IsString()

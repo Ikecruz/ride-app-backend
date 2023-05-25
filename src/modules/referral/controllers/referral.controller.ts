@@ -1,4 +1,13 @@
-import { Controller, Get, HttpCode, HttpStatus, Param, Post, Query, Req } from '@nestjs/common';
+import {
+    Controller,
+    Get,
+    HttpCode,
+    HttpStatus,
+    Param,
+    Post,
+    Query,
+    Req,
+} from '@nestjs/common';
 import { ReferralService } from '../services/referral.service';
 import { AuthUser } from 'src/common/decorators/auth-user.decorator';
 import { User } from '@prisma/client';
@@ -14,10 +23,7 @@ export class ReferralController {
 
     @Get('find/user')
     @HttpCode(HttpStatus.OK)
-    participate(
-        @AuthUser() user: User
-    ){
-        return this.referralService.getForUser(user)
+    participate(@AuthUser() user: User) {
+        return this.referralService.getForUser(user);
     }
-
 }

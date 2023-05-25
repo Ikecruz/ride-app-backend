@@ -16,11 +16,10 @@ import { User } from '@prisma/client';
 
 @Injectable()
 export class SupportQuestionService {
-
     constructor(
         private readonly ormService: OrmService,
         private readonly mailService: MailService,
-        private readonly settingService: SettingsService
+        private readonly settingService: SettingsService,
     ) {}
 
     async list(category_id: number) {
@@ -104,10 +103,11 @@ export class SupportQuestionService {
         });
     }
 
-    async raiseIssue (dto: RaiseSupportIssueDto, user: User) {
+    async raiseIssue(dto: RaiseSupportIssueDto, user: User) {
+        const { value: SUPPORT_EMAIL } = await this.settingService.get(
+            'SUPPORT_EMAIL',
+        );
 
-        const { value: SUPPORT_EMAIL } = await this.settingService.get("SUPPORT_EMAIL");
-        
         try {
             await this.mailService.sendWithoutTemplate(
                 SUPPORT_EMAIL,
@@ -121,19 +121,19 @@ export class SupportQuestionService {
                     <p>
                     ${dto.content}
                     </p>
-                `
-            )
+                `,
+            );
 
             return {
                 status: true,
-                message: "Issue raised successsfully. Our correspondents will get to you shortly"
-            }
+                message:
+                    'Issue raised successsfully. Our correspondents will get to you shortly',
+            };
         } catch (error) {
             throw new HttpException(
-                "Failed to process this request. Please try again",
-                HttpStatus.BAD_REQUEST
-            )
+                'Failed to process this request. Please try again',
+                HttpStatus.BAD_REQUEST,
+            );
         }
-
     }
 }

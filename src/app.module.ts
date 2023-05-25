@@ -14,7 +14,6 @@ import { VerificationGuard } from './modules/auth/guards/verification.guard';
 import { VehicleModule } from './modules/vehicle/vehicle.module';
 import { LicenseModule } from './modules/license/license.module';
 import { PaymentModule } from './modules/payment/payment.module';
-// import { ReferralModule } from './modules/referral/referral.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { AccountManagerModule } from './modules/account-manager/account-manager.module';
 import { CancelReasonModule } from './modules/cancel-reason/cancel-reason.module';
@@ -40,6 +39,7 @@ import { HttpModule } from '@nestjs/axios';
 import { MailTemplateModule } from './modules/mail-template/mail-template.module';
 import { LegalModule } from './modules/legal/legal.module';
 import { ApprovalsModule } from './modules/approvals/approvals.module';
+import { ReferralModule } from './modules/referral/referral.module';
 
 @Module({
     imports: [
@@ -54,7 +54,7 @@ import { ApprovalsModule } from './modules/approvals/approvals.module';
         VehicleModule,
         LicenseModule,
         PaymentModule,
-        // ReferralModule,
+        ReferralModule,
         SettingsModule,
         AccountManagerModule,
         FareModule,

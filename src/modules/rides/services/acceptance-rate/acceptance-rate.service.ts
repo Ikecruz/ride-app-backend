@@ -1,77 +1,64 @@
 import { Injectable } from '@nestjs/common';
+import { CancelledBy, TripStatus } from '@prisma/client';
 import { OrmService } from 'src/database/orm.service';
 import { UsersService } from 'src/modules/users/users.service';
 
 @Injectable()
 export class AcceptanceRateService {
+    selectFields = {
+        fare: true,
+        review: true,
+        trip_fare: true,
+        rider: true,
+        driver: true,
+    }
     constructor(
         private readonly usersService: UsersService,
         private readonly ormService: OrmService,
-    ) {}
+    ) { }
+
     async get(id: number, query: any) {
         const { start_date = undefined, end_date = new Date() } = query;
+
         await this.usersService.findOne(id);
-        const total = await this.ormService.trip.count({
-            where: {
-                driver_id: id,
+
+        const tripsFilter = {
+            driver_id: id,
+            created_at: {
+                gte: start_date,
+                lte: end_date,
             },
-        });
-        const accepted = await this.ormService.trip.findMany({
-            where: {
-                driver_id: id,
-                status: {
-                    in: ['completed', 'ongoing'],
+        };
+
+        const [ total, accepted, declined, cancelled ] = await Promise.all([
+            this.ormService.trip.count({ where: tripsFilter }),
+            this.ormService.trip.findMany({
+                where: {
+                    ...tripsFilter,
+                    status: { in: [ TripStatus.completed, TripStatus.ongoing ] },
                 },
-                created_at: {
-                    gte: start_date,
-                    lte: end_date,
+                include: this.selectFields,
+            }),
+            this.ormService.trip.findMany({
+                where: {
+                    ...tripsFilter,
+                    status: TripStatus.cancelled,
+                    cancelledBy: CancelledBy.driver,
                 },
-            },
-  include: {
-                fare:true,
-                review:true,
-                trip_fare:true,
-                rider:true,
-                driver:true
-            },
-        });
-        const declined = await this.ormService.trip.findMany({
-            where: {
-                driver_id: id,
-                status: 'cancelled',
-                cancelledBy: 'driver',
-                created_at: {
-                    gte: start_date,
-                    lte: end_date,
+                include: this.selectFields,
+            }),
+            this.ormService.trip.findMany({
+                where: {
+                    ...tripsFilter,
+                    status: TripStatus.cancelled,
+                    cancelledBy: CancelledBy.rider,
                 },
-  include: {
-                fare:true,
-                review:true,
-                trip_fare:true,
-                rider:true,
-                driver:true
-            },
-            },
-        });
-        const cannceled = await this.ormService.trip.findMany({
-            where: {
-                driver_id: id,
-                status: 'cancelled',
-                cancelledBy: 'rider',
-                created_at: {
-                    gte: start_date,
-                    lte: end_date,
-                },
-            },
-  include: {
-                fare:true,
-                review:true,
-                trip_fare:true,
-                rider:true,
-                driver:true
-            },
-        });
-        const totalcancelled = cannceled.length + declined.length;
-        return { total, totalcancelled, cannceled, declined, accepted };
+                include: this.selectFields,
+            }),
+        ]);
+
+        const totalCancelled = cancelled.length + declined.length;
+
+        return { total, totalCancelled, cancelled, declined, accepted };
     }
 }

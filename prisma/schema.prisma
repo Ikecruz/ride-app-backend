@@ -106,7 +106,7 @@ enum PaymentMode {
   cash
 }
 
-enum CancellledBy {
+enum CancelledBy {
   driver
   rider
 }
@@ -690,7 +690,7 @@ model Trip {
   destination        String
   start_date         DateTime?
   end_date           DateTime?
-  cancelledBy        CancellledBy?
+  cancelledBy        CancelledBy?
   cancel_reason      String?
   duration           Int?
   trip_fare          TripFare?
@@ -731,7 +731,7 @@ model TripFare {
   payment_mode      PaymentMode
   total_fare        Int
   owe_amount        Int
-  cash_colleted     Int
+  cash_received     Int
   paid              Boolean      @default(false)
   transaction_id    Int?
   transaction       Transaction? @relation(references: [id], fields: [transaction_id], onDelete: Cascade, onUpdate: Cascade)

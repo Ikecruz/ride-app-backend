@@ -326,8 +326,8 @@ export class UsersService {
             state_id,
             max_pickup_distance,
             is_active,
-            email_verified: dto['email_verified'] || false,
-            phone_verified: dto['phone_verified'] || false,
+            email_verified: email_verified,
+            phone_verified: phone_verified,
             roles: roles ? { create: this.prepareUserQuery(roles) } : undefined,
         };
         

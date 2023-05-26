@@ -21,7 +21,8 @@ export class WebhookController {
     @Guest()
     @BypassVerification()
     async flutterwave(@Body() body, @Req() req: Request, @Res() res: Response) {
-        //res.status(200).send();
+        res.status(200).send();
+        console.log(body);
         await this.webHookService.validateFlutterwaveRequest(body);
     }
 }

@@ -31,21 +31,21 @@ export class WebhookService {
                 const evt = data.metadata.for;
                 if (evt == 'card-add') {
                     this.paystackGateway.validateAddCard(data);
-                }
-                else if (evt == 'ride-payment') {
+                } else if (evt == 'ride-payment') {
                     this.paystackGateway.verify(data.reference);
                 }
             }
         }
     }
     async validateFlutterwaveRequest(data: any) {
-        console.log(data);
-        
         switch (data.event) {
             case 'charge.completed':
-                console.log(data);
-                
-                //await this.flutterwaveGateway.verify(data.tx_ref);
+                if (data['event.type'] == 'BANK_TRANSFER_TRANSACTION') {
+                    await this.flutterwaveGateway.validateDriverPayment(
+                        data.data.tx_ref,
+                    );
+                }
+            //await this.flutterwaveGateway.verify(data.tx_ref);
         }
     }
 }

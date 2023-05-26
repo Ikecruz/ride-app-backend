@@ -268,7 +268,8 @@ model User {
   approved_bank_accounts BankAccount[]        @relation("approver")
   approved_users         User[]               @relation("approver")
   inspected              Vehicle[]            @relation("inspector")
-  cards                   Card[]
+  cards                  Card[]
+
 
   @@map("users")
 }

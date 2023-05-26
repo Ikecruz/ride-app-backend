@@ -664,15 +664,33 @@ export class UsersService {
 
     findByRoles(role: string) {
         return this.ormService.user.findMany({
-            where:{
-                roles:{
-                    some:{
-                        role:{
-                            name:role
-                        }
-                    }
-                }
-            }
-        })
+            where: {
+                roles: {
+                    some: {
+                        role: {
+                            name: role,
+                        },
+                    },
+                },
+            },
+        });
+    }
+   async  findByRole(id: number, role: string) {
+        const user = await  this.ormService.user.findFirst({
+            where: {
+                id,
+                roles: {
+                    some: {
+                        role: {
+                            name: role,
+                        },
+                    },
+                },
+            },
+        });
+        if (!user) {
+            throw new HttpException(`Record not found`, HttpStatus.NOT_FOUND);
+        }
+        return user;
     }
 }

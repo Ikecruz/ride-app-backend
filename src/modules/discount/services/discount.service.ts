@@ -47,7 +47,7 @@ export class DiscountService {
 
         const discount = await this.ormService.discount.create({
             data: {
-                name:dto.name,
+                name: dto.name,
                 type: dto.type,
                 start_date: moment(dto.start_date).toDate(),
                 end_date: moment(dto.end_date).toDate(),
@@ -55,13 +55,13 @@ export class DiscountService {
                 no_of_trips: dto.no_of_trips,
                 percentage: dto.percentage,
                 total: dto.total,
-                first_stage_no_of_trips:dto.first_stage_no_of_trips,
-                first_stage_total:dto.first_stage_total,
-                first_stage_percentage:dto.first_stage_percentage,
-                last_stage_no_of_trips:dto.last_stage_no_of_trips,
-                last_stage_percentage:dto.last_stage_percentage,
-                last_stage_total:dto.last_stage_total,
-                second_offer_total:dto.second_offer_total,
+                first_stage_no_of_trips: dto.first_stage_no_of_trips,
+                first_stage_total: dto.first_stage_total,
+                first_stage_percentage: dto.first_stage_percentage,
+                last_stage_no_of_trips: dto.last_stage_no_of_trips,
+                last_stage_percentage: dto.last_stage_percentage,
+                last_stage_total: dto.last_stage_total,
+                second_offer_total: dto.second_offer_total,
                 discount_locations: {
                     createMany: {
                         data: existingLocationIds.map((val) => {

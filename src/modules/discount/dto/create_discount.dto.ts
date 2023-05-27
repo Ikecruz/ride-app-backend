@@ -157,7 +157,7 @@ export class CreateDiscountDto {
     @IsNotOptionalIf((obj) => validateIf(obj, 'default'))
     @IsNotEmpty()
     @IsNumber()
-    second_offer_total:number;
+    second_offer_total: number;
 }
 
 function validateIf(obj: { type: string }, ...types: DiscountType[]): boolean {

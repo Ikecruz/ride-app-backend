@@ -1,4 +1,4 @@
-FROM node:16.18.1
+FROM node:18.3.0
 
 ENV APP_PORT=$APP_PORT
 

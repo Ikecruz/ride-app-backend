@@ -154,4 +154,11 @@ export const permissions = {
         UPDATE: 'update-legal-agreements',
         DELETE: 'delete-legal-agreements',
     },
+    REFERRALS: {
+        CREATE: 'create-referrals',
+        BROWSE: 'browse-referrals',
+        READ: 'read-referrals',
+        UPDATE: 'update-referrals',
+        DELETE: 'delete-referrals',
+    }
 };

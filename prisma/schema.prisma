@@ -6,8 +6,8 @@ generator client {
 }
 
 generator erd {
-  provider = "prisma-erd-generator"
-  ignoreEnums = true
+  provider                  = "prisma-erd-generator"
+  ignoreEnums               = true
   includeRelationFromFields = true
 }
 
@@ -683,13 +683,13 @@ model Transaction {
 }
 
 model Trip {
-  id                 Int           @id @default(autoincrement())
+  id                 Int          @id @default(autoincrement())
   status             TripStatus
   driver_arrival     DateTime?
   rider_id           Int
-  rider              User          @relation("rider", fields: [rider_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
+  rider              User         @relation("rider", fields: [rider_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
   driver_id          Int
-  driver             User          @relation("driver", fields: [driver_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
+  driver             User         @relation("driver", fields: [driver_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
   pickup_coords      Json
   destination_coords Json
   pickup             String
@@ -700,10 +700,10 @@ model Trip {
   cancel_reason      String?
   duration           Int?
   trip_fare          TripFare?
-  fare               Fare          @relation(fields: [fare_id], references: [id])
+  fare               Fare         @relation(fields: [fare_id], references: [id])
   fare_id            Int
-  created_at         DateTime      @default(now()) @db.Timestamptz(3)
-  updated_at         DateTime?     @updatedAt
+  created_at         DateTime     @default(now()) @db.Timestamptz(3)
+  updated_at         DateTime?    @updatedAt
   review             Review?
 
   @@map("trips")
@@ -955,4 +955,18 @@ model CredibilityScore {
   updated_at DateTime? @updatedAt
 
   @@map("credibility_score")
+}
+
+model ReferralReward {
+  id                  Int     @id @default(autoincrement())
+  type                CancelledBy
+  amount              Int
+  referrer_trips      Int
+  referred_user_trips Int
+  is_active           Boolean
+
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
+
+  @@map("referral_reward")
 }

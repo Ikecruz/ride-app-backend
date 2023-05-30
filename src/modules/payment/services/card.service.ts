@@ -4,18 +4,21 @@ import { UsersService } from 'src/modules/users/users.service';
 
 @Injectable()
 export class CardService {
-   async findActive(rider_id: number) {
-        const card = await this.ormService.card.findFirst({
-            where:{
-                user_id:rider_id
-            }
-        })
-        return card
-    }
     constructor(
         private readonly ormService: OrmService,
         private readonly usersService: UsersService,
     ) {}
+
+    async findActive(rider_id: number) {
+        // Find the active card for the rider
+        const card = await this.ormService.card.findFirst({
+            where: {
+                user_id: rider_id,
+            },
+        });
+
+        return card;
+    }
 
     async create(data: {
         email: string;
@@ -25,10 +28,13 @@ export class CardService {
         expiry_month: any;
         token: any;
         expiry_year: any;
-        last4: any;
+        last_four_digits: any;
     }) {
+        // Find the user by email
         const user = await this.usersService.findByEmail(data.email);
-        return this.ormService.card.create({
+
+        // Create a new card for the user
+        return await this.ormService.card.create({
             data: {
                 bank: data.bank,
                 bin: data.bin,
@@ -38,13 +44,14 @@ export class CardService {
                 user_id: user.id,
                 token: data.token,
                 expiry_year: data.expiry_year,
-                last4: data.last4,
+                last_four_digits: data.last_four_digits,
             },
         });
     }
 
-    list(id: number) {
-        return this.ormService.card.findMany({
+    async list(id: number) {
+        // Get the list of cards for the user
+        return await this.ormService.card.findMany({
             where: {
                 user_id: id,
             },
@@ -52,6 +59,7 @@ export class CardService {
     }
 
     async update(dto: any, user_id: number) {
+        // Update the cards other cards for the user
         await this.ormService.card.updateMany({
             where: {
                 user_id,
@@ -63,6 +71,7 @@ export class CardService {
                 default: false,
             },
         });
+
         return await this.ormService.card.update({
             where: {
                 id: dto.id,

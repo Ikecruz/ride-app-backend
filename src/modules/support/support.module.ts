@@ -7,7 +7,12 @@ import { MailService } from '../notifications/services/mail.service';
 import { SettingsService } from '../settings/services/settings.service';
 
 @Module({
-    providers: [SupportQuestionService, SupportCategoriesService, MailService, SettingsService],
+    providers: [
+        SupportQuestionService,
+        SupportCategoriesService,
+        MailService,
+        SettingsService,
+    ],
     controllers: [SupportQuestionController, SupportCategoriesController],
 })
 export class SupportModule {}

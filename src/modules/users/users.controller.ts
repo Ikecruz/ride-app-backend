@@ -27,7 +27,7 @@ export class UsersController {
     @Permissions('create-users')
     create(@Body() createUserDto: CreateUserDto) {
         createUserDto['phone_verified'] = true;
-        createUserDto['email_verified'] = true
+        createUserDto['email_verified'] = true;
         return this.usersService.create(createUserDto);
     }
 

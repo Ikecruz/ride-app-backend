@@ -60,18 +60,16 @@ export class DriverPromoController {
     @HttpCode(HttpStatus.OK)
     participate(
         @Body() dto: ParticipateDriverPromoDto,
-        @AuthUser() user: User
-    ){
-        return this.driverPromoService.participateInPromo(dto, user)
+        @AuthUser() user: User,
+    ) {
+        return this.driverPromoService.participateInPromo(dto, user);
     }
 
     @Get('progress/:id')
     @HttpCode(HttpStatus.OK)
     @Permissions('read-promos')
-    progress(
-        @Param('id') id: string
-    ){
-        return this.driverPromoService.promoProgress(+id)
+    progress(@Param('id') id: string) {
+        return this.driverPromoService.promoProgress(+id);
     }
 
     @Get('user-progress/:promo_id/:user_id')
@@ -79,8 +77,11 @@ export class DriverPromoController {
     // No permissions so users can view their progress too.
     userProgress(
         @Param('promo_id') promo_id: string,
-        @Param('user_id') user_id: string
-    ){
-        return this.driverPromoService.computeDriverProgress(+user_id, +promo_id)
+        @Param('user_id') user_id: string,
+    ) {
+        return this.driverPromoService.computeDriverProgress(
+            +user_id,
+            +promo_id,
+        );
     }
 }

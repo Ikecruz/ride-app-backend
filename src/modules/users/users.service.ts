@@ -675,8 +675,8 @@ export class UsersService {
             },
         });
     }
-   async  findByRole(id: number, role: string) {
-        const user = await  this.ormService.user.findFirst({
+    async findByRole(id: number, role: string) {
+        const user = await this.ormService.user.findFirst({
             where: {
                 id,
                 roles: {

@@ -950,7 +950,7 @@ model Card {
   user_id      Int
   user         User    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   bank         String
-  last4        String
+  last_four_digits        String
   bin          String
   expiry_month String
   expiry_year  String

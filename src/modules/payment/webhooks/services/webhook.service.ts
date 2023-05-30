@@ -30,7 +30,7 @@ export class WebhookService {
             case 'charge.success': {
                 const evt = data.metadata.for;
                 if (evt == 'card-add') {
-                    this.paystackGateway.validateAddCard(data);
+                    this.paystackGateway.createCard(data);
                 } else if (evt == 'ride-payment') {
                     this.paystackGateway.verify(data.reference);
                 }

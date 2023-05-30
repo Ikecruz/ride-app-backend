@@ -3,7 +3,7 @@ CREATE TABLE "cards" (
     "id" SERIAL NOT NULL,
     "user_id" INTEGER NOT NULL,
     "bank" TEXT NOT NULL,
-    "last4" TEXT NOT NULL,
+    "last_four_digits" TEXT NOT NULL,
     "bin" TEXT NOT NULL,
     "expiry_month" TEXT NOT NULL,
     "expiry_year" TEXT NOT NULL,

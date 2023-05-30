@@ -73,10 +73,11 @@ export class ApprovalsService {
                     },
                 ],
                 AND: [
-                   { manager: {
-                        manager_id: officer_id,
+                    {
+                        manager: {
+                            manager_id: officer_id,
+                        },
                     },
-                }
                 ],
             },
             select: {

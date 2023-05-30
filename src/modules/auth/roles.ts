@@ -10,8 +10,8 @@ export const PRIVATE_ROLES = {
     SUPERVISOR: 'supervisor',
 };
 
-export type PublicRole = typeof PUBLIC_ROLES[ keyof typeof PUBLIC_ROLES ];
-export type PrivateRole = typeof PRIVATE_ROLES[ keyof typeof PRIVATE_ROLES ];
+export type PublicRole = (typeof PUBLIC_ROLES)[keyof typeof PUBLIC_ROLES];
+export type PrivateRole = (typeof PRIVATE_ROLES)[keyof typeof PRIVATE_ROLES];
 
 export const roles = {
     ...PUBLIC_ROLES,

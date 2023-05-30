@@ -210,7 +210,7 @@ export class FlutterWaveGateway {
         }
     }
 
-    async initCardSave(email: string) {
+    async saveCard(email: string) {
         const INITIALIZE_URL = this.HOST + '/v3/payments';
         const user = await this.usersService.findByEmail(email);
         const reference = `FLUTERWAVE-REF-${Date.now().toString()}`;
@@ -253,7 +253,7 @@ export class FlutterWaveGateway {
         }
     }
 
-    async validateAddCard(data: any) {
+    async createCard(data: any) {
         const authorization = data.authorization;
         const email = data.customer.email;
         const card = {
@@ -263,7 +263,7 @@ export class FlutterWaveGateway {
             email,
             expiry_year: authorization.exp_year,
             expiry_month: authorization.exp_month,
-            last4: authorization.last4,
+            last_four_digits: authorization.last_four_digits,
             token: authorization.authorization_code,
         };
         const res = await this.cardService.create(card);

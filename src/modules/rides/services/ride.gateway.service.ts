@@ -45,12 +45,17 @@ export class RidesGatewayService {
         private readonly timeOnlineService: TimeOnlineService,
         private readonly vehicleService: VehicleService,
         private readonly vehicleTypeService: VehicleTypeService,
-    ) { }
+    ) {}
 
     async connect(client: SocketWithAuth) {
         try {
-            const requestRole = client.handshake.headers.role as PUBLIC_ROLES_NAMESPACE.DRIVER | PUBLIC_ROLES_NAMESPACE.RIDER;
-            const oweLimit = parseInt((await this.settingsService.get('MAXIMUM_OWED_AMOUNT')).value, 10);
+            const requestRole = client.handshake.headers.role as
+                | PUBLIC_ROLES_NAMESPACE.DRIVER
+                | PUBLIC_ROLES_NAMESPACE.RIDER;
+            const oweLimit = parseInt(
+                (await this.settingsService.get('MAXIMUM_OWED_AMOUNT')).value,
+                10,
+            );
             const role = await this.roleAssigned(client.user.id, requestRole);
             if (!role) {
                 client.disconnect(true);
@@ -60,7 +65,9 @@ export class RidesGatewayService {
             let vehicle;
             if (requestRole === PUBLIC_ROLES.DRIVER) {
                 try {
-                    vehicle = await this.vehicleService.findByUser(client.user.id);
+                    vehicle = await this.vehicleService.findByUser(
+                        client.user.id,
+                    );
                 } catch (error) {
                     this.logger.error(error);
                     client.emit('exception', {
@@ -74,14 +81,16 @@ export class RidesGatewayService {
             //     requestRole == PUBLIC_ROLES.DRIVER &&
             //     !(await this.usersService.driverCanBeOnline(client.user.id))
             // ) {
-            //     
+            //
             //     client.disconnect(true);
             // }
 
             // Check if the user has a negative account balance
-            const isOwing = client.user.account_balance.toNumber() < 0
-                ? Math.abs(client.user.account_balance.toNumber()) < oweLimit
-                : false;
+            const isOwing =
+                client.user.account_balance.toNumber() < 0
+                    ? Math.abs(client.user.account_balance.toNumber()) <
+                      oweLimit
+                    : false;
 
             // Prepare the data for storing in the users online repository
             const data: SocketUsers = {
@@ -94,12 +103,26 @@ export class RidesGatewayService {
                 is_in_ride: false,
                 arrival_time: 0,
                 location: {
-                    latitude: parseInt(client.handshake.headers.latitude as string, 10) || null,
-                    longitude: parseInt(client.handshake.headers.longtitude as string, 10) || null,
+                    latitude:
+                        parseInt(
+                            client.handshake.headers.latitude as string,
+                            10,
+                        ) || null,
+                    longitude:
+                        parseInt(
+                            client.handshake.headers.longtitude as string,
+                            10,
+                        ) || null,
                 },
-                driverScore: requestRole === PUBLIC_ROLES.DRIVER ? client.user.credibility_score : null,
+                driverScore:
+                    requestRole === PUBLIC_ROLES.DRIVER
+                        ? client.user.credibility_score
+                        : null,
                 role: requestRole,
-                vehicle_type: requestRole === PUBLIC_ROLES.DRIVER ? vehicle.vehicle_type.name : '',
+                vehicle_type:
+                    requestRole === PUBLIC_ROLES.DRIVER
+                        ? vehicle.vehicle_type.name
+                        : '',
             };
 
             // Check if the user is already saved and online
@@ -111,7 +134,7 @@ export class RidesGatewayService {
 
             if (isSaved) {
                 // If the user is already saved but offline, update the data and delete the existing entry
-                const entityId = isSaved[ 'entityId' ];
+                const entityId = isSaved['entityId'];
                 data.fence = isSaved.fence;
                 if (!data.location?.latitude || !data.location?.longitude) {
                     delete data.location;
@@ -186,7 +209,7 @@ export class RidesGatewayService {
                 const {
                     rows: [
                         {
-                            elements: [ { duration } ],
+                            elements: [{ duration }],
                         },
                     ],
                 } = info;
@@ -208,7 +231,7 @@ export class RidesGatewayService {
         const alldrivers = await this.usersOnlineRepository.findAllDrivers();
         allListeners.forEach((id) => {
             const driverSocket = io.sockets.get(id);
-            driverSocket.emit('allDrivers', { data:alldrivers });
+            driverSocket.emit('allDrivers', { data: alldrivers });
         });
         return info;
     }
@@ -227,7 +250,7 @@ export class RidesGatewayService {
 
         const location = await this.locationService.findByPoint(data.pickup);
         if (!location) {
-            throw new Error("No location found in the coordinates")
+            throw new Error('No location found in the coordinates');
         }
         return this.usersOnlineRepository.findClosestDrivers(
             this.toPoint(data.pickup),
@@ -238,14 +261,17 @@ export class RidesGatewayService {
     }
 
     async roleAssigned(id: number, role: string): Promise<boolean> {
-        const user = await this.usersService.selectRelated({ id }, { roles: { include: { role: true } } });
+        const user = await this.usersService.selectRelated(
+            { id },
+            { roles: { include: { role: true } } },
+        );
 
         // Extract the role names from the user's roles
         const userRoleNames = user.roles.map((role) => role.role.name);
 
         // Check if the user has any public roles
         const hasPublicRole = userRoleNames.some((roleName) =>
-            [ PUBLIC_ROLES.RIDER, PUBLIC_ROLES.DRIVER ].includes(roleName)
+            [PUBLIC_ROLES.RIDER, PUBLIC_ROLES.DRIVER].includes(roleName),
         );
 
         // If the user doesn't have any public roles, return false
@@ -256,7 +282,6 @@ export class RidesGatewayService {
         // Check if the user has the specified role
         return userRoleNames.includes(role);
     }
-
 
     // async createRoom(riderId: number, drivers: UsersOnline[]) {
     //     const [currentDriver, ...nextDrivers] = drivers;
@@ -304,14 +329,18 @@ export class RidesGatewayService {
         };
     }
 
-    async handleRideRequest(data: RideRequestDto, client: SocketWithAuth, io: Namespace) {
+    async handleRideRequest(
+        data: RideRequestDto,
+        client: SocketWithAuth,
+        io: Namespace,
+    ) {
         try {
             const rider = client.user;
             const drivers = await this.findDrivers(data);
 
             if (!drivers) {
                 client.emit('exception', {
-                    message: "No drivers found in this location"
+                    message: 'No drivers found in this location',
                 });
                 return;
             }
@@ -319,11 +348,21 @@ export class RidesGatewayService {
             const roomId = String(rider.id);
             client.join(roomId);
 
-            const location = await this.locationService.findByPoint(data.pickup);
-            const fare = await this.faresService.findByLocation(location.id, data.vehicle_type_id);
-            const info = await this.faresService.calculateDistanceFare(data.pickup, data.dropoff, location.id, data.vehicle_type_id);
+            const location = await this.locationService.findByPoint(
+                data.pickup,
+            );
+            const fare = await this.faresService.findByLocation(
+                location.id,
+                data.vehicle_type_id,
+            );
+            const info = await this.faresService.calculateDistanceFare(
+                data.pickup,
+                data.dropoff,
+                location.id,
+                data.vehicle_type_id,
+            );
 
-            const driversWithMeta = drivers.map(driver => ({
+            const driversWithMeta = drivers.map((driver) => ({
                 driver,
                 metadata: {
                     ...info,
@@ -356,12 +395,11 @@ export class RidesGatewayService {
         } catch (error) {
             console.error(error);
             client.emit('exception', {
-                message: error.message
+                message: error.message,
             });
             return;
         }
     }
-
 
     async handleRideResponse(data: any, client: SocketWithAuth, io: Namespace) {
         try {
@@ -432,9 +470,9 @@ export class RidesGatewayService {
             const rooms = client.rooms;
 
             if (rooms.size > 1) {
-                console.log([ ...rooms ]);
+                console.log([...rooms]);
 
-                const id = [ ...rooms ][ 1 ];
+                const id = [...rooms][1];
                 console.log(id);
                 const trip_id = await this.mapStore.getConnected(id);
                 io.to(id).emit('driverHasArrived');
@@ -454,7 +492,7 @@ export class RidesGatewayService {
         try {
             const rooms = client.rooms;
             if (rooms.size > 1) {
-                const id = [ ...rooms ][ 1 ];
+                const id = [...rooms][1];
                 const trip_id = await this.mapStore.getConnected(id);
                 await this.tripService.update(trip_id, {
                     status: 'ongoing',
@@ -481,7 +519,7 @@ export class RidesGatewayService {
         try {
             const rooms = client.rooms;
             if (rooms.size > 1) {
-                const roomId = [ ...rooms ][ 1 ];
+                const roomId = [...rooms][1];
                 const trip_id = await this.mapStore.getConnected(roomId);
                 const {
                     metadata: { payment_mode, vehicle_type_id },
@@ -517,7 +555,7 @@ export class RidesGatewayService {
                 const {
                     rows: [
                         {
-                            elements: [ { distance } ],
+                            elements: [{ distance }],
                         },
                     ],
                 } = mapsInfo;
@@ -561,9 +599,9 @@ export class RidesGatewayService {
                 const newaccbal =
                     payment_mode == 'card'
                         ? account_balance.toNumber() +
-                        tripfare.driver_commission
+                          tripfare.driver_commission
                         : account_balance.toNumber() -
-                        tripfare.admin_commission;
+                          tripfare.admin_commission;
                 await this.usersService.updateFields(driver.id, {
                     account_balance: newaccbal,
                 });
@@ -605,7 +643,7 @@ export class RidesGatewayService {
             const rooms = client.rooms;
             const user = await this.usersOnlineRepository.get(client.user.id);
             if (rooms.size > 1) {
-                const roomId = [ ...rooms ][ 1 ];
+                const roomId = [...rooms][1];
                 const trip_id = await this.mapStore.getConnected(roomId);
                 const trip = await this.tripService.findUnstarted(trip_id);
                 await this.tripService.update(trip.id, {
@@ -617,6 +655,6 @@ export class RidesGatewayService {
                 });
                 io.to(roomId).emit('tripCancelled');
             }
-        } catch (e) { }
+        } catch (e) {}
     }
 }

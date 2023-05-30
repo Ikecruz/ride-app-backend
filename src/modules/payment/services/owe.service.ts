@@ -15,42 +15,34 @@ export class OweService {
             users.map(async (user) => {
                 const owe =
                     user.account_balance.toNumber() > 0
-                        ? 0
-                        : user.account_balance.toNumber();
-                const paid = await this.ormService.transaction.findMany({
-                    where: {
-                        status: 'success',
-                        user_id: user.id,
-                        type: 'credit',
-                        description: 'Driver Payment',
-                    },
-                });
-                return {
-                    user,
-                    owe,
-                    paid: paid.reduce((prev, curr) => prev + curr.amount, 0),
-                };
+                        ? user.account_balance.toNumber()
+                        : 0;
+                const paid = await this.getPaidAmount(user.id);
+                return { user, owe, paid };
             }),
         );
         return data;
     }
+
     async findOne(id: number) {
         const user = await this.usersService.findOne(id);
-
         const owe =
             user.account_balance.toNumber() > 0
-                ? 0
-                : user.account_balance.toNumber();
-        const paid =  (await this.ormService.transaction
-            .findMany({
-                where: {
-                    status: 'success',
-                    user_id: user.id,
-                    type: 'credit',
-                    description: 'Driver Payment',
-                },
-            }))
-            .reduce((prev, curr) => prev + curr.amount, 0);
-            return {user,owe,paid}
+                ? user.account_balance.toNumber()
+                : 0;
+        const paid = await this.getPaidAmount(user.id);
+        return { user, owe, paid };
+    }
+
+    private async getPaidAmount(userId: number) {
+        const transactions = await this.ormService.transaction.findMany({
+            where: {
+                status: 'success',
+                user_id: userId,
+                type: 'credit',
+                description: 'Driver Payment',
+            },
+        });
+        return transactions.reduce((prev, curr) => prev + curr.amount, 0);
     }
 }

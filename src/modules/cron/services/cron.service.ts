@@ -11,7 +11,7 @@ export class CronService {
         date: Date | string,
         onTick: () => void,
         onComplete?: () => void,
-        scheduled: boolean = true
+        scheduled: boolean = true,
     ) {
         const job = new CronJob(date, onTick, onComplete);
         if (scheduled) {

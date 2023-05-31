@@ -959,26 +959,27 @@ model CredibilityScore {
 }
 
 model Card {
-  id                  Int     @id @default(autoincrement())
-  user_id             Int
-  user                User    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  bank                String
-  last_four_digits    String
-  bin                 String
-  expiry_month        String
-  expiry_year         String
-  brand               String
-  email               String
-  token               String
-  default             Boolean   @default(false)
-  
+  id               Int     @id @default(autoincrement())
+  user_id          Int
+  user             User    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  bank             String
+  last_four_digits String
+  bin              String
+  expiry_month     String
+  expiry_year      String
+  brand            String
+  email            String
+  token            String
+  default          Boolean @default(false)
+
   created_at DateTime  @default(now()) @db.Timestamptz(3)
   updated_at DateTime? @updatedAt
 
   @@map("cards")
 }
+
 model ReferralReward {
-  id                  Int     @id @default(autoincrement())
+  id                  Int         @id @default(autoincrement())
   type                CancelledBy
   amount              Int
   referrer_trips      Int

@@ -336,17 +336,37 @@ export class FlutterWaveGateway {
         const URL = `${this.HOST}/v3/virtual-account-numbers`;
         const reference = `FLUTERWAVE-REF-${Date.now().toString()}`;
         const [user, { value: MINIMUM_PAYMENT_AMOUNT }] = await Promise.all([
-            this.usersService.findByRole(id, 'driver'),
+            this.usersService.selectRelated({
+                id,
+                roles: {
+                    some: {
+                        role: {
+                            name: 'driver',
+                        },
+                    },
+                },
+            }, {
+                id: true,
+                first_name: true,
+                last_name: true,
+                email: true,
+                account_balance: true
+            }),
             this.settingsService.get('MINIMUM_PAYMENT_AMOUNT'),
             this.initKeys(),
         ]);
+
+        if (! user) {
+            throw new HttpException("Driver records not matched", HttpStatus.NOT_FOUND);
+        }
+
         if (dto.amount < parseInt(MINIMUM_PAYMENT_AMOUNT)) {
             throw new HttpException(
                 'Amount is less than payment amount',
                 HttpStatus.BAD_REQUEST,
             );
         }
-        if (user.account_balance.toNumber() >= 0) {
+        if (Number(user.account_balance) >= 0) {
             throw new HttpException(
                 'Driver is not owing ',
                 HttpStatus.BAD_REQUEST,

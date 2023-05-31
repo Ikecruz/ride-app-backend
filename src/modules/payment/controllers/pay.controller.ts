@@ -4,13 +4,16 @@ import { AuthUser } from 'src/common/decorators/auth-user.decorator';
 import { User } from '@prisma/client';
 import { PayDto } from '../dto/pay.dto';
 
-@Controller('payment/pay')
+@Controller('payments/pay-driver')
 export class PayController {
     constructor(private readonly flutterwaveGateway: FlutterWaveGateway) {}
 
     @Post()
     @HttpCode(HttpStatus.CREATED)
-    async request(@Body() dto: PayDto, @AuthUser() user: User) {
+    async request(
+        @Body() dto: PayDto, 
+        @AuthUser() user: User
+    ) {
         return this.flutterwaveGateway.createVirtualAccount(user.id, dto);
     }
 }

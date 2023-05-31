@@ -87,8 +87,8 @@ export class RidesGatewayService {
 
             // Check if the user has a negative account balance
             const isOwing =
-                client.user.account_balance.toNumber() < 0
-                    ? Math.abs(client.user.account_balance.toNumber()) <
+                Number(client.user.account_balance) < 0
+                    ? Math.abs(Number(client.user.account_balance)) <
                       oweLimit
                     : false;
 
@@ -598,9 +598,9 @@ export class RidesGatewayService {
                 );
                 const newaccbal =
                     payment_mode == 'card'
-                        ? account_balance.toNumber() +
+                        ? Number(account_balance) +
                           tripfare.driver_commission
-                        : account_balance.toNumber() -
+                        : Number(account_balance) -
                           tripfare.admin_commission;
                 await this.usersService.updateFields(driver.id, {
                     account_balance: newaccbal,

@@ -386,7 +386,7 @@ export class NotificationService {
                     this.settingsService.get('PERCENTAGE_FOR_SECOND_OWE_MAIL'),
                 ]);
             const mid = (parseInt(percentage) / 100) * parseInt(max);
-            const owe_amount = user.account_balance.absoluteValue().toNumber();
+            const owe_amount = Number(user.account_balance);
 
             const [first_message, second_message, final_message] =
                 await Promise.all([

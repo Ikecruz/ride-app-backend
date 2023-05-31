@@ -5,7 +5,7 @@ import {
     Inject,
     Injectable,
 } from '@nestjs/common';
-import { Gateway, Transaction } from '@prisma/client';
+import { Gateway, Transaction, TransactionStatus } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime';
 import { Request } from 'express';
 import { OrmService } from 'src/database/orm.service';
@@ -46,7 +46,7 @@ export class TransactionService {
                 amount: dto.amount,
                 currency: dto.currency,
                 description: dto.description,
-                status: 'pending',
+                status: TransactionStatus.pending,
                 type: dto.type,
                 user_id: dto.sender_id,
                 gateway,

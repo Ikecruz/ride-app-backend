@@ -1,11 +1,11 @@
-import * as _ from 'lodash';
+import { times } from 'lodash';
 import { faker } from '@faker-js/faker';
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
 async function main() {
-    await _.times(500, async () => {
+    await times(500, async () => {
         await prisma.faq.create({
             data: {
                 answer: faker.lorem.paragraph(),

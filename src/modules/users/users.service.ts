@@ -19,13 +19,11 @@ import { UpdateProfileDto } from '../auth/dto/update-profile.dto';
 import { SettingsService } from '../settings/services/settings.service';
 import { Request } from 'express';
 import { RolesService } from '../auth/services/roles.service';
-import { permissions } from '../auth/permissions';
 import { MediaService } from '../media/media.service';
 import { AccountManagerService } from '../account-manager/services/account-manager.service';
 import { roles } from '../auth/roles';
-import { VehicleTypeService } from '../vehicle/services/vehicle-type.service';
 import * as moment from 'moment';
-import { log } from 'console';
+import { isEmpty } from 'lodash';
 
 type UserAdditionalFields = {
     roles: string[];
@@ -248,12 +246,12 @@ export class UsersService {
         return users;
     }
 
-    async findOne(id: any) {
+    async findOne(id: any, select: object = {}) {
         const user = await this.ormService.user.findUnique({
             where: {
                 id: id,
             },
-            select: this.userFields,
+            select: isEmpty(select) ? this.userFields : select,
         });
         if (!user) {
             throw new BadRequestException(`Record not found`);
@@ -432,6 +430,22 @@ export class UsersService {
         }
 
         return await this.ormService.user.findFirst(query);
+    }
+
+    async selectManyRelated(
+        conditions: object,
+        select: object = {},
+    ): Promise<object | any> {
+        const query = {};
+        if (conditions) {
+            query[ 'where' ] = conditions;
+        }
+
+        if (select) {
+            query[ 'select' ] = select;
+        }
+
+        return await this.ormService.user.findMany(query);
     }
 
     async createMany(query: any): Promise<any> {
@@ -660,37 +674,5 @@ export class UsersService {
             moment(endDate),
             'year',
         );
-    }
-
-    findByRoles(role: string) {
-        return this.ormService.user.findMany({
-            where: {
-                roles: {
-                    some: {
-                        role: {
-                            name: role,
-                        },
-                    },
-                },
-            },
-        });
-    }
-    async findByRole(id: number, role: string) {
-        const user = await this.ormService.user.findFirst({
-            where: {
-                id,
-                roles: {
-                    some: {
-                        role: {
-                            name: role,
-                        },
-                    },
-                },
-            },
-        });
-        if (!user) {
-            throw new HttpException(`Record not found`, HttpStatus.NOT_FOUND);
-        }
-        return user;
     }
 }

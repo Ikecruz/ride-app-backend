@@ -3,7 +3,7 @@ import { OweService } from '../services/owe.service';
 import { permissions } from 'src/modules/auth/permissions';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 
-@Controller('owe')
+@Controller('payment/owe')
 export class OweController {
     constructor(private readonly oweService: OweService) {}
 

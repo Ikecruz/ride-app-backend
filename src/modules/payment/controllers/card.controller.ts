@@ -6,7 +6,7 @@ import { GatewayService } from '../services/gateway/gateway.service';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { permissions } from 'src/modules/auth/permissions';
 
-@Controller('cards')
+@Controller('payment/cards')
 export class CardController {
     constructor(
         private readonly cardService: CardService,

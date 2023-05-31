@@ -19,7 +19,7 @@ import { GatewayService } from '../services/gateway/gateway.service';
 import { TransactionService } from '../services/transaction.service';
 import { permissions } from 'src/modules/auth/permissions';
 
-@Controller('transactions')
+@Controller('payment/transactions')
 export class TransactionController {
     constructor(
         private readonly gatewayService: GatewayService,

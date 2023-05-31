@@ -4,7 +4,7 @@ import { AuthUser } from 'src/common/decorators/auth-user.decorator';
 import { User } from '@prisma/client';
 import { PayDto } from '../dto/pay.dto';
 
-@Controller('pay')
+@Controller('payment/pay')
 export class PayController {
     constructor(private readonly flutterwaveGateway: FlutterWaveGateway) {}
 

@@ -2,7 +2,7 @@ import { Controller, Get, HttpCode, HttpStatus, Query } from '@nestjs/common';
 import { EarningsService } from '../services/earnings.service';
 import { AuthUser } from 'src/common/decorators/auth-user.decorator';
 import { User } from '@prisma/client';
-@Controller('earnings')
+@Controller('payment/earnings')
 export class EarningsController {
     constructor(private readonly earningsService: EarningsService) {}
     

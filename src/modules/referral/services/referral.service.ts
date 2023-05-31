@@ -5,6 +5,7 @@ import {
     Inject,
     Injectable,
 } from '@nestjs/common';
+import { User } from '@prisma/client';
 import { OrmService } from 'src/database/orm.service';
 
 import { UsersService } from 'src/modules/users/users.service';
@@ -15,6 +16,7 @@ export class ReferralService {
         private readonly ormService: OrmService,
         private readonly userService: UsersService,
     ) {}
+
     async create(userId: number, ref: string) {
         const referrer = await this.ormService.user.findUnique({
             where: {
@@ -46,7 +48,28 @@ export class ReferralService {
         });
         return referral;
     }
+
     async list() {
-        return await this.ormService.referral.findMany();
+        return await this.ormService.referral.findMany({
+            include: {
+                referred: true,
+                referrer: true,
+            },
+        });
+    }
+
+    async getForUser(user: User) {
+        const referrals = await this.ormService.referral.findMany({
+            where: {
+                referrer_id: user.id,
+            },
+            include: {
+                referred: true,
+            },
+        });
+
+        const referredUsers = referrals.map((referral) => referral.referred);
+
+        return referredUsers;
     }
 }

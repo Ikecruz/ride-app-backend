@@ -5,6 +5,12 @@ generator client {
   provider = "prisma-client-js"
 }
 
+generator erd {
+  provider                  = "prisma-erd-generator"
+  ignoreEnums               = true
+  includeRelationFromFields = true
+}
+
 enum PaymentType {
   percentage
   amount
@@ -106,7 +112,7 @@ enum PaymentMode {
   cash
 }
 
-enum CancellledBy {
+enum CancelledBy {
   driver
   rider
 }
@@ -269,7 +275,6 @@ model User {
   approved_users         User[]               @relation("approver")
   inspected              Vehicle[]            @relation("inspector")
   cards                  Card[]
-
 
   @@map("users")
 }
@@ -679,27 +684,27 @@ model Transaction {
 }
 
 model Trip {
-  id                 Int           @id @default(autoincrement())
+  id                 Int          @id @default(autoincrement())
   status             TripStatus
   driver_arrival     DateTime?
   rider_id           Int
-  rider              User          @relation("rider", fields: [rider_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
+  rider              User         @relation("rider", fields: [rider_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
   driver_id          Int
-  driver             User          @relation("driver", fields: [driver_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
+  driver             User         @relation("driver", fields: [driver_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
   pickup_coords      Json
   destination_coords Json
   pickup             String
   destination        String
   start_date         DateTime?
   end_date           DateTime?
-  cancelledBy        CancellledBy?
+  cancelledBy        CancelledBy?
   cancel_reason      String?
   duration           Int?
   trip_fare          TripFare?
-  fare               Fare          @relation(fields: [fare_id], references: [id])
+  fare               Fare         @relation(fields: [fare_id], references: [id])
   fare_id            Int
-  created_at         DateTime      @default(now()) @db.Timestamptz(3)
-  updated_at         DateTime?     @updatedAt
+  created_at         DateTime     @default(now()) @db.Timestamptz(3)
+  updated_at         DateTime?    @updatedAt
   review             Review?
 
   @@map("trips")
@@ -733,7 +738,7 @@ model TripFare {
   payment_mode      PaymentMode
   total_fare        Int
   owe_amount        Int
-  cash_colleted     Int
+  cash_received     Int
   paid              Boolean      @default(false)
   transaction_id    Int?
   transaction       Transaction? @relation(references: [id], fields: [transaction_id], onDelete: Cascade, onUpdate: Cascade)
@@ -759,18 +764,26 @@ model WithdrawalRequests {
 }
 
 model Discount {
-  id                 Int                 @id @default(autoincrement())
-  is_active          Boolean             @default(true)
-  type               DiscountType
-  total              Int?
-  percentage         Int?
-  start_date         DateTime
-  end_date           DateTime
-  no_of_trips        Int?
-  created_at         DateTime            @default(now()) @db.Timestamptz(3)
-  updated_at         DateTime?           @updatedAt
-  users              DiscountUsers[]
-  discount_locations DiscountLocations[]
+  id                      Int                 @id @default(autoincrement())
+  name                    String              @unique
+  is_active               Boolean             @default(true)
+  type                    DiscountType
+  total                   Int?
+  percentage              Int?
+  start_date              DateTime
+  end_date                DateTime
+  no_of_trips             Int?
+  first_stage_total       Int?
+  first_stage_percentage  Int?
+  first_stage_no_of_trips Int?
+  last_stage_total        Int?
+  last_stage_percentage   Int?
+  last_stage_no_of_trips  Int?
+  second_offer_total      Int?
+  created_at              DateTime            @default(now()) @db.Timestamptz(3)
+  updated_at              DateTime?           @updatedAt
+  users                   DiscountUsers[]
+  discount_locations      DiscountLocations[]
 
   @@map("discounts")
 }
@@ -958,6 +971,22 @@ model Card {
   email        String
   token        String
   default      Boolean @default(false)
+  
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
 
   @@map("cards")
+}
+model ReferralReward {
+  id                  Int     @id @default(autoincrement())
+  type                CancelledBy
+  amount              Int
+  referrer_trips      Int
+  referred_user_trips Int
+  is_active           Boolean
+
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
+
+  @@map("referral_reward")
 }

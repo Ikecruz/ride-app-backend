@@ -1,4 +1,5 @@
 import { DynamicModule, Module, Provider } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { STRIPE_PROVIDER } from 'src/common/constants/constants';
 import { OrmService } from 'src/database/orm.service';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
@@ -9,7 +10,9 @@ import { Stripe } from 'stripe';
 export class StripeModule {
     static async initKeys() {
         try {
-            const settingsService = new SettingsService(new OrmService());
+            const settingsService = new SettingsService(
+                new OrmService(new ConfigService()),
+            );
             const [secretKey, publicKey] = await Promise.all([
                 settingsService.get('STRIPE_SECRET_KEY'),
                 settingsService.get('STRIPE_PUBLIC_KEY'),

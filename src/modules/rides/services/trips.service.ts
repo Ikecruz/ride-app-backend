@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import {
-    CancellledBy,
+    CancelledBy,
     PaymentMode,
     Prisma,
     RideRequestStatus,
@@ -89,7 +89,7 @@ export class TripsService {
         id: number,
         dto: Partial<
             CreateTripDto & {
-                cancelledBy: CancellledBy;
+                cancelledBy: CancelledBy;
                 cancel_reason: string;
             }
         >,
@@ -120,7 +120,7 @@ export class TripsService {
             };
         }
 
-        const trip = await this.ormService.trip.update({
+        return await this.ormService.trip.update({
             where: {
                 id,
             },
@@ -129,6 +129,7 @@ export class TripsService {
             },
         });
     }
+
     async find(id: number) {
         const trip = await this.ormService.trip.findFirst({
             where: {
@@ -141,6 +142,7 @@ export class TripsService {
         }
         return trip;
     }
+
     async findRequest(id: number) {
         const trip = await this.ormService.trip.findFirst({
             where: {
@@ -153,6 +155,7 @@ export class TripsService {
         }
         return trip;
     }
+
     async findUnstarted(id: number) {
         const trip = await this.ormService.trip.findFirst({
             where: {
@@ -166,6 +169,7 @@ export class TripsService {
         }
         return trip;
     }
+
     async findByDriver(id: number, status: TripStatus) {
         const trip = await this.ormService.trip.findFirst({
             where: {
@@ -178,6 +182,7 @@ export class TripsService {
         }
         return trip;
     }
+
     async listByDriverForEarnings(
         id: number,
         status: TripStatus,
@@ -213,6 +218,7 @@ export class TripsService {
         });
         return trip;
     }
+
     async listByRider(id: number, query: any) {
         const { start_date, end_date = new Date() } = query;
         const trip = await this.ormService.trip.findMany({
@@ -227,6 +233,7 @@ export class TripsService {
         });
         return trip;
     }
+
     async list(type: 'request' | 'trips', query: any, req: Request) {
         if (type == 'trips') {
             return await this.paginationService.paginate(
@@ -252,32 +259,45 @@ export class TripsService {
             },
         );
     }
+
     async createTripFare(
         id: number,
         data: { total: number; payment_mode: PaymentMode; base_fare: number },
     ) {
-        const trip = await this.find(id);
-        const service_fare = parseInt(
-            (await this.settingsService.get('DRIVER_SERVICE_FARE')).value,
-        );
-        const commission = Math.ceil((service_fare / 100) * data.total);
-        const owe = data.payment_mode == 'card' ? 0 : commission;
-        const cash_colleted = data.payment_mode == 'card' ? 0 : data.total;
-        const paid = data.payment_mode == 'card' ? false : true;
+        const [trip, serviceFare] = await Promise.all([
+            this.find(id),
+            this.getServiceFare(),
+        ]);
+
+        const commission = Math.ceil((serviceFare / 100) * data.total);
+        const owe = data.payment_mode === 'card' ? 0 : commission;
+        const cash_received = data.payment_mode === 'card' ? 0 : data.total;
+        const paid = data.payment_mode === 'card';
+
+        const tripfareData = {
+            trip_id: trip.id,
+            base_fare: data.base_fare,
+            payment_mode: data.payment_mode,
+            owe_amount: owe,
+            admin_commission: commission,
+            driver_commission: data.total - commission,
+            total_fare: data.total,
+            cash_received,
+            paid,
+        };
+
         const tripfare = await this.ormService.tripFare.create({
-            data: {
-                trip_id: id,
-                base_fare: data.base_fare,
-                payment_mode: data.payment_mode,
-                owe_amount: owe,
-                admin_commission: commission,
-                driver_commission: data.total - commission,
-                total_fare: data.total,
-                cash_colleted,
-                paid,
-            },
+            data: tripfareData,
         });
+
         return tripfare;
+    }
+
+    private async getServiceFare(): Promise<number> {
+        const serviceFareSetting = await this.settingsService.get(
+            'DRIVER_SERVICE_FARE',
+        );
+        return parseInt(serviceFareSetting.value);
     }
 
     async findPayable(id: number, shouldThrow: boolean = true) {

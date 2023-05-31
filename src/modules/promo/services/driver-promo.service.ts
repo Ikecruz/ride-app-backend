@@ -317,6 +317,13 @@ export class DriverPromoService {
             },
         });
 
+        if (!driverPromo) {
+            throw new HttpException(
+                'Driver is not participating in promo',
+                HttpStatus.CONFLICT
+            )
+        }
+
         const timeOnline = (
             await this.ormService.timeOnline.aggregate({
                 _sum: {

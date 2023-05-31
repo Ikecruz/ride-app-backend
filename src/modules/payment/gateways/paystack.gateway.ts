@@ -6,7 +6,7 @@ import {
     Inject,
     Injectable,
 } from '@nestjs/common';
-import { Card, Transaction, TransactionStatus, User } from '@prisma/client';
+import { TransactionStatus, User } from '@prisma/client';
 import { catchError, lastValueFrom, map } from 'rxjs';
 import { TripsService } from 'src/modules/rides/services/trips.service';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
@@ -16,7 +16,6 @@ import { BankAccountService } from '../services/bank-account.service';
 import { TransactionService } from '../services/transaction.service';
 import { paymentMeta } from 'src/common/types/paymentMeta';
 import { CardService } from '../services/card.service';
-import { log } from 'console';
 
 @Injectable()
 export class PaystackGateway {

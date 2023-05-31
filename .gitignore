@@ -2,6 +2,7 @@
 /dist
 /node_modules
 /uploads 
+/src/mail-templates
 # Logs
 logs
 *.log
@@ -35,3 +36,7 @@ lerna-debug.log*
 !.vscode/extensions.json
 
 .env
+.env*
+.flaskenv*
+!.env.project
+!.env.vault

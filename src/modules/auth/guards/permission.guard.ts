@@ -23,6 +23,7 @@ export class PermissionsGuard implements CanActivate {
             user.sub,
             permissions,
         );
+
         return hasPermissions;
     }
 }

@@ -21,6 +21,7 @@ import { UsersService } from 'src/modules/users/users.service';
 import { UpdateProfileDto } from '../dto/update-profile.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { FileInterceptorConfig } from 'src/common/interceptors/file.interceptor.config';
+import { IMAGE_MIME_TYPE } from 'src/common/types/mime.types';
 
 @Controller('auth')
 export class AuthController {
@@ -73,7 +74,15 @@ export class AuthController {
     @BypassVerification()
     @Patch('picture')
     @HttpCode(HttpStatus.CREATED)
-    @UseInterceptors(FileInterceptor('image', (new FileInterceptorConfig('./uploads/profile-pictures')).createMulterOptions()))
+    @UseInterceptors(
+        FileInterceptor(
+            'image',
+            new FileInterceptorConfig(
+                IMAGE_MIME_TYPE,
+                './uploads/profile-pictures',
+            ).createMulterOptions(),
+        ),
+    )
     async updatePicture(
         @Req() req: any,
         @UploadedFile() image: Express.Multer.File,
@@ -82,6 +91,6 @@ export class AuthController {
         if (!image) {
             throw new BadRequestException('No file uploaded');
         }
-        return await this.authService.uploadPhoto(sub, image);
+        return await this.usersService.uploadPhoto(sub, image);
     }
 }

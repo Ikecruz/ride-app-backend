@@ -1,5 +1,5 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import { Location, Prisma } from '@prisma/client';
+import { City, Location } from '@prisma/client';
 import { OrmService } from 'src/database/orm.service';
 import { Coordinate, CreateLocationDto } from '../dtos/create-location.dto';
 import { UpdateLocationDto } from '../dtos/update-location.dto';
@@ -81,32 +81,22 @@ export class LocationServices {
         return true;
     }
 
-    /**
-     * It takes a point and checks if it's within any of the polygons in the database
-     * @param {Coordinate} point - Coordinate - the point to validate
-     * @returns A boolean value.
-     */
-    async validatePoint(point: Coordinate) {
-        const pointMatch = await this.ormService.$queryRawUnsafe<Location[]>(
-            'SELECT id FROM locations WHERE ST_CoveredBy(ST_GeometryFromText($1, 4326), coordinates)',
-            'POINT(' + point.longitude + ' ' + point.latitude + ')',
-        );
+    async list(city_id?: number): Promise<Location[]> {
+        const where = isNaN(city_id)
+            ? ''
+            : 'where locations.city_id=' + city_id;
 
-        if (pointMatch.length) {
-            return false;
-        }
-
-        return true;
-    }
-
-    async list() {
         const locationsFromDb = (await this.ormService.$queryRawUnsafe(
-            'SELECT id, name, is_active, ST_AsText(coordinates) AS coordinates FROM locations',
+            'SELECT locations.id, locations.name, locations.is_active, locations.created_at, locations.city_id, locations.updated_at, ST_AsText(locations.coordinates) AS coordinates FROM locations JOIN cities on locations.city_id = cities.id ' +
+                where,
         )) as Array<{
             id: number;
             name: string;
             is_active: boolean;
             coordinates: string;
+            created_at: Date;
+            city_id: number;
+            updated_at: Date | null;
         }>;
 
         const locations = locationsFromDb.map((data) => {
@@ -149,12 +139,13 @@ export class LocationServices {
         }
 
         const success = await this.ormService.$executeRawUnsafe(
-            'INSERT INTO locations (name, coordinates, is_active) VALUES ($1, ST_GeometryFromText($2), $3)',
+            'INSERT INTO locations (name, coordinates, is_active,city_id) VALUES ($1, ST_GeometryFromText($2), $3,$4)',
             createLocationDto.name,
             'POLYGON((' +
                 this.coordinatesToPolygon(createLocationDto.coordinates) +
                 '))',
             createLocationDto.is_active,
+            createLocationDto.city_id,
         );
 
         if (!success) {
@@ -179,13 +170,16 @@ export class LocationServices {
      */
     async findOne(id: number) {
         const locationsFromDb = (await this.ormService.$queryRawUnsafe(
-            'SELECT id, name, is_active, ST_AsText(coordinates) AS coordinates FROM locations WHERE id = $1',
+            'SELECT locations.id, locations.name, locations.is_active, locations.created_at, locations.city_id, locations.updated_at, ST_AsText(locations.coordinates) AS coordinates FROM locations JOIN cities on locations.city_id = cities.id WHERE locations.id = $1',
             id,
         )) as Array<{
             id: number;
             name: string;
             is_active: boolean;
             coordinates: string;
+            created_at: Date;
+            updated_at: Date | null;
+            city_id: number;
         }>;
 
         const locations = locationsFromDb.map((data) => {
@@ -200,6 +194,38 @@ export class LocationServices {
         }
 
         return locations[0];
+    }
+
+    async getExisting(ids: number[]) {
+        const valid = await Promise.all(
+            ids.map(async (id) => {
+                return this.ormService.location.findFirst({
+                    where: {
+                        id,
+                    },
+                });
+            }),
+        );
+        return valid
+            .filter((location) => location !== null)
+            .map((location) => location.id);
+    }
+    /**
+     * It takes a point (longitude and latitude) and returns the location that contains that point
+     * @param {Coordinate} point - Coordinate - the point to search for
+     * @returns The location object.
+     */
+    async findByPoint(point: Coordinate): Promise<Location> {
+        const locations = await this.ormService.$queryRawUnsafe<Location[]>(
+            'SELECT id FROM locations WHERE ST_CoveredBy(ST_GeometryFromText($1, 4326), coordinates)',
+            'POINT(' + point.longitude + ' ' + point.latitude + ')',
+        );
+
+        if (!locations.length) {
+            return null;
+        }
+
+        return await this.findOne(locations[0].id);
     }
 
     async update(id: number, updateLocationDto: UpdateLocationDto) {

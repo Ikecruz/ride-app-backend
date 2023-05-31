@@ -3,43 +3,66 @@ import {
     HttpCode,
     HttpException,
     HttpStatus,
+    Inject,
     Injectable,
+    forwardRef,
 } from '@nestjs/common';
 import { Verification } from '@prisma/client';
-import * as  moment from 'moment';
+import * as moment from 'moment';
 import { OrmService } from 'src/database/orm.service';
 import { MediaService } from '../../media/media.service';
 import { UsersService } from '../../users/users.service';
 import { CreateVehicleDto } from '../dto/create-vehicle.dto';
 import { UpdateVehicleDto } from '../dto/update-vehicle.dto';
 import { VehicleBrandService } from './vehicle-brand.service';
+import { VehicleTypeService } from './vehicle-type.service';
 
 @Injectable()
 export class VehicleService {
+    selectFields = {
+        id: true,
+        manufacture_date: true,
+        verification: true,
+        physical_verification: true,
+        model: true,
+        color: true,
+        frsc_number: true,
+        images: true,
+        vehicle_brand: {
+            select: {
+                name: true,
+            },
+        },
+        user: {
+            select: {
+                id: true,
+                first_name: true,
+                last_name: true,
+                phone: true,
+                email: true,
+            },
+        },
+        vehicle_type: {
+            select: {
+                id: true,
+                name: true,
+            },
+        },
+        created_at: true,
+        updated_at: true,
+    };
     constructor(
         private readonly ormService: OrmService,
+        @Inject(forwardRef(() => UsersService))
         private readonly userService: UsersService,
         private readonly cloudinaryService: MediaService,
         private readonly vehicleBrandService: VehicleBrandService,
+        private readonly vehicleTypeService: VehicleTypeService,
     ) {}
 
     async list() {
         return await this.ormService.vehicle.findMany({
-            select: {
-                id: true,
-                vehicle_brand_id: true,
-                manufacture_date:true,
-                verification:true,
-                model: true,
-                color: true,
-                frsc_number: true,
-                user_id: true,
-                user:true,
-                images: true,
-                vehicle_brand: true,
-                created_at: true,
-                updated_at: true,
-            },
+            select: this.selectFields,
             orderBy: {
                 created_at: 'desc',
             },
@@ -50,16 +73,19 @@ export class VehicleService {
         const brand = await this.vehicleBrandService.findOne(
             +dto.vehicle_brand_id,
         );
-       await this.userService.findOne(+dto.user_id)
+        await this.userService.findOne(+dto.user_id);
         if (!brand) {
             throw new HttpException(
                 'Vehicle brand not found',
                 HttpStatus.BAD_REQUEST,
             );
         }
-        if(moment(dto.manufacture_date).isSameOrAfter(moment())){
-            throw new BadRequestException('Date must be less than now')
+        if (moment(dto.manufacture_date).isSameOrAfter(moment())) {
+            throw new BadRequestException('Date must be less than now');
         }
+
+        const vehicle_type = await this.getVehicleType(dto.manufacture_date);
+
         const uploadedImages = (
             await this.cloudinaryService.uploadManyImages(
                 images,
@@ -67,23 +93,21 @@ export class VehicleService {
             )
         ).map((val) => val.url);
 
-        const info = await this.ormService.vehicle.create({
+        return await this.ormService.vehicle.create({
             data: {
                 user_id: +dto.user_id,
                 vehicle_brand_id: brand.id,
                 color: dto.color,
                 frsc_number: dto.frsc_number,
                 model: dto.model,
-                manufacture_date:moment(dto.manufacture_date).toDate(),
+                manufacture_date: moment(dto.manufacture_date).toDate(),
                 images: uploadedImages,
+                vehicle_type_id: vehicle_type.id,
             },
-            include:{
-                vehicle_brand:true,
-                user:true,
-            }
+            select: this.selectFields,
         });
-        return info;
     }
+
     async update(
         dto: UpdateVehicleDto,
         id: number,
@@ -96,15 +120,21 @@ export class VehicleService {
                 HttpStatus.CONFLICT,
             );
         }
-        if(dto.manufacture_date && moment(dto.manufacture_date).isSameOrAfter(moment())){
-            throw new BadRequestException('Date must be less than now')
+        if (
+            dto.manufacture_date &&
+            moment(dto.manufacture_date).isSameOrAfter(moment())
+        ) {
+            throw new BadRequestException('Date must be less than now');
         }
         let data = {
             vehicle_brand_id: dto.vehicle_brand_id,
             color: dto.color,
             frsc_number: dto.frsc_number,
             model: dto.model,
-            manufacture_date:moment(dto.manufacture_date).toDate()
+            manufacture_date: dto.manufacture_date
+                ? moment(dto.manufacture_date).toDate()
+                : undefined,
+            verification: Verification.pending,
         };
 
         if (images.length) {
@@ -117,15 +147,19 @@ export class VehicleService {
             data['images'] = uploadedImages;
         }
 
+        if (dto.manufacture_date) {
+            const vehicle_type = await this.getVehicleType(
+                dto.manufacture_date,
+            );
+            data['vehicle_type_id'] = vehicle_type.id;
+        }
+
         return await this.ormService.vehicle.update({
             where: {
                 id: +id,
             },
             data: data,
-            include:{
-                vehicle_brand:true,
-                user:true,
-            }
+            select: this.selectFields,
         });
     }
 
@@ -134,10 +168,7 @@ export class VehicleService {
             where: {
                 id: +id,
             },
-            include:{
-                vehicle_brand:true,
-                user:true,
-            }
+            select: this.selectFields,
         });
 
         if (!vehicle) {
@@ -152,15 +183,7 @@ export class VehicleService {
             where: {
                 user_id: +id,
             },
-            include:{
-                vehicle_brand: {
-                    select: {
-                        id: true,
-                        name: true
-                    }
-                },
-                user:true,
-            }
+            select: this.selectFields,
         });
 
         if (!vehicle) {
@@ -170,13 +193,91 @@ export class VehicleService {
         return vehicle;
     }
 
+    async updateFields(id: number, data: any): Promise<any> {
+        const vehicle = await this.findOne(id);
+        if (!vehicle) {
+            throw new BadRequestException(`Record not found`);
+        }
+        if (
+            vehicle.verification !== Verification.pending &&
+            vehicle.physical_verification !== Verification.pending
+        ) {
+            throw new HttpException(
+                'Vehicle has been updated already',
+                HttpStatus.CONFLICT,
+            );
+        }
+        if (
+            vehicle.verification === Verification.failed &&
+            data.physical_verification === Verification.verified
+        ) {
+            throw new HttpException(
+                'Physical Inspection cannot be verified ',
+                HttpStatus.CONFLICT,
+            );
+        }
+        return await this.ormService.vehicle.update({
+            where: {
+                id: vehicle.id,
+            },
+            data: data,
+            select: this.selectFields,
+        });
+    }
+
     async remove(id: number) {
         await this.findOne(id);
         return await this.ormService.vehicle.delete({
             where: {
                 id: id,
             },
-
         });
+    }
+
+    /**
+     * This function retrieves the vehicle type based on the manufacture date and throws an error if
+     * the vehicle is not eligible for registration.
+     * @param {string} manufacture_date - manufacture_date is a string representing the date of
+     * manufacture of a vehicle.
+     * @returns the vehicle type that matches the manufacture date provided as a parameter. If no
+     * matching vehicle type is found, it throws an HttpException with a message indicating that the
+     * vehicle can't be registered and the minimum year accepted.
+     */
+    async getVehicleType(manufacture_date: string) {
+        const vehicle_types = await this.vehicleTypeService.list();
+
+        if (! vehicle_types.length) {
+            throw new HttpException(
+                `Vehicles manufactured on ${manufacture_date} cannot be registered at the moment. try again later.`,
+                HttpStatus.BAD_REQUEST,
+            );
+        }
+
+        const foundType = vehicle_types.find((vt) => {
+            const found =
+                moment(manufacture_date).isSameOrAfter(
+                    moment(vt.minimum_year),
+                ) &&
+                moment(manufacture_date).isSameOrBefore(
+                    moment(vt.maximum_year || new Date()),
+                );
+            return found;
+        });
+
+        const minimumYear = vehicle_types.sort(
+            (type1, type2) =>
+                Number(type1.minimum_year) - Number(type2.minimum_year),
+        )[0].minimum_year;
+
+        if (!foundType) {
+            throw new HttpException(
+                `Vehicle can't be registered...We only accept vehicle from ${moment(
+                    minimumYear,
+                ).format('YYYY')} above`,
+                HttpStatus.BAD_REQUEST,
+            );
+        }
+
+        return foundType;
     }
 }

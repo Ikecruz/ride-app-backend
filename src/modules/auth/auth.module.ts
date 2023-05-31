@@ -11,6 +11,7 @@ import { VerificationController } from './controllers/verification.controller';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { PermissionsService } from './services/permissions.service';
 import { PermissionsController } from './controllers/permission.controller';
+import { ReferralService } from '../referral/services/referral.service';
 
 @Global()
 @Module({
@@ -19,10 +20,11 @@ import { PermissionsController } from './controllers/permission.controller';
         AuthService,
         JwtStrategy,
         PasswordHash,
-
+        ReferralService,
         RolesService,
         PermissionsService,
         VerificationService,
+        PermissionsService,
     ],
     exports: [AuthService, PasswordHash, VerificationService, RolesService],
     controllers: [

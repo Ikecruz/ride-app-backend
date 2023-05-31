@@ -20,7 +20,7 @@ export class SupervisorService {
     ) {}
 
     async list(): Promise<User[]> {
-        const role: Role = await this.roleService.findByName(roles.SUPERVISOR);
+        const role = await this.roleService.findByName(roles.SUPERVISOR);
 
         const supervisors = await this.userService.findMany({
             where: {
@@ -50,7 +50,7 @@ export class SupervisorService {
     }
 
     async findOne(supervisor_id: number) {
-        const role: Role = await this.roleService.findByName(roles.SUPERVISOR);
+        const role = await this.roleService.findByName(roles.SUPERVISOR);
 
         const supervisor = await this.userService.findOneByQuery({
             where: {
@@ -94,9 +94,7 @@ export class SupervisorService {
     async assignManagers(dto: AssignManagersDto) {
         await this.findOne(dto.supervisor_id);
 
-        const role: Role = await this.roleService.findByName(
-            roles.ACCOUNT_OFFICER,
-        );
+        const role = await this.roleService.findByName(roles.ACCOUNT_OFFICER);
 
         const query = {
             where: {
@@ -117,10 +115,7 @@ export class SupervisorService {
         const users: User[] = await this.userService.findMany(query);
 
         if (users.length === 0) {
-            throw new HttpException(
-                'Record not found',
-                HttpStatus.NOT_FOUND,
-            );
+            throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
         }
 
         return await this.assign(users, dto.supervisor_id);

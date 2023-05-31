@@ -22,6 +22,7 @@ import { FileInterceptorConfig } from 'src/common/interceptors/file.interceptor.
 import { CreateVehicleDto } from '../dto/create-vehicle.dto';
 import { UpdateVehicleDto } from '../dto/update-vehicle.dto';
 import { VehicleService } from '../services/vehicle.service';
+import { IMAGE_MIME_TYPE } from 'src/common/types/mime.types';
 
 @Controller('vehicles')
 export class VehicleController {
@@ -37,7 +38,16 @@ export class VehicleController {
     @Post()
     @HttpCode(HttpStatus.CREATED)
     @Permissions('create-vehicles')
-    @UseInterceptors(FilesInterceptor('images', 3, (new FileInterceptorConfig('./uploads/vehicles').createMulterOptions())))
+    @UseInterceptors(
+        FilesInterceptor(
+            'images',
+            3,
+            new FileInterceptorConfig(
+                IMAGE_MIME_TYPE,
+                './uploads/vehicles',
+            ).createMulterOptions(),
+        ),
+    )
     async create(
         @Body() createVehicleDto: CreateVehicleDto,
         @UploadedFiles() images,
@@ -59,14 +69,23 @@ export class VehicleController {
     @HttpCode(HttpStatus.OK)
     @Permissions('read-vehicles')
     findByUser(@Req() request) {
-        const { sub, ..._ }: { sub: number; _: any } = request.user
+        const { sub, ..._ }: { sub: number; _: any } = request.user;
         return this.vehicleService.findByUser(+sub);
     }
 
     @Patch(':id')
     @HttpCode(HttpStatus.OK)
     @Permissions('update-vehicles')
-    @UseInterceptors(FilesInterceptor('images', 3, (new FileInterceptorConfig('./uploads/vehicles').createMulterOptions())))
+    @UseInterceptors(
+        FilesInterceptor(
+            'images',
+            3,
+            new FileInterceptorConfig(
+                IMAGE_MIME_TYPE,
+                './uploads/vehicles',
+            ).createMulterOptions(),
+        ),
+    )
     update(
         @Param('id') id: string,
         @Body() updateVehicleDto: UpdateVehicleDto,

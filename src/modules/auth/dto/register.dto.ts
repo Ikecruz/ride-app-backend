@@ -3,12 +3,14 @@ import { Provider, Gender } from '@prisma/client';
 import {
     IsEmail,
     IsIn,
+    IsNumber,
     IsOptional,
     IsPhoneNumber,
     IsString,
 } from 'class-validator';
 import { IsInternationalFormat } from 'src/common/decorators/is_international_format.decorator';
 import { RecordExists } from 'src/common/decorators/record_exists.decorator';
+import { RecordIsInDb } from 'src/common/decorators/record_is_in_db.decorator';
 import { PUBLIC_ROLES } from '../roles';
 
 export class RegisterDto {
@@ -39,11 +41,20 @@ export class RegisterDto {
     email: string;
 
     @ApiProperty({
+        description: "Referral's code",
+        example: 'JOHN243',
+    })
+    @IsOptional()
+    @IsString()
+    @RecordIsInDb('user.referral_code')
+    referrer: string;
+
+    @ApiProperty({
         description: 'Phone number',
         example: '08000000001',
     })
     @IsOptional()
-    @RecordExists('user.phone')
+    //@RecordExists('user.phone')
     @IsPhoneNumber('NG')
     @IsInternationalFormat()
     phone: string;
@@ -72,4 +83,21 @@ export class RegisterDto {
     @IsOptional()
     @IsIn(Object.values(PUBLIC_ROLES))
     role: string;
+
+    @ApiProperty({
+        description: "User's state id",
+        example: 1,
+    })
+    @IsOptional()
+    @IsNumber()
+    @RecordIsInDb('state.id')
+    state_id: number;
+
+    @ApiProperty({
+        description: 'Residential Adddress',
+        example: '1600 Amphitheatre Parkway Mountain View, CA 94043, USA',
+    })
+    @IsOptional()
+    @IsString()
+    address: string;
 }

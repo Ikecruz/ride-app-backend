@@ -12,6 +12,9 @@ import { join } from 'path';
 import { TwilioModule } from 'nestjs-twilio';
 import { MailService } from './services/mail.service';
 import { OtpService } from './services/otp.service';
+import { cwd } from 'process';
+import * as AWS from '@aws-sdk/client-ses';
+
 @Module({
     imports: [
         SettingsModule,
@@ -28,28 +31,24 @@ import { OtpService } from './services/otp.service';
             imports: [ConfigModule],
             useFactory: async (config: ConfigService) => ({
                 transport: {
-                    host: config.get('mail.host'),
-                    // secure: config.get('mail.secure'),
-                    // ignoreTLS: !config.get('mail.secure'),
-                    port: config.get('mail.port'),
-                    auth: {
-                        user: config.get('mail.user'),
-                        pass: config.get('mail.password'),
+                    SES: {
+                        ses: new AWS.SESClient({
+                            apiVersion: config.get('aws.api_version'),
+                            region: config.get('aws.region'),
+                        }),
+                        aws: AWS,
                     },
                 },
                 defaults: {
-                    from: 'dev@example.com',
+                    from: config.get('mail.from'),
                 },
                 template: {
-                    dir: join(__dirname, './mail-templates'),
+                    dir: join(cwd(), './dist/mail-templates'),
                     adapter: new HandlebarsAdapter(),
                     options: {
                         strict: false,
                     },
                 },
-                // tls: {
-                //     ciphers: 'SSLv3'
-                // }
             }),
             inject: [ConfigService],
         }),

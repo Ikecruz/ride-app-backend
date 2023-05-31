@@ -1,7 +1,9 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { Request } from 'express';
+import moment from 'moment';
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
+import { SettingsService } from 'src/modules/settings/services/settings.service';
 import { CreateNightFareDto } from '../dto/create-night-fare.dto';
 import { UpdateNightFareDto } from '../dto/update-night-fare.dto';
 import { FareService } from './fare.service';
@@ -13,24 +15,50 @@ export class NightFareService {
         private readonly ormService: OrmService,
         private readonly fareService: FareService,
         private readonly paginationService: PaginationService,
+        private readonly settingsService: SettingsService,
     ) {}
 
     async create(dto: CreateNightFareDto) {
+        const { value: nightStart } = await this.settingsService.get(
+            'DEFAULT_NIGHT_START_TIME',
+        );
+        const { value: nightEnd } = await this.settingsService.get(
+            'DEFAULT_NIGHT_END_TIME',
+        );
         const fare = await this.fareService.findOne(dto.fare_id);
-        if (fare.night_fare) {
+
+        try {
+            if (
+                !moment(dto.start_time).isBetween(nightStart, nightEnd) ||
+                !moment(dto.end_time).isBetween(nightStart, nightEnd)
+            ) {
+                throw new HttpException(
+                    'Night fares must be between the specified range',
+                    HttpStatus.CONFLICT,
+                );
+            }
+
+            if (fare.night_fare) {
+                throw new HttpException(
+                    'A night fare already exists',
+                    HttpStatus.CONFLICT,
+                );
+            }
+
+            return await this.ormService.nightFare.create({
+                data: {
+                    fare_id: fare.id,
+                    start_time: dto.start_time,
+                    end_time: dto.end_time,
+                    multiplier: dto.multiplier,
+                },
+            });
+        } catch (error) {
             throw new HttpException(
-                'A night fare already exist',
-                HttpStatus.CONFLICT,
+                'An error occurred while creating the night fare',
+                HttpStatus.INTERNAL_SERVER_ERROR,
             );
         }
-        return await this.ormService.nightFare.create({
-            data: {
-                fare_id: fare.id,
-                start_time: dto.start_time,
-                end_time: dto.end_time,
-                multiplier: dto.multiplier,
-            },
-        });
     }
 
     async list(query: any, request: Request) {

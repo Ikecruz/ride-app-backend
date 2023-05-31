@@ -1,6 +1,4 @@
 import { forwardRef, Inject, Injectable } from '@nestjs/common';
-import { HttpStatus } from '@nestjs/common/enums';
-import { HttpException } from '@nestjs/common/exceptions';
 import { ConfigService } from '@nestjs/config';
 import { OtpType, Provider } from '@prisma/client';
 import { MailService } from '../../notifications/services/mail.service';
@@ -8,6 +6,7 @@ import { OtpService } from '../../notifications/services/otp.service';
 import { SmsService } from '../../notifications/services/sms.service';
 import { UsersService } from '../../users/users.service';
 import { VerifyOtpDto } from '../dto/verify-otp.dto';
+import * as moment from 'moment';
 
 @Injectable()
 export class VerificationService {
@@ -20,42 +19,43 @@ export class VerificationService {
         private readonly configService: ConfigService,
     ) {}
 
-    async sendOtp(userId: number, otpType?: OtpType): Promise<object | any> {
+    async sendOtp(
+        userId: number,
+        otpType?: OtpType,
+        provider?: Provider,
+    ): Promise<object | any> {
         const user = await this.userService.findOne(userId);
+        const providerInUse = provider || user.provider;
         const type = otpType || <OtpType>user.provider;
-        const token = await this.otpService.create(user.id, type);
+        const { token, expiry } = await this.otpService.create(user.id, type);
+        const delay = Math.round(
+            moment.duration(moment(expiry).diff(moment())).asMinutes(),
+        );
+        const isProductionEnvironment =
+            this.configService.get('app.environment') === 'production';
         try {
-            if (this.configService.get('app.environment') !== 'production') {
-                return {
-                    sent: true,
-                    token,
-                    message: 'Verification code successfully sent',
-                };
-            }
-            if (user.provider == Provider.email) {
-                await this.mailService.send(
-                    user.email,
-                    'OTP Verification',
-                    'verify-mail',
-                    {
-                        token: token,
-                        email: user.email,
-                    },
-                );
+            if (providerInUse == Provider.email) {
+                isProductionEnvironment &&
+                    (await this.mailService.send(
+                        user.email,
+                        'OTP Verification',
+                        'verify-mail',
+                        {
+                            token,
+                            email: user.email,
+                            otpType,
+                            delay,
+                        },
+                    ));
             }
 
-            if (user.provider == Provider.phone) {
-                const user = await this.userService.findOne(userId);
+            if (providerInUse == Provider.phone) {
                 const body = `Your OTP for ${type.toUpperCase()} is ${token}`;
-                const smsObject = await this.smsService.send(user.phone, body);
-                if (smsObject.errorMessage !== null) {
-                    throw new HttpException(
-                        'An error has occurred',
-                        HttpStatus.INTERNAL_SERVER_ERROR,
-                    );
-                }
+                isProductionEnvironment &&
+                    (await this.smsService.send(user.phone, body));
             }
         } catch (error) {
+            console.error(error);
             return {
                 sent: false,
                 token: null,
@@ -65,7 +65,7 @@ export class VerificationService {
 
         return {
             sent: true,
-            token: null,
+            token: !isProductionEnvironment && token,
             message: 'Verification code successfully sent',
         };
     }
@@ -73,7 +73,7 @@ export class VerificationService {
     async verifyOtp(
         userId: number,
         verifyOtpDto: VerifyOtpDto,
-    ): Promise<boolean> {
+    ): Promise<object> {
         const user = await this.userService.findOne(userId);
         const type = verifyOtpDto.otp_type || user.provider;
         const verified = await this.otpService.verify(
@@ -98,6 +98,8 @@ export class VerificationService {
             }
             await this.userService.updateFields(userId, data);
         }
-        return verified;
+        return {
+            verified,
+        };
     }
 }

@@ -10,4 +10,17 @@ export const PRIVATE_ROLES = {
     SUPERVISOR: 'supervisor',
 };
 
-export const roles = Object.assign({}, PUBLIC_ROLES, PRIVATE_ROLES);
+export type PublicRole = (typeof PUBLIC_ROLES)[keyof typeof PUBLIC_ROLES];
+export type PrivateRole = (typeof PRIVATE_ROLES)[keyof typeof PRIVATE_ROLES];
+
+export const roles = {
+    ...PUBLIC_ROLES,
+    ...PRIVATE_ROLES,
+};
+
+export type Role = PublicRole | PrivateRole;
+
+export namespace PUBLIC_ROLES_NAMESPACE {
+    export type DRIVER = 'driver';
+    export type RIDER = 'rider';
+}

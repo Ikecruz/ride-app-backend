@@ -24,7 +24,8 @@ export class CancelReasonController {
 
     @Get()
     @HttpCode(HttpStatus.OK)
-    @Permissions('browse-cancel-reasons')
+    //all users should be able to fetch cancel reasons
+    // @Permissions('browse-cancel-reasons')
     @ApiQuery({
         name: 'next_cursor',
     })

@@ -1,4 +1,4 @@
-FROM node:16.18.1
+FROM node:18.13.0
 
 ENV APP_PORT=$APP_PORT
 
@@ -9,7 +9,7 @@ WORKDIR /app
 
 RUN cd /app && yarn cache clean && yarn install
 
-RUN yarn prisma
+RUN yarn run prisma generate
 
 RUN yarn run build
 

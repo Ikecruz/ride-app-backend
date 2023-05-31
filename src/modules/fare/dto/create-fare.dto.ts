@@ -2,24 +2,26 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsBoolean, IsNotEmpty, IsNumber, IsString } from 'class-validator';
 import { RecordExists } from 'src/common/decorators/record_exists.decorator';
 import { RecordExistsFields } from 'src/common/decorators/record_exists_fields.decorator';
+import { RecordIsInDb } from 'src/common/decorators/record_is_in_db.decorator';
 
 export class CreateFareDto {
     @ApiProperty({
-        description: 'Location of the fare',
-        example: 'Lagos',
+        description: 'Location id of the fare',
+        example: '1 (representing Lagos)',
     })
     @IsNotEmpty()
-    @IsString()
-    location: string;
+    @IsNumber()
+    location_id: number;
 
     @ApiProperty({
-        description: 'Vehicle Type',
-        example: 'Premium',
+        description: 'Vehicle Type id',
+        example: '1 (representing Premium)',
     })
     @IsNotEmpty()
-    @IsString()
-    @RecordExistsFields(['fare.vehicle_type', 'location'])
-    vehicle_type: string;
+    @IsNumber()
+    @RecordIsInDb('vehicleType.id')
+    @RecordExistsFields(['fare.vehicle_type_id', 'location_id'])
+    vehicle_type_id: number;
 
     @ApiProperty({
         description: 'Base fare',

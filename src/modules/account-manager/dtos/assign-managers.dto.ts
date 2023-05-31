@@ -26,5 +26,5 @@ export class AssignManagersDto {
     @IsOptional()
     @IsArray()
     @ArrayNotEmpty()
-account_managers: number[];
+    account_managers: number[];
 }

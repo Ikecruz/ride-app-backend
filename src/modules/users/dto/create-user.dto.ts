@@ -6,11 +6,15 @@ import {
     IsEmail,
     IsIn,
     IsNotEmpty,
+    IsNumber,
+    IsOptional,
     IsPhoneNumber,
+    IsPositive,
     IsString,
 } from 'class-validator';
 import { IsInternationalFormat } from 'src/common/decorators/is_international_format.decorator';
 import { RecordExists } from 'src/common/decorators/record_exists.decorator';
+import { RecordIsInDb } from 'src/common/decorators/record_is_in_db.decorator';
 import { roles } from 'src/modules/auth/roles';
 export class CreateUserDto {
     @ApiProperty({
@@ -20,6 +24,7 @@ export class CreateUserDto {
     @IsNotEmpty()
     @IsString()
     first_name: string;
+    PAYSTACK_TEST_SECRET_KEY;
 
     @ApiProperty({
         description: 'Last name of the user',
@@ -61,6 +66,7 @@ export class CreateUserDto {
         example: 'female',
     })
     @IsNotEmpty()
+    @IsIn(Object.values(Gender))
     gender: Gender;
 
     @ApiProperty({
@@ -70,4 +76,21 @@ export class CreateUserDto {
     })
     @IsArray()
     roles: string[];
+
+    @ApiProperty({
+        description: "User's state id",
+        example: 1,
+    })
+    @IsNumber()
+    @IsPositive()
+    @RecordIsInDb('state.id')
+    state_id: number;
+
+    @ApiProperty({
+        description: 'Residential Adddress',
+        example: '1600 Amphitheatre Parkway Mountain View, CA 94043, USA',
+    })
+    @IsOptional()
+    @IsString()
+    address: string;
 }

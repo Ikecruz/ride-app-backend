@@ -17,6 +17,10 @@ import { IsEmail } from 'class-validator';
 import { roles } from 'src/modules/auth/roles';
 import { PaginationService } from 'src/database/pagination.service';
 import { Request } from 'express';
+import { readFileSync } from 'fs';
+import { compile } from 'handlebars';
+import { join } from 'path';
+import { OweNotificationSettingsService } from 'src/modules/settings/services/owe-notification-settings.service';
 
 @Injectable()
 export class NotificationService {
@@ -30,6 +34,7 @@ export class NotificationService {
         private readonly usersService: UsersService,
         private readonly rolesService: RolesService,
         private readonly paginationService: PaginationService,
+        private readonly oweNotificationSettingsService: OweNotificationSettingsService,
     ) {}
 
     /*
@@ -252,7 +257,7 @@ export class NotificationService {
                     },
                 },
             })
-        ).map((role: Role) => role.id);
+        ).map((role) => role.id);
 
         const users = await this.usersService.findMany({
             where: {
@@ -364,5 +369,101 @@ export class NotificationService {
                 id,
             },
         });
+    }
+
+    async warn(userid: number) {
+        try {
+            const user = await this.usersService.findOne(userid);
+
+            if (user.account_balance.isPositive()) {
+                return false;
+            }
+
+            const [{ value: min }, { value: max }, { value: percentage }] =
+                await Promise.all([
+                    this.settingsService.get('MINIMUM_OWED_AMOUNT'),
+                    this.settingsService.get('MAXIMUM_OWED_AMOUNT'),
+                    this.settingsService.get('PERCENTAGE_FOR_SECOND_OWE_MAIL'),
+                ]);
+            const mid = (parseInt(percentage) / 100) * parseInt(max);
+            const owe_amount = Number(user.account_balance);
+
+            const [first_message, second_message, final_message] =
+                await Promise.all([
+                    this.oweNotificationSettingsService.getMessage('FIRST'),
+                    this.oweNotificationSettingsService.getMessage('SECOND'),
+                    this.oweNotificationSettingsService.getMessage('LAST'),
+                ]);
+
+            if (owe_amount >= parseInt(min) && owe_amount < mid) {
+                const body = first_message.body.rawstring
+                    ? first_message.body.rawstring
+                    : compile(
+                          readFileSync(
+                              join(
+                                  process.cwd(),
+                                  `./src/mail-templates/${first_message.body.template}`,
+                              ),
+                              'utf8',
+                          ),
+                      )({});
+                this.sendNotification(
+                    'mail',
+                    [user],
+                    first_message.subject,
+                    body,
+                    ['owe notification'],
+                );
+                return true;
+            }
+            if (owe_amount >= mid && owe_amount < parseInt(max)) {
+                const body = second_message.body.rawstring
+                    ? second_message.body.rawstring
+                    : compile(
+                          readFileSync(
+                              join(
+                                  process.cwd(),
+                                  `./src/mail-templates/${second_message.body.template}`,
+                              ),
+                              'utf8',
+                          ),
+                      )({});
+                this.sendNotification(
+                    'mail',
+                    [user],
+                    second_message.subject,
+                    body,
+                    ['owe notification'],
+                );
+                return true;
+            }
+            if (owe_amount >= parseInt(max)) {
+                const body = final_message.body.rawstring
+                    ? final_message.body.rawstring
+                    : compile(
+                          readFileSync(
+                              join(
+                                  process.cwd(),
+                                  `./src/mail-templates/${final_message.body.template}`,
+                              ),
+                              'utf8',
+                          ),
+                      )({});
+                this.sendNotification(
+                    'mail',
+                    [user],
+                    final_message.subject,
+                    body,
+                    ['owe notification'],
+                );
+                return true;
+            }
+        } catch (e: unknown) {
+            // if(e instanceof BadRequestException){
+            //     return null
+            // }
+            console.log(e);
+            return null;
+        }
     }
 }

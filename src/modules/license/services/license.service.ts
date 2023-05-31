@@ -1,7 +1,12 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import {
+    BadRequestException,
+    HttpException,
+    HttpStatus,
+    Injectable,
+} from '@nestjs/common';
 import { Verification } from '@prisma/client';
 import { Request } from 'express';
-import * as  moment from 'moment';
+import * as moment from 'moment';
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
 import { MediaService } from '../../media/media.service';
@@ -68,6 +73,8 @@ export class LicenseService {
         const uploadedImages = (
             await this.mediaService.uploadManyImages(images, 'images/license')
         ).map((val) => val.url);
+        console.log(uploadedImages);
+
         return await this.ormService.license.create({
             data: {
                 user_id: +dto.user_id,
@@ -88,6 +95,12 @@ export class LicenseService {
         if (license.verification === Verification.verified) {
             throw new HttpException(
                 'License has been updated already',
+                HttpStatus.CONFLICT,
+            );
+        }
+        if (license.verification === Verification.pending) {
+            throw new HttpException(
+                'License is being reviewed',
                 HttpStatus.CONFLICT,
             );
         }
@@ -128,7 +141,7 @@ export class LicenseService {
         return license;
     }
 
-    async findByUser(id:number){
+    async findByUser(id: number) {
         const license = await this.ormService.license.findUnique({
             where: {
                 user_id: +id,
@@ -139,7 +152,7 @@ export class LicenseService {
             throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
         }
 
-        return license; 
+        return license;
     }
     async remove(id: number) {
         await this.findOne(id);
@@ -147,6 +160,28 @@ export class LicenseService {
             where: {
                 id: id,
             },
+        });
+    }
+
+    async updateFields(id: number, data: any): Promise<any> {
+        const license = await this.findOne(id);
+        if (!license) {
+            throw new BadRequestException(`Record not found`);
+        }
+        if (
+            license.verification === Verification.verified ||
+            license.verification === Verification.failed
+        ) {
+            throw new HttpException(
+                'License has been updated already',
+                HttpStatus.CONFLICT,
+            );
+        }
+        return await this.ormService.license.update({
+            where: {
+                id: license.id,
+            },
+            data: data,
         });
     }
 }

@@ -62,7 +62,7 @@ export const permissions = {
         UPDATE: 'update-incentives',
         DELETE: 'delete-incentives',
     },
-    FAQS:{
+    FAQS: {
         CREATE: 'create-faqs',
         BROWSE: 'browse-faqs',
         READ: 'read-faqs',
@@ -104,4 +104,76 @@ export const permissions = {
     ACCOUNT_MANAGER: {
         BROWSE: 'browse-account-manager',
     },
+    WITHDRAWAL_REQUESTS: {
+        CREATE: 'create-withdrawal-requests',
+        BROWSE: 'browse-withdrawal-requests',
+        UPDATE: 'update-withdrawal-requests',
+    },
+    SUPPORT: {
+        CREATE: 'create-support',
+        BROWSE: 'browse-support',
+        READ: 'read-support',
+        UPDATE: 'update-support',
+        DELETE: 'delete-support',
+    },
+    DISCOUNTS: {
+        CREATE: 'create-discounts',
+        READ: 'read-discounts',
+        BROWSE: 'browse-discounts',
+        UPDATE: 'update-discounts',
+        DELETE: 'delete-discounts',
+    },
+    REVIEWS: {
+        BROWSE: 'browse-reviews',
+        READ: 'read-reviews',
+        DELETE: 'delete-reviews',
+    },
+    TIMEONLINE: {
+        BROWSE: 'browse-time-online',
+        READ: 'read-time-online',
+        DELETE: 'delete-time-online',
+    },
+    VEHICLE_TYPES: {
+        CREATE: 'create-vehicle-types',
+        BROWSE: 'browse-vehicle-types',
+        READ: 'read-vehicle-types',
+        UPDATE: 'update-vehicle-types',
+        DELETE: 'delete-vehicle-types',
+    },
+    MAIL_TEMPLATES: {
+        CREATE: 'create-mail-templates',
+        BROWSE: 'browse-mail-templates',
+        READ: 'read-mail-templates',
+        UPDATE: 'update-mail-templates',
+        DELETE: 'delete-mail-templates',
+    },
+    LEGAL: {
+        CREATE: 'create-legal-agreements',
+        BROWSE: 'browse-legal-agreements',
+        READ: 'read-legal-agreements',
+        UPDATE: 'update-legal-agreements',
+        DELETE: 'delete-legal-agreements',
+    },
+    REFERRALS: {
+        CREATE: 'create-referrals',
+        BROWSE: 'browse-referrals',
+        READ: 'read-referrals',
+        UPDATE: 'update-referrals',
+        DELETE: 'delete-referrals',
+    },
+    CARDS: {
+        CREATE: 'create-cards',
+        BROWSE: 'browse-cards',
+        READ: 'read-cards',
+        UPDATE: 'update-cards',
+        DELETE: 'delete-cards',
+    },
+    OWES: {
+        BROWSE: 'browse-owes',
+        READ: 'read-owes',
+    },
+    TRANSACTIONS: {
+        BROWSE: 'browse-transactions',
+        READ: 'read-transactions',
+    }
 };

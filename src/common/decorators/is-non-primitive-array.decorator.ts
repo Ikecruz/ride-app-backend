@@ -25,7 +25,6 @@ export function IsNonPrimitiveArray(validationOptions?: ValidationOptions) {
                 },
 
                 defaultMessage(args: ValidationArguments) {
-                    console.log(args);
                     return `${args.property} must be an object`;
                 },
             },

@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { FlutterWaveGateway } from '../gateways/flutterwave.gateway';
 import { AuthUser } from 'src/common/decorators/auth-user.decorator';
 import { User } from '@prisma/client';
@@ -9,6 +9,7 @@ export class PayController {
     constructor(private readonly flutterwaveGateway: FlutterWaveGateway) {}
 
     @Post()
+    @HttpCode(HttpStatus.CREATED)
     async request(@Body() dto: PayDto, @AuthUser() user: User) {
         return this.flutterwaveGateway.createVirtualAccount(user.id, dto);
     }

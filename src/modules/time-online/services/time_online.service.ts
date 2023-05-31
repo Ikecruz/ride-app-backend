@@ -19,7 +19,7 @@ export class TimeOnlineService {
         await this.usersService.findOne(user_id);
         const offline = moment(data.logout_date).toDate();
         const online = moment(data.login_date).toDate();
-        const time = moment(online).diff(offline, 'minutes');
+        const time = moment(offline).diff(online, 'minutes');
         const timeonline = await this.ormService.timeOnline.create({
             data: {
                 offline,

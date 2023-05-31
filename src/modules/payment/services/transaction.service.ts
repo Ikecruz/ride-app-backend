@@ -36,7 +36,6 @@ export class TransactionService {
             currency: string;
             description: string;
             type?: 'credit' | 'debit';
-            receiver_id: number;
             sender_id: number;
         },
         gateway: Gateway,
@@ -73,14 +72,9 @@ export class TransactionService {
                 reference: true,
                 created_at: true,
                 updated_at: true,
-                receiver: {
+                user: {
                     select: {
-                        first_name: true,
-                        last_name: true,
-                    },
-                },
-                sender: {
-                    select: {
+                        id: true,
                         first_name: true,
                         last_name: true,
                     },
@@ -108,6 +102,9 @@ export class TransactionService {
         const transaction = this.ormService.transaction.findUnique({
             where: {
                 reference,
+            },
+            include: {
+                user: true,
             },
         });
         if (!transaction) {

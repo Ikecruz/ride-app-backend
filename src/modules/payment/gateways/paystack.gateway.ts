@@ -6,7 +6,7 @@ import {
     Inject,
     Injectable,
 } from '@nestjs/common';
-import { Transaction, TransactionStatus, User } from '@prisma/client';
+import { Card, Transaction, TransactionStatus, User } from '@prisma/client';
 import { catchError, lastValueFrom, map } from 'rxjs';
 import { TripsService } from 'src/modules/rides/services/trips.service';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
@@ -15,6 +15,8 @@ import { CreateTransactionDto } from '../dto/create-transaction.dto';
 import { BankAccountService } from '../services/bank-account.service';
 import { TransactionService } from '../services/transaction.service';
 import { paymentMeta } from 'src/common/types/paymentMeta';
+import { CardService } from '../services/card.service';
+import { log } from 'console';
 
 @Injectable()
 export class PaystackGateway {
@@ -29,6 +31,7 @@ export class PaystackGateway {
         private readonly bankAccountService: BankAccountService,
         private readonly usersService: UsersService,
         private readonly tripService: TripsService,
+        private readonly cardService: CardService,
     ) {}
 
     async initKeys() {
@@ -42,11 +45,22 @@ export class PaystackGateway {
         return { secretKey: secretKey.value, publicKey: publicKey.value };
     }
 
-    async initTransaction(dto: CreateTransactionDto) {
-        const INITIALIZE_URL = `${this.HOST}/transaction/initialize`;
+    async chargeTrip(dto: CreateTransactionDto) {
+        const INITIALIZE_URL = `${this.HOST}/transaction/charge_authorization`;
         const reference = `PAYSTACK-REF-${Date.now().toString()}`;
+
         const trip = await this.tripService.find(dto.trip_id);
-        const [from, to, transaction, _] = await Promise.all([
+
+        // Check if payment mode is 'card'
+        if (trip.trip_fare.payment_mode !== 'card') {
+            throw new HttpException(
+                'Cannot charge cash trip',
+                HttpStatus.FAILED_DEPENDENCY,
+            );
+        }
+
+        // Fetch necessary data concurrently
+        const [from, to, transaction, card, _] = await Promise.all([
             this.usersService.findOne(trip.rider_id),
             this.usersService.findOne(trip.driver_id),
             this.transactionService.create(
@@ -54,20 +68,23 @@ export class PaystackGateway {
                     amount: trip.trip_fare.total_fare,
                     currency: trip.trip_fare.currency,
                     description: 'Payment for trip',
-                    receiver_id: trip.driver_id,
                     sender_id: trip.rider_id,
                     type: 'credit',
                 },
                 'paystack',
                 reference,
             ),
+            this.cardService.findActive(trip.rider_id),
             this.initKeys(),
         ]);
+
         const meta: paymentMeta = {
             for: 'ride-payment',
             id: transaction.id,
             trip_id: dto.trip_id,
         };
+
+        // Send payment initialization request
         const { status, data } = await lastValueFrom(
             this.httpService
                 .post(
@@ -77,6 +94,7 @@ export class PaystackGateway {
                         reference: reference,
                         amount: trip.trip_fare.total_fare * 100,
                         metadata: meta,
+                        authorization_code: card.token,
                     },
                     { headers: this.AUTHORIZATION_HEADER },
                 )
@@ -92,7 +110,7 @@ export class PaystackGateway {
         );
 
         if (status === HttpStatus.OK && data.status) {
-            return { success: true, url: data.data.authorization_url };
+            return data;
         }
     }
 
@@ -104,7 +122,7 @@ export class PaystackGateway {
         const VERIFY_PAYMENT_URL = `${this.HOST}/transaction/verify/${transaction.reference}`;
         const {
             status,
-            data: { data, metadata },
+            data: { data },
         } = await this.httpService.axiosRef.get(VERIFY_PAYMENT_URL, {
             headers: this.AUTHORIZATION_HEADER,
         });
@@ -121,12 +139,15 @@ export class PaystackGateway {
             ? data.status
             : TransactionStatus.failed;
         if (
-            (metadata as paymentMeta).for == 'ride-payment' &&
+            (data.metadata as paymentMeta).for == 'ride-payment' &&
             responseStatus == 'success'
         ) {
-            await this.tripService.updateTripPay(metadata.trip_id, {
-                paid: true,
-            });
+            await this.tripService.updateTripPay(
+                parseInt(data.metadata.trip_id),
+                {
+                    paid: true,
+                },
+            );
         }
 
         return await this.transactionService.update(transaction.id, {
@@ -178,7 +199,34 @@ export class PaystackGateway {
             );
         }
     }
+    async createCard(data: any) {
+        // Extract necessary data from input
+        const authorization = data.authorization;
+        const email = data.customer.email;
+        const card = {
+            bank: authorization.bank,
+            bin: authorization.bin,
+            brand: authorization.brand,
+            email,
+            expiry_year: authorization.exp_year,
+            expiry_month: authorization.exp_month,
+            last_four_digits: authorization.last_four_digits,
+            token: authorization.authorization_code,
+        };
 
+        // Create card using extracted data
+        const res = await this.cardService.create(card);
+
+        // Log the result
+        console.log(res);
+    }
+
+    /**
+     * Transfers an amount from the user's balance to another recipient.
+     * @param user The user object.
+     * @param amount The amount to transfer.
+     * @param reason The reason for the transfer.
+     */
     async transfer(user: User, amount: number, reason: string) {
         await Promise.all([this.initKeys(), this.createRecipient(user)]);
         const TRANSFER_URL = `${this.HOST}/transfer`;
@@ -204,6 +252,42 @@ export class PaystackGateway {
                 error?.response?.data?.message,
                 error?.response?.status,
             );
+        }
+    }
+
+    async saveCard(email: string) {
+        const INITIALIZE_URL = `${this.HOST}/transaction/initialize`;
+        const reference = `PAYSTACK-REF-${Date.now().toString()}`;
+        await this.initKeys();
+        const meta = {
+            recurring: true,
+            for: 'card-add',
+        };
+        const { status, data } = await lastValueFrom(
+            this.httpService
+                .post(
+                    INITIALIZE_URL,
+                    {
+                        email: email,
+                        reference: reference,
+                        amount: 5000,
+                        metadata: meta,
+                    },
+                    { headers: this.AUTHORIZATION_HEADER },
+                )
+                .pipe(
+                    catchError((error) => {
+                        throw new HttpException(
+                            error?.response?.data || 'Failed',
+                            error?.response?.status || HttpStatus.BAD_REQUEST,
+                        );
+                    }),
+                    map((response) => response),
+                ),
+        );
+
+        if (status === HttpStatus.OK && data.status) {
+            return { success: true, url: data.data.authorization_url };
         }
     }
 }

@@ -25,7 +25,6 @@ export class StripeGateway {
                 amount: trip.trip_fare.total_fare,
                 currency: trip.trip_fare.currency,
                 description: 'Payment for trip',
-                receiver_id: trip.driver_id,
                 sender_id: trip.rider_id,
                 type: 'credit',
             },

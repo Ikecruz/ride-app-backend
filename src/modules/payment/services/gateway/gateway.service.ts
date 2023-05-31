@@ -17,9 +17,22 @@ export class GatewayService {
         ).value;
         switch (currentGateway) {
             case 'PAYSTACK':
-                return this.paystackGateway.initTransaction(dto);
+                return this.paystackGateway.chargeTrip(dto);
             case 'FLUTTERWAVE':
-                return this.flutterwaveGateway.initTransaction(dto);
+                return this.flutterwaveGateway.chargeTrip(dto);
+            default:
+                break;
+        }
+    }
+    async saveCard(email: string) {
+        const currentGateway = (
+            await this.settingsService.get('ACTIVE_PAYMENT_GATEWAY')
+        ).value;
+        switch (currentGateway) {
+            case 'PAYSTACK':
+                return this.paystackGateway.saveCard(email);
+            case 'FLUTTERWAVE':
+                return this.flutterwaveGateway.saveCard(email);
             default:
                 break;
         }

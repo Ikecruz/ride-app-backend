@@ -1,4 +1,4 @@
-import * as _ from 'lodash';
+import { times } from 'lodash';
 import { faker } from '@faker-js/faker';
 import { PrismaClient } from '@prisma/client';
 
@@ -10,7 +10,7 @@ async function main() {
             name: 'rider',
         },
     });
-    await _.times(1, async () => {
+    await times(1, async () => {
         const phone = faker.phone.number('+234##########');
         console.log(phone);
 
@@ -40,7 +40,7 @@ async function main() {
             name: 'driver',
         },
     });
-    await _.times(1, async () => {
+    await times(1, async () => {
         const phone = faker.phone.number('+234##########');
         console.log(phone);
 

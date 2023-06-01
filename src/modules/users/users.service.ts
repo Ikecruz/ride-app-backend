@@ -418,36 +418,37 @@ export class UsersService {
     }
 
     async selectRelated(
-        conditions: object,
+        conditions: object = {},
         select: object = {},
+        findFunction: (query: object) => Promise<object | any>
     ): Promise<object | any> {
-        const query = {};
-        if (conditions) {
-            query['where'] = conditions;
+        const query: { where?: object; select?: object } = {};
+
+        if (!isEmpty(conditions)) {
+            query.where = conditions;
         }
 
-        if (select) {
-            query['select'] = select;
+        if (!isEmpty(select)) {
+            query.select = select;
         }
 
-        return await this.ormService.user.findFirst(query);
+        return await findFunction(query);
+    }
+
+    async selectFirstRelated(
+        conditions: object,
+        select: object = {}
+    ): Promise<object | any> {
+        return this.selectRelated(conditions, select, this.ormService.user.findFirst);
     }
 
     async selectManyRelated(
-        conditions: object,
-        select: object = {},
+        conditions: object = {},
+        select: object = {}
     ): Promise<object | any> {
-        const query = {};
-        if (conditions) {
-            query['where'] = conditions;
-        }
-
-        if (select) {
-            query['select'] = select;
-        }
-
-        return await this.ormService.user.findMany(query);
+        return this.selectRelated(conditions, select, this.ormService.user.findMany);
     }
+
 
     async createMany(query: any): Promise<any> {
         return await this.ormService.user.createMany(query);

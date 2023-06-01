@@ -336,7 +336,7 @@ export class FlutterWaveGateway {
         const URL = `${this.HOST}/v3/virtual-account-numbers`;
         const reference = `FLUTERWAVE-REF-${Date.now().toString()}`;
         const [user, { value: MINIMUM_PAYMENT_AMOUNT }] = await Promise.all([
-            this.usersService.selectRelated({
+            this.usersService.selectFirstRelated({
                 id,
                 roles: {
                     some: {

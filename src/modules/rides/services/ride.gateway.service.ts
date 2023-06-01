@@ -261,7 +261,7 @@ export class RidesGatewayService {
     }
 
     async roleAssigned(id: number, role: string): Promise<boolean> {
-        const user = await this.usersService.selectRelated(
+        const user = await this.usersService.selectFirstRelated(
             { id },
             { roles: { include: { role: true } } },
         );

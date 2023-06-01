@@ -143,7 +143,8 @@ export class RolesService {
         if (!role) {
             return null;
         }
-        const permissions = role.permissions.map((permission) => {
+
+        const permissions = role.permissions?.map((permission) => {
             return permission.permission.name;
         });
 

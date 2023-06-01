@@ -1,6 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Verification } from '@prisma/client';
-import { Exclude } from 'class-transformer';
 import { IsEnum, IsNotEmpty, IsNumber, IsString } from 'class-validator';
 export class UpdateDocumentDto {
     @ApiProperty({

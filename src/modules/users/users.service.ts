@@ -164,6 +164,7 @@ export class UsersService {
             },
         },
         vehicle_type_id: true,
+        referrals: true,
     };
     constructor(
         private ormService: OrmService,
@@ -438,11 +439,11 @@ export class UsersService {
     ): Promise<object | any> {
         const query = {};
         if (conditions) {
-            query[ 'where' ] = conditions;
+            query['where'] = conditions;
         }
 
         if (select) {
-            query[ 'select' ] = select;
+            query['select'] = select;
         }
 
         return await this.ormService.user.findMany(query);

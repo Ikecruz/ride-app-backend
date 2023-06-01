@@ -295,7 +295,7 @@ model Role {
   updated_at DateTime? @updatedAt
 
   users       UserRoles[]
-  permissions RolePerissions[]
+  permissions RolePermissions[]
 
   @@map("roles")
 }
@@ -306,7 +306,7 @@ model Permission {
   created_at DateTime  @default(now()) @db.Timestamptz(3)
   updated_at DateTime? @updatedAt
 
-  roles RolePerissions[]
+  roles RolePermissions[]
 
   @@map("permissions")
 }
@@ -323,7 +323,7 @@ model UserRoles {
   @@map("user_roles")
 }
 
-model RolePerissions {
+model RolePermissions {
   role_id       Int
   permission_id Int
   assigned_at   DateTime @updatedAt @db.Timestamptz

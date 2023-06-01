@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadGatewayException, BadRequestException, HttpException, Injectable } from '@nestjs/common';
 import { OrmService } from 'src/database/orm.service';
 import { QueryBag } from 'src/interfaces/query-bag.interface';
 import { CreateRoleDto } from '../dto/create-role.dto';
@@ -15,6 +15,7 @@ export class RolesService {
                 permission: {
                     select: {
                         name: true,
+                        id: true
                     },
                 },
             },
@@ -55,7 +56,7 @@ export class RolesService {
         });
     }
 
-    async findOne(id: any) {
+    async findOne(id: any, { includePermissionIds = false } = {}) {
         const role = await this.ormService.role.findUnique({
             where: {
                 id: id,
@@ -67,7 +68,11 @@ export class RolesService {
         }
 
         const permissions = role.permissions.map((permission) => {
-            return permission.permission.name;
+            return includePermissionIds 
+            ? {
+                id: permission.permission.id,
+                name: permission.permission.name
+            } : permission.permission.name;
         });
 
         delete role.permissions;
@@ -79,25 +84,52 @@ export class RolesService {
     }
 
     async update(id: number, dto: UpdateRoleDto): Promise<any> {
-        const role = await this.findOne(id);
-        if (!role) {
-            throw new BadRequestException(`Record not found`);
-        }
+        // Find the role by ID
+        const role = await this.findOne(id, {
+            includePermissionIds: true
+        });
 
-        const existingPermissions = Object.values(permissions)
-            .map((permission) => Object.values(permission))
+        const systemPermissions = Object.values(permissions)
+            .map((permissionGroup) => Object.values(permissionGroup))
             .flat();
-        const uniquePermissions = dto.permissions.filter((permission) => {
+
+        // Determine the permissions to be removed from the role
+        const permissionsToRemove = role.permissions.filter(permission => {
+            return !dto.permissions.includes(permission[ 'name' ])
+        });
+
+        // Determine the permissions that will still remain in the role
+        const remainingPermissions = role.permissions.filter(permission => {
+            return !permissionsToRemove.includes(permission)
+        }).map(permission => permission[ 'name' ])
+
+        // Remove the permissions to be removed from the role
+        await this.ormService.rolePermissions.deleteMany({
+            where: {
+                role_id: id,
+                permission_id: {
+                    in: permissionsToRemove.map(permission => {
+                        return <number>permission[ 'id' ]
+                    })
+                }
+            }
+        })
+
+        // Filter valid permissions based on system permissions and remaining permissions
+        const validPermissions = dto.permissions.filter((permission) => {
             return (
-                !role.permissions.includes(permission) &&
-                existingPermissions.includes(permission)
+                !remainingPermissions.includes(permission) &&
+                systemPermissions.includes(permission)
             );
         });
+
+        // Prepare the permissions query for the role update
         const permissionsQuery =
-            uniquePermissions.length > 0
-                ? { create: this.preparePermissionsQuery(uniquePermissions) }
+            validPermissions.length > 0
+                ? { create: this.preparePermissionsQuery(validPermissions) }
                 : {};
 
+        // Update the role with the new data
         const updatedRole = await this.ormService.role.update({
             where: {
                 id: role.id,
@@ -109,7 +141,8 @@ export class RolesService {
             select: this.selectFields,
         });
 
-        const permissionsObjects = updatedRole.permissions.map((permission) => {
+        // Extract the permission names from the updated role
+        const updatedPermissions = updatedRole.permissions.map((permission) => {
             return permission.permission.name;
         });
 
@@ -117,9 +150,10 @@ export class RolesService {
 
         return {
             ...role,
-            permissions: permissionsObjects,
+            permissions: updatedPermissions,
         };
     }
+
 
     async remove(id: number) {
         const role = await this.findOne(id);
@@ -172,7 +206,7 @@ export class RolesService {
         return await this.ormService.role.deleteMany(query);
     }
 
-    preparePermissionsQuery(permissions: string[]) {
+    preparePermissionsQuery(permissions: string[], ) {
         const query = [];
         if (Array.isArray(permissions)) {
             permissions.forEach((permission) => {

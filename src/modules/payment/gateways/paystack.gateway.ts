@@ -209,7 +209,7 @@ export class PaystackGateway {
             email,
             expiry_year: authorization.exp_year,
             expiry_month: authorization.exp_month,
-            last_four_digits: authorization.last_four_digits,
+            last_four_digits: authorization.last4,
             token: authorization.authorization_code,
         };
 

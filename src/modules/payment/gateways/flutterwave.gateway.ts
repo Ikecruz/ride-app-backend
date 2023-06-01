@@ -263,7 +263,7 @@ export class FlutterWaveGateway {
             email,
             expiry_year: authorization.exp_year,
             expiry_month: authorization.exp_month,
-            last_four_digits: authorization.last_four_digits,
+            last_four_digits: authorization.last4,
             token: authorization.authorization_code,
         };
         const res = await this.cardService.create(card);

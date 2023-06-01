@@ -52,7 +52,8 @@ export class OweService {
             last_name: true,
             email: true,
             phone: true,
-            account_balance: true
+            account_balance: true,
+            picture: true,
         });
         const owe =
             Number(user.account_balance) > 0

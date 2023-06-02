@@ -262,7 +262,7 @@ export class TripsService {
 
     async createTripFare(
         id: number,
-        data: { total: number; payment_mode: PaymentMode; base_fare: number },
+        data: { total: number; payment_mode: PaymentMode; base_fare: number,discount_id?:number },
     ) {
         const [trip, serviceFare] = await Promise.all([
             this.find(id),
@@ -284,6 +284,7 @@ export class TripsService {
             total_fare: data.total,
             cash_received,
             paid,
+            discount_id:data.discount_id
         };
 
         const tripfare = await this.ormService.tripFare.create({

@@ -14,6 +14,9 @@ import { UsersService } from 'src/modules/users/users.service';
 import { CheckPromoDto } from '../dto/check_promo.dto';
 import { CreateDiscountDto } from '../dto/create_discount.dto';
 import { UpdateDiscountDto } from '../dto/update_discount.dto';
+import { SettingsService } from 'src/modules/settings/services/settings.service';
+import { settings } from 'src/modules/settings/settings';
+import { DiscountProgressService } from './discount-progress.service';
 
 @Injectable()
 export class DiscountService {
@@ -22,9 +25,17 @@ export class DiscountService {
         private readonly usersService: UsersService,
         private readonly paginationService: PaginationService,
         private readonly locationsService: LocationServices,
+        private readonly settingsService: SettingsService,
+        private readonly discountProgressService:DiscountProgressService
     ) {}
 
     async create(dto: CreateDiscountDto): Promise<Discount> {
+        const waitTimeInWeeks = parseInt(
+            (await this.settingsService.get('INACTIVE_USER_WAIT')).value,
+        );
+        const waitTimeInDate = moment()
+            .subtract(waitTimeInWeeks, 'weeks')
+            .toDate();
         const existingLocationIds = await this.locationsService.getExisting(
             dto.location_ids,
         );
@@ -75,11 +86,13 @@ export class DiscountService {
             case 'active': {
                 const activeUsers = (await this.usersService.findMany({
                     where: {
-                        is_active: true,
+                        last_login: {
+                            gte: waitTimeInDate,
+                        },
                     },
                 })) as User[];
                 activeUsers.forEach(async (user) => {
-                    await this.ormService.discountUsers.create({
+                    await this.ormService.activeUsersDiscount.create({
                         data: {
                             discount_id: discount.id,
                             user_id: user.id,
@@ -90,14 +103,17 @@ export class DiscountService {
             case 'inactive': {
                 const activeUsers = (await this.usersService.findMany({
                     where: {
-                        is_active: false,
+                        last_login: {
+                            lte: waitTimeInDate,
+                        },
                     },
                 })) as User[];
                 activeUsers.forEach(async (user) => {
-                    await this.ormService.discountUsers.create({
+                    await this.ormService.activeUsersDiscount.create({
                         data: {
                             discount_id: discount.id,
                             user_id: user.id,
+                            type: 'inactive',
                         },
                     });
                 });
@@ -217,20 +233,36 @@ export class DiscountService {
         const dropoff = await this.locationsService.findByPoint(
             dto.destination,
         );
-        const active = await this.ormService.discountUsers.findFirst({
+        const active = await this.ormService.activeUsersDiscount.findFirst({
             where: {
                 user_id: user.id,
                 discount: {
-                    type: 'active',
+                    is_active: true,
+                    discount_locations: {
+                        some: {
+                            location_id: pickup.id,
+                        },
+                    },
                 },
             },
+            include: {
+                discount: true,
+            },
         });
-        const inactive = await this.ormService.discountUsers.findFirst({
+        const inactive = await this.ormService.activeUsersDiscount.findFirst({
             where: {
                 user_id: user.id,
                 discount: {
-                    type: 'inactive',
+                    is_active: true,
+                    discount_locations: {
+                        some: {
+                            location_id: pickup.id,
+                        },
+                    },
                 },
+            },
+            include: {
+                discount: true,
             },
         });
         let dangerzone_discount: Discount,
@@ -254,7 +286,9 @@ export class DiscountService {
                         where: {
                             user_id: user.id,
                             discount_id: discount.id,
-                            used: true,
+                            count:{
+                                gte:discount.no_of_trips
+                            },
                         },
                     })) >= discount.no_of_trips;
                 if (!isUsed) dangerzone_discount = discount;
@@ -277,7 +311,9 @@ export class DiscountService {
                         where: {
                             user_id: user.id,
                             discount_id: discount.id,
-                            used: true,
+                            count: {
+                                gte: discount.no_of_trips,
+                            },
                         },
                     })) >= discount.no_of_trips;
                 if (!isUsed) event_discount = discount;
@@ -294,13 +330,24 @@ export class DiscountService {
                 },
             },
         });
-        return {
-            inactive,
-            active,
-            dangerzone_discount,
-            event_discount,
-            default_discount,
-        };
+        const discount = default_discount
+            ? default_discount
+            : dangerzone_discount
+            ? dangerzone_discount
+            : event_discount
+            ? event_discount
+            : inactive
+            ? inactive.discount
+            : active
+            ? active.discount
+            : null;
+        if (discount) {
+            return discount;
+        }
+        throw new HttpException(
+            'You dont have any discounts',
+            HttpStatus.BAD_REQUEST,
+        );
     }
 
     async locationInUse(id: number, type: DiscountType) {
@@ -314,5 +361,30 @@ export class DiscountService {
             },
         });
         return Boolean(discount);
+    }
+   async updateUse(discount_id: number, rider_id: number) {
+        const discount = await this.find(discount_id)
+        if(discount){
+            if(discount.type == "default"){
+                return this.discountProgressService.updateUse(discount_id,rider_id)
+            }
+                return this.ormService.discountUsers.upsert({
+                    where:{
+                        user_id_discount_id:{
+                            discount_id,
+                            user_id:rider_id
+                        },
+                    },
+                    create:{
+                        discount_id,
+                        user_id:rider_id,
+                        count:1
+                    },
+                    update:{
+                        count:discount.no_of_trips++
+                    }
+                })
+        }
+
     }
 }

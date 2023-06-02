@@ -25,6 +25,7 @@ import { TimeOnlineService } from 'src/modules/time-online/services/time_online.
 import { CancelRideDto } from '../gateways/dto/cancel_ride.dto';
 import { VehicleService } from 'src/modules/vehicle/services/vehicle.service';
 import { VehicleTypeService } from 'src/modules/vehicle/services/vehicle-type.service';
+import { DiscountService } from 'src/modules/discount/services/discount.service';
 interface DriverMapStore {
     driver: SocketUsers;
     metadata?: RidesMeta;
@@ -45,6 +46,7 @@ export class RidesGatewayService {
         private readonly timeOnlineService: TimeOnlineService,
         private readonly vehicleService: VehicleService,
         private readonly vehicleTypeService: VehicleTypeService,
+        private readonly discountService:DiscountService
     ) {}
 
     async connect(client: SocketWithAuth) {
@@ -371,6 +373,7 @@ export class RidesGatewayService {
                     location_fare: fare,
                     payment_mode: data.mode,
                     vehicle_type_id: data.vehicle_type_id,
+                    discount_id:data.discount_id
                 },
             }));
 
@@ -522,7 +525,7 @@ export class RidesGatewayService {
                 const roomId = [...rooms][1];
                 const trip_id = await this.mapStore.getConnected(roomId);
                 const {
-                    metadata: { payment_mode, vehicle_type_id },
+                    metadata: { payment_mode, vehicle_type_id,discount_id },
                     driver,
                 } = await this.mapStore.lastValue(roomId);
                 const end_date = moment();
@@ -587,6 +590,7 @@ export class RidesGatewayService {
                         total: fare_info.price,
                         base_fare: fare_info.base.base_fare,
                         payment_mode,
+                        discount_id
                     },
                 );
                 io.to(roomId).emit('tripEnded', {
@@ -609,6 +613,9 @@ export class RidesGatewayService {
                     ...driver,
                     is_in_ride: false,
                 });
+                if(discount_id){
+                    await this.discountService.updateUse(discount_id,+roomId)
+                }
                 io.sockets.forEach((s) => {
                     s.leave(roomId);
                 });

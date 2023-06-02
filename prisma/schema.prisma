@@ -281,6 +281,7 @@ model User {
   inspected              Vehicle[]             @relation("inspector")
   cards                  Card[]
   inactiveDiscounts      ActiveUsersDiscount[]
+  DiscounProgress        DiscountProgress[]
 
   @@map("users")
 }
@@ -745,6 +746,8 @@ model TripFare {
   total_fare        Int
   owe_amount        Int
   cash_received     Int
+  discount_id       Int
+  discount          Discount     @relation(fields: [discount_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   paid              Boolean      @default(false)
   transaction_id    Int?
   transaction       Transaction? @relation(references: [id], fields: [transaction_id], onDelete: Cascade, onUpdate: Cascade)
@@ -791,27 +794,32 @@ model Discount {
   users                   DiscountUsers[]
   discount_locations      DiscountLocations[]
   inActiveUsers           ActiveUsersDiscount[]
+  discountProgress        DiscountProgress[]
+  TripFare                TripFare[]
 
   @@map("discounts")
 }
 
 model DiscountLocations {
-  locations   Location @relation(fields: [location_id], references: [id])
-  discount    Discount @relation(fields: [discount_id], references: [id])
+  locations   Location  @relation(fields: [location_id], references: [id])
+  discount    Discount  @relation(fields: [discount_id], references: [id])
   location_id Int
   discount_id Int
+  created_at  DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at  DateTime? @updatedAt
 
   @@id([location_id, discount_id])
   @@map("discount_locations")
 }
 
 model DiscountUsers {
-  user     User     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  discount Discount @relation(fields: [discount_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  used     Boolean  @default(false)
-
+  user        User      @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  discount    Discount  @relation(fields: [discount_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  count       Int       @default(0)
   user_id     Int
   discount_id Int
+  created_at  DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at  DateTime? @updatedAt
 
   @@id([user_id, discount_id])
   @@map("discout_users")
@@ -821,12 +829,35 @@ model ActiveUsersDiscount {
   user        User       @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   discount    Discount   @relation(fields: [discount_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   used        Boolean    @default(false)
-  type        ActiveType  @default(active)
+  type        ActiveType @default(active)
   user_id     Int
   discount_id Int
+  created_at  DateTime   @default(now()) @db.Timestamptz(3)
+  updated_at  DateTime?  @updatedAt
 
   @@id([user_id, discount_id])
   @@map("active_discount_users")
+}
+
+model DiscountProgress {
+  user_id              Int
+  user                 User      @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  discount_id          Int
+  discount             Discount  @relation(fields: [discount_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  first_offer_trips    Int       @default(0)
+  first_offer_complete Boolean   @default(false)
+  second_offer_paid    Boolean   @default(false)
+  facebook_link        String?
+  twitter_link         String?
+  instagram_link       String?
+  linkedin_link        String?
+  last_offer_active    Boolean   @default(false)
+  last_offer_trips     Int       @default(0)
+  created_at           DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at           DateTime? @updatedAt
+
+  @@id([user_id, discount_id])
+  @@map("discount_progress")
 }
 
 model Review {
@@ -1010,4 +1041,3 @@ model ReferralReward {
 
   @@map("referral_reward")
 }
-

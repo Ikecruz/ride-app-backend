@@ -13,6 +13,7 @@ import { TimeOnlineModule } from '../time-online/time-online.module';
 import { AcceptanceRateService } from './services/acceptance-rate/acceptance-rate.service';
 import { AcceptanceRateController } from './controllers/acceptance-rate/acceptance-rate.controller';
 import { VehicleModule } from '../vehicle/vehicle.module';
+import { DiscountModule } from '../discount/discount.module';
 
 @Module({
     imports: [
@@ -21,6 +22,7 @@ import { VehicleModule } from '../vehicle/vehicle.module';
         LocationModule,
         TimeOnlineModule,
         VehicleModule,
+        DiscountModule
     ],
     providers: [
         RidesGatewayService,

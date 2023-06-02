@@ -1,4 +1,4 @@
-import { BadGatewayException, BadRequestException, HttpException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { OrmService } from 'src/database/orm.service';
 import { QueryBag } from 'src/interfaces/query-bag.interface';
 import { CreateRoleDto } from '../dto/create-role.dto';
@@ -56,29 +56,31 @@ export class RolesService {
         });
     }
 
-    async findOne(id: any, { includePermissionIds = false } = {}) {
+    async findOne(id: number, { includePermissionIds = false }: { includePermissionIds?: boolean } = {}) {
         const role = await this.ormService.role.findUnique({
             where: {
                 id: id,
             },
             select: this.selectFields,
         });
+
         if (!role) {
             throw new BadRequestException(`Record not found`);
         }
 
         const permissions = role.permissions.map((permission) => {
-            return includePermissionIds 
-            ? {
-                id: permission.permission.id,
-                name: permission.permission.name
-            } : permission.permission.name;
+            return includePermissionIds
+                ? {
+                    id: permission.permission.id,
+                    name: permission.permission.name,
+                }
+                : permission.permission.name;
         });
 
-        delete role.permissions;
+        const { permissions: _, ...roleWithoutPermissions } = role;
 
         return {
-            ...role,
+            ...roleWithoutPermissions,
             permissions,
         };
     }
@@ -206,27 +208,16 @@ export class RolesService {
         return await this.ormService.role.deleteMany(query);
     }
 
-    preparePermissionsQuery(permissions: string[], ) {
-        const query = [];
-        if (Array.isArray(permissions)) {
-            permissions.forEach((permission) => {
-                query.push({
-                    permission: {
-                        connect: {
-                            name: permission,
-                        },
-                    },
-                });
-            });
-        } else {
-            query.push({
-                permission: {
-                    connect: {
-                        name: permissions,
-                    },
+    preparePermissionsQuery(permissions: string | string[]): { permission: { connect: { name: string } } }[] {
+        const permissionsArray = Array.isArray(permissions) ? permissions : [ permissions ];
+
+        return permissionsArray.map((permission) => ({
+            permission: {
+                connect: {
+                    name: permission,
                 },
-            });
-        }
-        return query;
+            },
+        }));
     }
+
 }

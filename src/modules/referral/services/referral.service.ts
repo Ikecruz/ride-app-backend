@@ -58,8 +58,10 @@ export class ReferralService {
         const referralsList = []
 
         for (let referrer of availableReferrer) {
-            let user = await this.userService.findOne(referrer.referrer_id);
-            let referred_user = await this.getForUser(referrer.referrer_id);
+            const [ user, referred_user ] = await Promise.all([ 
+                this.userService.findOne(referrer.referrer_id), 
+                this.getForUser(referrer.referrer_id) 
+            ]);
 
             let obj = {
                 ...user,

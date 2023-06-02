@@ -84,7 +84,7 @@ export class OrmService extends PrismaClient implements OnModuleInit {
                 options: {
                     client: redisClient,
                     invalidation: { referencesTTL: 86400 },
-                    log: this.logger,
+                    // log: this.logger,
                 },
             },
             cacheTime: 86400,

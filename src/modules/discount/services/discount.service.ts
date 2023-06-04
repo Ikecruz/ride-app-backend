@@ -26,7 +26,7 @@ export class DiscountService {
         private readonly paginationService: PaginationService,
         private readonly locationsService: LocationServices,
         private readonly settingsService: SettingsService,
-        private readonly discountProgressService:DiscountProgressService
+        private readonly discountProgressService: DiscountProgressService,
     ) {}
 
     async create(dto: CreateDiscountDto): Promise<Discount> {
@@ -45,16 +45,19 @@ export class DiscountService {
                 HttpStatus.BAD_REQUEST,
             );
         }
-
-        existingLocationIds.forEach(async (id) => {
-            const isInUse = await this.locationInUse(id, dto.type);
-            if (isInUse) {
+        for (let i = 0; i < existingLocationIds.length; i++) {
+            const isInUse = await this.locationInUse(
+                existingLocationIds[i],
+                dto.type,
+            );
+            console.log(isInUse);
+              if (isInUse) {
                 throw new HttpException(
                     'some selected location in use',
                     HttpStatus.BAD_REQUEST,
                 );
             }
-        });
+        }
 
         const discount = await this.ormService.discount.create({
             data: {
@@ -286,8 +289,8 @@ export class DiscountService {
                         where: {
                             user_id: user.id,
                             discount_id: discount.id,
-                            count:{
-                                gte:discount.no_of_trips
+                            count: {
+                                gte: discount.no_of_trips,
                             },
                         },
                     })) >= discount.no_of_trips;
@@ -360,31 +363,37 @@ export class DiscountService {
                 },
             },
         });
-        return Boolean(discount);
-    }
-   async updateUse(discount_id: number, rider_id: number) {
-        const discount = await this.find(discount_id)
-        if(discount){
-            if(discount.type == "default"){
-                return this.discountProgressService.updateUse(discount_id,rider_id)
-            }
-                return this.ormService.discountUsers.upsert({
-                    where:{
-                        user_id_discount_id:{
-                            discount_id,
-                            user_id:rider_id
-                        },
-                    },
-                    create:{
-                        discount_id,
-                        user_id:rider_id,
-                        count:1
-                    },
-                    update:{
-                        count:discount.no_of_trips++
-                    }
-                })
+        if (!discount) {
+            return false;
         }
 
+        return true;
+    }
+    async updateUse(discount_id: number, rider_id: number) {
+        const discount = await this.find(discount_id);
+        if (discount) {
+            if (discount.type == 'default') {
+                return this.discountProgressService.updateUse(
+                    discount_id,
+                    rider_id,
+                );
+            }
+            return this.ormService.discountUsers.upsert({
+                where: {
+                    user_id_discount_id: {
+                        discount_id,
+                        user_id: rider_id,
+                    },
+                },
+                create: {
+                    discount_id,
+                    user_id: rider_id,
+                    count: 1,
+                },
+                update: {
+                    count: discount.no_of_trips++,
+                },
+            });
+        }
     }
 }

@@ -19,13 +19,11 @@ import { UpdateProfileDto } from '../auth/dto/update-profile.dto';
 import { SettingsService } from '../settings/services/settings.service';
 import { Request } from 'express';
 import { RolesService } from '../auth/services/roles.service';
-import { permissions } from '../auth/permissions';
 import { MediaService } from '../media/media.service';
 import { AccountManagerService } from '../account-manager/services/account-manager.service';
 import { roles } from '../auth/roles';
-import { VehicleTypeService } from '../vehicle/services/vehicle-type.service';
 import * as moment from 'moment';
-import { log } from 'console';
+import { isEmpty } from 'lodash';
 
 type UserAdditionalFields = {
     roles: string[];
@@ -166,6 +164,7 @@ export class UsersService {
             },
         },
         vehicle_type_id: true,
+        referrals: true,
     };
     constructor(
         private ormService: OrmService,
@@ -248,12 +247,12 @@ export class UsersService {
         return users;
     }
 
-    async findOne(id: any) {
+    async findOne(id: any, select: object = {}) {
         const user = await this.ormService.user.findUnique({
             where: {
                 id: id,
             },
-            select: this.userFields,
+            select: isEmpty(select) ? this.userFields : select,
         });
         if (!user) {
             throw new BadRequestException(`Record not found`);
@@ -419,20 +418,37 @@ export class UsersService {
     }
 
     async selectRelated(
-        conditions: object,
+        conditions: object = {},
         select: object = {},
+        findFunction: (query: object) => Promise<object | any>
     ): Promise<object | any> {
-        const query = {};
-        if (conditions) {
-            query['where'] = conditions;
+        const query: { where?: object; select?: object } = {};
+
+        if (!isEmpty(conditions)) {
+            query.where = conditions;
         }
 
-        if (select) {
-            query['select'] = select;
+        if (!isEmpty(select)) {
+            query.select = select;
         }
 
-        return await this.ormService.user.findFirst(query);
+        return await findFunction(query);
     }
+
+    async selectFirstRelated(
+        conditions: object,
+        select: object = {}
+    ): Promise<object | any> {
+        return this.selectRelated(conditions, select, this.ormService.user.findFirst);
+    }
+
+    async selectManyRelated(
+        conditions: object = {},
+        select: object = {}
+    ): Promise<object | any> {
+        return this.selectRelated(conditions, select, this.ormService.user.findMany);
+    }
+
 
     async createMany(query: any): Promise<any> {
         return await this.ormService.user.createMany(query);
@@ -465,9 +481,6 @@ export class UsersService {
     }
 
     async hasPermissions(id: number, permissions: string[]): Promise<boolean> {
-        const roleIds = [];
-        const permissionIds = [];
-
         const permissionObjects = await this.ormService.permission.findMany({
             where: {
                 name: { in: permissions },
@@ -476,6 +489,7 @@ export class UsersService {
                 id: true,
             },
         });
+
         const user = await this.ormService.user.findUnique({
             where: {
                 id: id,
@@ -483,14 +497,17 @@ export class UsersService {
             select: {
                 roles: {
                     select: {
-                        role_id: true,
-                        role: true,
+                        role: {
+                            select: {
+                                name: true,
+                            },
+                        },
                     },
                 },
             },
         });
 
-        if (user.roles.length == 0) {
+        if (user.roles.length === 0) {
             return false;
         }
 
@@ -498,66 +515,55 @@ export class UsersService {
             return true;
         }
 
-        user.roles.forEach((element) => roleIds.push(element.role_id));
-        permissionObjects.forEach((element) => permissionIds.push(element.id));
+        const roleIds = user.roles.map(({ role }) => role['id']);
+        const permissionIds = permissionObjects.map(({ id }) => id);
 
         const userRolesPermissions = await this.ormService.role.findMany({
             where: {
                 id: { in: roleIds },
-            },
-            select: {
                 permissions: {
-                    where: {
+                    some: {
                         permission_id: { in: permissionIds },
                     },
                 },
             },
         });
-        const flatPermissions = userRolesPermissions
-            .map(({ permissions }) => permissions)
-            .filter((val) => val.length > 0);
-        return flatPermissions.length > 0;
+
+        return userRolesPermissions.length > 0;
     }
 
-    prepareUserQuery(roles: string[]) {
-        const query = [];
-        if (Array.isArray(roles)) {
-            roles.forEach((role) => {
-                query.push({
-                    role: {
-                        connect: {
-                            name: role,
-                        },
-                    },
-                });
-            });
-        } else {
-            query.push({
-                role: {
-                    connect: {
-                        name: roles,
-                    },
+    prepareUserQuery(roles: string | string[]): { role: { connect: { name: string } } }[] {
+        const roleArray = Array.isArray(roles) ? roles : [ roles ];
+
+        return roleArray.map((role) => ({
+            role: {
+                connect: {
+                    name: role,
                 },
-            });
-        }
-        return query;
+            },
+        }));
     }
-    async createReferralCode() {
+
+    async createReferralCode(): Promise<string> {
         const code = randomstring.generate({
             capitalization: 'uppercase',
             readable: true,
             length: 10,
         });
+
         const exists = await this.ormService.user.findUnique({
             where: {
                 referral_code: code,
             },
         });
+
         if (exists) {
             return this.createReferralCode();
         }
+
         return code;
     }
+
 
     cleanMultipleUsersRolesAndPermissions(users: any): User[] {
         return users.map((user: User) => this.cleanRolesAndPermissions(user));
@@ -660,37 +666,5 @@ export class UsersService {
             moment(endDate),
             'year',
         );
-    }
-
-    findByRoles(role: string) {
-        return this.ormService.user.findMany({
-            where: {
-                roles: {
-                    some: {
-                        role: {
-                            name: role,
-                        },
-                    },
-                },
-            },
-        });
-    }
-    async findByRole(id: number, role: string) {
-        const user = await this.ormService.user.findFirst({
-            where: {
-                id,
-                roles: {
-                    some: {
-                        role: {
-                            name: role,
-                        },
-                    },
-                },
-            },
-        });
-        if (!user) {
-            throw new HttpException(`Record not found`, HttpStatus.NOT_FOUND);
-        }
-        return user;
     }
 }

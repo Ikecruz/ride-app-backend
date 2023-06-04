@@ -160,5 +160,20 @@ export const permissions = {
         READ: 'read-referrals',
         UPDATE: 'update-referrals',
         DELETE: 'delete-referrals',
+    },
+    CARDS: {
+        CREATE: 'create-cards',
+        BROWSE: 'browse-cards',
+        READ: 'read-cards',
+        UPDATE: 'update-cards',
+        DELETE: 'delete-cards',
+    },
+    OWES: {
+        BROWSE: 'browse-owes',
+        READ: 'read-owes',
+    },
+    TRANSACTIONS: {
+        BROWSE: 'browse-transactions',
+        READ: 'read-transactions',
     }
 };

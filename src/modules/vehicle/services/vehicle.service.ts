@@ -246,6 +246,13 @@ export class VehicleService {
     async getVehicleType(manufacture_date: string) {
         const vehicle_types = await this.vehicleTypeService.list();
 
+        if (! vehicle_types.length) {
+            throw new HttpException(
+                `Vehicles manufactured on ${manufacture_date} cannot be registered at the moment. try again later.`,
+                HttpStatus.BAD_REQUEST,
+            );
+        }
+
         const foundType = vehicle_types.find((vt) => {
             const found =
                 moment(manufacture_date).isSameOrAfter(

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { OrmService } from 'src/database/orm.service';
 import { UsersService } from 'src/modules/users/users.service';
 
@@ -9,11 +9,25 @@ export class CardService {
         private readonly usersService: UsersService,
     ) {}
 
-    async findActive(rider_id: number) {
+    async findOne(id: number) {
+        const card = await this.ormService.card.findUnique({
+            where: {
+                id,
+            },
+        });
+
+        if (! card) {
+            throw new HttpException("Record Not Found", HttpStatus.NOT_FOUND)
+        }
+
+        return card;
+    }
+
+    async findActive(user_id: number) {
         // Find the active card for the rider
         const card = await this.ormService.card.findFirst({
             where: {
-                user_id: rider_id,
+                user_id,
             },
         });
 
@@ -51,20 +65,25 @@ export class CardService {
 
     async list(id: number) {
         // Get the list of cards for the user
-        return await this.ormService.card.findMany({
+        const cards = await this.ormService.card.findMany({
             where: {
                 user_id: id,
             },
         });
+
+        return {
+            data: cards
+        }
     }
 
-    async update(dto: any, user_id: number) {
-        // Update the cards other cards for the user
+    async update(card_id: any, user_id: number) {
+        await this.findOne(card_id);
+
         await this.ormService.card.updateMany({
             where: {
                 user_id,
                 id: {
-                    not: dto.id,
+                    not: card_id,
                 },
             },
             data: {
@@ -74,7 +93,7 @@ export class CardService {
 
         return await this.ormService.card.update({
             where: {
-                id: dto.id,
+                id: card_id,
             },
             data: {
                 default: true,

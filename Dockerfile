@@ -9,7 +9,7 @@ WORKDIR /app
 
 RUN cd /app && yarn cache clean && yarn install
 
-RUN yarn prisma
+RUN yarn run prisma generate
 
 RUN yarn run build
 

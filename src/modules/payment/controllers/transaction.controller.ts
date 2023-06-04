@@ -17,8 +17,9 @@ import { CreateTransactionDto } from '../dto/create-transaction.dto';
 import { VerifyTransactionDto } from '../dto/verify-transaction.dto';
 import { GatewayService } from '../services/gateway/gateway.service';
 import { TransactionService } from '../services/transaction.service';
+import { permissions } from 'src/modules/auth/permissions';
 
-@Controller('transactions')
+@Controller('payments/transactions')
 export class TransactionController {
     constructor(
         private readonly gatewayService: GatewayService,
@@ -40,6 +41,8 @@ export class TransactionController {
     @ApiQuery({
         name: 'filter',
     })
+    @HttpCode(HttpStatus.OK)
+    @Permissions(permissions.TRANSACTIONS.BROWSE)
     list(@Query() query, @Req() request: Request) {
         return this.transactionService.list(query, request);
     }

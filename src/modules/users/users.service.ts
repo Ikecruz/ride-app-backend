@@ -75,7 +75,6 @@ export class UsersService {
                 },
             },
         },
-        state_id: true,
         state: {
             select: {
                 name: true,
@@ -146,13 +145,21 @@ export class UsersService {
         bank_account: true,
         license: true,
         vehicles: {
-            include: {
+            select: {
+                model: true,
+                color: true,
+                manufacture_date: true,
                 vehicle_brand: {
                     select: {
-                        name: true,
-                    },
+                        name: true
+                    }
                 },
-            },
+                vehicle_type: {
+                    select: {
+                        name: true
+                    }
+                }
+            }
         },
         trips: {
             include: {

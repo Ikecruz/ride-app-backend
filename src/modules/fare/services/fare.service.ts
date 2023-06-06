@@ -255,6 +255,14 @@ export class FareService {
 
     async calculate(dto: CalculateFareDto) {
         const location = await this.locationsService.findByPoint(dto.pickup);
+
+        if (!location) {
+            throw new HttpException(
+                'We are not operating in this areas',
+                HttpStatus.BAD_REQUEST,
+            );
+        }
+
         return await this.calculateDistanceFare(
             dto.pickup,
             dto.destination,

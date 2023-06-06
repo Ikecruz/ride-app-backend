@@ -740,8 +740,8 @@ model TripFare {
   total_fare        Int
   owe_amount        Int
   cash_received     Int
-  discount_id       Int
-  discount          Discount     @relation(fields: [discount_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  discount_id       Int?
+  discount          Discount?    @relation(fields: [discount_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   paid              Boolean      @default(false)
   transaction_id    Int?
   transaction       Transaction? @relation(references: [id], fields: [transaction_id], onDelete: Cascade, onUpdate: Cascade)

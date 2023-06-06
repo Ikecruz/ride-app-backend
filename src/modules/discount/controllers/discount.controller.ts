@@ -46,27 +46,29 @@ export class DiscountController {
     async list(@Query() query, @Req() request: Request) {
         return this.discountService.list(query, request);
     }
+    @Get('/available')
+    async getAvailablePromo(
+        @AuthUser() user: User,
+        @Body() body: CheckPromoDto,
+    ) {
+        return this.discountService.checkPromo(user.id, body);
+    }
 
     @Permissions('read-discounts')
-    @Get(':id')
+    @Get('/:id')
     async get(@Param('id') id: string) {
         return this.discountService.find(+id);
     }
 
     @Permissions('update-discounts')
-    @Patch(':id')
+    @Patch('/:id')
     async update(@Body() dto, @Param('id') id: string) {
         return this.discountService.update(+id, dto);
     }
 
     @Permissions('delete-discounts')
-    @Delete(':id')
+    @Delete('/:id')
     async remove(@Param('id') id: string) {
         return this.discountService.delete(+id);
-    }
-
-    @Get('/available')
-    async getAvailablePromo(@AuthUser() user:User,@Body() body:CheckPromoDto){
-        return this.discountService.checkPromo(user.id,body)
     }
 }

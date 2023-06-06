@@ -30,6 +30,15 @@ export class DiscountService {
     ) {}
 
     async create(dto: CreateDiscountDto): Promise<Discount> {
+        if (
+            moment(dto.end_date).isSameOrBefore(dto.start_date) ||
+            moment(dto.end_date).isSameOrBefore(new Date())
+        ) {
+            throw new HttpException(
+                'End date is too close to start data',
+                HttpStatus.BAD_REQUEST,
+            );
+        }
         const waitTimeInWeeks = parseInt(
             (await this.settingsService.get('INACTIVE_USER_WAIT')).value,
         );
@@ -51,7 +60,7 @@ export class DiscountService {
                 dto.type,
             );
             console.log(isInUse);
-              if (isInUse) {
+            if (isInUse) {
                 throw new HttpException(
                     'some selected location in use',
                     HttpStatus.BAD_REQUEST,
@@ -182,6 +191,8 @@ export class DiscountService {
                 updated_at: true,
             },
         });
+        console.log(discount);
+
         if (!discount) {
             throw new BadRequestException('Record Not found');
         }
@@ -284,16 +295,15 @@ export class DiscountService {
                 },
             });
             if (discount) {
-                const isUsed =
-                    (await this.ormService.discountUsers.count({
-                        where: {
-                            user_id: user.id,
-                            discount_id: discount.id,
-                            count: {
-                                gte: discount.no_of_trips,
-                            },
+                const isUsed = await this.ormService.discountUsers.findFirst({
+                    where: {
+                        user_id: user.id,
+                        discount_id: discount.id,
+                        count: {
+                            gte: discount.no_of_trips,
                         },
-                    })) >= discount.no_of_trips;
+                    },
+                });
                 if (!isUsed) dangerzone_discount = discount;
             }
         }
@@ -309,30 +319,57 @@ export class DiscountService {
                 },
             });
             if (discount) {
-                const isUsed =
-                    (await this.ormService.discountUsers.count({
-                        where: {
-                            user_id: user.id,
-                            discount_id: discount.id,
-                            count: {
-                                gte: discount.no_of_trips,
-                            },
+                const isUsed = await this.ormService.discountUsers.findFirst({
+                    where: {
+                        user_id: user.id,
+                        discount_id: discount.id,
+                        count: {
+                            gte: discount.no_of_trips,
                         },
-                    })) >= discount.no_of_trips;
+                    },
+                });
                 if (!isUsed) event_discount = discount;
             }
         }
+        console.log(user.created_at);
+
         default_discount = await this.ormService.discount.findFirst({
             where: {
                 type: 'default',
-                start_date: {
-                    gte: user.created_at,
+                discount_locations: {
+                    some: {
+                        location_id: pickup.id,
+                    },
                 },
                 end_date: {
-                    lt: new Date(),
+                    not: new Date(),
                 },
             },
         });
+        console.log(
+            moment(default_discount.start_date).format('YYYY:MM:DD'),
+            ' :Start Date',
+        );
+        console.log(
+            moment(default_discount.end_date).format('YYYY:MM:DD'),
+            ' :End Date',
+        );
+        console.log(
+            moment(user.created_at).format('YYYY:MM:DD'),
+            ' :User Date',
+        );
+
+        if (
+            !moment(user.created_at).isBetween(
+                default_discount.created_at,
+                default_discount.end_date,
+            )
+        ) {
+            console.log('here');
+
+            default_discount = null;
+        }
+
         const discount = default_discount
             ? default_discount
             : dangerzone_discount
@@ -349,20 +386,23 @@ export class DiscountService {
         }
         throw new HttpException(
             'You dont have any discounts',
-            HttpStatus.BAD_REQUEST,
+            HttpStatus.EXPECTATION_FAILED,
         );
     }
 
     async locationInUse(id: number, type: DiscountType) {
-        const discount = await this.ormService.discountLocations.findFirst({
+        const discount = await this.ormService.discount.findFirst({
             where: {
-                location_id: id,
-                discount: {
-                    type,
-                    is_active: true,
+                type,
+                discount_locations: {
+                    some: {
+                        location_id: id,
+                    },
                 },
             },
         });
+        console.log(discount);
+
         if (!discount) {
             return false;
         }
@@ -373,7 +413,7 @@ export class DiscountService {
         const discount = await this.find(discount_id);
         if (discount) {
             if (discount.type == 'default') {
-                return this.discountProgressService.updateUse(
+                return await this.discountProgressService.updateUse(
                     discount_id,
                     rider_id,
                 );
@@ -395,5 +435,37 @@ export class DiscountService {
                 },
             });
         }
+    }
+
+    async checkUsability(id: number, rider_id: number, location_id: number) {
+        const discount = await this.ormService.discount.findFirst({
+            where: {
+                id,
+                discount_locations: {
+                    some: {
+                        location_id,
+                    },
+                },
+            },
+        });
+        if (!discount) {
+            return false;
+        }
+        if (discount.type == 'default') {
+            return this.discountProgressService.checkUsability(id, rider_id);
+        }
+        const progress = await this.ormService.discountUsers.findFirst({
+            where: {
+                discount_id: id,
+                user_id: rider_id,
+            },
+        });
+        if (!progress) {
+            return true;
+        }
+        if (progress.count >= discount.no_of_trips) {
+            return false;
+        }
+        return true;
     }
 }

@@ -1,6 +1,8 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import moment from 'moment';
+import { Discount, DiscountProgress } from '@prisma/client';
+import * as moment from 'moment';
 import { OrmService } from 'src/database/orm.service';
+import { UpdateProgressDto } from '../dto/update_progress.dto';
 
 @Injectable()
 export class DiscountProgressService {
@@ -18,7 +20,7 @@ export class DiscountProgressService {
         return all;
     }
 
-    async find(id: number, user_id: number) {
+    async find(id: number, user_id: number, throws = true) {
         const one = await this.ormService.discountProgress.findFirst({
             where: {
                 discount_id: id,
@@ -28,15 +30,17 @@ export class DiscountProgressService {
                 discount: true,
             },
         });
+
         if (!one) {
+            if (!throws) return null;
             throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
         }
         return one;
     }
 
-    async update(id: number, user_id: number, dto: any) {
+    async update(id: number, user_id: number, dto: UpdateProgressDto) {
         await this.find(id, user_id);
-        return this.ormService.discountProgress.update({
+        return await this.ormService.discountProgress.update({
             where: {
                 user_id_discount_id: {
                     discount_id: id,
@@ -76,59 +80,73 @@ export class DiscountProgressService {
             },
         });
     }
-   async updateUse(discount_id: number, rider_id: number) {
-           let progress = null 
-            progress = await this.find(discount_id, rider_id);
-           if(!progress){
+    async updateUse(discount_id: number, rider_id: number) {
+        let progress: DiscountProgress & { discount: Discount } = null;
+        progress = await this.find(discount_id, rider_id, false);
+        if (!progress) {
             progress = await this.ormService.discountProgress.create({
-                data:{
+                data: {
                     discount_id,
-                    user_id:rider_id
-                }
-            })
-           }
-           if(progress.discount.first_stage_no_of_trips<progress.first_offer_trips){
-            return this.update(discount_id, rider_id, {
-                first_offer_trips:progress.first_offer_trips+1
+                    user_id: rider_id,
+                },
+                include: {
+                    discount: true,
+                },
             });
-           }
-           if(progress.discount.last_stage_no_of_trips<progress.last_offer_trips){
-            return this.update(discount_id, rider_id, {
+        }
+
+        if (
+            progress.first_offer_trips <
+            progress.discount.first_stage_no_of_trips
+        ) {
+            //console.log('here first');
+            return await this.update(discount_id, rider_id, {
+                first_offer_trips: progress.first_offer_trips + 1,
+            });
+        }
+        if (
+            progress.last_offer_trips < progress.discount.last_stage_no_of_trips
+        ) {
+            //console.log('here last');
+            return await this.update(discount_id, rider_id, {
                 last_offer_trips: progress.last_offer_trips + 1,
             });
-           }
+        }
     }
 
     async checkUsability(discount_id: number, rider_id: number) {
-        let progress = null
-        progress = await this.find(discount_id, rider_id);
-        if(!progress){
-                progress = await this.ormService.discountProgress.create({
-                    data: {
-                        discount_id,
-                        user_id: rider_id,
-                    },
-                });
+        let progress = null;
+        progress = await this.find(discount_id, rider_id, false);
+        if (!progress) {
+            progress = await this.ormService.discountProgress.create({
+                data: {
+                    discount_id,
+                    user_id: rider_id,
+                },
+            });
         }
         if (
             progress.discount.is_active == false ||
-            moment(progress.discount.end_date).isSameOrAfter(new Date())
+            moment(progress.discount.end_date).isSameOrBefore(new Date())
         ) {
             return false;
         }
         if (
+            progress.first_offer_complete == false &&
             progress.first_offer_trips >=
-                progress.discount.first_stage_no_of_trips &&
-            progress.first_offer_complete == false
+                progress.discount.first_stage_no_of_trips
         ) {
+            console.log('first stage');
             return false;
         }
         if (
-            !progress.second_offer_paid ||
+            progress.second_offer_paid == false ||
             progress.last_offer_trips >=
                 progress.discount.last_stage_no_of_trips ||
-            !progress.last_offer_active
+            progress.last_offer_active == false
         ) {
+            console.log('last stage');
+
             return false;
         }
         return true;

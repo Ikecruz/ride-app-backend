@@ -106,7 +106,7 @@ export class TripsService {
             status: dto.status,
             duration: dto.duration,
             driver_id: dto.driver_id,
-            drival_arrival: dto.driver_arrival,
+            driver_arrival: dto.driver_arrival,
             start_date: dto.start_date,
             end_date: dto.end_date,
             cancelledBy: dto.cancelledBy,
@@ -262,7 +262,12 @@ export class TripsService {
 
     async createTripFare(
         id: number,
-        data: { total: number; payment_mode: PaymentMode; base_fare: number,discount_id?:number },
+        data: {
+            total: number;
+            payment_mode: PaymentMode;
+            base_fare: number;
+            discount_id?: number;
+        },
     ) {
         const [trip, serviceFare] = await Promise.all([
             this.find(id),
@@ -284,7 +289,7 @@ export class TripsService {
             total_fare: data.total,
             cash_received,
             paid,
-            discount_id:data.discount_id
+            discount_id: data.discount_id,
         };
 
         const tripfare = await this.ormService.tripFare.create({

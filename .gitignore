@@ -40,3 +40,4 @@ lerna-debug.log*
 .flaskenv*
 !.env.project
 !.env.vault
+dump.rdb

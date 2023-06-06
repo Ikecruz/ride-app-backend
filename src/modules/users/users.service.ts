@@ -53,6 +53,7 @@ export class UsersService {
         paystack_recipient_code: true,
         account_balance: true,
         credibility_score: true,
+        verification:true,
         picture: true,
         is_active: true,
         reviews: true,

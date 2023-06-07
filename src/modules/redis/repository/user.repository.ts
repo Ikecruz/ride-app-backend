@@ -21,7 +21,7 @@ export class UsersOnlineRepository {
                 is_online: { type: 'boolean' },
                 driverScore: { type: 'number', sortable: true },
                 is_in_ride: { type: 'boolean' },
-                fence: { type: 'text' },
+                fence: { type: 'string' },
                 arrival_time: { type: 'number' },
                 role: { type: 'string' },
                 socket_id: { type: 'string' },
@@ -121,6 +121,10 @@ export class UsersOnlineRepository {
                         return s;
                     })
                     .and((s) => {
+                        s.where('fence').equals(location);
+                        return s;
+                    })
+                    .and((s) => {
                         s.where('vehicle_type').equals(vehicle_type);
                         return s;
                     })
@@ -131,21 +135,25 @@ export class UsersOnlineRepository {
                 return s;
             })
             .all();
+        console.log(
+            'allofem',
+            all.map((map) => map.toJSON()),
+        );
 
-        return all
-            .map((map) => map.toJSON() as SocketUsers)
-            .filter((driver) => driver.fence == location)
-            .filter((driver) => {
-                switch (mode) {
-                    case 'card':
-                        return true;
-                    case 'cash':
-                        return (
-                            driver.acceptable_rides == 'both' ||
-                            driver.acceptable_rides == 'card'
-                        );
-                }
-            });
+        return (
+            all
+                .map((map) => map.toJSON() as SocketUsers)
+                // .filter((driver) => driver.fence == location)
+                .filter((driver) => driver.location !== null)
+                .filter((driver) => {
+                    switch (mode) {
+                        case 'card':
+                            return true;
+                        case 'cash':
+                            return driver.acceptable_rides == 'both';
+                    }
+                })
+        );
     }
 
     async findClosestDrivers(

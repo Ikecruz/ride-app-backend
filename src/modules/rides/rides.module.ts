@@ -13,6 +13,9 @@ import { TimeOnlineModule } from '../time-online/time-online.module';
 import { AcceptanceRateService } from './services/acceptance-rate/acceptance-rate.service';
 import { AcceptanceRateController } from './controllers/acceptance-rate/acceptance-rate.controller';
 import { VehicleModule } from '../vehicle/vehicle.module';
+import { DiscountModule } from '../discount/discount.module';
+import { PaymentModule } from '../payment/payment.module';
+import { CardService } from '../payment/services/card.service';
 
 @Module({
     imports: [
@@ -21,6 +24,7 @@ import { VehicleModule } from '../vehicle/vehicle.module';
         LocationModule,
         TimeOnlineModule,
         VehicleModule,
+        DiscountModule,
     ],
     providers: [
         RidesGatewayService,
@@ -30,6 +34,7 @@ import { VehicleModule } from '../vehicle/vehicle.module';
         MapStore,
         TripsService,
         AcceptanceRateService,
+        CardService
     ],
     exports: [TripsService],
     controllers: [TripsController, AcceptanceRateController],

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, forwardRef } from '@nestjs/common';
 import { OrmService } from 'src/database/orm.service';
 import { UsersService } from 'src/modules/users/users.service';
 import { TransactionService } from './transaction.service';
@@ -10,6 +10,7 @@ export class EarningsService {
         private readonly ormService: OrmService,
         private readonly usersService: UsersService,
         private readonly transactionService: TransactionService,
+        @Inject(forwardRef(() => TripsService))
         private readonly tripServices: TripsService,
     ) {}
 

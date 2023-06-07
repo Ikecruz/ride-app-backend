@@ -124,6 +124,11 @@ enum TermsCategory {
   general
 }
 
+enum ActiveType {
+  active
+  inactive
+}
+
 // models List
 model VehicleType {
   id           Int       @id @default(autoincrement())
@@ -235,40 +240,42 @@ model User {
 
   otps                   Otp[]
   roles                  UserRoles[]
-  vehicles               Vehicle[]            @relation("user")
-  license                License?             @relation("owner")
-  bank_account           BankAccount?         @relation("owner")
-  referrals              Referral[]           @relation(name: "referrals")
-  referrer               Referral?            @relation(name: "referrer")
-  drivers                AccountManagement[]  @relation("drivers")
-  manager                AccountManagement?   @relation("manager")
-  account_managers       Supervisor[]         @relation("account_managers")
-  supervisor             Supervisor?          @relation("supervisor")
+  vehicles               Vehicle[]             @relation("user")
+  license                License?              @relation("owner")
+  bank_account           BankAccount?          @relation("owner")
+  referrals              Referral[]            @relation(name: "referrals")
+  referrer               Referral?             @relation(name: "referrer")
+  drivers                AccountManagement[]   @relation("drivers")
+  manager                AccountManagement?    @relation("manager")
+  account_managers       Supervisor[]          @relation("account_managers")
+  supervisor             Supervisor?           @relation("supervisor")
   UserNotifications      UserNotifications[]
   promos                 PromoUsers[]
-  requested_rides        RideRequest[]        @relation("rider")
-  recieved_request       RideRequest[]        @relation("driver")
-  trips_taken            Trip[]               @relation("rider")
-  trips                  Trip[]               @relation("driver")
-  sent_messages          Message[]            @relation("sentMessages")
-  received_messages      Message[]            @relation("receivedMessages")
+  requested_rides        RideRequest[]         @relation("rider")
+  recieved_request       RideRequest[]         @relation("driver")
+  trips_taken            Trip[]                @relation("rider")
+  trips                  Trip[]                @relation("driver")
+  sent_messages          Message[]             @relation("sentMessages")
+  received_messages      Message[]             @relation("receivedMessages")
   withdrawal_requests    WithdrawalRequests[]
-  location               Location?            @relation(fields: [location_id], references: [id])
+  location               Location?             @relation(fields: [location_id], references: [id])
   discounts              DiscountUsers[]
-  reviews                Review[]             @relation("reviewed")
-  reviews_recieved       Review[]             @relation("reviews")
+  reviews                Review[]              @relation("reviewed")
+  reviews_recieved       Review[]              @relation("reviews")
   timesonline            TimeOnline[]
-  transactions           Transaction[]        @relation()
-  state                  State?               @relation(fields: [state_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
-  vehicle_type           VehicleType?         @relation(fields: [vehicle_type_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  transactions           Transaction[]         @relation()
+  state                  State?                @relation(fields: [state_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  vehicle_type           VehicleType?          @relation(fields: [vehicle_type_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
   credibility_score_log  CredibilityScore[]
   driver_promos          UserDriverPromo[]
-  approved_vehicles      Vehicle[]            @relation("approver")
-  approved_licenses      License[]            @relation("approver")
-  approved_bank_accounts BankAccount[]        @relation("approver")
-  approved_users         User[]               @relation("approver")
-  inspected              Vehicle[]            @relation("inspector")
+  approved_vehicles      Vehicle[]             @relation("approver")
+  approved_licenses      License[]             @relation("approver")
+  approved_bank_accounts BankAccount[]         @relation("approver")
+  approved_users         User[]                @relation("approver")
+  inspected              Vehicle[]             @relation("inspector")
   cards                  Card[]
+  inactiveDiscounts      ActiveUsersDiscount[]
+  DiscounProgress        DiscountProgress[]
 
   @@map("users")
 }
@@ -733,6 +740,8 @@ model TripFare {
   total_fare        Int
   owe_amount        Int
   cash_received     Int
+  discount_id       Int?
+  discount          Discount?    @relation(fields: [discount_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   paid              Boolean      @default(false)
   transaction_id    Int?
   transaction       Transaction? @relation(references: [id], fields: [transaction_id], onDelete: Cascade, onUpdate: Cascade)
@@ -758,9 +767,9 @@ model WithdrawalRequests {
 }
 
 model Discount {
-  id                      Int                 @id @default(autoincrement())
-  name                    String              @unique
-  is_active               Boolean             @default(true)
+  id                      Int                   @id @default(autoincrement())
+  name                    String                @unique
+  is_active               Boolean               @default(true)
   type                    DiscountType
   total                   Int?
   percentage              Int?
@@ -774,34 +783,75 @@ model Discount {
   last_stage_percentage   Int?
   last_stage_no_of_trips  Int?
   second_offer_total      Int?
-  created_at              DateTime            @default(now()) @db.Timestamptz(3)
-  updated_at              DateTime?           @updatedAt
+  created_at              DateTime              @default(now()) @db.Timestamptz(3)
+  updated_at              DateTime?             @updatedAt
   users                   DiscountUsers[]
   discount_locations      DiscountLocations[]
+  inActiveUsers           ActiveUsersDiscount[]
+  discountProgress        DiscountProgress[]
+  TripFare                TripFare[]
 
   @@map("discounts")
 }
 
 model DiscountLocations {
-  locations   Location @relation(fields: [location_id], references: [id])
-  discount    Discount @relation(fields: [discount_id], references: [id])
+  locations   Location  @relation(fields: [location_id], references: [id])
+  discount    Discount  @relation(fields: [discount_id], references: [id])
   location_id Int
   discount_id Int
+  created_at  DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at  DateTime? @updatedAt
 
   @@id([location_id, discount_id])
   @@map("discount_locations")
 }
 
 model DiscountUsers {
-  user     User     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  discount Discount @relation(fields: [discount_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  used     Boolean  @default(false)
-
+  user        User      @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  discount    Discount  @relation(fields: [discount_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  count       Int       @default(0)
   user_id     Int
   discount_id Int
+  created_at  DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at  DateTime? @updatedAt
 
   @@id([user_id, discount_id])
   @@map("discout_users")
+}
+
+model ActiveUsersDiscount {
+  user        User       @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  discount    Discount   @relation(fields: [discount_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  used        Boolean    @default(false)
+  type        ActiveType @default(active)
+  user_id     Int
+  discount_id Int
+  created_at  DateTime   @default(now()) @db.Timestamptz(3)
+  updated_at  DateTime?  @updatedAt
+
+  @@id([user_id, discount_id])
+  @@map("active_discount_users")
+}
+
+model DiscountProgress {
+  user_id              Int
+  user                 User      @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  discount_id          Int
+  discount             Discount  @relation(fields: [discount_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  first_offer_trips    Int       @default(0)
+  first_offer_complete Boolean   @default(false)
+  second_offer_paid    Boolean   @default(false)
+  facebook_link        String?
+  twitter_link         String?
+  instagram_link       String?
+  linkedin_link        String?
+  last_offer_active    Boolean   @default(false)
+  last_offer_trips     Int       @default(0)
+  created_at           DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at           DateTime? @updatedAt
+
+  @@id([user_id, discount_id])
+  @@map("discount_progress")
 }
 
 model Review {

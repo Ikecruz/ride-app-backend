@@ -5,6 +5,7 @@ import {
     IsLatitude,
     IsNotEmpty,
     IsNumber,
+    IsOptional,
     ValidateNested,
 } from 'class-validator';
 import { RecordIsActive } from 'src/common/decorators/record_active.decorator';
@@ -29,4 +30,9 @@ export class RideRequestDto {
     @IsNumber()
     @RecordIsActive('vehicleType.is_active', 'id')
     vehicle_type_id: number;
+
+    @IsOptional()
+    @IsNumber()
+    discount_id:number
 }
+

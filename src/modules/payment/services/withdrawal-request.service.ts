@@ -1,4 +1,4 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Inject, Injectable, forwardRef } from '@nestjs/common';
 import { WithdrawalStatus } from '@prisma/client';
 import { Request } from 'express';
 import * as moment from 'moment';
@@ -19,6 +19,7 @@ export class WithdrawalRequestService {
         private readonly paginationService: PaginationService,
         private readonly settingService: SettingsService,
         private readonly roleService: RolesService,
+        @Inject(forwardRef(()=>TripsService))
         private readonly tripService: TripsService,
     ) {}
 

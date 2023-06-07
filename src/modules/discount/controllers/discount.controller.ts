@@ -46,7 +46,7 @@ export class DiscountController {
     async list(@Query() query, @Req() request: Request) {
         return this.discountService.list(query, request);
     }
-    @Get('/available')
+    @Post('/available')
     async getAvailablePromo(
         @AuthUser() user: User,
         @Body() body: CheckPromoDto,

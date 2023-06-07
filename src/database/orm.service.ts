@@ -20,7 +20,7 @@ export class OrmService extends PrismaClient implements OnModuleInit {
     }
 
     async onModuleInit() {
-        this.useCacheMiddleware();
+        // this.useCacheMiddleware();
         await this.connectToDatabase();
     }
 

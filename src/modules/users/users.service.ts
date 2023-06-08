@@ -146,21 +146,13 @@ export class UsersService {
         bank_account: true,
         license: true,
         vehicles: {
-            select: {
-                model: true,
-                color: true,
-                manufacture_date: true,
+            include: {
                 vehicle_brand: {
                     select: {
-                        name: true
-                    }
+                        name: true,
+                    },
                 },
-                vehicle_type: {
-                    select: {
-                        name: true
-                    }
-                }
-            }
+            },
         },
         trips: {
             include: {

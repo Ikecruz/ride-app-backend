@@ -44,7 +44,7 @@ export class SosService {
     ) {}
     async create(dto: any, audio?: Express.Multer.File) {
         const data = {
-            trip_id: dto.trip_id,
+            trip_id: parseInt(dto.trip_id),
             reason: dto.reason,
             location: dto.location,
         };
@@ -85,7 +85,7 @@ export class SosService {
         await this.findOne(id);
         const data = {
             reason: dto.reason,
-            trip_id: dto.trip_id,
+            trip_id: parseInt(dto.trip_id),
             status: dto.status,
             location: dto.location,
         };

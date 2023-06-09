@@ -14,4 +14,11 @@ export const TEXT_MIME_TYPE = [
     'application/octet-stream',
 ];
 export const EXE_MIME_TYPE = ['application/vnd.microsoft.portable-executable'];
-export const AUDIO_MIME_TYPE = []
+export const AUDIO_MIME_TYPE = [
+    'audio/basic',
+    'audio/mpeg',
+    'audio/mp4',
+    'audio/ogg',
+    'audio/vorbis',
+    'audio/vnd.wav',
+];

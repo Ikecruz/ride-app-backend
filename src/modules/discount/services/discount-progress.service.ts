@@ -15,13 +15,14 @@ export class DiscountProgressService {
             },
             include: {
                 discount: true,
-                user:{
-                    select:{
-                        picture:true,
-                        first_name:true,
-                        last_name:true,
-                    }
-                }
+                user: {
+                    select: {
+                        id: true,
+                        picture: true,
+                        first_name: true,
+                        last_name: true,
+                    },
+                },
             },
         });
         return all;
@@ -37,6 +38,7 @@ export class DiscountProgressService {
                 discount: true,
                 user: {
                     select: {
+                        id: true,
                         picture: true,
                         first_name: true,
                         last_name: true,
@@ -101,6 +103,7 @@ export class DiscountProgressService {
                 user: {
                     select: {
                         picture: true,
+                        id: true,
                         first_name: true,
                         last_name: true,
                     },
@@ -122,6 +125,7 @@ export class DiscountProgressService {
                     user: {
                         select: {
                             picture: true,
+                            id: true,
                             first_name: true,
                             last_name: true,
                         },

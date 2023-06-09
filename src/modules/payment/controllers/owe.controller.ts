@@ -20,4 +20,12 @@ export class OweController {
     async findByDriver(@Param('id') id: string) {
         return this.oweService.findOne(+id);
     }
+
+
+    @Get('/owed')
+    @HttpCode(HttpStatus.OK)
+    @Permissions(permissions.OWES.BROWSE)
+    async listOwedDrivers(){
+        return this.oweService.listOwed()
+    }
 }

@@ -207,7 +207,6 @@ export class LocationServices {
                         },
                     },
                 });
-                console.log(state);
 
                 return {
                     ...data,

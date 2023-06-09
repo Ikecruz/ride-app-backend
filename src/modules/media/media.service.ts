@@ -33,4 +33,9 @@ export class MediaService {
             });
         });
     }
+
+    async uploadMedia(file: Express.Multer.File, folder: string) {
+          const result = await v2.uploader.upload(file.path, { folder,resource_type:'raw' });
+          return result;
+    }
 }

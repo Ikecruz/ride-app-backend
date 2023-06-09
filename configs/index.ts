@@ -81,4 +81,9 @@ export default () => ({
         region: process.env.AWS_REGION || 'eu-west-3',
         api_version: process.env.AWS_API_VERSION || '2010-12-01',
     },
+    cloudinary: {
+        cloud_name: process.env.CLOUDINARY_CLOUD_NAME || 'example-cloud',
+        api_key: process.env.CLOUDINARY_API_KEY || 'redacted',
+        api_secret:process.env.CLOUDINARY_API_SECRET || 'redacted',
+    },
 });

@@ -707,6 +707,7 @@ model Trip {
   created_at         DateTime     @default(now()) @db.Timestamptz(3)
   updated_at         DateTime?    @updatedAt
   review             Review?
+  SosReports         SosReports[]
 
   @@map("trips")
 }
@@ -1034,4 +1035,37 @@ model ReferralReward {
   updated_at DateTime? @updatedAt
 
   @@map("referral_reward")
+}
+
+model SosOptions {
+  id Int @id @default(autoincrement())
+  reason String
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
+}
+
+model SosContacts {
+  id Int @id @default(autoincrement())
+  name String 
+  phone String
+  email String
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
+}
+
+model SosReports {
+  id      Int  @id @default(autoincrement())
+  trip_id Int
+  trip    Trip @relation(references: [id], fields: [trip_id], onDelete: Cascade, onUpdate: Cascade)
+  reason String
+  location String
+  audio_url String?
+  status SosStatus  @default(pending)
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
+}
+
+enum SosStatus {
+  pending
+  resolved
 }

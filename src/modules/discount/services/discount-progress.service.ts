@@ -70,6 +70,13 @@ export class DiscountProgressService {
             },
             include: {
                 discount: true,
+                user: {
+                    select: {
+                        picture: true,
+                        first_name: true,
+                        last_name: true,
+                    },
+                },
             },
         });
     }
@@ -91,6 +98,13 @@ export class DiscountProgressService {
             },
             include: {
                 discount: true,
+                user: {
+                    select: {
+                        picture: true,
+                        first_name: true,
+                        last_name: true,
+                    },
+                },
             },
         });
     }
@@ -105,6 +119,13 @@ export class DiscountProgressService {
                 },
                 include: {
                     discount: true,
+                    user: {
+                        select: {
+                            picture: true,
+                            first_name: true,
+                            last_name: true,
+                        },
+                    },
                 },
             });
         }

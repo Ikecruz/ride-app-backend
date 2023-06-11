@@ -16,6 +16,9 @@ import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 import { Guest } from 'src/modules/auth/decorators/public.decorator';
 import { CreateDiscountDto } from '../dto/create_discount.dto';
 import { DiscountService } from '../services/discount.service';
+import { AuthUser } from 'src/common/decorators/auth-user.decorator';
+import { User } from '@prisma/client';
+import { CheckPromoDto } from '../dto/check_promo.dto';
 
 @Controller('discount')
 export class DiscountController {
@@ -43,21 +46,28 @@ export class DiscountController {
     async list(@Query() query, @Req() request: Request) {
         return this.discountService.list(query, request);
     }
+    @Post('/available')
+    async getAvailablePromo(
+        @AuthUser() user: User,
+        @Body() body: CheckPromoDto,
+    ) {
+        return this.discountService.checkPromo(user.id, body);
+    }
 
     @Permissions('read-discounts')
-    @Get(':id')
+    @Get('/:id')
     async get(@Param('id') id: string) {
         return this.discountService.find(+id);
     }
 
     @Permissions('update-discounts')
-    @Patch(':id')
+    @Patch('/:id')
     async update(@Body() dto, @Param('id') id: string) {
         return this.discountService.update(+id, dto);
     }
 
     @Permissions('delete-discounts')
-    @Delete(':id')
+    @Delete('/:id')
     async remove(@Param('id') id: string) {
         return this.discountService.delete(+id);
     }

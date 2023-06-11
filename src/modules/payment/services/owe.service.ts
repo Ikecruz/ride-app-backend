@@ -26,7 +26,8 @@ export class OweService {
                 last_name: true,
                 email: true,
                 phone: true,
-                account_balance: true
+                account_balance: true,
+                picture:true
             });
 
         const data = await Promise.all(

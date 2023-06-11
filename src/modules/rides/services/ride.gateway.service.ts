@@ -1,4 +1,11 @@
-import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
+import {
+    HttpException,
+    HttpStatus,
+    Inject,
+    Injectable,
+    Logger,
+    forwardRef,
+} from '@nestjs/common';
 import {
     RidesMeta,
     SocketUsers,
@@ -25,6 +32,8 @@ import { TimeOnlineService } from 'src/modules/time-online/services/time_online.
 import { CancelRideDto } from '../gateways/dto/cancel_ride.dto';
 import { VehicleService } from 'src/modules/vehicle/services/vehicle.service';
 import { VehicleTypeService } from 'src/modules/vehicle/services/vehicle-type.service';
+import { DiscountService } from 'src/modules/discount/services/discount.service';
+import { CardService } from 'src/modules/payment/services/card.service';
 interface DriverMapStore {
     driver: SocketUsers;
     metadata?: RidesMeta;
@@ -45,6 +54,9 @@ export class RidesGatewayService {
         private readonly timeOnlineService: TimeOnlineService,
         private readonly vehicleService: VehicleService,
         private readonly vehicleTypeService: VehicleTypeService,
+        private readonly discountService: DiscountService,
+        @Inject(forwardRef(() => CardService))
+        private readonly cardService: CardService,
     ) {}
 
     async connect(client: SocketWithAuth) {
@@ -88,8 +100,7 @@ export class RidesGatewayService {
             // Check if the user has a negative account balance
             const isOwing =
                 Number(client.user.account_balance) < 0
-                    ? Math.abs(Number(client.user.account_balance)) <
-                      oweLimit
+                    ? Math.abs(Number(client.user.account_balance)) < oweLimit
                     : false;
 
             // Prepare the data for storing in the users online repository
@@ -97,7 +108,7 @@ export class RidesGatewayService {
                 id: client.user.id,
                 is_online: true,
                 socket_id: client.id,
-                acceptable_rides: isOwing ? 'cash' : 'both',
+                acceptable_rides: isOwing ? 'card' : 'both',
                 max_distance: client.user.max_pickup_distance || null,
                 fence: '',
                 is_in_ride: false,
@@ -231,6 +242,7 @@ export class RidesGatewayService {
         const alldrivers = await this.usersOnlineRepository.findAllDrivers();
         allListeners.forEach((id) => {
             const driverSocket = io.sockets.get(id);
+            if (!driverSocket.emit) return;
             driverSocket.emit('allDrivers', { data: alldrivers });
         });
         return info;
@@ -261,7 +273,7 @@ export class RidesGatewayService {
     }
 
     async roleAssigned(id: number, role: string): Promise<boolean> {
-        const user = await this.usersService.selectRelated(
+        const user = await this.usersService.selectFirstRelated(
             { id },
             { roles: { include: { role: true } } },
         );
@@ -336,8 +348,33 @@ export class RidesGatewayService {
     ) {
         try {
             const rider = client.user;
-            const drivers = await this.findDrivers(data);
+            if (
+                data.mode == 'card' &&
+                (await this.cardService.findActive(rider.id)) == null
+            ) {
+                client.emit('exception', {
+                    message: 'User does not have card',
+                });
+                return;
+            }
 
+            const drivers = await this.findDrivers(data);
+            const location = await this.locationService.findByPoint(
+                data.pickup,
+            );
+            if (data.discount_id) {
+                const canUse = await this.discountService.checkUsability(
+                    data.discount_id,
+                    rider.id,
+                    location.id,
+                );
+                if (!canUse) {
+                    client.emit('exception', {
+                        message: 'Cant use discount',
+                    });
+                    return;
+                }
+            }
             if (!drivers) {
                 client.emit('exception', {
                     message: 'No drivers found in this location',
@@ -348,9 +385,6 @@ export class RidesGatewayService {
             const roomId = String(rider.id);
             client.join(roomId);
 
-            const location = await this.locationService.findByPoint(
-                data.pickup,
-            );
             const fare = await this.faresService.findByLocation(
                 location.id,
                 data.vehicle_type_id,
@@ -371,6 +405,7 @@ export class RidesGatewayService {
                     location_fare: fare,
                     payment_mode: data.mode,
                     vehicle_type_id: data.vehicle_type_id,
+                    discount_id: data.discount_id,
                 },
             }));
 
@@ -475,7 +510,7 @@ export class RidesGatewayService {
                 const id = [...rooms][1];
                 console.log(id);
                 const trip_id = await this.mapStore.getConnected(id);
-                io.to(id).emit('driverHasArrived');
+                io.to(id).emit('driverHasArrived', {});
                 await this.tripService.update(trip_id, {
                     driver_arrival: moment().toDate(),
                 });
@@ -522,7 +557,7 @@ export class RidesGatewayService {
                 const roomId = [...rooms][1];
                 const trip_id = await this.mapStore.getConnected(roomId);
                 const {
-                    metadata: { payment_mode, vehicle_type_id },
+                    metadata: { payment_mode, vehicle_type_id, discount_id },
                     driver,
                 } = await this.mapStore.lastValue(roomId);
                 const end_date = moment();
@@ -587,6 +622,7 @@ export class RidesGatewayService {
                         total: fare_info.price,
                         base_fare: fare_info.base.base_fare,
                         payment_mode,
+                        discount_id,
                     },
                 );
                 io.to(roomId).emit('tripEnded', {
@@ -598,10 +634,8 @@ export class RidesGatewayService {
                 );
                 const newaccbal =
                     payment_mode == 'card'
-                        ? Number(account_balance) +
-                          tripfare.driver_commission
-                        : Number(account_balance) -
-                          tripfare.admin_commission;
+                        ? Number(account_balance) + tripfare.driver_commission
+                        : Number(account_balance) - tripfare.admin_commission;
                 await this.usersService.updateFields(driver.id, {
                     account_balance: newaccbal,
                 });
@@ -609,6 +643,9 @@ export class RidesGatewayService {
                     ...driver,
                     is_in_ride: false,
                 });
+                if (discount_id) {
+                    await this.discountService.updateUse(discount_id, +roomId);
+                }
                 io.sockets.forEach((s) => {
                     s.leave(roomId);
                 });

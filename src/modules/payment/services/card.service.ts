@@ -4,6 +4,7 @@ import { UsersService } from 'src/modules/users/users.service';
 
 @Injectable()
 export class CardService {
+  
     constructor(
         private readonly ormService: OrmService,
         private readonly usersService: UsersService,
@@ -28,6 +29,7 @@ export class CardService {
         const card = await this.ormService.card.findFirst({
             where: {
                 user_id,
+                default:true
             },
         });
 
@@ -46,7 +48,7 @@ export class CardService {
     }) {
         // Find the user by email
         const user = await this.usersService.findByEmail(data.email);
-
+        const active = this.findActive(user.id)
         // Create a new card for the user
         return await this.ormService.card.create({
             data: {
@@ -58,6 +60,7 @@ export class CardService {
                 user_id: user.id,
                 token: data.token,
                 expiry_year: data.expiry_year,
+                default:active?true:false,
                 last_four_digits: data.last_four_digits,
             },
         });

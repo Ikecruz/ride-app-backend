@@ -12,7 +12,7 @@ async function main() {
     });
     await times(1, async () => {
         const phone = faker.phone.number('+234##########');
-        console.log(phone);
+        console.log("rider: ", phone);
 
         await prisma.user.create({
             data: {
@@ -42,7 +42,7 @@ async function main() {
     });
     await times(1, async () => {
         const phone = faker.phone.number('+234##########');
-        console.log(phone);
+        console.log("driver: ", phone);
 
         await prisma.user.create({
             data: {

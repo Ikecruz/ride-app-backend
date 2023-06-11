@@ -43,7 +43,7 @@ export class LicenseService {
     }
 
     async create(dto: CreateLicenseDto, images: Array<Express.Multer.File>) {
-        const user = await this.userService.selectRelated(
+        const user = await this.userService.selectFirstRelated(
             {
                 id: +dto.user_id,
             },

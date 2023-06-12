@@ -3,6 +3,7 @@ import { Request } from 'express';
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
 import { MediaService } from 'src/modules/media/media.service';
+import { SettingsService } from 'src/modules/settings/services/settings.service';
 
 @Injectable()
 export class SosService {
@@ -41,8 +42,14 @@ export class SosService {
         private readonly ormService: OrmService,
         private readonly paginationService: PaginationService,
         private readonly cloudinaryService: MediaService,
+        private readonly settingsService:SettingsService
     ) {}
     async create(dto: any, audio?: Express.Multer.File) {
+        const {key,value } = await this.settingsService.get('SOS_ACTIVE')
+        const sosallowed = value == "true" 
+        if(!sosallowed){
+            throw new HttpException("SOS disabled",HttpStatus.BAD_REQUEST)
+        }
         const data = {
             trip_id: parseInt(dto.trip_id),
             reason: dto.reason,
@@ -61,6 +68,11 @@ export class SosService {
     }
 
     async findOne(id: number) {
+        const { key, value } = await this.settingsService.get('SOS_ACTIVE');
+        const sosallowed = value == 'true';
+        if (!sosallowed) {
+            throw new HttpException('SOS disabled', HttpStatus.BAD_REQUEST);
+        }
         const report = await this.ormService.sosReports.findFirst({
             where: {
                 id,
@@ -70,9 +82,15 @@ export class SosService {
         if (!report) {
             throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
         }
+        return report
     }
 
     async list(req: Request, query: any) {
+        const { key, value } = await this.settingsService.get('SOS_ACTIVE');
+        const sosallowed = value == 'true';
+        if (!sosallowed) {
+            throw new HttpException('SOS disabled', HttpStatus.BAD_REQUEST);
+        }
         return this.paginationService.paginate(
             req,
             'sosReports',
@@ -82,10 +100,14 @@ export class SosService {
     }
 
     async update(id: number, dto: any, audio?: Express.Multer.File) {
+        const { key, value } = await this.settingsService.get('SOS_ACTIVE');
+        const sosallowed = value == 'true';
+        if (!sosallowed) {
+            throw new HttpException('SOS disabled', HttpStatus.BAD_REQUEST);
+        }
         await this.findOne(id);
         const data = {
             reason: dto.reason,
-            trip_id: parseInt(dto.trip_id),
             status: dto.status,
             location: dto.location,
         };

@@ -42,6 +42,7 @@ export class SosOptionsService {
         if (!option) {
             throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
         }
+        return option
     }
     async update(id: number, dto: any) {
         await this.findOne(id);

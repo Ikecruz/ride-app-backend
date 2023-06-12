@@ -1,11 +1,21 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, Req, UploadedFile, UseInterceptors } from '@nestjs/common';
+import {
+    Body,
+    Controller,
+    Get,
+    Param,
+    Patch,
+    Post,
+    Query,
+    Req,
+    UploadedFile,
+    UseInterceptors,
+} from '@nestjs/common';
 import { SosService } from '../services/sos.service';
 import { ApiQuery } from '@nestjs/swagger';
 import { query } from 'express';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { FileInterceptorConfig } from 'src/common/interceptors/file.interceptor.config';
 import { AUDIO_MIME_TYPE, IMAGE_MIME_TYPE } from 'src/common/types/mime.types';
-
 
 @Controller('sos')
 export class SosController {
@@ -23,7 +33,7 @@ export class SosController {
     )
     async create(@Body() dto: any, @UploadedFile() audio: Express.Multer.File) {
         console.log(audio);
-        
+
         return this.sosService.create(dto, audio);
     }
 
@@ -44,12 +54,12 @@ export class SosController {
         return this.sosService.list(req, query);
     }
 
-    @Get(':id')
+    @Get('/:id')
     find(@Param('id') id: string) {
         return this.sosService.findOne(+id);
     }
 
-    @Patch(':id')
+    @Patch('/:id')
     @UseInterceptors(
         FileInterceptor(
             'audio',
@@ -64,6 +74,6 @@ export class SosController {
         @Body() dto,
         @UploadedFile() audio: Express.Multer.File,
     ) {
-        return this.sosService.update(+id, dto,audio);
+        return this.sosService.update(+id, dto, audio);
     }
 }

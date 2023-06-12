@@ -37,15 +37,16 @@ export class SosContactsService {
     }
 
     async findOne(id: number) {
-        const option = await this.ormService.sosContacts.findFirst({
+        const contact = await this.ormService.sosContacts.findFirst({
             where: {
                 id,
             },
             select: this.selectfields,
         });
-        if (!option) {
+        if (!contact) {
             throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
         }
+        return contact
     }
     async update(id: number, dto: any) {
         await this.findOne(id);

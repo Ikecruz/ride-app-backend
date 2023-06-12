@@ -12,7 +12,11 @@ export class TripsController {
         const { type, ...rest } = query;
         return this.tripService.list(type, rest, req);
     }
-    @Get(':id')
+    @Get('/unpaid')
+    async getUnpaid(@AuthUser() user: User) {
+        return this.tripService.findUnpaidTrips(user.id);
+    }
+    @Get('/:id')
     async getOne(@Param('id') id: string) {
         return this.tripService.find(+id);
     }
@@ -28,10 +32,5 @@ export class TripsController {
     @Get('rider/:id')
     async listByRider(@Param('id') id: string, @Query() query) {
         return this.tripService.listByRider(+id, query);
-    }
-
-    @Get('unpaid')
-    async getUnpaid(@AuthUser() user: User) {
-        return this.tripService.findUnpaidTrips(user.id);
     }
 }

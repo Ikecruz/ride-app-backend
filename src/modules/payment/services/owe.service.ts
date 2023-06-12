@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { TransactionStatus, TransactionType } from '@prisma/client';
+import { TransactionStatus, TransactionType, User } from '@prisma/client';
 import { OrmService } from 'src/database/orm.service';
+import { TripsService } from 'src/modules/rides/services/trips.service';
 import { UsersService } from 'src/modules/users/users.service';
 
 @Injectable()
@@ -8,6 +9,7 @@ export class OweService {
     constructor(
         private readonly ormService: OrmService,
         private readonly usersService: UsersService,
+        private readonly tripservice:TripsService
     ) {}
 
     async list() {
@@ -88,10 +90,15 @@ export class OweService {
                 account_balance: true,
                 picture: true,
             },
-        );
+        ) as any[];
           const data = await Promise.all(
-              users.map(async (user) => {
-                
+              users.map(async (user:User) => {
+                const unpaid = await this.tripservice.findUnpaidTrips(user.id)
+                return {
+                    no_of_trips:unpaid.length,
+                    trips:unpaid,
+                    amount:user.account_balance.toNumber()
+                }
               }),
           );
           return {

@@ -4,6 +4,7 @@ import {
     PaymentMode,
     Prisma,
     RideRequestStatus,
+    Trip,
     TripStatus,
 } from '@prisma/client';
 import * as moment from 'moment';
@@ -321,16 +322,55 @@ export class TripsService {
         }
         return trip;
     }
-    async findUnpaidTrips(user_id: number) {
-        return await this.ormService.trip.findMany({
+    async findUnpaidTrips(
+        user_id: number,
+        initial_count = 0,
+        balance?: number,
+        initial = [],
+    ) {
+        const data = [...initial];
+        if (!balance) {
+            const { account_balance } = await this.ormService.user.findFirst({
+                where: {
+                    id: user_id,
+                },
+                select: {
+                    account_balance: true,
+                },
+            });
+            balance = parseInt(account_balance.valueOf());
+        }
+        const trip = await this.ormService.trip.findFirst({
             where: {
                 driver_id: user_id,
                 trip_fare: {
-                    paid: true,
+                    payment_mode: 'card',
                 },
                 status: 'completed',
             },
+            orderBy: {
+                created_at: 'desc',
+            },
+            skip: initial_count,
+            include: {
+                trip_fare: true,
+            },
         });
+        if (!trip) {
+            return data;
+        }
+
+        data.push(trip);
+        const newbal = balance - trip.trip_fare.driver_commission;
+        if (newbal > 0) {
+            return await this.findUnpaidTrips(
+                user_id,
+                initial_count++,
+                newbal,
+                data,
+            );
+        }
+        return data;
     }
     async updateTripPay(id: number, { paid }: { paid: boolean }) {
         await this.find(id);

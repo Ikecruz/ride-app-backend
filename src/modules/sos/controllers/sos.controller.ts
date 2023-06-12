@@ -2,6 +2,8 @@ import {
     Body,
     Controller,
     Get,
+    HttpCode,
+    HttpStatus,
     Param,
     Patch,
     Post,
@@ -18,12 +20,13 @@ import { FileInterceptorConfig } from 'src/common/interceptors/file.interceptor.
 import { AUDIO_MIME_TYPE, IMAGE_MIME_TYPE } from 'src/common/types/mime.types';
 import { CreateSoSDto } from '../dto/create-sos.dto';
 import { UpdateSoSDto } from '../dto/update-sos.dto';
+import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
+import { permissions } from 'src/modules/auth/permissions';
 
 @Controller('sos')
 export class SosController {
     constructor(private readonly sosService: SosService) {}
 
-    @Post()
     @UseInterceptors(
         FileInterceptor(
             'audio',
@@ -33,6 +36,9 @@ export class SosController {
             ).createMulterOptions(),
         ),
     )
+    @HttpCode(HttpStatus.CREATED)
+    @Permissions(permissions.SOS.CREATE)
+    @Post()
     async create(
         @Body() dto: CreateSoSDto,
         @UploadedFile() audio: Express.Multer.File,
@@ -42,7 +48,8 @@ export class SosController {
         return this.sosService.create(dto, audio);
     }
 
-    @Get()
+    @HttpCode(HttpStatus.OK)
+    @Permissions(permissions.SOS.BROWSE)
     @ApiQuery({
         name: 'next_cursor',
     })
@@ -55,15 +62,18 @@ export class SosController {
     @ApiQuery({
         name: 'filter',
     })
+    @Get()
     async list(@Req() req, @Query() query) {
         return this.sosService.list(req, query);
     }
-
+    @HttpCode(HttpStatus.OK)
+    @Permissions(permissions.SOS.READ)
     @Get('/:id')
     find(@Param('id') id: string) {
         return this.sosService.findOne(+id);
     }
-
+    @HttpCode(HttpStatus.CREATED)
+    @Permissions(permissions.SOS.UPDATE)
     @Patch('/:id')
     @UseInterceptors(
         FileInterceptor(

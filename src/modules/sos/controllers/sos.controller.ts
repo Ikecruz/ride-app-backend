@@ -16,6 +16,8 @@ import { query } from 'express';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { FileInterceptorConfig } from 'src/common/interceptors/file.interceptor.config';
 import { AUDIO_MIME_TYPE, IMAGE_MIME_TYPE } from 'src/common/types/mime.types';
+import { CreateSoSDto } from '../dto/create-sos.dto';
+import { UpdateSoSDto } from '../dto/update-sos.dto';
 
 @Controller('sos')
 export class SosController {
@@ -31,7 +33,10 @@ export class SosController {
             ).createMulterOptions(),
         ),
     )
-    async create(@Body() dto: any, @UploadedFile() audio: Express.Multer.File) {
+    async create(
+        @Body() dto: CreateSoSDto,
+        @UploadedFile() audio: Express.Multer.File,
+    ) {
         console.log(audio);
 
         return this.sosService.create(dto, audio);
@@ -71,7 +76,7 @@ export class SosController {
     )
     update(
         @Param('id') id: string,
-        @Body() dto,
+        @Body() dto: UpdateSoSDto,
         @UploadedFile() audio: Express.Multer.File,
     ) {
         return this.sosService.update(+id, dto, audio);

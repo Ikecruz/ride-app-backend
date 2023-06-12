@@ -4,6 +4,8 @@ import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
 import { MediaService } from 'src/modules/media/media.service';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
+import { CreateSoSDto } from '../dto/create-sos.dto';
+import { UpdateSoSDto } from '../dto/update-sos.dto';
 
 @Injectable()
 export class SosService {
@@ -42,16 +44,16 @@ export class SosService {
         private readonly ormService: OrmService,
         private readonly paginationService: PaginationService,
         private readonly cloudinaryService: MediaService,
-        private readonly settingsService:SettingsService
+        private readonly settingsService: SettingsService,
     ) {}
-    async create(dto: any, audio?: Express.Multer.File) {
-        const {key,value } = await this.settingsService.get('SOS_ACTIVE')
-        const sosallowed = value == "true" 
-        if(!sosallowed){
-            throw new HttpException("SOS disabled",HttpStatus.BAD_REQUEST)
+    async create(dto: CreateSoSDto, audio?: Express.Multer.File) {
+        const { key, value } = await this.settingsService.get('SOS_ACTIVE');
+        const sosallowed = value == 'true';
+        if (!sosallowed) {
+            throw new HttpException('SOS disabled', HttpStatus.BAD_REQUEST);
         }
         const data = {
-            trip_id: parseInt(dto.trip_id),
+            trip_id: dto.trip_id,
             reason: dto.reason,
             location: dto.location,
         };
@@ -82,7 +84,7 @@ export class SosService {
         if (!report) {
             throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
         }
-        return report
+        return report;
     }
 
     async list(req: Request, query: any) {
@@ -99,7 +101,7 @@ export class SosService {
         );
     }
 
-    async update(id: number, dto: any, audio?: Express.Multer.File) {
+    async update(id: number, dto: UpdateSoSDto, audio?: Express.Multer.File) {
         const { key, value } = await this.settingsService.get('SOS_ACTIVE');
         const sosallowed = value == 'true';
         if (!sosallowed) {

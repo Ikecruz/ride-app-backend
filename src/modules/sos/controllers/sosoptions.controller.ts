@@ -11,13 +11,15 @@ import {
 } from '@nestjs/common';
 import { ApiQuery } from '@nestjs/swagger';
 import { SosOptionsService } from '../services/sosoptions.service';
+import { CreateSoSOptionsDto } from '../dto/create-sos-options.dto';
+import { UpdateSoSOptionsDto } from '../dto/update-sos-options.dto';
 
 @Controller('sosoptions')
 export class SosoptionsController {
     constructor(private readonly sosOptionsService: SosOptionsService) {}
 
     @Post()
-    async create(@Body() dto: any) {
+    async create(@Body() dto: CreateSoSOptionsDto) {
         return this.sosOptionsService.create(dto);
     }
 
@@ -44,7 +46,7 @@ export class SosoptionsController {
     }
 
     @Patch(':id')
-    update(@Param('id') id: string, @Body() dto) {
+    update(@Param('id') id: string, @Body() dto: UpdateSoSOptionsDto) {
         return this.sosOptionsService.update(+id, dto);
     }
 

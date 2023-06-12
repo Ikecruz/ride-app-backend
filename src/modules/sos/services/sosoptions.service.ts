@@ -2,6 +2,9 @@ import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { Request } from 'express';
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
+import { CreateSoSOptionsDto } from '../dto/create-sos-options.dto';
+import { UpdateSoSContactsDto } from '../dto/update-sos-contacts.dto';
+import { UpdateSoSOptionsDto } from '../dto/update-sos-options.dto';
 
 @Injectable()
 export class SosOptionsService {
@@ -16,7 +19,7 @@ export class SosOptionsService {
         private readonly paginationService: PaginationService,
     ) {}
 
-    async create(dto: any) {
+    async create(dto: CreateSoSOptionsDto) {
         return this.ormService.sosOptions.create({
             data: {
                 reason: dto.reason,
@@ -42,9 +45,9 @@ export class SosOptionsService {
         if (!option) {
             throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
         }
-        return option
+        return option;
     }
-    async update(id: number, dto: any) {
+    async update(id: number, dto: UpdateSoSOptionsDto) {
         await this.findOne(id);
         return this.ormService.sosOptions.update({
             where: {

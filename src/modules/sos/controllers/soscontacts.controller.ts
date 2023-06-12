@@ -12,13 +12,15 @@ import {
 import { SosOptionsService } from '../services/sosoptions.service';
 import { ApiQuery } from '@nestjs/swagger';
 import { SosContactsService } from '../services/soscontacts.service';
+import { CreateSoSContactsDto } from '../dto/create-sos-contacts.dto';
+import { UpdateSoSContactsDto } from '../dto/update-sos-contacts.dto';
 
 @Controller('soscontacts')
 export class SoscontactsController {
     constructor(private readonly sosContactsService: SosContactsService) {}
 
     @Post()
-    async create(@Body() dto: any) {
+    async create(@Body() dto: CreateSoSContactsDto) {
         return this.sosContactsService.create(dto);
     }
 
@@ -45,7 +47,7 @@ export class SoscontactsController {
     }
 
     @Patch(':id')
-    update(@Param('id') id: string, @Body() dto) {
+    update(@Param('id') id: string, @Body() dto: UpdateSoSContactsDto) {
         return this.sosContactsService.update(+id, dto);
     }
 

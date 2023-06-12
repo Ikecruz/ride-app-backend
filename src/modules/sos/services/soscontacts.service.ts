@@ -2,6 +2,8 @@ import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { Request } from 'express';
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
+import { CreateSoSContactsDto } from '../dto/create-sos-contacts.dto';
+import { UpdateSoSContactsDto } from '../dto/update-sos-contacts.dto';
 
 @Injectable()
 export class SosContactsService {
@@ -18,7 +20,7 @@ export class SosContactsService {
         private readonly paginationService: PaginationService,
     ) {}
 
-    async create(dto: any) {
+    async create(dto: CreateSoSContactsDto) {
         return this.ormService.sosContacts.create({
             data: {
                 name: dto.name,
@@ -46,9 +48,9 @@ export class SosContactsService {
         if (!contact) {
             throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
         }
-        return contact
+        return contact;
     }
-    async update(id: number, dto: any) {
+    async update(id: number, dto: UpdateSoSContactsDto) {
         await this.findOne(id);
         return this.ormService.sosContacts.update({
             where: {

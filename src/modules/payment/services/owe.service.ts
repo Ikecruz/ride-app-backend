@@ -9,7 +9,7 @@ export class OweService {
     constructor(
         private readonly ormService: OrmService,
         private readonly usersService: UsersService,
-        private readonly tripservice:TripsService
+        private readonly tripservice: TripsService,
     ) {}
 
     async list() {
@@ -68,7 +68,7 @@ export class OweService {
         return { user, owe, paid };
     }
     async listOwed() {
-        const users = await this.usersService.selectManyRelated(
+        const users = (await this.usersService.selectManyRelated(
             {
                 roles: {
                     some: {
@@ -90,20 +90,29 @@ export class OweService {
                 account_balance: true,
                 picture: true,
             },
-        ) as any[];
-          const data = await Promise.all(
-              users.map(async (user:User) => {
-                const unpaid = await this.tripservice.findUnpaidTrips(user.id)
+        )) as any[];
+        const data = await Promise.all(
+            users.map(async (user: User) => {
+                const unpaid = await this.tripservice.findUnpaidTrips(user.id);
                 return {
-                    no_of_trips:unpaid.length,
-                    trips:unpaid,
-                    amount:user.account_balance.toNumber()
-                }
-              }),
-          );
-          return {
-              data,
-          };
+                    no_of_trips: unpaid.length,
+                    trips: unpaid,
+                    amount: user.account_balance.toNumber(),
+                };
+            }),
+        );
+        return {
+            data,
+        };
+    }
+    async getOneOwed(id: number) {
+        const user = await this.usersService.findOne(id);
+        const unpaid = await this.tripservice.findUnpaidTrips(user.id);
+        return {
+            no_of_trips: unpaid.length,
+            trips: unpaid,
+            amount: user.account_balance.toNumber(),
+        };
     }
 
     private async getPaidAmount(userId: number) {

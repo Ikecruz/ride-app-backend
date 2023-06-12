@@ -20,7 +20,7 @@ export class OrmService extends PrismaClient implements OnModuleInit {
     }
 
     async onModuleInit() {
-        this.useCacheMiddleware();
+        // this.useCacheMiddleware();
         await this.connectToDatabase();
     }
 
@@ -38,7 +38,7 @@ export class OrmService extends PrismaClient implements OnModuleInit {
                 { model: 'Country' },
                 { model: 'State' },
                 { model: 'City' },
-                { model: 'Location' },
+                // { model: 'Location' }, 
                 { model: 'Role' },
                 { model: 'Permission' },
                 { model: 'Bank' },
@@ -84,7 +84,7 @@ export class OrmService extends PrismaClient implements OnModuleInit {
                 options: {
                     client: redisClient,
                     invalidation: { referencesTTL: 86400 },
-                    log: this.logger,
+                    // log: this.logger,
                 },
             },
             cacheTime: 86400,

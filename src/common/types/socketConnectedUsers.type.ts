@@ -39,4 +39,5 @@ export type RidesMeta = {
     location_fare: Fare;
     payment_mode: PaymentMode;
     vehicle_type_id: number;
+    discount_id?:number
 };

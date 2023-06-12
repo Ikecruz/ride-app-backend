@@ -44,7 +44,7 @@ export class LocationServices {
             .replace('))', '')
             .split(',')
             .map((point) => {
-                const [latitude, longitude] = point.split(' ');
+                const [longitude, latitude] = point.split(' ');
                 return { latitude, longitude };
             });
     }
@@ -99,12 +99,26 @@ export class LocationServices {
             updated_at: Date | null;
         }>;
 
-        const locations = locationsFromDb.map((data) => {
-            return {
-                ...data,
-                coordinates: this.polygonToCoordinates(data.coordinates),
-            };
-        });
+        const locations = await Promise.all(
+            locationsFromDb.map(async (data) => {
+                const state = await this.ormService.state.findFirst({
+                    where: {
+                        cities: {
+                            some: {
+                                id: data.city_id,
+                            },
+                        },
+                    },
+                });
+                console.log(state);
+
+                return {
+                    ...data,
+                    state,
+                    coordinates: this.polygonToCoordinates(data.coordinates),
+                };
+            }),
+        );
 
         if (!locations) {
             throw new HttpException('Error Occurred', HttpStatus.CONFLICT);
@@ -182,12 +196,26 @@ export class LocationServices {
             city_id: number;
         }>;
 
-        const locations = locationsFromDb.map((data) => {
-            return {
-                ...data,
-                coordinates: this.polygonToCoordinates(data.coordinates),
-            };
-        });
+        const locations = await Promise.all(
+            locationsFromDb.map(async (data) => {
+                const state = await this.ormService.state.findFirst({
+                    where: {
+                        cities: {
+                            some: {
+                                id: data.city_id,
+                            },
+                        },
+                    },
+                });
+                console.log(state);
+
+                return {
+                    ...data,
+                    state,
+                    coordinates: this.polygonToCoordinates(data.coordinates),
+                };
+            }),
+        );
 
         if (!locations.length) {
             throw new HttpException('Record not found', HttpStatus.NOT_FOUND);

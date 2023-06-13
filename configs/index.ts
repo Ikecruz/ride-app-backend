@@ -84,6 +84,6 @@ export default () => ({
     cloudinary: {
         cloud_name: process.env.CLOUDINARY_CLOUD_NAME || 'example-cloud',
         api_key: process.env.CLOUDINARY_API_KEY || 'redacted',
-        api_secret:process.env.CLOUDINARY_API_SECRET || 'redacted',
+    api_secret:process.env.CLOUDINARY_API_SECRET || 'redacted',
     },
 });

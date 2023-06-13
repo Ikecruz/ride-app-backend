@@ -19,24 +19,25 @@ export class SosOptionsService {
         private readonly paginationService: PaginationService,
     ) {}
 
-    async create(dto: CreateSoSOptionsDto) {
-        return this.ormService.sosOptions.create({
-            data: {
-                reason: dto.reason,
-            },
-        });
-    }
     async list(req: Request, query: any) {
         return this.paginationService.paginate(
             req,
-            'sosOptions',
+            'sosOption',
             query,
             this.selectfields,
         );
     }
 
+    async create(dto: CreateSoSOptionsDto) {
+        return this.ormService.sosOption.create({
+            data: {
+                reason: dto.reason,
+            },
+        });
+    }
+
     async findOne(id: number) {
-        const option = await this.ormService.sosOptions.findFirst({
+        const option = await this.ormService.sosOption.findFirst({
             where: {
                 id,
             },
@@ -47,9 +48,10 @@ export class SosOptionsService {
         }
         return option;
     }
+    
     async update(id: number, dto: UpdateSoSOptionsDto) {
         await this.findOne(id);
-        return this.ormService.sosOptions.update({
+        return this.ormService.sosOption.update({
             where: {
                 id,
             },
@@ -61,7 +63,7 @@ export class SosOptionsService {
 
     async delete(id: number) {
         await this.findOne(id);
-        return this.ormService.sosOptions.delete({
+        return this.ormService.sosOption.delete({
             where: {
                 id,
             },

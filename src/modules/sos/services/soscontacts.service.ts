@@ -20,8 +20,17 @@ export class SosContactsService {
         private readonly paginationService: PaginationService,
     ) {}
 
+    async list(req: Request, query: any) {
+        return this.paginationService.paginate(
+            req,
+            'sosContact',
+            query,
+            this.selectfields,
+        );
+    }
+
     async create(dto: CreateSoSContactsDto) {
-        return this.ormService.sosContacts.create({
+        return this.ormService.sosContact.create({
             data: {
                 name: dto.name,
                 phone: dto.phone,
@@ -29,17 +38,9 @@ export class SosContactsService {
             },
         });
     }
-    async list(req: Request, query: any) {
-        return this.paginationService.paginate(
-            req,
-            'sosContacts',
-            query,
-            this.selectfields,
-        );
-    }
 
     async findOne(id: number) {
-        const contact = await this.ormService.sosContacts.findFirst({
+        const contact = await this.ormService.sosContact.findFirst({
             where: {
                 id,
             },
@@ -50,9 +51,10 @@ export class SosContactsService {
         }
         return contact;
     }
+
     async update(id: number, dto: UpdateSoSContactsDto) {
         await this.findOne(id);
-        return this.ormService.sosContacts.update({
+        return this.ormService.sosContact.update({
             where: {
                 id,
             },
@@ -66,7 +68,7 @@ export class SosContactsService {
 
     async delete(id: number) {
         await this.findOne(id);
-        return this.ormService.sosContacts.delete({
+        return this.ormService.sosContact.delete({
             where: {
                 id,
             },

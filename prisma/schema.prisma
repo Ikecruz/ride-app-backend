@@ -129,6 +129,11 @@ enum ActiveType {
   inactive
 }
 
+enum SosStatus {
+  pending
+  resolved
+}
+
 // models List
 model VehicleType {
   id           Int       @id @default(autoincrement())
@@ -707,7 +712,7 @@ model Trip {
   created_at         DateTime     @default(now()) @db.Timestamptz(3)
   updated_at         DateTime?    @updatedAt
   review             Review?
-  SosReports         SosReports[]
+  SosReports         SosReport[]
 
   @@map("trips")
 }
@@ -1037,23 +1042,27 @@ model ReferralReward {
   @@map("referral_reward")
 }
 
-model SosOptions {
+model SosOption {
   id Int @id @default(autoincrement())
   reason String
   created_at DateTime  @default(now()) @db.Timestamptz(3)
   updated_at DateTime? @updatedAt
+
+  @@map("sos_options")
 }
 
-model SosContacts {
+model SosContact {
   id Int @id @default(autoincrement())
   name String 
   phone String
   email String
   created_at DateTime  @default(now()) @db.Timestamptz(3)
   updated_at DateTime? @updatedAt
+
+  @@map("sos_contacts")
 }
 
-model SosReports {
+model SosReport {
   id      Int  @id @default(autoincrement())
   trip_id Int
   trip    Trip @relation(references: [id], fields: [trip_id], onDelete: Cascade, onUpdate: Cascade)
@@ -1063,9 +1072,6 @@ model SosReports {
   status SosStatus  @default(pending)
   created_at DateTime  @default(now()) @db.Timestamptz(3)
   updated_at DateTime? @updatedAt
-}
 
-enum SosStatus {
-  pending
-  resolved
+  @@map("sos_reports")
 }

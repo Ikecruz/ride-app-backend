@@ -14,10 +14,9 @@ import {
 } from '@nestjs/common';
 import { SosService } from '../services/sos.service';
 import { ApiQuery } from '@nestjs/swagger';
-import { query } from 'express';
-import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { FileInterceptorConfig } from 'src/common/interceptors/file.interceptor.config';
-import { AUDIO_MIME_TYPE, IMAGE_MIME_TYPE } from 'src/common/types/mime.types';
+import { AUDIO_MIME_TYPE } from 'src/common/types/mime.types';
 import { CreateSoSDto } from '../dto/create-sos.dto';
 import { UpdateSoSDto } from '../dto/update-sos.dto';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
@@ -26,27 +25,6 @@ import { permissions } from 'src/modules/auth/permissions';
 @Controller('sos')
 export class SosController {
     constructor(private readonly sosService: SosService) {}
-
-    @UseInterceptors(
-        FileInterceptor(
-            'audio',
-            new FileInterceptorConfig(
-                AUDIO_MIME_TYPE,
-                './uploads/audios',
-            ).createMulterOptions(),
-        ),
-    )
-    @HttpCode(HttpStatus.CREATED)
-    @Permissions(permissions.SOS.CREATE)
-    @Post()
-    async create(
-        @Body() dto: CreateSoSDto,
-        @UploadedFile() audio: Express.Multer.File,
-    ) {
-        console.log(audio);
-
-        return this.sosService.create(dto, audio);
-    }
 
     @HttpCode(HttpStatus.OK)
     @Permissions(permissions.SOS.BROWSE)
@@ -66,15 +44,37 @@ export class SosController {
     async list(@Req() req, @Query() query) {
         return this.sosService.list(req, query);
     }
+
+    @UseInterceptors(
+        FileInterceptor(
+            'audio',
+            new FileInterceptorConfig(
+                AUDIO_MIME_TYPE,
+                './uploads/audios',
+            ).createMulterOptions(),
+        ),
+    )
+    @HttpCode(HttpStatus.CREATED)
+    @Permissions(permissions.SOS.CREATE)
+    @Post()
+    async create(
+        @Body() dto: CreateSoSDto,
+        @UploadedFile() audio: Express.Multer.File,
+    ) {
+        return this.sosService.create(dto, audio);
+    }
+
+   
     @HttpCode(HttpStatus.OK)
     @Permissions(permissions.SOS.READ)
-    @Get('/:id')
+    @Get(':id')
     find(@Param('id') id: string) {
         return this.sosService.findOne(+id);
     }
+
     @HttpCode(HttpStatus.CREATED)
     @Permissions(permissions.SOS.UPDATE)
-    @Patch('/:id')
+    @Patch(':id')
     @UseInterceptors(
         FileInterceptor(
             'audio',

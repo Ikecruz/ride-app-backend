@@ -9,7 +9,7 @@ import { UpdateSoSDto } from '../dto/update-sos.dto';
 
 @Injectable()
 export class SosService {
-    selectfields = {
+    selectFields = {
         id: true,
         reason: true,
         status: true,
@@ -39,92 +39,78 @@ export class SosService {
         },
         created_at: true,
         updated_at: true,
-    };
+    }
     constructor(
         private readonly ormService: OrmService,
         private readonly paginationService: PaginationService,
         private readonly cloudinaryService: MediaService,
         private readonly settingsService: SettingsService,
-    ) {}
+    ) { }
+
+    // List SOS reports with pagination
+    async list(req: Request, query: any) {
+        await this.validateSosAllowed();
+        return this.paginationService.paginate(req, 'sosReport', query, this.selectFields);
+    }
+
+    // Create an SOS report
     async create(dto: CreateSoSDto, audio?: Express.Multer.File) {
-        const { key, value } = await this.settingsService.get('SOS_ACTIVE');
-        const sosallowed = value == 'true';
-        if (!sosallowed) {
-            throw new HttpException('SOS disabled', HttpStatus.BAD_REQUEST);
-        }
+        await this.validateSosAllowed();
+
         const data = {
             trip_id: dto.trip_id,
             reason: dto.reason,
             location: dto.location,
+            audio_url: audio ? await this.uploadAudioToCloudinary(audio) : undefined,
         };
-        if (audio) {
-            const { url } = await this.cloudinaryService.uploadMedia(
-                audio,
-                'sos-audios',
-            );
-            data['audio_url'] = url;
-        }
-        return this.ormService.sosReports.create({
-            data,
-        });
+
+        return this.ormService.sosReport.create({ data });
     }
 
+    // Find an SOS report by ID
     async findOne(id: number) {
-        const { key, value } = await this.settingsService.get('SOS_ACTIVE');
-        const sosallowed = value == 'true';
-        if (!sosallowed) {
-            throw new HttpException('SOS disabled', HttpStatus.BAD_REQUEST);
-        }
-        const report = await this.ormService.sosReports.findFirst({
-            where: {
-                id,
-            },
-            select: this.selectfields,
+        await this.validateSosAllowed();
+
+        const report = await this.ormService.sosReport.findUnique({
+            where: { id },
+            select: this.selectFields,
         });
+
         if (!report) {
             throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
         }
+
         return report;
     }
 
-    async list(req: Request, query: any) {
-        const { key, value } = await this.settingsService.get('SOS_ACTIVE');
-        const sosallowed = value == 'true';
-        if (!sosallowed) {
-            throw new HttpException('SOS disabled', HttpStatus.BAD_REQUEST);
-        }
-        return this.paginationService.paginate(
-            req,
-            'sosReports',
-            query,
-            this.selectfields,
-        );
-    }
 
+    // Update an SOS report
     async update(id: number, dto: UpdateSoSDto, audio?: Express.Multer.File) {
-        const { key, value } = await this.settingsService.get('SOS_ACTIVE');
-        const sosallowed = value == 'true';
-        if (!sosallowed) {
-            throw new HttpException('SOS disabled', HttpStatus.BAD_REQUEST);
-        }
+        await this.validateSosAllowed();
         await this.findOne(id);
+
         const data = {
             reason: dto.reason,
             status: dto.status,
             location: dto.location,
+            audio_url: audio ? await this.uploadAudioToCloudinary(audio) : undefined,
         };
-        if (audio) {
-            const { url } = await this.cloudinaryService.uploadMedia(
-                audio,
-                'sos-audios',
-            );
-            data['audio_url'] = url;
+
+        return this.ormService.sosReport.update({ where: { id }, data });
+    }
+
+    // Upload audio to Cloudinary
+    private async uploadAudioToCloudinary(audio: Express.Multer.File): Promise<string> {
+        const { url } = await this.cloudinaryService.uploadMedia(audio, 'sos-audios');
+        return url;
+    }
+
+    // Validate if SOS is allowed or throw an exception
+    private async validateSosAllowed(): Promise<void> {
+        const { value } = await this.settingsService.get('SOS_ACTIVE');
+        const sosAllowed = value === 'true';
+        if (!sosAllowed) {
+            throw new HttpException('SOS disabled', HttpStatus.BAD_REQUEST);
         }
-        return this.ormService.sosReports.update({
-            where: {
-                id,
-            },
-            data,
-        });
     }
 }

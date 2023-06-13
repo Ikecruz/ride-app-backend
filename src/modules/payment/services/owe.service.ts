@@ -18,7 +18,9 @@ export class OweService {
      * Calculates the amount owed and the amount already paid for each user.
      * @returns {Promise<{ data: { user: User; owe: number; paid: number; }[] }>}
      */
-    async list(): Promise<{ data: { user: User; owe: number; paid: number; }[] }> {
+    async list(): Promise<{
+        data: { user: User; owe: number; paid: number }[];
+    }> {
         const users = await this.usersService.selectManyRelated(
             {
                 roles: {
@@ -60,7 +62,9 @@ export class OweService {
      * @param {number} id - The ID of the user.
      * @returns {Promise<{ user: User; owe: number; paid: number; }>}
      */
-    async findOne(id: number): Promise<{ user: User; owe: number; paid: number; }> {
+    async findOne(
+        id: number,
+    ): Promise<{ user: User; owe: number; paid: number }> {
         const user = await this.usersService.findOne(id, {
             id: true,
             first_name: true,
@@ -82,8 +86,10 @@ export class OweService {
      * Calculates the number of unpaid trips, the unpaid trips themselves, and the total amount owed to each user.
      * @returns {Promise<{ data: { no_of_trips: number; trips: Trip[]; amount: number; }[] }>}
      */
-    async listOwed(): Promise<{ data: { no_of_trips: number; trips: Trip[]; amount: number; }[] }> {
-        const users = await this.usersService.selectManyRelated(
+    async listOwed(): Promise<{
+        data: { no_of_trips: number; trips: Trip[]; amount: number }[];
+    }> {
+        const users = (await this.usersService.selectManyRelated(
             {
                 roles: {
                     some: {
@@ -105,7 +111,7 @@ export class OweService {
                 account_balance: true,
                 picture: true,
             },
-        ) as User[];
+        )) as User[];
 
         const data = await Promise.all(
             users.map(async (user) => {
@@ -127,7 +133,9 @@ export class OweService {
      * @param {number} id - The ID of the user.
      * @returns {Promise<{ no_of_trips: number; trips: Trip[]; amount: number; }>}
      */
-    async getOneOwed(id: number): Promise<{ no_of_trips: number; trips: Trip[]; amount: number; }> {
+    async getOneOwed(
+        id: number,
+    ): Promise<{ no_of_trips: number; trips: Trip[]; amount: number }> {
         const user = await this.usersService.findOne(id);
         const unpaid = await this.tripservice.findUnpaidTrips(user.id);
         return {
@@ -154,5 +162,4 @@ export class OweService {
 
         return transactions.reduce((prev, curr) => prev + curr.amount, 0);
     }
-
 }

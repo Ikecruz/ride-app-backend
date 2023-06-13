@@ -34,6 +34,9 @@ export class MediaService {
     }
 
     async uploadMedia(file: Express.Multer.File, folder: string) {
-        return await Cloudinary.uploader.upload(file.path, { folder, resource_type: 'raw' });
+        return await Cloudinary.uploader.upload(file.path, {
+            folder,
+            resource_type: 'raw',
+        });
     }
 }

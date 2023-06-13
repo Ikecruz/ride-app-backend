@@ -1,5 +1,11 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { CancelledBy, PaymentMode, Prisma, RideRequestStatus, TripStatus } from '@prisma/client';
+import {
+    CancelledBy,
+    PaymentMode,
+    Prisma,
+    RideRequestStatus,
+    TripStatus,
+} from '@prisma/client';
 import * as moment from 'moment';
 import { OrmService } from 'src/database/orm.service';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
@@ -45,16 +51,18 @@ export class TripsService {
         private readonly ormService: OrmService,
         private readonly settingsService: SettingsService,
         private readonly paginationService: PaginationService,
-    ) { }
+    ) {}
 
     async create(dto: CreateTripDto) {
         const trip = await this.ormService.trip.create({
             data: {
                 destination: dto.destination,
-                destination_coords: dto.destination_coords as unknown as Prisma.InputJsonValue,
+                destination_coords:
+                    dto.destination_coords as unknown as Prisma.InputJsonValue,
                 rider_id: dto.rider_id,
                 pickup: dto.pickup,
-                pickup_coords: dto.pickup_coords as unknown as Prisma.InputJsonValue,
+                pickup_coords:
+                    dto.pickup_coords as unknown as Prisma.InputJsonValue,
                 status: dto.status,
                 duration: dto.duration,
                 driver_id: dto.driver_id,
@@ -81,15 +89,19 @@ export class TripsService {
 
     async update(
         id: number,
-        dto: Partial<CreateTripDto & { cancelledBy: CancelledBy; cancel_reason: string }>,
+        dto: Partial<
+            CreateTripDto & { cancelledBy: CancelledBy; cancel_reason: string }
+        >,
     ) {
         await this.find(id);
         const data = {
             destination: dto.destination,
-            destination_coords: dto.destination_coords as unknown as Prisma.InputJsonValue,
+            destination_coords:
+                dto.destination_coords as unknown as Prisma.InputJsonValue,
             rider_id: dto.rider_id,
             pickup: dto.pickup,
-            pickup_coords: dto.pickup_coords as unknown as Prisma.InputJsonValue,
+            pickup_coords:
+                dto.pickup_coords as unknown as Prisma.InputJsonValue,
             status: dto.status,
             duration: dto.duration,
             driver_id: dto.driver_id,
@@ -100,7 +112,7 @@ export class TripsService {
             cancel_reason: dto.cancel_reason,
         };
         if (dto.fare_id) {
-            data[ 'fare' ] = {
+            data['fare'] = {
                 connect: {
                     id: dto.fare_id,
                 },
@@ -170,7 +182,12 @@ export class TripsService {
         return trip;
     }
 
-    async listByDriverForEarnings(id: number, status: TripStatus, end_date: Date, start_date: Date) {
+    async listByDriverForEarnings(
+        id: number,
+        status: TripStatus,
+        end_date: Date,
+        start_date: Date,
+    ) {
         const trip = await this.ormService.trip.findMany({
             where: {
                 driver_id: id,
@@ -218,18 +235,28 @@ export class TripsService {
 
     async list(type: 'request' | 'trips', query: any, req: Request) {
         if (type === 'trips') {
-            return await this.paginationService.paginate(req, 'trip', query, this.selectFields);
+            return await this.paginationService.paginate(
+                req,
+                'trip',
+                query,
+                this.selectFields,
+            );
         }
-        return await this.paginationService.paginate(req, 'rideRequest', query, {
-            created_at: true,
-            updated_at: true,
-            destination: true,
-            driver: true,
-            rider: true,
-            pickup_location: true,
-            status: true,
-            time: true,
-        });
+        return await this.paginationService.paginate(
+            req,
+            'rideRequest',
+            query,
+            {
+                created_at: true,
+                updated_at: true,
+                destination: true,
+                driver: true,
+                rider: true,
+                pickup_location: true,
+                status: true,
+                time: true,
+            },
+        );
     }
 
     async createTripFare(
@@ -241,11 +268,15 @@ export class TripsService {
             discount_id?: number;
         },
     ) {
-        const [ trip, serviceFare ] = await Promise.all([ this.find(id), this.getServiceFare() ]);
+        const [trip, serviceFare] = await Promise.all([
+            this.find(id),
+            this.getServiceFare(),
+        ]);
 
         const commission = Math.ceil((serviceFare / 100) * data.total);
         const owe = data.payment_mode === PaymentMode.card ? 0 : commission;
-        const cash_received = data.payment_mode === PaymentMode.card ? 0 : data.total;
+        const cash_received =
+            data.payment_mode === PaymentMode.card ? 0 : data.total;
         const paid = data.payment_mode === PaymentMode.card;
 
         const tripfareData = {
@@ -269,7 +300,9 @@ export class TripsService {
     }
 
     private async getServiceFare(): Promise<number> {
-        const serviceFareSetting = await this.settingsService.get('DRIVER_SERVICE_FARE');
+        const serviceFareSetting = await this.settingsService.get(
+            'DRIVER_SERVICE_FARE',
+        );
         return parseInt(serviceFareSetting.value);
     }
 
@@ -295,8 +328,13 @@ export class TripsService {
         return trip;
     }
 
-    async findUnpaidTrips(user_id: number, initial_count = 0, balance?: number, initial = []) {
-        const data = [ ...initial ];
+    async findUnpaidTrips(
+        user_id: number,
+        initial_count = 0,
+        balance?: number,
+        initial = [],
+    ) {
+        const data = [...initial];
         if (!balance) {
             const { account_balance } = await this.ormService.user.findFirst({
                 where: {
@@ -331,7 +369,12 @@ export class TripsService {
         data.push(trip);
         const newbal = balance - trip.trip_fare.driver_commission;
         if (newbal > 0) {
-            return await this.findUnpaidTrips(user_id, initial_count++, newbal, data);
+            return await this.findUnpaidTrips(
+                user_id,
+                initial_count++,
+                newbal,
+                data,
+            );
         }
         return data;
     }

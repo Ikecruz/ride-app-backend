@@ -9,7 +9,7 @@ import { MediaModule } from '../media/media.module';
 import { SettingsModule } from '../settings/settings.module';
 
 @Module({
-    imports:[MediaModule,SettingsModule],
+    imports: [MediaModule, SettingsModule],
     providers: [SosService, SosOptionsService, SosContactsService],
     controllers: [SoscontactsController, SosoptionsController, SosController],
 })

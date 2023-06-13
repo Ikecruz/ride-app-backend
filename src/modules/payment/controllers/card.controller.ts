@@ -1,4 +1,13 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post } from '@nestjs/common';
+import {
+    Body,
+    Controller,
+    Get,
+    HttpCode,
+    HttpStatus,
+    Param,
+    Patch,
+    Post,
+} from '@nestjs/common';
 import { User } from '@prisma/client';
 import { AuthUser } from 'src/common/decorators/auth-user.decorator';
 import { CardService } from '../services/card.service';
@@ -21,10 +30,7 @@ export class CardController {
 
     @Patch(':id')
     @HttpCode(HttpStatus.CREATED)
-    update(
-        @AuthUser() user: User,
-        @Param('id') id: string
-    ) {
+    update(@AuthUser() user: User, @Param('id') id: string) {
         return this.cardService.update(+id, user.id);
     }
 

@@ -64,7 +64,6 @@ export class SosController {
         return this.sosService.create(dto, audio);
     }
 
-   
     @HttpCode(HttpStatus.OK)
     @Permissions(permissions.SOS.READ)
     @Get(':id')

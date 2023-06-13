@@ -1,4 +1,12 @@
-import { Controller, Get, HttpCode, HttpStatus, Param, Query, Req } from '@nestjs/common';
+import {
+    Controller,
+    Get,
+    HttpCode,
+    HttpStatus,
+    Param,
+    Query,
+    Req,
+} from '@nestjs/common';
 import { TripsService } from '../services/trips.service';
 import { AuthUser } from 'src/common/decorators/auth-user.decorator';
 import { User } from '@prisma/client';
@@ -6,7 +14,7 @@ import { Request } from 'express';
 
 @Controller('trips')
 export class TripsController {
-    constructor(private readonly tripService: TripsService) { }
+    constructor(private readonly tripService: TripsService) {}
 
     @Get()
     @HttpCode(HttpStatus.OK)

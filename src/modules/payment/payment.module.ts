@@ -51,6 +51,6 @@ import { PayService } from './services/pay.service';
         OweController,
         PayController,
     ],
-    exports: [BankAccountService,CardService],
+    exports: [BankAccountService, CardService],
 })
 export class PaymentModule {}

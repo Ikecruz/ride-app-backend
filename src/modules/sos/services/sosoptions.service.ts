@@ -48,7 +48,7 @@ export class SosOptionsService {
         }
         return option;
     }
-    
+
     async update(id: number, dto: UpdateSoSOptionsDto) {
         await this.findOne(id);
         return this.ormService.sosOption.update({

@@ -48,14 +48,12 @@ export class SoscontactsController {
         return this.sosContactsService.create(dto);
     }
 
-
     @HttpCode(HttpStatus.OK)
     @Permissions(permissions.SOS_SETTINGS.READ)
     @Get(':id')
     find(@Param('id') id: string) {
         return this.sosContactsService.findOne(+id);
     }
-
 
     @HttpCode(HttpStatus.CREATED)
     @Permissions(permissions.SOS_SETTINGS.UPDATE)
@@ -64,7 +62,6 @@ export class SoscontactsController {
         return this.sosContactsService.update(+id, dto);
     }
 
-    
     @HttpCode(HttpStatus.CREATED)
     @Permissions(permissions.SOS_SETTINGS.DELETE)
     @Delete(':id')

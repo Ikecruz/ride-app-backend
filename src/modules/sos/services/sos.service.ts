@@ -39,18 +39,23 @@ export class SosService {
         },
         created_at: true,
         updated_at: true,
-    }
+    };
     constructor(
         private readonly ormService: OrmService,
         private readonly paginationService: PaginationService,
         private readonly cloudinaryService: MediaService,
         private readonly settingsService: SettingsService,
-    ) { }
+    ) {}
 
     // List SOS reports with pagination
     async list(req: Request, query: any) {
         await this.validateSosAllowed();
-        return this.paginationService.paginate(req, 'sosReport', query, this.selectFields);
+        return this.paginationService.paginate(
+            req,
+            'sosReport',
+            query,
+            this.selectFields,
+        );
     }
 
     // Create an SOS report
@@ -61,7 +66,9 @@ export class SosService {
             trip_id: dto.trip_id,
             reason: dto.reason,
             location: dto.location,
-            audio_url: audio ? await this.uploadAudioToCloudinary(audio) : undefined,
+            audio_url: audio
+                ? await this.uploadAudioToCloudinary(audio)
+                : undefined,
         };
 
         return this.ormService.sosReport.create({ data });
@@ -83,7 +90,6 @@ export class SosService {
         return report;
     }
 
-
     // Update an SOS report
     async update(id: number, dto: UpdateSoSDto, audio?: Express.Multer.File) {
         await this.validateSosAllowed();
@@ -93,15 +99,22 @@ export class SosService {
             reason: dto.reason,
             status: dto.status,
             location: dto.location,
-            audio_url: audio ? await this.uploadAudioToCloudinary(audio) : undefined,
+            audio_url: audio
+                ? await this.uploadAudioToCloudinary(audio)
+                : undefined,
         };
 
         return this.ormService.sosReport.update({ where: { id }, data });
     }
 
     // Upload audio to Cloudinary
-    private async uploadAudioToCloudinary(audio: Express.Multer.File): Promise<string> {
-        const { url } = await this.cloudinaryService.uploadMedia(audio, 'sos-audios');
+    private async uploadAudioToCloudinary(
+        audio: Express.Multer.File,
+    ): Promise<string> {
+        const { url } = await this.cloudinaryService.uploadMedia(
+            audio,
+            'sos-audios',
+        );
         return url;
     }
 

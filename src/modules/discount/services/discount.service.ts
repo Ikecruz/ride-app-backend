@@ -4,7 +4,7 @@ import {
     HttpStatus,
     Injectable,
 } from '@nestjs/common';
-import { Discount, DiscountType, User } from '@prisma/client';
+import { ActiveUsersDiscount, Discount, DiscountType, User } from '@prisma/client';
 import { Request } from 'express';
 import * as moment from 'moment';
 import { OrmService } from 'src/database/orm.service';
@@ -247,38 +247,49 @@ export class DiscountService {
         const dropoff = await this.locationsService.findByPoint(
             dto.destination,
         );
-        const active = await this.ormService.activeUsersDiscount.findFirst({
-            where: {
-                user_id: user.id,
-                discount: {
-                    is_active: true,
-                    discount_locations: {
-                        some: {
-                            location_id: pickup.id,
-                        },
-                    },
-                },
+        let active: ActiveUsersDiscount & {
+                discount: Discount;
             },
-            include: {
-                discount: true,
-            },
-        });
-        const inactive = await this.ormService.activeUsersDiscount.findFirst({
-            where: {
-                user_id: user.id,
-                discount: {
-                    is_active: true,
-                    discount_locations: {
-                        some: {
-                            location_id: pickup.id,
-                        },
-                    },
-                },
-            },
-            include: {
-                discount: true,
-            },
-        });
+            inactive: ActiveUsersDiscount & {
+                discount: Discount;
+            };
+        if(pickup){
+            active = await this.ormService.activeUsersDiscount.findFirst({
+               where: {
+                   user_id: user.id,
+                   discount: {
+                       is_active: true,
+                       discount_locations: {
+                           some: {
+                               location_id: pickup.id,
+                           },
+                       },
+                   },
+               },
+               include: {
+                   discount: true,
+               },
+           });
+            inactive = await this.ormService.activeUsersDiscount.findFirst(
+               {
+                   where: {
+                       user_id: user.id,
+                       discount: {
+                           is_active: true,
+                           discount_locations: {
+                               some: {
+                                   location_id: pickup.id,
+                               },
+                           },
+                       },
+                   },
+                   include: {
+                       discount: true,
+                   },
+               },
+           );
+        }
+       
         let dangerzone_discount: Discount,
             event_discount: Discount,
             default_discount: Discount;

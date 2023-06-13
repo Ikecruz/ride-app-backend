@@ -35,18 +35,17 @@ export class VerificationService {
             this.configService.get('app.environment') === 'production';
         try {
             if (providerInUse == Provider.email) {
-                isProductionEnvironment &&
-                    (await this.mailService.send(
-                        user.email,
-                        'OTP Verification',
-                        'verify-mail',
-                        {
-                            token,
-                            email: user.email,
-                            otpType,
-                            delay,
-                        },
-                    ));
+                await this.mailService.send(
+                    user.email,
+                    'OTP Verification',
+                    'verify-mail',
+                    {
+                        token,
+                        email: user.email,
+                        otpType,
+                        delay,
+                    },
+                );
             }
 
             if (providerInUse == Provider.phone) {

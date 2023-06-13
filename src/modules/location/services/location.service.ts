@@ -44,7 +44,7 @@ export class LocationServices {
             .replace('))', '')
             .split(',')
             .map((point) => {
-                const [latitude, longitude] = point.split(' ');
+                const [longitude, latitude] = point.split(' ');
                 return { latitude, longitude };
             });
     }

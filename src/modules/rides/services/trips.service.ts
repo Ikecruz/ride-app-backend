@@ -1,11 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import {
-    CancelledBy,
-    PaymentMode,
-    Prisma,
-    RideRequestStatus,
-    TripStatus,
-} from '@prisma/client';
+import { CancelledBy, PaymentMode, Prisma, RideRequestStatus, TripStatus } from '@prisma/client';
 import * as moment from 'moment';
 import { OrmService } from 'src/database/orm.service';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
@@ -23,7 +17,7 @@ type RideRequestType = {
 
 @Injectable()
 export class TripsService {
-    private selectfields = {
+    private readonly selectFields = {
         id: true,
         destination: true,
         destination_coords: true,
@@ -46,22 +40,21 @@ export class TripsService {
         driver_id: true,
         rider_id: true,
     };
+
     constructor(
         private readonly ormService: OrmService,
         private readonly settingsService: SettingsService,
         private readonly paginationService: PaginationService,
-    ) {}
+    ) { }
 
     async create(dto: CreateTripDto) {
         const trip = await this.ormService.trip.create({
             data: {
                 destination: dto.destination,
-                destination_coords:
-                    dto.destination_coords as unknown as Prisma.InputJsonValue,
+                destination_coords: dto.destination_coords as unknown as Prisma.InputJsonValue,
                 rider_id: dto.rider_id,
                 pickup: dto.pickup,
-                pickup_coords:
-                    dto.pickup_coords as unknown as Prisma.InputJsonValue,
+                pickup_coords: dto.pickup_coords as unknown as Prisma.InputJsonValue,
                 status: dto.status,
                 duration: dto.duration,
                 driver_id: dto.driver_id,
@@ -71,6 +64,7 @@ export class TripsService {
         });
         return trip;
     }
+
     async createRideRequest(dto: RideRequestType) {
         const rideRequest = await this.ormService.rideRequest.create({
             data: {
@@ -87,22 +81,15 @@ export class TripsService {
 
     async update(
         id: number,
-        dto: Partial<
-            CreateTripDto & {
-                cancelledBy: CancelledBy;
-                cancel_reason: string;
-            }
-        >,
+        dto: Partial<CreateTripDto & { cancelledBy: CancelledBy; cancel_reason: string }>,
     ) {
         await this.find(id);
         const data = {
             destination: dto.destination,
-            destination_coords:
-                dto.destination_coords as unknown as Prisma.InputJsonValue,
+            destination_coords: dto.destination_coords as unknown as Prisma.InputJsonValue,
             rider_id: dto.rider_id,
             pickup: dto.pickup,
-            pickup_coords:
-                dto.pickup_coords as unknown as Prisma.InputJsonValue,
+            pickup_coords: dto.pickup_coords as unknown as Prisma.InputJsonValue,
             status: dto.status,
             duration: dto.duration,
             driver_id: dto.driver_id,
@@ -113,7 +100,7 @@ export class TripsService {
             cancel_reason: dto.cancel_reason,
         };
         if (dto.fare_id) {
-            data['fare'] = {
+            data[ 'fare' ] = {
                 connect: {
                     id: dto.fare_id,
                 },
@@ -135,7 +122,7 @@ export class TripsService {
             where: {
                 id,
             },
-            select: this.selectfields,
+            select: this.selectFields,
         });
         if (!trip) {
             throw new BadRequestException('Record not found');
@@ -148,7 +135,7 @@ export class TripsService {
             where: {
                 id,
             },
-            select: this.selectfields,
+            select: this.selectFields,
         });
         if (!trip) {
             throw new BadRequestException('Record not found');
@@ -160,9 +147,9 @@ export class TripsService {
         const trip = await this.ormService.trip.findFirst({
             where: {
                 id,
-                status: 'unstarted',
+                status: TripStatus.unstarted,
             },
-            select: this.selectfields,
+            select: this.selectFields,
         });
         if (!trip) {
             throw new BadRequestException('Record not found');
@@ -183,12 +170,7 @@ export class TripsService {
         return trip;
     }
 
-    async listByDriverForEarnings(
-        id: number,
-        status: TripStatus,
-        end_date: Date,
-        start_date: Date,
-    ) {
+    async listByDriverForEarnings(id: number, status: TripStatus, end_date: Date, start_date: Date) {
         const trip = await this.ormService.trip.findMany({
             where: {
                 driver_id: id,
@@ -198,7 +180,7 @@ export class TripsService {
                     lte: end_date,
                 },
             },
-            select: this.selectfields,
+            select: this.selectFields,
         });
 
         return trip;
@@ -214,7 +196,7 @@ export class TripsService {
                     lte: end_date,
                 },
             },
-            select: this.selectfields,
+            select: this.selectFields,
         });
         return trip;
     }
@@ -229,35 +211,25 @@ export class TripsService {
                     lte: end_date,
                 },
             },
-            select: this.selectfields,
+            select: this.selectFields,
         });
         return trip;
     }
 
     async list(type: 'request' | 'trips', query: any, req: Request) {
-        if (type == 'trips') {
-            return await this.paginationService.paginate(
-                req,
-                'trip',
-                query,
-                this.selectfields,
-            );
+        if (type === 'trips') {
+            return await this.paginationService.paginate(req, 'trip', query, this.selectFields);
         }
-        return await this.paginationService.paginate(
-            req,
-            'rideRequest',
-            query,
-            {
-                created_at: true,
-                updated_at: true,
-                destination: true,
-                driver: true,
-                rider: true,
-                pickup_location: true,
-                status: true,
-                time: true,
-            },
-        );
+        return await this.paginationService.paginate(req, 'rideRequest', query, {
+            created_at: true,
+            updated_at: true,
+            destination: true,
+            driver: true,
+            rider: true,
+            pickup_location: true,
+            status: true,
+            time: true,
+        });
     }
 
     async createTripFare(
@@ -269,15 +241,12 @@ export class TripsService {
             discount_id?: number;
         },
     ) {
-        const [trip, serviceFare] = await Promise.all([
-            this.find(id),
-            this.getServiceFare(),
-        ]);
+        const [ trip, serviceFare ] = await Promise.all([ this.find(id), this.getServiceFare() ]);
 
         const commission = Math.ceil((serviceFare / 100) * data.total);
-        const owe = data.payment_mode === 'card' ? 0 : commission;
-        const cash_received = data.payment_mode === 'card' ? 0 : data.total;
-        const paid = data.payment_mode === 'card';
+        const owe = data.payment_mode === PaymentMode.card ? 0 : commission;
+        const cash_received = data.payment_mode === PaymentMode.card ? 0 : data.total;
+        const paid = data.payment_mode === PaymentMode.card;
 
         const tripfareData = {
             trip_id: trip.id,
@@ -300,9 +269,7 @@ export class TripsService {
     }
 
     private async getServiceFare(): Promise<number> {
-        const serviceFareSetting = await this.settingsService.get(
-            'DRIVER_SERVICE_FARE',
-        );
+        const serviceFareSetting = await this.settingsService.get('DRIVER_SERVICE_FARE');
         return parseInt(serviceFareSetting.value);
     }
 
@@ -327,17 +294,48 @@ export class TripsService {
         }
         return trip;
     }
-    async findUnpaidTrips(user_id: number) {
-        return await this.ormService.trip.findMany({
+
+    async findUnpaidTrips(user_id: number, initial_count = 0, balance?: number, initial = []) {
+        const data = [ ...initial ];
+        if (!balance) {
+            const { account_balance } = await this.ormService.user.findFirst({
+                where: {
+                    id: user_id,
+                },
+                select: {
+                    account_balance: true,
+                },
+            });
+            balance = parseInt(account_balance.valueOf());
+        }
+        const trip = await this.ormService.trip.findFirst({
             where: {
                 driver_id: user_id,
                 trip_fare: {
-                    paid: true,
+                    payment_mode: PaymentMode.card,
                 },
-                status: 'completed',
+                status: TripStatus.completed,
+            },
+            orderBy: {
+                created_at: 'desc',
+            },
+            skip: initial_count,
+            include: {
+                trip_fare: true,
             },
         });
+        if (!trip) {
+            return data;
+        }
+
+        data.push(trip);
+        const newbal = balance - trip.trip_fare.driver_commission;
+        if (newbal > 0) {
+            return await this.findUnpaidTrips(user_id, initial_count++, newbal, data);
+        }
+        return data;
     }
+
     async updateTripPay(id: number, { paid }: { paid: boolean }) {
         await this.find(id);
         const update = await this.ormService.trip.update({

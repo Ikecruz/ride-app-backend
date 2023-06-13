@@ -81,4 +81,8 @@ export default () => ({
         region: process.env.AWS_REGION || 'eu-west-3',
         api_version: process.env.AWS_API_VERSION || '2010-12-01',
     },
+    onesignal: {
+        app_id: process.env.ONESIGNAL_APP_ID,
+        rest_api_key: process.env.ONESIGNAL_REST_API_KEY,
+    },
 });

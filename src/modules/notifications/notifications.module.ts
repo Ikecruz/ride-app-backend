@@ -14,6 +14,7 @@ import { MailService } from './services/mail.service';
 import { OtpService } from './services/otp.service';
 import { cwd } from 'process';
 import * as AWS from '@aws-sdk/client-ses';
+import { OneSignalModule } from 'onesignal-api-client-nest';
 
 @Module({
     imports: [
@@ -51,6 +52,15 @@ import * as AWS from '@aws-sdk/client-ses';
                 },
             }),
             inject: [ConfigService],
+        }),
+        OneSignalModule.forRootAsync({
+            useFactory: async (config: ConfigService) => {
+                return {
+                    appId: config.get('onesignal.app_id'),
+                    restApiKey: config.get('onesignal.rest_api_key'),
+                };
+            },
+            inject: [ ConfigService ],
         }),
         ConfigModule,
     ],

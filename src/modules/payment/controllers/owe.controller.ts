@@ -14,14 +14,14 @@ export class OweController {
         return this.oweService.list();
     }
 
-    @Get('/owed')
+    @Get('/drivers')
     @HttpCode(HttpStatus.OK)
     @Permissions(permissions.OWES.BROWSE)
     async listOwedDrivers() {
         return this.oweService.listOwed();
     }
 
-    @Get('/owed/:id')
+    @Get('/driver/:id')
     @HttpCode(HttpStatus.OK)
     @Permissions(permissions.OWES.READ)
     async getOneOwedDriver(@Param('id') id: string) {

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { TransactionStatus, TransactionType, User } from '@prisma/client';
+import { TransactionStatus, TransactionType, Trip, User } from '@prisma/client';
 import { OrmService } from 'src/database/orm.service';
+import { PUBLIC_ROLES } from 'src/modules/auth/roles';
 import { TripsService } from 'src/modules/rides/services/trips.service';
 import { UsersService } from 'src/modules/users/users.service';
 
@@ -12,13 +13,18 @@ export class OweService {
         private readonly tripservice: TripsService,
     ) {}
 
-    async list() {
+    /**
+     * Retrieves a list of users who owe money.
+     * Calculates the amount owed and the amount already paid for each user.
+     * @returns {Promise<{ data: { user: User; owe: number; paid: number; }[] }>}
+     */
+    async list(): Promise<{ data: { user: User; owe: number; paid: number; }[] }> {
         const users = await this.usersService.selectManyRelated(
             {
                 roles: {
                     some: {
                         role: {
-                            name: 'driver',
+                            name: PUBLIC_ROLES.DRIVER,
                         },
                     },
                 },
@@ -39,20 +45,22 @@ export class OweService {
 
         const data = await Promise.all(
             users.map(async (user) => {
-                const owe =
-                    Number(user.account_balance) > 0
-                        ? Number(user.account_balance)
-                        : 0;
+                const owe = Math.max(Number(user.account_balance), 0);
                 const paid = await this.getPaidAmount(user.id);
                 return { user, owe, paid };
             }),
         );
-        return {
-            data,
-        };
+
+        return { data };
     }
 
-    async findOne(id: number) {
+    /**
+     * Retrieves detailed information about a user who owes money.
+     * Calculates the amount owed and the amount already paid for the user.
+     * @param {number} id - The ID of the user.
+     * @returns {Promise<{ user: User; owe: number; paid: number; }>}
+     */
+    async findOne(id: number): Promise<{ user: User; owe: number; paid: number; }> {
         const user = await this.usersService.findOne(id, {
             id: true,
             first_name: true,
@@ -62,18 +70,25 @@ export class OweService {
             account_balance: true,
             picture: true,
         });
-        const owe =
-            Number(user.account_balance) > 0 ? Number(user.account_balance) : 0;
+
+        const owe = Math.max(Number(user.account_balance), 0);
         const paid = await this.getPaidAmount(user.id);
+
         return { user, owe, paid };
     }
-    async listOwed() {
-        const users = (await this.usersService.selectManyRelated(
+
+    /**
+     * Retrieves a list of users who are owed money.
+     * Calculates the number of unpaid trips, the unpaid trips themselves, and the total amount owed to each user.
+     * @returns {Promise<{ data: { no_of_trips: number; trips: Trip[]; amount: number; }[] }>}
+     */
+    async listOwed(): Promise<{ data: { no_of_trips: number; trips: Trip[]; amount: number; }[] }> {
+        const users = await this.usersService.selectManyRelated(
             {
                 roles: {
                     some: {
                         role: {
-                            name: 'driver',
+                            name: PUBLIC_ROLES.DRIVER,
                         },
                     },
                 },
@@ -90,9 +105,10 @@ export class OweService {
                 account_balance: true,
                 picture: true,
             },
-        )) as any[];
+        ) as User[];
+
         const data = await Promise.all(
-            users.map(async (user: User) => {
+            users.map(async (user) => {
                 const unpaid = await this.tripservice.findUnpaidTrips(user.id);
                 return {
                     no_of_trips: unpaid.length,
@@ -101,11 +117,17 @@ export class OweService {
                 };
             }),
         );
-        return {
-            data,
-        };
+
+        return { data };
     }
-    async getOneOwed(id: number) {
+
+    /**
+     * Retrieves detailed information about a user who is owed money.
+     * Calculates the number of unpaid trips, the unpaid trips themselves, and the total amount owed to the user.
+     * @param {number} id - The ID of the user.
+     * @returns {Promise<{ no_of_trips: number; trips: Trip[]; amount: number; }>}
+     */
+    async getOneOwed(id: number): Promise<{ no_of_trips: number; trips: Trip[]; amount: number; }> {
         const user = await this.usersService.findOne(id);
         const unpaid = await this.tripservice.findUnpaidTrips(user.id);
         return {
@@ -115,15 +137,22 @@ export class OweService {
         };
     }
 
-    private async getPaidAmount(userId: number) {
+    /**
+     * Retrieves the total amount paid by a user.
+     * @param {number} userId - The ID of the user.
+     * @returns {Promise<number>}
+     */
+    private async getPaidAmount(userId: number): Promise<number> {
         const transactions = await this.ormService.transaction.findMany({
             where: {
                 status: TransactionStatus.success,
                 user_id: userId,
                 type: TransactionType.credit,
-                description: 'Driver Payment', // dangerous and error prone
+                description: 'Driver Payment',
             },
         });
+
         return transactions.reduce((prev, curr) => prev + curr.amount, 0);
     }
+
 }

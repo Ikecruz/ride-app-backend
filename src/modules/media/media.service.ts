@@ -1,5 +1,5 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import { UploadApiResponse, v2 } from 'cloudinary';
+import { UploadApiResponse, v2 as Cloudinary } from 'cloudinary';
 import { unlink } from 'fs';
 import { resolve } from 'path';
 
@@ -9,8 +9,7 @@ export class MediaService {
         file: Express.Multer.File,
         folder: string,
     ): Promise<UploadApiResponse> {
-        const result = await v2.uploader.upload(file.path, { folder });
-        return result;
+        return await Cloudinary.uploader.upload(file.path, { folder });
     }
 
     async uploadManyImages(
@@ -32,5 +31,9 @@ export class MediaService {
                 res();
             });
         });
+    }
+
+    async uploadMedia(file: Express.Multer.File, folder: string) {
+        return await Cloudinary.uploader.upload(file.path, { folder, resource_type: 'raw' });
     }
 }

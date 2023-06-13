@@ -40,6 +40,7 @@ import { MailTemplateModule } from './modules/mail-template/mail-template.module
 import { LegalModule } from './modules/legal/legal.module';
 import { ApprovalsModule } from './modules/approvals/approvals.module';
 import { ReferralModule } from './modules/referral/referral.module';
+import { SosModule } from './modules/sos/sos.module';
 
 @Module({
     imports: [
@@ -79,6 +80,7 @@ import { ReferralModule } from './modules/referral/referral.module';
         MailTemplateModule,
         LegalModule,
         ApprovalsModule,
+        SosModule,
     ],
     controllers: [AppController],
     providers: [

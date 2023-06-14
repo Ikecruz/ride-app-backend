@@ -1071,10 +1071,10 @@ model SosReport {
   reason      String
   location    String
   audio_url   String?
-  reporter_id Int
-  options_id  Int
-  sos_options SosOption @relation(fields: [options_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  reporter    User      @relation(fields: [reporter_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  reporter_id Int?
+  options_id  Int?
+  sos_options SosOption? @relation(fields: [options_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  reporter    User?      @relation(fields: [reporter_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   status      SosStatus @default(pending)
   created_at  DateTime  @default(now()) @db.Timestamptz(3)
   updated_at  DateTime? @updatedAt

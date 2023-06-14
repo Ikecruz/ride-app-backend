@@ -51,7 +51,7 @@ export class SosService {
 
     // List SOS reports with pagination
     async list(req: Request, query: any) {
-        await this.validateSosAllowed();
+      
         return this.paginationService.paginate(
             req,
             'sosReport',

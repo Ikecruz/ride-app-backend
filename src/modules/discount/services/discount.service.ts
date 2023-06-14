@@ -4,7 +4,12 @@ import {
     HttpStatus,
     Injectable,
 } from '@nestjs/common';
-import { ActiveUsersDiscount, Discount, DiscountType, User } from '@prisma/client';
+import {
+    ActiveUsersDiscount,
+    Discount,
+    DiscountType,
+    User,
+} from '@prisma/client';
 import { Request } from 'express';
 import * as moment from 'moment';
 import { OrmService } from 'src/database/orm.service';
@@ -253,43 +258,41 @@ export class DiscountService {
             inactive: ActiveUsersDiscount & {
                 discount: Discount;
             };
-        if(pickup){
+        if (pickup) {
             active = await this.ormService.activeUsersDiscount.findFirst({
-               where: {
-                   user_id: user.id,
-                   discount: {
-                       is_active: true,
-                       discount_locations: {
-                           some: {
-                               location_id: pickup.id,
-                           },
-                       },
-                   },
-               },
-               include: {
-                   discount: true,
-               },
-           });
-            inactive = await this.ormService.activeUsersDiscount.findFirst(
-               {
-                   where: {
-                       user_id: user.id,
-                       discount: {
-                           is_active: true,
-                           discount_locations: {
-                               some: {
-                                   location_id: pickup.id,
-                               },
-                           },
-                       },
-                   },
-                   include: {
-                       discount: true,
-                   },
-               },
-           );
+                where: {
+                    user_id: user.id,
+                    discount: {
+                        is_active: true,
+                        discount_locations: {
+                            some: {
+                                location_id: pickup.id,
+                            },
+                        },
+                    },
+                },
+                include: {
+                    discount: true,
+                },
+            });
+            inactive = await this.ormService.activeUsersDiscount.findFirst({
+                where: {
+                    user_id: user.id,
+                    discount: {
+                        is_active: true,
+                        discount_locations: {
+                            some: {
+                                location_id: pickup.id,
+                            },
+                        },
+                    },
+                },
+                include: {
+                    discount: true,
+                },
+            });
         }
-       
+
         let dangerzone_discount: Discount,
             event_discount: Discount,
             default_discount: Discount;
@@ -342,7 +345,6 @@ export class DiscountService {
                 if (!isUsed) event_discount = discount;
             }
         }
-        console.log(user.created_at);
 
         default_discount = await this.ormService.discount.findFirst({
             where: {
@@ -357,27 +359,14 @@ export class DiscountService {
                 },
             },
         });
-        console.log(
-            moment(default_discount.start_date).format('YYYY:MM:DD'),
-            ' :Start Date',
-        );
-        console.log(
-            moment(default_discount.end_date).format('YYYY:MM:DD'),
-            ' :End Date',
-        );
-        console.log(
-            moment(user.created_at).format('YYYY:MM:DD'),
-            ' :User Date',
-        );
 
         if (
+            default_discount &&
             !moment(user.created_at).isBetween(
                 default_discount.created_at,
                 default_discount.end_date,
             )
         ) {
-            console.log('here');
-
             default_discount = null;
         }
 

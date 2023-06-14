@@ -38,7 +38,7 @@ export class OrmService extends PrismaClient implements OnModuleInit {
                 { model: 'Country' },
                 { model: 'State' },
                 { model: 'City' },
-                // { model: 'Location' }, 
+                // { model: 'Location' },
                 { model: 'Role' },
                 { model: 'Permission' },
                 { model: 'Bank' },

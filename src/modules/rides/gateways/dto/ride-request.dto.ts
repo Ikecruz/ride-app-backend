@@ -33,6 +33,5 @@ export class RideRequestDto {
 
     @IsOptional()
     @IsNumber()
-    discount_id:number
+    discount_id: number;
 }
-

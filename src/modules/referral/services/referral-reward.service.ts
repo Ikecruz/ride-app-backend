@@ -1,14 +1,11 @@
-import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
-import { OrmService } from "src/database/orm.service";
-import { CreateReferralRewardDto } from "../dto/create-referral-reward.dto";
-import { UpdateReferralRewardDto } from "../dto/update-referral-reward.dto";
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { OrmService } from 'src/database/orm.service';
+import { CreateReferralRewardDto } from '../dto/create-referral-reward.dto';
+import { UpdateReferralRewardDto } from '../dto/update-referral-reward.dto';
 
 @Injectable()
 export class ReferralRewardService {
-
-    constructor (
-        private readonly ormService: OrmService
-    ){}
+    constructor(private readonly ormService: OrmService) {}
 
     async list() {
         return this.ormService.referralReward.findMany({});
@@ -17,15 +14,15 @@ export class ReferralRewardService {
     async create(dto: CreateReferralRewardDto) {
         const rewardExists = await this.ormService.referralReward.findFirst({
             where: {
-                type: dto.type
-            }
-        })
+                type: dto.type,
+            },
+        });
 
         if (rewardExists) {
             throw new HttpException(
                 `${dto.type} referral reward already exists`,
-                HttpStatus.CONFLICT
-            )
+                HttpStatus.CONFLICT,
+            );
         }
 
         const reward = await this.ormService.referralReward.create({
@@ -34,58 +31,51 @@ export class ReferralRewardService {
                 amount: dto.amount,
                 referred_user_trips: dto.referred_user_trips,
                 referrer_trips: dto.referrer_trips,
-                is_active: dto.is_active
-            }
-        })
+                is_active: dto.is_active,
+            },
+        });
 
         return reward;
-
     }
 
     async findOne(id: number) {
         const reward = await this.ormService.referralReward.findUnique({
             where: {
-                id
-            }
-        })
+                id,
+            },
+        });
 
         if (!reward) {
-            throw new HttpException(
-                'Record not found',
-                HttpStatus.NOT_FOUND
-            )
+            throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
         }
 
-        return reward
+        return reward;
     }
 
     async update(id: number, dto: UpdateReferralRewardDto) {
-
         await this.findOne(id);
 
         return await this.ormService.referralReward.update({
             where: {
-                id
+                id,
             },
             data: {
                 type: dto.type,
                 amount: dto.amount,
                 referred_user_trips: dto.referred_user_trips,
                 referrer_trips: dto.referrer_trips,
-                is_active: dto.is_active
-            }
-        })
-
+                is_active: dto.is_active,
+            },
+        });
     }
 
     async remove(id: number) {
-        await this.findOne(id)
+        await this.findOne(id);
 
         return this.ormService.referralReward.delete({
             where: {
-                id
-            }
-        })
+                id,
+            },
+        });
     }
-
 }

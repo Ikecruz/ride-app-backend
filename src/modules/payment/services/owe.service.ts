@@ -84,10 +84,15 @@ export class OweService {
     /**
      * Retrieves a list of users who are owed money.
      * Calculates the number of unpaid trips, the unpaid trips themselves, and the total amount owed to each user.
-     * @returns {Promise<{ data: { no_of_trips: number; trips: Trip[]; amount: number; }[] }>}
+     * @returns {Promise<{ data: { no_of_trips: number; trips: Trip[]; amount: number; user:Partial<User>}[] }>}
      */
     async listOwed(): Promise<{
-        data: { no_of_trips: number; trips: Trip[]; amount: number }[];
+        data: {
+            no_of_trips: number;
+            trips: Trip[];
+            amount: number;
+            user: Partial<User>;
+        }[];
     }> {
         const users = (await this.usersService.selectManyRelated(
             {
@@ -120,6 +125,11 @@ export class OweService {
                     no_of_trips: unpaid.length,
                     trips: unpaid,
                     amount: user.account_balance.toNumber(),
+                    user: {
+                        first_name: user.first_name,
+                        last_name: user.last_name,
+                        picture: user.picture,
+                    },
                 };
             }),
         );
@@ -131,17 +141,25 @@ export class OweService {
      * Retrieves detailed information about a user who is owed money.
      * Calculates the number of unpaid trips, the unpaid trips themselves, and the total amount owed to the user.
      * @param {number} id - The ID of the user.
-     * @returns {Promise<{ no_of_trips: number; trips: Trip[]; amount: number; }>}
+     * @returns {Promise<{ no_of_trips: number; trips: Trip[]; amount: number;user:Partial<User> }>}
      */
-    async getOneOwed(
-        id: number,
-    ): Promise<{ no_of_trips: number; trips: Trip[]; amount: number }> {
+    async getOneOwed(id: number): Promise<{
+        no_of_trips: number;
+        trips: Trip[];
+        amount: number;
+        user: Partial<User>;
+    }> {
         const user = await this.usersService.findOne(id);
         const unpaid = await this.tripservice.findUnpaidTrips(user.id);
         return {
             no_of_trips: unpaid.length,
             trips: unpaid,
             amount: user.account_balance.toNumber(),
+            user: {
+                first_name: user.first_name,
+                last_name: user.last_name,
+                picture: user.picture,
+            },
         };
     }
 

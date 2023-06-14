@@ -26,4 +26,12 @@ export class CreateSoSDto {
     @IsNumber()
     @RecordIsInDb('trip.id')
     trip_id: number;
+
+    @ApiProperty({
+        description: '',
+    })
+    @IsNotEmpty()
+    @IsNumber()
+    @RecordIsInDb('sosOption.id')
+    options_id: number;
 }

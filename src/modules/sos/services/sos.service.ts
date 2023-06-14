@@ -59,13 +59,15 @@ export class SosService {
     }
 
     // Create an SOS report
-    async create(dto: CreateSoSDto, audio?: Express.Multer.File) {
+    async create(dto: CreateSoSDto,reporter_id:number, audio?: Express.Multer.File) {
         await this.validateSosAllowed();
 
         const data = {
             trip_id: dto.trip_id,
             reason: dto.reason,
             location: dto.location,
+            options_id:dto.options_id,
+            reporter_id,
             audio_url: audio
                 ? await this.uploadAudioToCloudinary(audio)
                 : undefined,

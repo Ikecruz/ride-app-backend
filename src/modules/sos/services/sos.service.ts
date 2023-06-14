@@ -15,6 +15,7 @@ export class SosService {
         status: true,
         audio_url: true,
         location: true,
+        options_id:true,
         sos_options:true,
         trip: {
             select: {

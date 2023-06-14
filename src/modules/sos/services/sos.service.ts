@@ -15,6 +15,7 @@ export class SosService {
         status: true,
         audio_url: true,
         location: true,
+        sos_options:true,
         trip: {
             select: {
                 driver: {
@@ -73,7 +74,10 @@ export class SosService {
                 : undefined,
         };
 
-        return this.ormService.sosReport.create({ data });
+        return this.ormService.sosReport.create({
+            data,
+            select: this.selectFields,
+        });
     }
 
     // Find an SOS report by ID
@@ -84,7 +88,7 @@ export class SosService {
             where: { id },
             select: this.selectFields,
         });
-
+    
         if (!report) {
             throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
         }
@@ -106,7 +110,11 @@ export class SosService {
                 : undefined,
         };
 
-        return this.ormService.sosReport.update({ where: { id }, data });
+        return this.ormService.sosReport.update({
+            where: { id },
+            data,
+            select: this.selectFields,
+        });
     }
 
     // Upload audio to Cloudinary

@@ -329,8 +329,6 @@ export class RidesGatewayService {
         data: any,
     ) {
         const driverSocket = io.sockets.get(driver.socket_id);
-        console.log(driverSocket);
-
         io.to(roomId).emit('connectingTo', driver);
         driverSocket.emit('requestRides', { data, room_id: roomId });
     }

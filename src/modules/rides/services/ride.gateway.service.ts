@@ -331,7 +331,6 @@ export class RidesGatewayService {
         const driverSocket = io.sockets.get(driver.socket_id);
         if (!driverSocket.emit) {
             const currentInfo = await this.mapStore.pop(roomId);
-
             if (currentInfo === null) {
                 io.to(roomId).emit('connectFailed', {
                     data: {

@@ -329,6 +329,23 @@ export class RidesGatewayService {
         data: any,
     ) {
         const driverSocket = io.sockets.get(driver.socket_id);
+        if (!driverSocket.emit) {
+            const currentInfo = await this.mapStore.pop(roomId);
+
+            if (currentInfo === null) {
+                io.to(roomId).emit('connectFailed', {
+                    data: {
+                        message: 'No drivers available',
+                    },
+                });
+                return;
+            }
+
+            await this.informDriver(roomId, io, currentInfo.driver, {
+                origin_address: data.origin_address,
+                rider: data.user,
+            });
+        }
         io.to(roomId).emit('connectingTo', driver);
         driverSocket.emit('requestRides', { data, room_id: roomId });
     }
@@ -423,7 +440,6 @@ export class RidesGatewayService {
                 origin_address: info.origin_address,
                 rider: client.user,
             });
-
             return;
         } catch (error) {
             console.error(error);

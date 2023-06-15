@@ -9,6 +9,6 @@ import { DiscountProgressController } from './controllers/discount-progress.cont
     imports: [LocationModule],
     providers: [DiscountService, DiscountProgressService],
     controllers: [DiscountController, DiscountProgressController],
-    exports:[DiscountService]
+    exports: [DiscountService],
 })
 export class DiscountModule {}

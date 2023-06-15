@@ -13,6 +13,12 @@ export const settings = {
     SECOND_OWE_MAIL_BODY: '{"rawstring":"you are owing"}',
     LAST_OWE_MAIL_SUBJECT: 'Please Pay',
     LAST_OWE_MAIL_BODY: '{"rawstring":"you are owing"}',
+    SOS_ACTIVE: 'true',
+    SOS_BUTTON: 'true',
+    SOS_LOCATION: 'true',
+    SOS_AUDIO: 'true',
+    SOS_VIDEO: 'true',
+    SOS_CALL: 'true',
     // IN APP FUNCTIONS END
 
     // SOCIAL

@@ -34,7 +34,7 @@ import { CardService } from '../payment/services/card.service';
         MapStore,
         TripsService,
         AcceptanceRateService,
-        CardService
+        CardService,
     ],
     exports: [TripsService],
     controllers: [TripsController, AcceptanceRateController],

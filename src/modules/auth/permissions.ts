@@ -175,5 +175,18 @@ export const permissions = {
     TRANSACTIONS: {
         BROWSE: 'browse-transactions',
         READ: 'read-transactions',
-    }
+    },
+    SOS: {
+        CREATE: 'create-sos',
+        UPDATE: 'update-sos',
+        READ: 'read-sos',
+        BROWSE: 'browse-sos',
+    },
+    SOS_SETTINGS: {
+        CREATE: 'create-sos-settings',
+        UPDATE: 'update-sos-settings',
+        READ: 'read-sos-settings',
+        BROWSE: 'browse-sos-settings',
+        DELETE: 'delete-sos-settings',
+    },
 };

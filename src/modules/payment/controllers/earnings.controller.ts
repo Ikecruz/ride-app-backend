@@ -5,7 +5,7 @@ import { User } from '@prisma/client';
 @Controller('payments/earnings')
 export class EarningsController {
     constructor(private readonly earningsService: EarningsService) {}
-    
+
     @Get()
     @HttpCode(HttpStatus.OK)
     async list(@AuthUser() user: User, @Query() query) {

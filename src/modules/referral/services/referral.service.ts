@@ -50,25 +50,24 @@ export class ReferralService {
     }
 
     async list() {
-
         const availableReferrer = await this.ormService.referral.groupBy({
             by: ['referrer_id'],
-        })
+        });
 
-        const referralsList = []
+        const referralsList = [];
 
         for (let referrer of availableReferrer) {
-            const [ user, referred_user ] = await Promise.all([ 
-                this.userService.findOne(referrer.referrer_id), 
-                this.getForUser(referrer.referrer_id) 
+            const [user, referred_user] = await Promise.all([
+                this.userService.findOne(referrer.referrer_id),
+                this.getForUser(referrer.referrer_id),
             ]);
 
             let obj = {
                 ...user,
-                referred_user
-            }
+                referred_user,
+            };
 
-            referralsList.push(obj)
+            referralsList.push(obj);
         }
 
         return referralsList;

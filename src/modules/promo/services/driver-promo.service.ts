@@ -320,8 +320,8 @@ export class DriverPromoService {
         if (!driverPromo) {
             throw new HttpException(
                 'Driver is not participating in promo',
-                HttpStatus.CONFLICT
-            )
+                HttpStatus.CONFLICT,
+            );
         }
 
         const timeOnline = (

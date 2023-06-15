@@ -129,6 +129,11 @@ enum ActiveType {
   inactive
 }
 
+enum SosStatus {
+  pending
+  resolved
+}
+
 // models List
 model VehicleType {
   id           Int       @id @default(autoincrement())
@@ -276,6 +281,7 @@ model User {
   cards                  Card[]
   inactiveDiscounts      ActiveUsersDiscount[]
   DiscounProgress        DiscountProgress[]
+  reports                SosReport[]
 
   @@map("users")
 }
@@ -707,6 +713,7 @@ model Trip {
   created_at         DateTime     @default(now()) @db.Timestamptz(3)
   updated_at         DateTime?    @updatedAt
   review             Review?
+  SosReports         SosReport[]
 
   @@map("trips")
 }
@@ -1034,4 +1041,43 @@ model ReferralReward {
   updated_at DateTime? @updatedAt
 
   @@map("referral_reward")
+}
+
+model SosOption {
+  id         Int         @id @default(autoincrement())
+  reason     String
+  created_at DateTime    @default(now()) @db.Timestamptz(3)
+  updated_at DateTime?   @updatedAt
+  reports  SosReport[]
+
+  @@map("sos_options")
+}
+
+model SosContact {
+  id         Int       @id @default(autoincrement())
+  name       String
+  phone      String
+  email      String
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at DateTime? @updatedAt
+
+  @@map("sos_contacts")
+}
+
+model SosReport {
+  id          Int       @id @default(autoincrement())
+  trip_id     Int
+  trip        Trip      @relation(references: [id], fields: [trip_id], onDelete: Cascade, onUpdate: Cascade)
+  reason      String
+  location    String
+  audio_url   String?
+  reporter_id Int?
+  options_id  Int?
+  sos_options SosOption? @relation(fields: [options_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  reporter    User?      @relation(fields: [reporter_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  status      SosStatus @default(pending)
+  created_at  DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at  DateTime? @updatedAt
+
+  @@map("sos_reports")
 }

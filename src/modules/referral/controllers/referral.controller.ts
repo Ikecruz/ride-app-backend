@@ -1,17 +1,9 @@
-import {
-    Controller,
-    Get,
-    HttpCode,
-    HttpStatus,
-    Param,
-} from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param } from '@nestjs/common';
 import { ReferralService } from '../services/referral.service';
 
 @Controller('referrals')
 export class ReferralController {
-    constructor(
-        private readonly referralService: ReferralService
-    ){}
+    constructor(private readonly referralService: ReferralService) {}
 
     @Get()
     @HttpCode(HttpStatus.OK)
@@ -21,9 +13,7 @@ export class ReferralController {
 
     @Get('find/user/:id')
     @HttpCode(HttpStatus.OK)
-    findForUser(
-        @Param('id') id: string
-    ){
+    findForUser(@Param('id') id: string) {
         return this.referralService.getForUser(+id);
     }
 }

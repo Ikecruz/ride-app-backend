@@ -250,7 +250,7 @@ export class RidesGatewayService {
         const alldrivers = await this.usersOnlineRepository.findAllDrivers();
         allListeners.forEach((id) => {
             const driverSocket = io.sockets.get(id);
-            if (!driverSocket.emit) return;
+            if (!driverSocket) return;
             driverSocket.emit('allDrivers', { data: alldrivers });
         });
         return info;

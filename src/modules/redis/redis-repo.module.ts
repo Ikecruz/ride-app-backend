@@ -9,8 +9,12 @@ import { SessionStoreRepository } from './repository/session.repository';
         RedisRepositoryService,
         UsersOnlineRepository,
         ChatRoomRepository,
-        SessionStoreRepository
+        SessionStoreRepository,
     ],
-    exports: [UsersOnlineRepository, ChatRoomRepository],
+    exports: [
+        UsersOnlineRepository,
+        ChatRoomRepository,
+        SessionStoreRepository,
+    ],
 })
 export class RedisRepositoryModule {}

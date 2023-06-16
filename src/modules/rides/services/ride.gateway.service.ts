@@ -162,7 +162,12 @@ export class RidesGatewayService {
 
             // Store the user data in the users online repository
             const user = await this.usersOnlineRepository.push(data);
-            const session = this.sessionStoreRepository
+            const session = await this.sessionStoreRepository.get(client.user.id)
+            if(session){
+                await this.mapStore.updateLastValue('',session.data)
+                await this.mapStore.connect(session.roomId,session.trip_id)
+                client.emit('sessionRestored',{session})
+            }
             // Save the online time for the user
             await this.mapStore.saveTime(`${data.id}`, 'online', new Date());
 

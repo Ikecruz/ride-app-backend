@@ -37,7 +37,7 @@ export class VehicleController {
 
     @Post()
     @HttpCode(HttpStatus.CREATED)
-    @Permissions('create-vehicles')
+    //@Permissions('create-vehicles')
     @UseInterceptors(
         FilesInterceptor(
             'images',

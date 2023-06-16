@@ -1,9 +1,10 @@
-import { Client, Entity, Repository, Schema } from "redis-om";
-import { RedisRepositoryService } from "../services/redis-repository.service";
-import { RidesSession } from "src/common/types/socketConnectedUsers.type";
+import { Client, Entity, Repository, Schema } from 'redis-om';
+import { RedisRepositoryService } from '../services/redis-repository.service';
+import { RidesSession } from 'src/common/types/socketConnectedUsers.type';
+import { Injectable } from '@nestjs/common';
 
-export class SessionStore extends Entity{   }
-
+export class SessionStore extends Entity {}
+@Injectable()
 export class SessionStoreRepository {
     private schema: Schema<SessionStore>;
     private client: Client;

@@ -497,7 +497,7 @@ export class RidesGatewayService {
                 });
                 const driver_session = {
                     data: info,
-                    id: info.driver.id,
+                    id: trip.driver_id,
                     roomId,
                     trip_id: trip.id,
                 };
@@ -681,11 +681,11 @@ export class RidesGatewayService {
                 if (discount_id) {
                     await this.discountService.updateUse(discount_id, +roomId);
                 }
+                await this.sessionStoreRepository.delete(trip.rider_id);
+                await this.sessionStoreRepository.delete(trip.driver_id);
                 io.sockets.forEach((s) => {
                     s.leave(roomId);
                 });
-                await this.sessionStoreRepository.delete(+roomId);
-                await this.sessionStoreRepository.delete(driver.id);
             }
         } catch (e) {
             console.log(e);

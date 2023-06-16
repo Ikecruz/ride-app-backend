@@ -162,11 +162,14 @@ export class RidesGatewayService {
 
             // Store the user data in the users online repository
             const user = await this.usersOnlineRepository.push(data);
-            const session = await this.sessionStoreRepository.get(client.user.id)
-            if(session){
-                await this.mapStore.updateLastValue('',session.data)
-                await this.mapStore.connect(session.roomId,session.trip_id)
-                client.emit('sessionRestored',{session})
+            const session = await this.sessionStoreRepository.get(
+                client.user.id,
+            );
+            if (session) {
+                await this.mapStore.updateLastValue('', session.data);
+                await this.mapStore.connect(session.roomId, session.trip_id);
+                client.emit('sessionRestored', { session });
+                client.join(session.roomId);
             }
             // Save the online time for the user
             await this.mapStore.saveTime(`${data.id}`, 'online', new Date());
@@ -500,7 +503,7 @@ export class RidesGatewayService {
                 };
                 const rider_session = {
                     data: info,
-                    id: +roomId,
+                    id: trip.rider_id,
                     roomId,
                     trip_id: trip.id,
                 };
@@ -681,8 +684,8 @@ export class RidesGatewayService {
                 io.sockets.forEach((s) => {
                     s.leave(roomId);
                 });
-                await this.sessionStoreRepository.delete(+roomId)
-                await this.sessionStoreRepository.delete(driver.id)
+                await this.sessionStoreRepository.delete(+roomId);
+                await this.sessionStoreRepository.delete(driver.id);
             }
         } catch (e) {
             console.log(e);
@@ -717,7 +720,9 @@ export class RidesGatewayService {
                 const roomId = [...rooms][1];
                 const trip_id = await this.mapStore.getConnected(roomId);
                 const trip = await this.tripService.findUnstarted(trip_id);
-                if(!trip){return}
+                if (!trip) {
+                    return;
+                }
                 await this.tripService.update(trip.id, {
                     status: 'cancelled',
                     duration: 0,
@@ -726,8 +731,8 @@ export class RidesGatewayService {
                     cancel_reason: data.cancel_reason,
                 });
                 io.to(roomId).emit('tripCancelled');
-                  await this.sessionStoreRepository.delete(+roomId);
-                  await this.sessionStoreRepository.delete(trip.driver.id);
+                await this.sessionStoreRepository.delete(+roomId);
+                await this.sessionStoreRepository.delete(trip.driver.id);
             }
         } catch (e) {}
     }

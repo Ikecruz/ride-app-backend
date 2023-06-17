@@ -27,11 +27,7 @@ export class MapStore<T> {
 
         if (value && value.size > 0) {
             const obj = [...value][0];
-            console.info('First->>', ...value);
-            console.info('End');
             value.delete(obj);
-            console.info('SEcond->>', ...value);
-            console.info('End');
             this._store.set(key, value);
             this.lastValues.set(key, obj);
             return obj;
@@ -55,6 +51,10 @@ export class MapStore<T> {
      */
     async lastValue(key: string): Promise<T | null> {
         return this.lastValues.get(key) || null;
+    }
+
+    async updateLastValue(key:string,value:T){
+        this.lastValues.set(key,value)
     }
 
     /**

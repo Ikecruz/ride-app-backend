@@ -41,3 +41,13 @@ export type RidesMeta = {
     vehicle_type_id: number;
     discount_id?: number;
 };
+
+export type RidesSession = {
+    id: number;
+    data: {
+        driver: SocketUsers;
+        metadata?: RidesMeta;
+    };
+    roomId:string,
+    trip_id:number
+};

@@ -507,6 +507,7 @@ export class UsersService {
                         role: {
                             select: {
                                 name: true,
+                                id:true,
                             },
                         },
                     },

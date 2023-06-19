@@ -22,7 +22,7 @@ export class VehicleBrandController {
 
     @Get()
     @HttpCode(HttpStatus.OK)
-   // @Permissions('browse-vehicle-brands')
+    @Permissions('browse-vehicle-brands')
     list() {
         return this.vehicleBrandService.list();
     }
@@ -36,7 +36,7 @@ export class VehicleBrandController {
 
     @Get(':id')
     @HttpCode(HttpStatus.OK)
-   // @Permissions('read-vehicle-brands')
+    @Permissions('read-vehicle-brands')
     find(@Param('id') id: string) {
         return this.vehicleBrandService.findOne(+id);
     }

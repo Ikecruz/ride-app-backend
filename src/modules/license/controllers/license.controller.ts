@@ -50,7 +50,7 @@ export class LicenseController {
 
     @Post()
     @HttpCode(HttpStatus.CREATED)
-   // @Permissions('create-licenses')
+    @Permissions('create-licenses')
     @UseInterceptors(
         FilesInterceptor(
             'images',

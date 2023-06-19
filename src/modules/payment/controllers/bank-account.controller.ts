@@ -43,7 +43,7 @@ export class BankAccountController {
 
     @Post()
     @HttpCode(HttpStatus.CREATED)
-   // @Permissions('create-bank-accounts')
+    @Permissions('create-bank-accounts')
     create(@Body() createBankAccountDto: CreateBankAccountDto) {
         return this.bankAccountService.create(createBankAccountDto);
     }

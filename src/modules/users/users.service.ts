@@ -505,10 +505,7 @@ export class UsersService {
                 roles: {
                     select: {
                         role: {
-                            select: {
-                                name: true,
-                                id:true,
-                            },
+                            select: { id: true, name: true },
                         },
                     },
                 },
@@ -523,7 +520,7 @@ export class UsersService {
             return true;
         }
 
-        const roleIds = user.roles.map(({ role }) => role['id']);
+        const roleIds = user.roles.map(({ role }) => role.id);
         const permissionIds = permissionObjects.map(({ id }) => id);
 
         const userRolesPermissions = await this.ormService.role.findMany({

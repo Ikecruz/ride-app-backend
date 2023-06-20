@@ -1048,7 +1048,7 @@ model SosOption {
   reason     String
   created_at DateTime    @default(now()) @db.Timestamptz(3)
   updated_at DateTime?   @updatedAt
-  reports  SosReport[]
+  reports    SosReport[]
 
   @@map("sos_options")
 }
@@ -1065,19 +1065,20 @@ model SosContact {
 }
 
 model SosReport {
-  id          Int       @id @default(autoincrement())
-  trip_id     Int
-  trip        Trip      @relation(references: [id], fields: [trip_id], onDelete: Cascade, onUpdate: Cascade)
-  reason      String
-  location    String
-  audio_url   String?
-  reporter_id Int?
-  options_id  Int?
-  sos_options SosOption? @relation(fields: [options_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  reporter    User?      @relation(fields: [reporter_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  status      SosStatus @default(pending)
-  created_at  DateTime  @default(now()) @db.Timestamptz(3)
-  updated_at  DateTime? @updatedAt
+  id           Int        @id @default(autoincrement())
+  trip_id      Int
+  trip         Trip       @relation(references: [id], fields: [trip_id], onDelete: Cascade, onUpdate: Cascade)
+  reason       String
+  location     String
+  audio_url    String?
+  reporter_id  Int?
+  options_id   Int?
+  other_option String?
+  sos_options  SosOption? @relation(fields: [options_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  reporter     User?      @relation(fields: [reporter_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  status       SosStatus  @default(pending)
+  created_at   DateTime   @default(now()) @db.Timestamptz(3)
+  updated_at   DateTime?  @updatedAt
 
   @@map("sos_reports")
 }

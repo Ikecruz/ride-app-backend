@@ -15,9 +15,9 @@ export class SosService {
         status: true,
         audio_url: true,
         location: true,
-        options_id:true,
-        reporter_id:true,
-        sos_options:true,
+        options_id: true,
+        reporter_id: true,
+        sos_options: true,
         trip: {
             select: {
                 driver: {
@@ -27,6 +27,7 @@ export class SosService {
                         last_name: true,
                         picture: true,
                         email: true,
+                        license: true,
                     },
                 },
                 rider: {
@@ -40,6 +41,7 @@ export class SosService {
                 },
             },
         },
+        other_option: true,
         created_at: true,
         updated_at: true,
     };
@@ -52,7 +54,6 @@ export class SosService {
 
     // List SOS reports with pagination
     async list(req: Request, query: any) {
-      
         return this.paginationService.paginate(
             req,
             'sosReport',
@@ -62,15 +63,20 @@ export class SosService {
     }
 
     // Create an SOS report
-    async create(dto: CreateSoSDto,reporter_id:number, audio?: Express.Multer.File) {
+    async create(
+        dto: CreateSoSDto,
+        reporter_id: number,
+        audio?: Express.Multer.File,
+    ) {
         await this.validateSosAllowed();
 
         const data = {
             trip_id: dto.trip_id,
             reason: dto.reason,
             location: dto.location,
-            options_id:dto.options_id,
+            options_id: dto.options_id,
             reporter_id,
+            other_option: dto.other_option,
             audio_url: audio
                 ? await this.uploadAudioToCloudinary(audio)
                 : undefined,
@@ -90,7 +96,7 @@ export class SosService {
             where: { id },
             select: this.selectFields,
         });
-    
+
         if (!report) {
             throw new HttpException('Record not found', HttpStatus.NOT_FOUND);
         }
@@ -107,6 +113,7 @@ export class SosService {
             reason: dto.reason,
             status: dto.status,
             location: dto.location,
+            other_option: dto.other_option,
             audio_url: audio
                 ? await this.uploadAudioToCloudinary(audio)
                 : undefined,

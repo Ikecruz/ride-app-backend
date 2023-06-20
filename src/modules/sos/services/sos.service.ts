@@ -39,6 +39,8 @@ export class SosService {
                         email: true,
                     },
                 },
+                destination_coords:true,
+                pickup_coords:true,
             },
         },
         other_option: true,

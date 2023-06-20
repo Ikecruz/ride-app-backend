@@ -33,6 +33,7 @@ export class CreateSoSDto {
     @IsNotEmpty()
     @IsNumber()
     @RecordIsInDb('sosOption.id')
+    @IsOptional()
     options_id: number;
 
     @ApiProperty({

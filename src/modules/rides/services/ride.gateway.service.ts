@@ -221,6 +221,9 @@ export class RidesGatewayService {
                 user.id,
                 'ongoing',
             );
+            if (!trip) {
+                return;
+            }
             const info = await this.googleMapService.distanceMatrix(
                 data,
                 trip.destination_coords as unknown as Coordinate,
@@ -352,6 +355,7 @@ export class RidesGatewayService {
                 origin_address: data.origin_address,
                 rider: data.user,
             });
+            return
         }
         io.to(roomId).emit('connectingTo', driver);
         driverSocket.emit('requestRides', { data, room_id: roomId });

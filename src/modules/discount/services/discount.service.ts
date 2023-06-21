@@ -249,9 +249,12 @@ export class DiscountService {
     async checkPromo(user_id: number, dto: CheckPromoDto) {
         const user = await this.usersService.findOne(user_id);
         const pickup = await this.locationsService.findByPoint(dto.pickup);
-        const dropoff = await this.locationsService.findByPoint(
+        let dropoff 
+        if(dto.destination){
+            dropoff=await this.locationsService.findByPoint(
             dto.destination,
         );
+        }
         let active: ActiveUsersDiscount & {
                 discount: Discount;
             },

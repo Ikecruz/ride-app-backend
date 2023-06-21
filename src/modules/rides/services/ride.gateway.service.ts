@@ -100,10 +100,8 @@ export class RidesGatewayService {
             // }
 
             // Check if the user has a negative account balance
-            const isOwing =
-                Number(client.user.account_balance) < 0
-                    ? Math.abs(Number(client.user.account_balance)) < oweLimit
-                    : false;
+            const isOwing = Math.abs(Number(client.user.account_balance)) >= oweLimit
+                  
 
             // Prepare the data for storing in the users online repository
             const data: SocketUsers = {
@@ -149,6 +147,7 @@ export class RidesGatewayService {
                 // If the user is already saved but offline, update the data and delete the existing entry
                 const entityId = isSaved['entityId'];
                 data.fence = isSaved.fence;
+                data.is_in_ride=isSaved.is_in_ride
                 if (!data.location?.latitude || !data.location?.longitude) {
                     delete data.location;
                 }

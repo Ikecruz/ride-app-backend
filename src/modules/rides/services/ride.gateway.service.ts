@@ -165,7 +165,7 @@ export class RidesGatewayService {
                 client.user.id,
             );
             if (session) {
-                await this.mapStore.updateLastValue('', session.data);
+                await this.mapStore.updateLastValue(session.roomId, session.data);
                 await this.mapStore.connect(session.roomId, session.trip_id);
                 client.emit('sessionRestored', { session });
                 client.join(session.roomId);
@@ -350,10 +350,7 @@ export class RidesGatewayService {
                 return;
             }
 
-            await this.informDriver(roomId, io, currentInfo.driver, {
-                origin_address: data.origin_address,
-                rider: data.user,
-            });
+            await this.informDriver(roomId, io, currentInfo.driver, data);
             return
         }
         io.to(roomId).emit('connectingTo', driver);
@@ -435,9 +432,9 @@ export class RidesGatewayService {
             }));
 
             await this.mapStore.set(roomId, new Set(driversWithMeta));
-            const currentInfo = await this.mapStore.pop(roomId);
+            const current_info = await this.mapStore.pop(roomId);
 
-            if (currentInfo === null) {
+            if (current_info === null) {
                 io.to(roomId).emit('connectFailed', {
                     data: {
                         message: 'No drivers available',
@@ -445,10 +442,13 @@ export class RidesGatewayService {
                 });
                 return;
             }
-
-            await this.informDriver(roomId, io, currentInfo.driver, {
+            await this.mapStore.saveRequest(roomId)
+            await this.informDriver(roomId, io, current_info.driver, {
                 origin_address: info.origin_address,
                 rider: client.user,
+                duration:current_info.metadata.duration,
+                distance:current_info.metadata.distance.value,
+                payment_mode:current_info.metadata.payment_mode
             });
             return;
         } catch (error) {
@@ -462,8 +462,13 @@ export class RidesGatewayService {
 
     async handleRideResponse(data: any, client: SocketWithAuth, io: Namespace) {
         try {
-            console.log(data);
-
+            const canUse = await this.mapStore.useRequest(data.room_id)
+            if(!canUse){
+                return {
+                    event: 'exception',
+                    data: { message: 'Invalid room id' },
+                };
+            }
             const accept = Boolean(data.accept);
             const roomId = data.room_id;
             const info = await this.mapStore.lastValue(roomId);
@@ -527,6 +532,10 @@ export class RidesGatewayService {
             }
             await this.informDriver(roomId, io, current_info.driver, {
                 origin_address: current_info.metadata.origin_address,
+                rider:(await this.usersService.findOne(+roomId)),
+                duration:current_info.metadata.duration,
+                distance:current_info.metadata.distance.value,
+                payment_mode:current_info.metadata.payment_mode
             });
             return;
         } catch (e) {

@@ -13,12 +13,14 @@ export class MapStore<T> {
         }
     >;
     private allDriversSubscribers: Array<string>;
+    private requests:Set<string>
     constructor() {
         this._store = new Map();
         this.lastValues = new Map();
         this.connectedTrips = new Map();
         this.timeSave = new Map();
         this.allDriversSubscribers = [];
+        this.requests=new Set()
     }
 
     /* Returning the first value in the set and then deleting it from the set. */
@@ -114,4 +116,14 @@ export class MapStore<T> {
             (val) => val !== id,
         );
     }
+
+    async saveRequest(room_id:string){
+        this.requests.add(room_id)
+    }
+
+    async useRequest(room_id:string){
+      return  this.requests.delete(room_id)
+    }
+
+    
 }

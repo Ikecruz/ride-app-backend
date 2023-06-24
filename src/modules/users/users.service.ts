@@ -637,6 +637,7 @@ export class UsersService {
             where: {
                 id,
                 is_active: true,
+                verification:'verified',
                 vehicles: {
                     every: {
                         verification: 'verified',
@@ -645,6 +646,9 @@ export class UsersService {
                 license: {
                     verification: 'verified',
                 },
+                bank_account:{
+                    verification:'verified'
+                }
             },
         });
         if (!user) {

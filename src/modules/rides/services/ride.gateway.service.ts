@@ -100,8 +100,7 @@ export class RidesGatewayService {
             // }
 
             // Check if the user has a negative account balance
-            const isOwing =
-                Math.abs(Number(client.user.account_balance)) >= oweLimit;
+            const isOwing = Math.abs(Number(client.user.account_balance)) >= oweLimit;
 
             // Prepare the data for storing in the users online repository
             const data: SocketUsers = {
@@ -452,6 +451,8 @@ export class RidesGatewayService {
                 duration: current_info.metadata.duration,
                 distance: current_info.metadata.distance.value,
                 payment_mode: current_info.metadata.payment_mode,
+                pickup:current_info.metadata.pickup_coords,
+                destination:current_info.metadata.destination_coords
             });
             return;
         } catch (error) {
@@ -539,6 +540,8 @@ export class RidesGatewayService {
                 duration: current_info.metadata.duration,
                 distance: current_info.metadata.distance.value,
                 payment_mode: current_info.metadata.payment_mode,
+                pickup: current_info.metadata.pickup_coords,
+                destination: current_info.metadata.destination_coords,
             });
             return;
         } catch (e) {

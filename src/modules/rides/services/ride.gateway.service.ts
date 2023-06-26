@@ -100,8 +100,8 @@ export class RidesGatewayService {
             // }
 
             // Check if the user has a negative account balance
-            const isOwing = Math.abs(Number(client.user.account_balance)) >= oweLimit
-                  
+            const isOwing =
+                Math.abs(Number(client.user.account_balance)) >= oweLimit;
 
             // Prepare the data for storing in the users online repository
             const data: SocketUsers = {
@@ -147,7 +147,7 @@ export class RidesGatewayService {
                 // If the user is already saved but offline, update the data and delete the existing entry
                 const entityId = isSaved['entityId'];
                 data.fence = isSaved.fence;
-                data.is_in_ride=isSaved.is_in_ride
+                data.is_in_ride = isSaved.is_in_ride;
                 if (!data.location?.latitude || !data.location?.longitude) {
                     delete data.location;
                 }
@@ -165,7 +165,10 @@ export class RidesGatewayService {
                 client.user.id,
             );
             if (session) {
-                await this.mapStore.updateLastValue(session.roomId, session.data);
+                await this.mapStore.updateLastValue(
+                    session.roomId,
+                    session.data,
+                );
                 await this.mapStore.connect(session.roomId, session.trip_id);
                 client.emit('sessionRestored', { session });
                 client.join(session.roomId);
@@ -351,7 +354,7 @@ export class RidesGatewayService {
             }
 
             await this.informDriver(roomId, io, currentInfo.driver, data);
-            return
+            return;
         }
         io.to(roomId).emit('connectingTo', driver);
         driverSocket.emit('requestRides', { data, room_id: roomId });
@@ -442,13 +445,13 @@ export class RidesGatewayService {
                 });
                 return;
             }
-            await this.mapStore.saveRequest(roomId)
+            await this.mapStore.saveRequest(roomId);
             await this.informDriver(roomId, io, current_info.driver, {
                 origin_address: info.origin_address,
                 rider: client.user,
-                duration:current_info.metadata.duration,
-                distance:current_info.metadata.distance.value,
-                payment_mode:current_info.metadata.payment_mode
+                duration: current_info.metadata.duration,
+                distance: current_info.metadata.distance.value,
+                payment_mode: current_info.metadata.payment_mode,
             });
             return;
         } catch (error) {
@@ -462,8 +465,8 @@ export class RidesGatewayService {
 
     async handleRideResponse(data: any, client: SocketWithAuth, io: Namespace) {
         try {
-            const canUse = await this.mapStore.useRequest(data.room_id)
-            if(!canUse){
+            const canUse = await this.mapStore.useRequest(data.room_id);
+            if (!canUse) {
                 return {
                     event: 'exception',
                     data: { message: 'Invalid room id' },
@@ -532,10 +535,10 @@ export class RidesGatewayService {
             }
             await this.informDriver(roomId, io, current_info.driver, {
                 origin_address: current_info.metadata.origin_address,
-                rider:(await this.usersService.findOne(+roomId)),
-                duration:current_info.metadata.duration,
-                distance:current_info.metadata.distance.value,
-                payment_mode:current_info.metadata.payment_mode
+                rider: await this.usersService.findOne(+roomId),
+                duration: current_info.metadata.duration,
+                distance: current_info.metadata.distance.value,
+                payment_mode: current_info.metadata.payment_mode,
             });
             return;
         } catch (e) {
@@ -746,6 +749,16 @@ export class RidesGatewayService {
                 await this.sessionStoreRepository.delete(+roomId);
                 await this.sessionStoreRepository.delete(trip.driver.id);
             }
+        } catch (e) {}
+    }
+
+    async handleCancelRequest(
+        client: SocketWithAuth,
+        io: Namespace,
+        mapStore: MapStore<{ driver: SocketUsers; metadata?: RidesMeta }>,
+    ) {
+        try {
+            await mapStore.useRequest(client.user.id+'')
         } catch (e) {}
     }
 }

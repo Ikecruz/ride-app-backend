@@ -139,4 +139,14 @@ export class RidesGateway
             data,
         );
     }
+    @SubscribeMessage('cancelRequest')
+    async cancelRequest(
+        @ConnectedSocket() client: SocketWithAuth,
+    ) {
+        return this.ridesGatewayService.handleCancelRequest(
+            client,
+            this.io,
+            this.mapStore,
+        );
+    }
 }

@@ -16,6 +16,7 @@ import { VehicleModule } from '../vehicle/vehicle.module';
 import { DiscountModule } from '../discount/discount.module';
 import { PaymentModule } from '../payment/payment.module';
 import { CardService } from '../payment/services/card.service';
+import { AdminGatewayService } from './services/admin.gateway.service';
 
 @Module({
     imports: [
@@ -28,6 +29,7 @@ import { CardService } from '../payment/services/card.service';
     ],
     providers: [
         RidesGatewayService,
+        AdminGatewayService,
         RidesGateway,
         FareService,
         LocationServices,

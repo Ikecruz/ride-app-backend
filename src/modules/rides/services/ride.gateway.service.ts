@@ -35,6 +35,7 @@ import { VehicleTypeService } from 'src/modules/vehicle/services/vehicle-type.se
 import { DiscountService } from 'src/modules/discount/services/discount.service';
 import { CardService } from 'src/modules/payment/services/card.service';
 import { SessionStoreRepository } from 'src/modules/redis/repository/session.repository';
+import { AdminGatewayService } from './admin.gateway.service';
 interface DriverMapStore {
     driver: SocketUsers;
     metadata?: RidesMeta;
@@ -59,6 +60,7 @@ export class RidesGatewayService {
         private readonly discountService: DiscountService,
         @Inject(forwardRef(() => CardService))
         private readonly cardService: CardService,
+        private readonly adminGatewayService:AdminGatewayService
     ) {}
 
     async connect(client: SocketWithAuth) {
@@ -137,7 +139,7 @@ export class RidesGatewayService {
 
             // Check if the user is already saved and online
             const isSaved = await this.usersOnlineRepository.get(data.id);
-            if (isSaved && isSaved.is_online) {
+            if (isSaved && isSaved.is_online==true) {
                 // If the user is already online, return without further action
                 return;
             }
@@ -258,6 +260,7 @@ export class RidesGatewayService {
             driverSocket.emit('allDrivers', { data: alldrivers });
         });
         return info;
+
     }
 
     /**
@@ -751,6 +754,9 @@ export class RidesGatewayService {
                 io.to(roomId).emit('tripCancelled');
                 await this.sessionStoreRepository.delete(+roomId);
                 await this.sessionStoreRepository.delete(trip.driver.id);
+                 io.sockets.forEach((s) => {
+                     s.leave(roomId);
+                 });
             }
         } catch (e) {}
     }

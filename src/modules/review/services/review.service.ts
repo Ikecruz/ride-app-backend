@@ -3,6 +3,7 @@ import { Request } from 'express';
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
 import { CreateReviewDto } from '../dtos/create-review.dto';
+import { UsersService } from 'src/modules/users/users.service';
 
 @Injectable()
 export class ReviewService {
@@ -43,6 +44,7 @@ export class ReviewService {
     constructor(
         private readonly ormService: OrmService,
         private readonly paginationService: PaginationService,
+        private readonly usersService: UsersService,
     ) {}
 
     async list(query: any, request: Request) {
@@ -65,6 +67,18 @@ export class ReviewService {
             },
             select: this.selectFields,
         });
+        const all = await this.ormService.review.findMany({
+            where: {
+                reviewed_id: dto.reviewed_id,
+            },
+        });
+        const rating =
+            all
+                .map((val) => val.rating)
+                .reduce((prev, curr) => prev + curr, 5) /
+                all.length +
+            1;
+            this.usersService.updateFields(dto.reviewed_id,{rating})
         return review;
     }
 

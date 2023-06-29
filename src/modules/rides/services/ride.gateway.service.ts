@@ -259,6 +259,7 @@ export class RidesGatewayService {
             if (!driverSocket) return;
             driverSocket.emit('allDrivers', { data: alldrivers });
         });
+       await this.adminGatewayService.alertChange()
         return info;
 
     }

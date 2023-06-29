@@ -25,7 +25,7 @@ export class AdminGatewayService {
             },
             riders: {
                 offline_riders,
-                online_drivers,
+                online_riders,
                 length: offline_riders.length + online_riders.length,
             },
         });
@@ -44,18 +44,18 @@ export class AdminGatewayService {
               const { offline: offline_riders, online: online_riders } =
                   await this.usersOnlineRepository.findAllRiders();
 
-              client.emit('allUsers', {
-                  drivers: {
-                      offline_drivers,
-                      online_drivers,
-                      length: offline_drivers.length + online_drivers.length,
-                  },
-                  riders: {
-                      offline_riders,
-                      online_drivers,
-                      length: offline_riders.length + online_riders.length,
-                  },
-              });
+        client.emit('allUsers', {
+            drivers: {
+                offline_drivers,
+                online_drivers,
+                length: offline_drivers.length + online_drivers.length,
+            },
+            riders: {
+                offline_riders,
+                online_riders,
+                length: offline_riders.length + online_riders.length,
+            },
+        });
         })
     }
 }

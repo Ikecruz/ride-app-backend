@@ -33,6 +33,7 @@ export class SessionStoreRepository {
     }
 
     async push(data: RidesSession) {
+        await this.initRepository()
         const session = {
             id: data.id,
             roomId: data.roomId,
@@ -43,6 +44,7 @@ export class SessionStoreRepository {
     }
 
     async get(id: number): Promise<RidesSession | null> {
+           await this.initRepository();
         const session = await this.repository
             .search()
             .where('id')
@@ -60,6 +62,7 @@ export class SessionStoreRepository {
         return data;
     }
     async delete(id: number) {
+           await this.initRepository();
         const session = await this.repository
             .search()
             .where('id')

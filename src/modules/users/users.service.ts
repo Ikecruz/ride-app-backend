@@ -57,6 +57,7 @@ export class UsersService {
         picture: true,
         is_active: true,
         reviews: true,
+        rating:true,
         reviews_recieved: true,
         roles: {
             select: {

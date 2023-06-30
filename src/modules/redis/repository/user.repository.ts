@@ -104,6 +104,38 @@ export class UsersOnlineRepository {
             offline: allOffline,
         };
     }
+
+    async findAllRiders() {
+        const usersRepository = await this.getRepository();
+        const allOnline = await usersRepository
+            .search()
+            .where((s) => {
+                s.where('role')
+                    .equals('rider')
+                    .and((s) => {
+                        s.where('is_online').equals(true);
+                        return s;
+                    });
+                return s;
+            })
+            .all();
+        const allOffline = await usersRepository
+            .search()
+            .where((s) => {
+                s.where('role')
+                    .equals('rider')
+                    .and((s) => {
+                        s.where('is_online').equals(false);
+                        return s;
+                    });
+                return s;
+            })
+            .all();
+        return {
+            online: allOnline,
+            offline: allOffline,
+        };
+    }
     async findAllDriversForRide(
         location: string,
         mode: PaymentMode,

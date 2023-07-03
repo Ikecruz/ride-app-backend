@@ -22,6 +22,7 @@ export class UsersOnlineRepository {
                 driverScore: { type: 'number', sortable: true },
                 is_in_ride: { type: 'boolean' },
                 fence: { type: 'string' },
+                rating:{type:'number'},
                 arrival_time: { type: 'number' },
                 role: { type: 'string' },
                 socket_id: { type: 'string' },

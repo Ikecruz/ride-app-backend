@@ -14,6 +14,7 @@ export type SocketUsers = {
     role: 'driver' | 'rider';
     is_online: boolean;
     max_distance: number;
+    rating:number;
     fence: string;
     is_in_ride: boolean;
     arrival_time?: number;

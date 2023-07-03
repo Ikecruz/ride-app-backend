@@ -108,6 +108,7 @@ export class RidesGatewayService {
             const data: SocketUsers = {
                 id: client.user.id,
                 is_online: true,
+                rating:client.user.id,
                 socket_id: client.id,
                 acceptable_rides: isOwing ? 'card' : 'both',
                 max_distance: client.user.max_pickup_distance || null,

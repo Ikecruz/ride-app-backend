@@ -73,7 +73,7 @@ export class VehicleService {
         const brand = await this.vehicleBrandService.findOne(
             +dto.vehicle_brand_id,
         );
-        await this.userService.findOne(+dto.user_id);
+        const user = await this.userService.findOne(+dto.user_id);
         if (!brand) {
             throw new HttpException(
                 'Vehicle brand not found',
@@ -83,9 +83,14 @@ export class VehicleService {
         if (moment(dto.manufacture_date).isSameOrAfter(moment())) {
             throw new BadRequestException('Date must be less than now');
         }
-
+        const hasVehicle = await this.driverHasVehicle(user.id);
         const vehicle_type = await this.getVehicleType(dto.manufacture_date);
-
+        if(hasVehicle){
+              throw new HttpException(
+                'User already has a vehicle',
+                HttpStatus.CONFLICT,
+            );
+        }
         const uploadedImages = (
             await this.cloudinaryService.uploadManyImages(
                 images,
@@ -279,5 +284,14 @@ export class VehicleService {
         }
 
         return foundType;
+    }
+    async driverHasVehicle(id: number) {
+        const vehicle = await this.ormService.vehicle.findFirst({
+            where: {
+                user_id: id,
+            },
+        });
+        if (!vehicle) return false;
+        return true;
     }
 }

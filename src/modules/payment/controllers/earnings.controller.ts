@@ -11,4 +11,10 @@ export class EarningsController {
     async list(@AuthUser() user: User, @Query() query) {
         return this.earningsService.find(user.id, query);
     }
+
+    @Get("/admin")
+    @HttpCode(HttpStatus.OK)
+    async listForAdmin(@AuthUser() user: User, @Query() query) {
+        return this.earningsService.listAdmin(query);
+    }
 }

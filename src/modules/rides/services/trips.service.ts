@@ -203,6 +203,25 @@ export class TripsService {
         return trip;
     }
 
+
+    async listForEarnings(
+        status: TripStatus,
+        end_date: Date,
+        start_date: Date,
+    ) {
+        const trip = await this.ormService.trip.findMany({
+            where: {
+                status,
+                created_at: {
+                    gte: start_date,
+                    lte: end_date,
+                },
+            },
+            select: this.selectFields,
+        });
+
+        return trip;
+    }
     async listByDriver(id: number, query: any) {
         const { start_date, end_date = new Date() } = query;
         const trip = await this.ormService.trip.findMany({

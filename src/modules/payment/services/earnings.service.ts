@@ -44,4 +44,20 @@ export class EarningsService {
             balance,
         };
     }
+
+    async listAdmin(query:any){
+     const { start_date = undefined, end_date = new Date() } = query;
+     const earnings = (await this.tripServices.listForEarnings("completed",end_date,start_date)).map((trip) => {
+            return {
+                date: trip.created_at,
+                amount: trip.trip_fare.admin_commission,
+            };
+        });
+        const net_earnings = earnings.reduce(
+            (prev, curr) => prev + curr.amount,
+            0,
+        );
+         return { earnings, net_earnings };
+    }
+   
 }

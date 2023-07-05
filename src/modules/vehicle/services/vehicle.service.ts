@@ -294,4 +294,13 @@ export class VehicleService {
         if (!vehicle) return false;
         return true;
     }
+
+    async getVehicleForDriver(user_id:number){
+        const vehicle = await this.ormService.vehicle.findFirst({
+            where: {
+                user_id
+            },
+        });
+        return vehicle
+    }
 }

@@ -22,7 +22,7 @@ export class VehicleTypeController {
 
     @Get()
     @HttpCode(HttpStatus.OK)
-     @Permissions('browse-vehicle-types')
+    @Permissions('browse-vehicle-types')
     list() {
         return this.vehicleTypeService.list();
     }
@@ -33,10 +33,15 @@ export class VehicleTypeController {
     create(@Body() dto: CreateVehicleTypeDto) {
         return this.vehicleTypeService.create(dto);
     }
+    @Get('/usable')
+    @HttpCode(HttpStatus.OK)
+    listUsble(@AuthUser() user: User) {
+        return this.vehicleTypeService.findSwitchable(user.id);
+    }
 
     @Get(':id')
     @HttpCode(HttpStatus.OK)
-     @Permissions('read-vehicle-types')
+    @Permissions('read-vehicle-types')
     findOne(@Param('id') id: string) {
         return this.vehicleTypeService.findOne(+id);
     }
@@ -53,11 +58,5 @@ export class VehicleTypeController {
     @Permissions('delete-vehicle-types')
     remove(@Param('id') id: string) {
         return this.vehicleTypeService.remove(+id);
-    }
-
-    @Get("/usable")
-    @HttpCode(HttpStatus.OK)
-    listUsble(@AuthUser() user:User){
-        return this.vehicleTypeService.findSwitchable(user.id)
     }
 }

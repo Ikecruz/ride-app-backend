@@ -57,6 +57,7 @@ export class VehicleService {
         private readonly userService: UsersService,
         private readonly cloudinaryService: MediaService,
         private readonly vehicleBrandService: VehicleBrandService,
+        @Inject(forwardRef(() => VehicleTypeService))
         private readonly vehicleTypeService: VehicleTypeService,
     ) {}
 
@@ -85,8 +86,8 @@ export class VehicleService {
         }
         const hasVehicle = await this.driverHasVehicle(user.id);
         const vehicle_type = await this.getVehicleType(dto.manufacture_date);
-        if(hasVehicle){
-              throw new HttpException(
+        if (hasVehicle) {
+            throw new HttpException(
                 'User already has a vehicle',
                 HttpStatus.CONFLICT,
             );
@@ -295,12 +296,12 @@ export class VehicleService {
         return true;
     }
 
-    async getVehicleForDriver(user_id:number){
+    async getVehicleForDriver(user_id: number) {
         const vehicle = await this.ormService.vehicle.findFirst({
             where: {
-                user_id
+                user_id,
             },
         });
-        return vehicle
+        return vehicle;
     }
 }

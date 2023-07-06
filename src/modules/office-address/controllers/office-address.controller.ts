@@ -5,16 +5,22 @@ import { ApiQuery } from '@nestjs/swagger';
 import { permissions } from 'src/modules/auth/permissions';
 import { Request } from 'express';
 import { UpdateOfficeAddressDto } from '../dto/update-office-address.dto';
+import { Guest } from 'src/modules/auth/decorators/public.decorator';
+import { BypassVerification } from 'src/modules/auth/decorators/bypass-verification.decorator';
+import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
 
 @Controller('office-address')
 export class OfficeAddressController {
     constructor(private readonly officeAddressService: OfficeAddressService) {}
     @Post('')
+    @Permissions(permissions.OFFICE_ADDRESS.CREATE)
     create(@Body() dto: CreateOfficeAddressDto) {
         return this.officeAddressService.create(dto);
     }
 
     @Get()
+    @Guest()
+    @BypassVerification()
     @HttpCode(HttpStatus.OK)
     @ApiQuery({
         name: 'next_cursor',
@@ -34,17 +40,21 @@ export class OfficeAddressController {
     }
 
     @Get(':id')
+    @BypassVerification()
+    @Guest()
     find(@Param('id') id: string) {
         return this.officeAddressService.find(+id);
     }
 
     @Patch(':id')
+    @Permissions(permissions.OFFICE_ADDRESS.UPDATE)
     update(@Param('id') id: string, @Body() dto: UpdateOfficeAddressDto) {
         return this.officeAddressService.update(+id, dto);
     }
 
     @Delete(':id')
-    delet(@Param('id') id: string) {
+    @Permissions(permissions.OFFICE_ADDRESS.DELETE)
+    delete(@Param('id') id: string) {
         return this.officeAddressService.delete(+id);
     }
 }

@@ -2,8 +2,10 @@ import {
     ConflictException,
     HttpException,
     HttpStatus,
+    Inject,
     Injectable,
     NotFoundException,
+    forwardRef,
 } from '@nestjs/common';
 import { OrmService } from 'src/database/orm.service';
 import * as moment from 'moment';
@@ -15,6 +17,7 @@ import { VehicleService } from './vehicle.service';
 export class VehicleTypeService {
     constructor(
         private readonly ormService: OrmService,
+        @Inject(forwardRef(() => VehicleService))
         private readonly vehicleService: VehicleService,
     ) {}
 

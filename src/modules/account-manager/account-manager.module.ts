@@ -6,7 +6,7 @@ import { AccountManagerService } from './services/account-manager.service';
 import { SupervisorService } from './services/supervisor.service';
 @Global()
 @Module({
-    exports: [AccountManagerService],
+    exports: [AccountManagerService,SupervisorService],
     providers: [AccountManagerService, SupervisorService],
     imports: [AuthModule],
     controllers: [SupervisorController, AccountManagerController],

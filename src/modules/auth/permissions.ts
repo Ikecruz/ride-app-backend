@@ -189,4 +189,9 @@ export const permissions = {
         BROWSE: 'browse-sos-settings',
         DELETE: 'delete-sos-settings',
     },
+    OFFICE_ADDRESS: {
+        CREATE: 'create-office-address',
+        UPDATE: 'update-office-address',
+        DELETE: 'delete-office-address',
+    },
 };

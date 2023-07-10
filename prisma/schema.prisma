@@ -211,6 +211,7 @@ model City {
   state    State      @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   promos   Promo[]
   Location Location[]
+  addresses   Address[]
 
   @@map("cities")
 }
@@ -1082,4 +1083,14 @@ model SosReport {
   updated_at   DateTime?  @updatedAt
 
   @@map("sos_reports")
+}
+
+model Address {
+  id         Int       @id @default(autoincrement())
+  created_at DateTime  @default(now()) @db.Timestamptz(3)
+  city_id    Int
+  city       City      @relation(fields: [city_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  updated_at DateTime? @updatedAt
+  address  String
+  postal_code String
 }

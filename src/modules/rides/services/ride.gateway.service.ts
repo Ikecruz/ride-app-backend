@@ -484,6 +484,7 @@ export class RidesGatewayService {
             const location = await this.locationService.findByPoint(
                 info.metadata.pickup_coords,
             );
+            const {location:driver_location} = await this.usersOnlineRepository.get(client.user.id)
             await this.tripService.createRideRequest({
                 destination: info.metadata.destination_address,
                 pickup_location_id: location.id,
@@ -495,6 +496,7 @@ export class RidesGatewayService {
                 client.join(roomId);
                 io.to(roomId).emit('connectSuccess', {
                     driver: client.user,
+                    driver_location
                 });
 
                 const trip = await this.tripService.create({

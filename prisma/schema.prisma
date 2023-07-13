@@ -208,10 +208,10 @@ model City {
   created_at DateTime  @default(now()) @db.Timestamptz(3)
   updated_at DateTime? @updatedAt
 
-  state    State      @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  promos   Promo[]
-  Location Location[]
-  addresses   Address[]
+  state     State      @relation(fields: [state_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  promos    Promo[]
+  Location  Location[]
+  addresses Address[]
 
   @@map("cities")
 }
@@ -369,6 +369,7 @@ model Vehicle {
   id                    Int          @id @default(autoincrement())
   user_id               Int
   vehicle_brand_id      Int
+  vehicle_model_id      Int?
   vehicle_type_id       Int
   model                 String
   color                 String
@@ -385,9 +386,10 @@ model Vehicle {
   created_at DateTime  @default(now()) @db.Timestamptz(3)
   updated_at DateTime? @updatedAt
 
-  user          User         @relation("user", fields: [user_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
-  vehicle_brand VehicleBrand @relation(fields: [vehicle_brand_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  vehicle_type  VehicleType  @relation(fields: [vehicle_type_id], references: [id])
+  user          User          @relation("user", fields: [user_id], references: [id], onDelete: NoAction, onUpdate: Cascade)
+  vehicle_model VehicleModel? @relation(fields: [vehicle_model_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  vehicle_brand VehicleBrand  @relation(fields: [vehicle_brand_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  vehicle_type  VehicleType   @relation(fields: [vehicle_type_id], references: [id])
 
   @@map("vehicles")
 }
@@ -610,9 +612,24 @@ model VehicleBrand {
   created_at DateTime  @default(now()) @db.Timestamptz(3)
   updated_at DateTime? @updatedAt
 
-  vehicles Vehicle[]
+  vehicles     Vehicle[]
+  models VehicleModel[]
 
   @@map("vehicle_brands")
+}
+
+model VehicleModel {
+  id               Int          @id @default(autoincrement())
+  vehicle_brand_id Int
+  vehicle_brand    VehicleBrand @relation(fields: [vehicle_brand_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  name             String       @unique
+  is_active        Boolean      @default(false)
+  created_at       DateTime     @default(now()) @db.Timestamptz(3)
+  updated_at       DateTime?    @updatedAt
+
+  vehicles Vehicle[]
+
+  @@map("vehicle_models")
 }
 
 model Faq {
@@ -1086,11 +1103,11 @@ model SosReport {
 }
 
 model Address {
-  id         Int       @id @default(autoincrement())
-  created_at DateTime  @default(now()) @db.Timestamptz(3)
-  city_id    Int
-  city       City      @relation(fields: [city_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  updated_at DateTime? @updatedAt
-  address  String
+  id          Int       @id @default(autoincrement())
+  created_at  DateTime  @default(now()) @db.Timestamptz(3)
+  city_id     Int
+  city        City      @relation(fields: [city_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  updated_at  DateTime? @updatedAt
+  address     String
   postal_code String
 }

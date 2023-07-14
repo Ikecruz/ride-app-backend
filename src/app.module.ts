@@ -42,6 +42,7 @@ import { ApprovalsModule } from './modules/approvals/approvals.module';
 import { ReferralModule } from './modules/referral/referral.module';
 import { SosModule } from './modules/sos/sos.module';
 import { OfficeAddressModule } from './modules/office-address/office-address.module';
+import { ConversationModule } from './modules/conversation/conversation.module';
 
 @Module({
     imports: [
@@ -82,7 +83,8 @@ import { OfficeAddressModule } from './modules/office-address/office-address.mod
         LegalModule,
         ApprovalsModule,
         SosModule,
-        OfficeAddressModule
+        OfficeAddressModule,
+        ConversationModule
     ],
     controllers: [AppController],
     providers: [

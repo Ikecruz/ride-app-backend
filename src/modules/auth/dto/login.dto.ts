@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsIn, IsNotEmpty, IsOptional } from 'class-validator';
+import { IsEmail, IsIn, IsNotEmpty, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { roles } from '../roles';
 import { OneIsNeeded } from 'src/common/decorators/one_is_needed.decorator';
 import { Provider } from '@prisma/client';
@@ -26,6 +26,10 @@ export class LoginDto {
         description: 'otp of the user',
         example: '123456',
     })
+    @IsString()
+    @IsOptional()
+    @MinLength(6)
+    @MaxLength(6)
     otp: string;
 
     @ApiProperty({

@@ -98,4 +98,12 @@ export class UpdateProfileDto {
     @IsOptional()
     @IsString()
     address: string;
+
+    @ApiProperty({
+        description: "referee's code",
+        example: 'FH6789',
+    })
+    @IsOptional()
+    @IsString()
+    referral: string;
 }

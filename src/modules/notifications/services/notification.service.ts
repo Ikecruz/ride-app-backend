@@ -13,7 +13,7 @@ import { UserNotifiable } from 'src/interfaces/user-notifiable.interface';
 import { UsersService } from 'src/modules/users/users.service';
 import { RolesService } from 'src/modules/auth/services/roles.service';
 import { CreateNotification } from 'src/interfaces/create-notification.interface';
-import { IsEmail } from 'class-validator';
+import { IsEmail, isEmail } from 'class-validator';
 import { roles } from 'src/modules/auth/roles';
 import { PaginationService } from 'src/database/pagination.service';
 import { Request } from 'express';
@@ -151,7 +151,7 @@ export class NotificationService {
             mail: async () => {
                 try {
                     const validEMails = dto.emails.filter((email) =>
-                        IsEmail(email),
+                        isEmail(email),
                     );
                     return await this.usersService.findMany({
                         where: {

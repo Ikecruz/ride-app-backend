@@ -22,6 +22,7 @@ export class UsersOnlineRepository {
                 driverScore: { type: 'number', sortable: true },
                 is_in_ride: { type: 'boolean' },
                 fence: { type: 'string' },
+                rating:{type:'number'},
                 arrival_time: { type: 'number' },
                 role: { type: 'string' },
                 socket_id: { type: 'string' },
@@ -92,6 +93,38 @@ export class UsersOnlineRepository {
             .where((s) => {
                 s.where('role')
                     .equals('driver')
+                    .and((s) => {
+                        s.where('is_online').equals(false);
+                        return s;
+                    });
+                return s;
+            })
+            .all();
+        return {
+            online: allOnline,
+            offline: allOffline,
+        };
+    }
+
+    async findAllRiders() {
+        const usersRepository = await this.getRepository();
+        const allOnline = await usersRepository
+            .search()
+            .where((s) => {
+                s.where('role')
+                    .equals('rider')
+                    .and((s) => {
+                        s.where('is_online').equals(true);
+                        return s;
+                    });
+                return s;
+            })
+            .all();
+        const allOffline = await usersRepository
+            .search()
+            .where((s) => {
+                s.where('role')
+                    .equals('rider')
                     .and((s) => {
                         s.where('is_online').equals(false);
                         return s;

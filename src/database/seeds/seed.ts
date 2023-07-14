@@ -639,3 +639,89 @@ import { readFile } from 'node:fs/promises';
         await prisma.$disconnect();
         process.exit(1);
     });
+
+(async () => {
+    try {
+        console.info("---Starting vehicle Brands")
+        const data = await readFile(__dirname + '/car.json', 'utf-8');
+        const json = JSON.parse(data);
+        json.forEach(async (car) => {
+            await prisma.vehicleBrand.upsert({
+                where: {
+                    name: car.brand,
+                },
+                create: {
+                    name: car.brand,
+                },
+                update: {
+                    name: car.brand,
+                },
+            });
+        });
+         console.info('---Done with vehicle Brands');
+    } catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError) {
+            if (error.code === 'P2002') {
+                console.log(`There is a unique constraint violation`);
+            }
+        }
+    }
+})()
+    .then(async () => {
+        await prisma.$disconnect();
+    })
+    .catch(async (e) => {
+        console.error(e);
+        await prisma.$disconnect();
+        process.exit(1);
+    });
+
+
+    (async () => {
+         console.info('---Starting vehicle Models');
+        try {
+            const data = await readFile(__dirname + '/car.json', 'utf-8');
+            const json = JSON.parse(data);
+            json.forEach((car) => {
+               car.models.forEach(async (model)=>{
+                 await prisma.vehicleModel.upsert({
+                     where: {
+                         name: model,
+                     },
+                     create: {
+                         name: model,
+                         vehicle_brand: {
+                             connect: {
+                                 name: car.brand,
+                             },
+                         },
+                     },
+                     update: {
+                         name: model,
+                         vehicle_brand: {
+                             connect: {
+                                 name: car.brand,
+                             },
+                         },
+                     },
+                 });
+               })
+            });
+             console.info('---Finished Vehicle Models');
+        } catch (error) {
+            if (error instanceof Prisma.PrismaClientKnownRequestError) {
+                if (error.code === 'P2002') {
+                    console.log(`There is a unique constraint violation`);
+                }
+            }
+        }
+    })()
+        .then(async () => {
+            await prisma.$disconnect();
+        })
+        .catch(async (e) => {
+            console.error(e);
+            await prisma.$disconnect();
+            process.exit(1);
+        });
+

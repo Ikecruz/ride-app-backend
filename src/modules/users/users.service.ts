@@ -57,6 +57,7 @@ export class UsersService {
         picture: true,
         is_active: true,
         reviews: true,
+        rating:true,
         reviews_recieved: true,
         roles: {
             select: {
@@ -505,9 +506,7 @@ export class UsersService {
                 roles: {
                     select: {
                         role: {
-                            select: {
-                                name: true,
-                            },
+                            select: { id: true, name: true },
                         },
                     },
                 },
@@ -522,7 +521,7 @@ export class UsersService {
             return true;
         }
 
-        const roleIds = user.roles.map(({ role }) => role['id']);
+        const roleIds = user.roles.map(({ role }) => role.id);
         const permissionIds = permissionObjects.map(({ id }) => id);
 
         const userRolesPermissions = await this.ormService.role.findMany({
@@ -639,6 +638,7 @@ export class UsersService {
             where: {
                 id,
                 is_active: true,
+                verification:'verified',
                 vehicles: {
                     every: {
                         verification: 'verified',
@@ -647,6 +647,9 @@ export class UsersService {
                 license: {
                     verification: 'verified',
                 },
+                bank_account:{
+                    verification:'verified'
+                }
             },
         });
         if (!user) {

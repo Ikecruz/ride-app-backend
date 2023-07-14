@@ -33,6 +33,11 @@ export class VehicleService {
                 name: true,
             },
         },
+        vehicle_model: {
+            select: {
+                name: true,
+            },
+        },
         user: {
             select: {
                 id: true,

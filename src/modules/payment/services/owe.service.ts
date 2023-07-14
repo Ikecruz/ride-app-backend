@@ -129,6 +129,7 @@ export class OweService {
                         first_name: user.first_name,
                         last_name: user.last_name,
                         picture: user.picture,
+                        id:user.id
                     },
                 };
             }),
@@ -159,6 +160,7 @@ export class OweService {
                 first_name: user.first_name,
                 last_name: user.last_name,
                 picture: user.picture,
+                id: user.id,
             },
         };
     }

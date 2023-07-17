@@ -7,13 +7,13 @@ export class ConversationController {
 
     @Get("/supervisor/:id")
     @HttpCode(HttpStatus.OK)
-    async listForSupervisor(@Param(":id") id:string){
+    async listForSupervisor(@Param("id") id:string){
         return this.conversationService.listForSupervisor(+id)
     }
 
     @Get("/officer/:id")
     @HttpCode(HttpStatus.OK)
-    async listForAccountOfficer(@Param(":id") id:string){
+    async listForAccountOfficer(@Param("id") id:string){
         return this.conversationService.listForAccountOfficer(+id)
     }
 }

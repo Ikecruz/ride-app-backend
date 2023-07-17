@@ -22,15 +22,11 @@ export class ConversationService {
                         OR: [
                             {
                                 sender_id: supervisor_id,
-                                recipient_id: {
-                                    in: account_officers,
-                                },
+                                recipient_id: id,
                             },
                             {
                                 recipient_id: supervisor_id,
-                                sender_id: {
-                                    in: account_officers,
-                                },
+                                sender_id: id
                             },
                         ],
                     },
@@ -66,15 +62,11 @@ export class ConversationService {
                         OR: [
                             {
                                 sender_id: account_officer_id,
-                                recipient_id: {
-                                    in: drivers,
-                                },
+                                recipient_id: id,
                             },
                             {
                                 recipient_id: account_officer_id,
-                                sender_id: {
-                                    in: drivers,
-                                },
+                                sender_id: id,
                             },
                         ],
                     },

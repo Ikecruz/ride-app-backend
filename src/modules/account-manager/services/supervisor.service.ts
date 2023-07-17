@@ -124,7 +124,7 @@ export class SupervisorService {
         const users = await this.ormService.user.findMany({
             where: {
                 supervisor: {
-                    id: account_officer_id,
+                    supervisor_id: account_officer_id,
                 },
             },
         });

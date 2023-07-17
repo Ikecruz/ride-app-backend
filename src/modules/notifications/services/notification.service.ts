@@ -21,6 +21,7 @@ import { readFileSync } from 'fs';
 import { compile } from 'handlebars';
 import { join } from 'path';
 import { OweNotificationSettingsService } from 'src/modules/settings/services/owe-notification-settings.service';
+import { MailTemplateService } from 'src/modules/mail-template/services/mail-template.service';
 
 @Injectable()
 export class NotificationService {
@@ -35,6 +36,7 @@ export class NotificationService {
         private readonly rolesService: RolesService,
         private readonly paginationService: PaginationService,
         private readonly oweNotificationSettingsService: OweNotificationSettingsService,
+        private readonly templateService: MailTemplateService,
     ) {}
 
     /*
@@ -46,8 +48,13 @@ export class NotificationService {
         subject: string,
         body: string,
         tags: string[],
+        template_id?: number,
     ) {
         const userIds = users.map((user) => ({ user_id: user.id }));
+        let path = null;
+        if (template_id) {
+            path = (await this.templateService.findOne(template_id)).path;
+        }
         const notificationChannels = {
             mail: async () => {
                 try {
@@ -58,6 +65,7 @@ export class NotificationService {
                         emails,
                         subject,
                         body,
+                        path,
                     );
                 } catch (error) {
                     console.log(error);
@@ -99,6 +107,7 @@ export class NotificationService {
         body: string,
         tags: string[],
         schedule?: string,
+        template_id?:number
     ) {
         if (schedule) {
             const date = moment(schedule);
@@ -111,7 +120,7 @@ export class NotificationService {
             try {
                 const name = `mail-sending-on-${date.format('MM-DD-YYYY')}`;
                 this.cronService.addJob(name, date.toDate(), () =>
-                    this.send(channel, users, subject, body, tags),
+                    this.send(channel, users, subject, body, tags,template_id),
                 );
                 return {
                     success: true,
@@ -121,7 +130,14 @@ export class NotificationService {
                 console.error(error);
             }
         } else {
-            return await this.send(channel, users, subject, body, tags);
+            return await this.send(
+                channel,
+                users,
+                subject,
+                body,
+                tags,
+                template_id,
+            );
         }
     }
 
@@ -143,6 +159,7 @@ export class NotificationService {
             dto.body,
             ['All users'],
             dto.schedule,
+            dto.template_id
         );
     }
 
@@ -188,6 +205,7 @@ export class NotificationService {
             dto.body,
             tags,
             dto.schedule,
+            dto.template_id
         );
     }
 
@@ -222,6 +240,7 @@ export class NotificationService {
             dto.body,
             ['To users with roles: ' + dto.roles.join(', ')],
             dto.schedule,
+            dto.template_id
         );
     }
 
@@ -242,6 +261,8 @@ export class NotificationService {
             dto.subject,
             dto.body,
             ['To all inactive users'],
+            null,
+            dto.template_id
         );
     }
 
@@ -279,6 +300,8 @@ export class NotificationService {
             dto.subject,
             dto.body,
             ['To all inactive users with roles: ' + dto.roles.join(', ')],
+            null,
+            dto.template_id
         );
     }
 

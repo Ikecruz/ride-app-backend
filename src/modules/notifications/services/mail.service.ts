@@ -35,8 +35,14 @@ export class MailService {
         }
     }
 
-    async sendMany(emails: string[], subject: string, body: string) {
-        const promises = emails.map((email) =>
+    async sendMany(emails: string[], subject: string, body: string,template?:string) {
+        let promises
+        if(template){
+            promises = promises = emails.map((email) =>
+                this.send(email,subject,template,{}),
+            );
+        }
+         promises = emails.map((email) =>
             this.sendWithoutTemplate(email, subject, body),
         );
         return Promise.all(promises);

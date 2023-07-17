@@ -1,7 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Channel } from '@prisma/client';
-import { IsArray, IsNotEmpty, IsString, ValidateIf } from 'class-validator';
+import { IsArray, IsNotEmpty, IsNumber, IsOptional, IsString, ValidateIf } from 'class-validator';
 import { SendNotificationDto } from './send-notification.dto';
+import { RecordIsInDb } from 'src/common/decorators/record_is_in_db.decorator';
 
 export class SendPartialNotificationDto extends SendNotificationDto {
     @ApiProperty({
@@ -27,4 +28,13 @@ export class SendPartialNotificationDto extends SendNotificationDto {
     @IsNotEmpty()
     @IsArray()
     phone_numbers: string[];
+    @ApiProperty({
+        description: 'The template id',
+        example: 1,
+        type: String,
+    })
+    @IsOptional()
+    @IsNumber()
+    @RecordIsInDb('mailTemplate.id')
+    template_id: number;
 }

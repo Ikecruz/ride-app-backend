@@ -5,5 +5,6 @@ import { MailTemplateService } from './services/mail-template.service';
 @Module({
     controllers: [MailTemplateController],
     providers: [MailTemplateService],
+    exports:[MailTemplateService]
 })
 export class MailTemplateModule {}

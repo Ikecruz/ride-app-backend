@@ -26,4 +26,13 @@ export class ChatController {
     getConversation(@AuthUser() user: User, @Param('id') recipient_id: string) {
         return this.chatService.list(user.id, +recipient_id);
     }
+
+    @Get('conversation/:id/:id2')
+    @HttpCode(HttpStatus.OK)
+    getConversationByids(
+        @Param('id') sender_id: string,
+        @Param('id2') recipient_id: string,
+    ) {
+        return this.chatService.list(+sender_id, +recipient_id);
+    }
 }

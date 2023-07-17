@@ -51,7 +51,7 @@ export class AccountManagerService {
         const users = await this.ormService.user.findMany({
             where:{
                 manager:{
-                    id:supervisor_id
+                    manager_id:supervisor_id
                 }
             }
         })

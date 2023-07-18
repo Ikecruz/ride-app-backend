@@ -690,4 +690,16 @@ export class DriverPromoService {
 
         return await Promise.all(completionPromises);
     }
+
+    async isParticpating(dto: ParticipateDriverPromoDto, user: User) {
+
+        const alreadyParticipating =
+            await this.ormService.userDriverPromo.findFirst({
+                where: {
+                    driver_promo_id: dto.driver_promo_id,
+                    driver_id: user.id,
+                },
+            });
+        return alreadyParticipating;
+    }
 }

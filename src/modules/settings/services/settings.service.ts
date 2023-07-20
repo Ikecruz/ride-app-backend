@@ -5,8 +5,17 @@ import { Setting } from '@prisma/client';
 import { OrmService } from 'src/database/orm.service';
 import { UpdateSettings } from '../dto/update-settings.dto';
 import { settingsKey } from '../settings';
+import { UpdateManySettingsFiles } from '../dto/update-many-settings-file.dto';
 @Injectable()
 export class SettingsService {
+   async updateManyFiles(dto: UpdateManySettingsFiles, files: Express.Multer.File[]) {
+        const values = files.map((file)=>file.path)
+        return await this.updateMany({
+            keys:dto.keys,
+            values
+        })
+    }
+    
     get(key: settingsKey | string) {
         const setting = this.ormService.setting.findUnique({
             where: {

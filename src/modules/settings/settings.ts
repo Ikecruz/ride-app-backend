@@ -54,6 +54,27 @@ export const settings = {
     STRIPE_SECRET_KEY: 'redacted',
     STRIPE_PUBLIC_KEY: 'redacted',
     // PAYMENT END
+
+    GOOGLE_MAP_KEY: '',
+    GOOGLE_MAP_SERVER_KEY: '',
+    AMAZON_SNS_ACCESS_KEY: '',
+    AMAZON_SNS_SECRET: '',
+    AMAZON_SNS_REGION: '',
+    AMAZON_SNS_VERSION: '',
+    FCM_SERVER_KEY: '',
+    FCM_SENDER_ID: '',
+    FACEBOOK_CLIENT_ID: '',
+    FACEBOOK_CLIENT_SECRET: '',
+    GOOGLE_CLIENT_ID: '',
+    GOOGLE_CLIENT_SECRET: '',
+    SINCH_KEY:"",
+    SINCH_SECRET_KEY:"",
+    APPLE_SERVICE_ID:"",
+    APPLE_TEAM_ID:"",
+    APPLE_KEY_ID:"",
+    APPLE_KEY_FILE:"",
+    FIREBASE_DATABASE_URL:"",
+    FIREBASE_SERVICE_ACCOUNT_FILE:""
 };
 
 export type settingsKey = keyof typeof settings;

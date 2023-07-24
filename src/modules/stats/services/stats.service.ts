@@ -81,7 +81,10 @@ export class StatsService {
             this.countAdmins(),
             this.countRides(TripStatus.cancelled),
             this.countRides(TripStatus.completed),
-            this.earningsService.listAdmin(),
+            this.earningsService.listAdmin({
+                start_date:undefined,
+                end_date:undefined
+            }),
             this.countVehicles()
         ]);
 

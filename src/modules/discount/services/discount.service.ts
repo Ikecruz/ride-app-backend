@@ -4,7 +4,12 @@ import {
     HttpStatus,
     Injectable,
 } from '@nestjs/common';
-import { Discount, DiscountType, User } from '@prisma/client';
+import {
+    ActiveUsersDiscount,
+    Discount,
+    DiscountType,
+    User,
+} from '@prisma/client';
 import { Request } from 'express';
 import * as moment from 'moment';
 import { OrmService } from 'src/database/orm.service';
@@ -244,41 +249,53 @@ export class DiscountService {
     async checkPromo(user_id: number, dto: CheckPromoDto) {
         const user = await this.usersService.findOne(user_id);
         const pickup = await this.locationsService.findByPoint(dto.pickup);
-        const dropoff = await this.locationsService.findByPoint(
+        let dropoff 
+        if(dto.destination){
+            dropoff=await this.locationsService.findByPoint(
             dto.destination,
         );
-        const active = await this.ormService.activeUsersDiscount.findFirst({
-            where: {
-                user_id: user.id,
-                discount: {
-                    is_active: true,
-                    discount_locations: {
-                        some: {
-                            location_id: pickup.id,
+        }
+        let active: ActiveUsersDiscount & {
+                discount: Discount;
+            },
+            inactive: ActiveUsersDiscount & {
+                discount: Discount;
+            };
+        if (pickup) {
+            active = await this.ormService.activeUsersDiscount.findFirst({
+                where: {
+                    user_id: user.id,
+                    discount: {
+                        is_active: true,
+                        discount_locations: {
+                            some: {
+                                location_id: pickup.id,
+                            },
                         },
                     },
                 },
-            },
-            include: {
-                discount: true,
-            },
-        });
-        const inactive = await this.ormService.activeUsersDiscount.findFirst({
-            where: {
-                user_id: user.id,
-                discount: {
-                    is_active: true,
-                    discount_locations: {
-                        some: {
-                            location_id: pickup.id,
+                include: {
+                    discount: true,
+                },
+            });
+            inactive = await this.ormService.activeUsersDiscount.findFirst({
+                where: {
+                    user_id: user.id,
+                    discount: {
+                        is_active: true,
+                        discount_locations: {
+                            some: {
+                                location_id: pickup.id,
+                            },
                         },
                     },
                 },
-            },
-            include: {
-                discount: true,
-            },
-        });
+                include: {
+                    discount: true,
+                },
+            });
+        }
+
         let dangerzone_discount: Discount,
             event_discount: Discount,
             default_discount: Discount;
@@ -331,7 +348,6 @@ export class DiscountService {
                 if (!isUsed) event_discount = discount;
             }
         }
-        console.log(user.created_at);
 
         default_discount = await this.ormService.discount.findFirst({
             where: {
@@ -346,27 +362,14 @@ export class DiscountService {
                 },
             },
         });
-        console.log(
-            moment(default_discount.start_date).format('YYYY:MM:DD'),
-            ' :Start Date',
-        );
-        console.log(
-            moment(default_discount.end_date).format('YYYY:MM:DD'),
-            ' :End Date',
-        );
-        console.log(
-            moment(user.created_at).format('YYYY:MM:DD'),
-            ' :User Date',
-        );
 
         if (
+            default_discount &&
             !moment(user.created_at).isBetween(
                 default_discount.created_at,
                 default_discount.end_date,
             )
         ) {
-            console.log('here');
-
             default_discount = null;
         }
 

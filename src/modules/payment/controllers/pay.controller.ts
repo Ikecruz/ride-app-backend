@@ -10,10 +10,7 @@ export class PayController {
 
     @Post()
     @HttpCode(HttpStatus.CREATED)
-    async request(
-        @Body() dto: PayDto, 
-        @AuthUser() user: User
-    ) {
+    async request(@Body() dto: PayDto, @AuthUser() user: User) {
         return this.flutterwaveGateway.createVirtualAccount(user.id, dto);
     }
 }

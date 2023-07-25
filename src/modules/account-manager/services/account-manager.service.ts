@@ -47,6 +47,17 @@ export class AccountManagerService {
         return await this.usersService.findMany(query);
     }
 
+    async listDrivers(supervisor_id:number){
+        const users = await this.ormService.user.findMany({
+            where:{
+                manager:{
+                    manager_id:supervisor_id
+                }
+            }
+        })
+        return users
+    }
+
     async assignToUser(userId: number) {
         const role = await this.roleService.findByName(roles.ACCOUNT_OFFICER);
         const managers = await this.usersService.findMany({

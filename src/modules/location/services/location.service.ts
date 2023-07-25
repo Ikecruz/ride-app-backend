@@ -44,7 +44,7 @@ export class LocationServices {
             .replace('))', '')
             .split(',')
             .map((point) => {
-                const [latitude, longitude] = point.split(' ');
+                const [longitude, latitude] = point.split(' ');
                 return { latitude, longitude };
             });
     }
@@ -207,7 +207,6 @@ export class LocationServices {
                         },
                     },
                 });
-                console.log(state);
 
                 return {
                     ...data,
@@ -291,10 +290,11 @@ export class LocationServices {
             }
 
             coordinateSuccess = (await this.ormService.$executeRawUnsafe(
-                'UPDATE locations SET coordinates = ST_GeometryFromText($1)',
+                'UPDATE locations SET coordinates = ST_GeometryFromText($1) where id=$2',
                 'POLYGON((' +
                     this.coordinatesToPolygon(updateLocationDto.coordinates) +
                     '))',
+                    id
             )) as unknown as boolean;
         }
 

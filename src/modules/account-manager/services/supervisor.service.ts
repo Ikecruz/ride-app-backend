@@ -120,4 +120,14 @@ export class SupervisorService {
 
         return await this.assign(users, dto.supervisor_id);
     }
+    async listAccountOfficers(account_officer_id: number) {
+        const users = await this.ormService.user.findMany({
+            where: {
+                supervisor: {
+                    supervisor_id: account_officer_id,
+                },
+            },
+        });
+        return users;
+    }
 }

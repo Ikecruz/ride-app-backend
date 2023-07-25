@@ -53,10 +53,11 @@ export class UsersService {
         paystack_recipient_code: true,
         account_balance: true,
         credibility_score: true,
-        verification:true,
+        verification: true,
         picture: true,
         is_active: true,
         reviews: true,
+        rating:true,
         reviews_recieved: true,
         roles: {
             select: {
@@ -420,7 +421,7 @@ export class UsersService {
     async selectRelated(
         conditions: object = {},
         select: object = {},
-        findFunction: (query: object) => Promise<object | any>
+        findFunction: (query: object) => Promise<object | any>,
     ): Promise<object | any> {
         const query: { where?: object; select?: object } = {};
 
@@ -437,18 +438,25 @@ export class UsersService {
 
     async selectFirstRelated(
         conditions: object,
-        select: object = {}
+        select: object = {},
     ): Promise<object | any> {
-        return this.selectRelated(conditions, select, this.ormService.user.findFirst);
+        return this.selectRelated(
+            conditions,
+            select,
+            this.ormService.user.findFirst,
+        );
     }
 
     async selectManyRelated(
         conditions: object = {},
-        select: object = {}
+        select: object = {},
     ): Promise<object | any> {
-        return this.selectRelated(conditions, select, this.ormService.user.findMany);
+        return this.selectRelated(
+            conditions,
+            select,
+            this.ormService.user.findMany,
+        );
     }
-
 
     async createMany(query: any): Promise<any> {
         return await this.ormService.user.createMany(query);
@@ -498,9 +506,7 @@ export class UsersService {
                 roles: {
                     select: {
                         role: {
-                            select: {
-                                name: true,
-                            },
+                            select: { id: true, name: true },
                         },
                     },
                 },
@@ -515,7 +521,7 @@ export class UsersService {
             return true;
         }
 
-        const roleIds = user.roles.map(({ role }) => role['id']);
+        const roleIds = user.roles.map(({ role }) => role.id);
         const permissionIds = permissionObjects.map(({ id }) => id);
 
         const userRolesPermissions = await this.ormService.role.findMany({
@@ -532,8 +538,10 @@ export class UsersService {
         return userRolesPermissions.length > 0;
     }
 
-    prepareUserQuery(roles: string | string[]): { role: { connect: { name: string } } }[] {
-        const roleArray = Array.isArray(roles) ? roles : [ roles ];
+    prepareUserQuery(
+        roles: string | string[],
+    ): { role: { connect: { name: string } } }[] {
+        const roleArray = Array.isArray(roles) ? roles : [roles];
 
         return roleArray.map((role) => ({
             role: {
@@ -563,7 +571,6 @@ export class UsersService {
 
         return code;
     }
-
 
     cleanMultipleUsersRolesAndPermissions(users: any): User[] {
         return users.map((user: User) => this.cleanRolesAndPermissions(user));
@@ -631,6 +638,7 @@ export class UsersService {
             where: {
                 id,
                 is_active: true,
+                verification:'verified',
                 vehicles: {
                     every: {
                         verification: 'verified',
@@ -639,6 +647,9 @@ export class UsersService {
                 license: {
                     verification: 'verified',
                 },
+                bank_account:{
+                    verification:'verified'
+                }
             },
         });
         if (!user) {

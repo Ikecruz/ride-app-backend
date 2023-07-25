@@ -23,6 +23,7 @@ import { RefreshTokenDto } from '../dto/refresh-token.dto';
 import { MediaService } from 'src/modules/media/media.service';
 import { UpdateUserDto } from 'src/modules/users/dto/update-user.dto';
 import { ReferralService } from 'src/modules/referral/services/referral.service';
+import { UpdateProfileDto } from '../dto/update-profile.dto';
 
 @Injectable()
 export class AuthService {
@@ -240,5 +241,10 @@ export class AuthService {
             : user.provider === Provider.phone
             ? user.phone_verified
             : false;
+    }
+    async updateRefferal(id: number, dto: UpdateProfileDto) {
+        if (dto['referrer']) {
+            await this.referralService.create(id, dto['referrer']);
+        }
     }
 }

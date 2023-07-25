@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsNotEmpty, IsObject } from 'class-validator';
+import { IsNotEmpty, IsObject, IsOptional } from 'class-validator';
 import { Coordinate } from 'src/modules/location/dtos/create-location.dto';
 
 export class CheckPromoDto {
@@ -26,5 +26,6 @@ export class CheckPromoDto {
     @IsNotEmpty()
     @IsObject()
     @Type(() => Coordinate)
+    @IsOptional()
     destination: Coordinate;
 }

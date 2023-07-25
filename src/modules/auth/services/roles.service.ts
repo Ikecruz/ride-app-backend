@@ -15,7 +15,7 @@ export class RolesService {
                 permission: {
                     select: {
                         name: true,
-                        id: true
+                        id: true,
                     },
                 },
             },
@@ -56,7 +56,12 @@ export class RolesService {
         });
     }
 
-    async findOne(id: number, { includePermissionIds = false }: { includePermissionIds?: boolean } = {}) {
+    async findOne(
+        id: number,
+        {
+            includePermissionIds = false,
+        }: { includePermissionIds?: boolean } = {},
+    ) {
         const role = await this.ormService.role.findUnique({
             where: {
                 id: id,
@@ -71,9 +76,9 @@ export class RolesService {
         const permissions = role.permissions.map((permission) => {
             return includePermissionIds
                 ? {
-                    id: permission.permission.id,
-                    name: permission.permission.name,
-                }
+                      id: permission.permission.id,
+                      name: permission.permission.name,
+                  }
                 : permission.permission.name;
         });
 
@@ -88,7 +93,7 @@ export class RolesService {
     async update(id: number, dto: UpdateRoleDto): Promise<any> {
         // Find the role by ID
         const role = await this.findOne(id, {
-            includePermissionIds: true
+            includePermissionIds: true,
         });
 
         const systemPermissions = Object.values(permissions)
@@ -96,26 +101,28 @@ export class RolesService {
             .flat();
 
         // Determine the permissions to be removed from the role
-        const permissionsToRemove = role.permissions.filter(permission => {
-            return !dto.permissions.includes(permission[ 'name' ])
+        const permissionsToRemove = role.permissions.filter((permission) => {
+            return !dto.permissions.includes(permission['name']);
         });
 
         // Determine the permissions that will still remain in the role
-        const remainingPermissions = role.permissions.filter(permission => {
-            return !permissionsToRemove.includes(permission)
-        }).map(permission => permission[ 'name' ])
+        const remainingPermissions = role.permissions
+            .filter((permission) => {
+                return !permissionsToRemove.includes(permission);
+            })
+            .map((permission) => permission['name']);
 
         // Remove the permissions to be removed from the role
         await this.ormService.rolePermissions.deleteMany({
             where: {
                 role_id: id,
                 permission_id: {
-                    in: permissionsToRemove.map(permission => {
-                        return <number>permission[ 'id' ]
-                    })
-                }
-            }
-        })
+                    in: permissionsToRemove.map((permission) => {
+                        return <number>permission['id'];
+                    }),
+                },
+            },
+        });
 
         // Filter valid permissions based on system permissions and remaining permissions
         const validPermissions = dto.permissions.filter((permission) => {
@@ -155,7 +162,6 @@ export class RolesService {
             permissions: updatedPermissions,
         };
     }
-
 
     async remove(id: number) {
         const role = await this.findOne(id);
@@ -208,8 +214,12 @@ export class RolesService {
         return await this.ormService.role.deleteMany(query);
     }
 
-    preparePermissionsQuery(permissions: string | string[]): { permission: { connect: { name: string } } }[] {
-        const permissionsArray = Array.isArray(permissions) ? permissions : [ permissions ];
+    preparePermissionsQuery(
+        permissions: string | string[],
+    ): { permission: { connect: { name: string } } }[] {
+        const permissionsArray = Array.isArray(permissions)
+            ? permissions
+            : [permissions];
 
         return permissionsArray.map((permission) => ({
             permission: {
@@ -219,5 +229,4 @@ export class RolesService {
             },
         }));
     }
-
 }

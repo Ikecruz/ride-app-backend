@@ -61,6 +61,7 @@ export class AuthController {
         @Body() updateProfileDto: UpdateProfileDto,
     ): Promise<any> {
         const { sub, ..._ }: { sub: number; _: any } = request.user;
+        await this.authService.updateRefferal(sub, updateProfileDto);
         return await this.usersService.update(+sub, updateProfileDto);
     }
 

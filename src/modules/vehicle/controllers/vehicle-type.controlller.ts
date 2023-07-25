@@ -13,6 +13,8 @@ import { VehicleTypeService } from '../services/vehicle-type.service';
 import { CreateVehicleTypeDto } from '../dto/create-vehicle-type.dto';
 import { UpdateVehicleTypeDto } from '../dto/update-vehicle-type.dto';
 import { Permissions } from 'src/modules/auth/decorators/permission.decorator';
+import { AuthUser } from 'src/common/decorators/auth-user.decorator';
+import { User } from '@prisma/client';
 
 @Controller('vehicle-types')
 export class VehicleTypeController {
@@ -20,7 +22,7 @@ export class VehicleTypeController {
 
     @Get()
     @HttpCode(HttpStatus.OK)
-    //  @Permissions('browse-vehicle-types')
+    @Permissions('browse-vehicle-types')
     list() {
         return this.vehicleTypeService.list();
     }
@@ -31,10 +33,15 @@ export class VehicleTypeController {
     create(@Body() dto: CreateVehicleTypeDto) {
         return this.vehicleTypeService.create(dto);
     }
+    @Get('/usable')
+    @HttpCode(HttpStatus.OK)
+    listUsble(@AuthUser() user: User) {
+        return this.vehicleTypeService.findSwitchable(user.id);
+    }
 
     @Get(':id')
     @HttpCode(HttpStatus.OK)
-    // @Permissions('read-vehicle-types')
+    @Permissions('read-vehicle-types')
     findOne(@Param('id') id: string) {
         return this.vehicleTypeService.findOne(+id);
     }

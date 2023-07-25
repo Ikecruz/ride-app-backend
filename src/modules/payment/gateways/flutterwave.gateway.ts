@@ -61,7 +61,7 @@ export class FlutterWaveGateway {
                     sender_id: trip.rider_id,
                     type: 'credit',
                 },
-                'paystack',
+                'flutterwave',
                 reference,
             ),
             this.initKeys(),
@@ -291,7 +291,7 @@ export class FlutterWaveGateway {
                     sender_id: trip.rider_id,
                     type: 'credit',
                 },
-                'paystack',
+                'flutterwave',
                 reference,
             ),
             this.cardService.findActive(trip.rider_id),
@@ -336,28 +336,34 @@ export class FlutterWaveGateway {
         const URL = `${this.HOST}/v3/virtual-account-numbers`;
         const reference = `FLUTERWAVE-REF-${Date.now().toString()}`;
         const [user, { value: MINIMUM_PAYMENT_AMOUNT }] = await Promise.all([
-            this.usersService.selectFirstRelated({
-                id,
-                roles: {
-                    some: {
-                        role: {
-                            name: 'driver',
+            this.usersService.selectFirstRelated(
+                {
+                    id,
+                    roles: {
+                        some: {
+                            role: {
+                                name: 'driver',
+                            },
                         },
                     },
                 },
-            }, {
-                id: true,
-                first_name: true,
-                last_name: true,
-                email: true,
-                account_balance: true
-            }),
+                {
+                    id: true,
+                    first_name: true,
+                    last_name: true,
+                    email: true,
+                    account_balance: true,
+                },
+            ),
             this.settingsService.get('MINIMUM_PAYMENT_AMOUNT'),
             this.initKeys(),
         ]);
 
-        if (! user) {
-            throw new HttpException("Driver records not matched", HttpStatus.NOT_FOUND);
+        if (!user) {
+            throw new HttpException(
+                'Driver records not matched',
+                HttpStatus.NOT_FOUND,
+            );
         }
 
         if (dto.amount < parseInt(MINIMUM_PAYMENT_AMOUNT)) {

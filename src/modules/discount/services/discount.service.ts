@@ -20,7 +20,6 @@ import { CheckPromoDto } from '../dto/check_promo.dto';
 import { CreateDiscountDto } from '../dto/create_discount.dto';
 import { UpdateDiscountDto } from '../dto/update_discount.dto';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
-import { settings } from 'src/modules/settings/settings';
 import { DiscountProgressService } from './discount-progress.service';
 
 @Injectable()
@@ -269,7 +268,7 @@ export class DiscountService {
                         is_active: true,
                         discount_locations: {
                             some: {
-                                location_id: pickup.id,
+                                location_id: pickup?.id,
                             },
                         },
                     },
@@ -285,7 +284,7 @@ export class DiscountService {
                         is_active: true,
                         discount_locations: {
                             some: {
-                                location_id: pickup.id,
+                                location_id: pickup?.id,
                             },
                         },
                     },
@@ -305,7 +304,7 @@ export class DiscountService {
                 where: {
                     discount_locations: {
                         some: {
-                            location_id: pickup.id,
+                            location_id: pickup?.id,
                         },
                     },
                     type: 'dangerzone',
@@ -329,7 +328,7 @@ export class DiscountService {
                 where: {
                     discount_locations: {
                         some: {
-                            location_id: pickup.id,
+                            location_id: pickup?.id,
                         },
                     },
                     type: 'event',
@@ -354,7 +353,7 @@ export class DiscountService {
                 type: 'default',
                 discount_locations: {
                     some: {
-                        location_id: pickup.id,
+                        location_id: pickup?.id,
                     },
                 },
                 end_date: {

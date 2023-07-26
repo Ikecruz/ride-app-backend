@@ -59,5 +59,5 @@ export class EarningsService {
         );
          return { earnings, net_earnings };
     }
-   
+  
 }

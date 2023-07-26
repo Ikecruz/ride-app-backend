@@ -1,6 +1,7 @@
 import {
     Body,
     Controller,
+    Delete,
     Get,
     HttpCode,
     HttpStatus,
@@ -38,5 +39,10 @@ export class CardController {
     @HttpCode(HttpStatus.CREATED)
     create(@AuthUser() user: User) {
         return this.gatewayService.saveCard(user.email);
+    }
+    @Delete(':id')
+    @HttpCode(HttpStatus.CREATED)
+    delete(@AuthUser() user: User, @Param('id') id: string) {
+        return this.cardService.update(+id, user.id);
     }
 }

@@ -169,6 +169,22 @@ export class TripsService {
         return trip;
     }
 
+    async findUncompletedWithCard(user_id: number) {
+        const trip = await this.ormService.trip.findFirst({
+            where: {
+                status:{
+                    not:"completed",
+                },
+                rider_id:user_id,
+                trip_fare:{
+                    payment_mode:'card'
+                }
+            },
+            select: this.selectFields,
+        });
+        return trip;
+    }
+
     async findByDriver(id: number, status: TripStatus) {
         const trip = await this.ormService.trip.findFirst({
             where: {
@@ -202,7 +218,6 @@ export class TripsService {
 
         return trip;
     }
-
 
     async listForEarnings(
         status: TripStatus,

@@ -24,6 +24,7 @@ import { MediaService } from 'src/modules/media/media.service';
 import { UpdateUserDto } from 'src/modules/users/dto/update-user.dto';
 import { ReferralService } from 'src/modules/referral/services/referral.service';
 import { UpdateProfileDto } from '../dto/update-profile.dto';
+import { AccountManagerService } from 'src/modules/account-manager/services/account-manager.service';
 
 @Injectable()
 export class AuthService {
@@ -36,6 +37,8 @@ export class AuthService {
         private readonly verificationService: VerificationService,
         private readonly configService: ConfigService,
         private readonly referralService: ReferralService,
+          @Inject(forwardRef(() => AccountManagerService))
+        private readonly accountManagerService: AccountManagerService
     ) {}
 
     async isAccountInformationComplete(sub: number) {
@@ -96,6 +99,9 @@ export class AuthService {
                 const updatedUser = await this.usersService.update(exist.id, {
                     roles: [registerDto.role],
                 } as UpdateUserDto);
+                if(registerDto.role== "driver"){
+                    this.accountManagerService.assignToUser(updatedUser.id)
+                }
                 const [accessToken, refreshToken] = await Promise.all([
                     this.generateNewToken(
                         updatedUser.id,

@@ -1,12 +1,14 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { OrmService } from 'src/database/orm.service';
 import { UsersService } from 'src/modules/users/users.service';
+import { EarningsService } from './earnings.service';
 
 @Injectable()
 export class CardService {
     constructor(
         private readonly ormService: OrmService,
         private readonly usersService: UsersService,
+        private readonly earningService:EarningsService
     ) {}
 
     async findOne(id: number) {
@@ -101,5 +103,18 @@ export class CardService {
                 default: true,
             },
         });
+    }
+
+    async delete(card_id: any, user_id: number) {
+        const isdeletable = await this.earningService.riderIsNotOwing(user_id)
+        await this.findOne(card_id);
+        if(isdeletable){
+            throw new HttpException("",HttpStatus.BAD_REQUEST)
+        }
+        return await this.ormService.card.delete({
+            where:{
+                id:card_id,
+            }
+        })
     }
 }

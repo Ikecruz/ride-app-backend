@@ -373,17 +373,9 @@ export class DiscountService {
             default_discount = null;
         }
 
-        const discount = default_discount
-            ? default_discount
-            : dangerzone_discount
-                ? dangerzone_discount
-                : event_discount
-                    ? event_discount
-                    : inactive
-                        ? inactive.discount
-                        : active
-                            ? active.discount
-                            : null;
+        const discount = [ default_discount, dangerzone_discount, event_discount, (inactive && inactive.discount), (active && active.discount) ].find(Boolean) || null;
+
+
         if (discount) {
             return discount;
         }

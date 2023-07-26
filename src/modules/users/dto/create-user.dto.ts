@@ -24,7 +24,6 @@ export class CreateUserDto {
     @IsNotEmpty()
     @IsString()
     first_name: string;
-    PAYSTACK_TEST_SECRET_KEY;
 
     @ApiProperty({
         description: 'Last name of the user',

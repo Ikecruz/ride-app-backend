@@ -1,14 +1,16 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Inject, Injectable, forwardRef } from '@nestjs/common';
 import { OrmService } from 'src/database/orm.service';
 import { UsersService } from 'src/modules/users/users.service';
 import { EarningsService } from './earnings.service';
+import { TripsService } from 'src/modules/rides/services/trips.service';
 
 @Injectable()
 export class CardService {
     constructor(
         private readonly ormService: OrmService,
         private readonly usersService: UsersService,
-        private readonly earningService:EarningsService
+        @Inject(forwardRef(() => TripsService))
+        private readonly tripServices: TripsService,
     ) {}
 
     async findOne(id: number) {
@@ -106,15 +108,26 @@ export class CardService {
     }
 
     async delete(card_id: any, user_id: number) {
-        const isdeletable = await this.earningService.riderIsNotOwing(user_id)
+        const isdeletable = await this.cardIsDeletable(user_id);
         await this.findOne(card_id);
-        if(isdeletable){
-            throw new HttpException("",HttpStatus.BAD_REQUEST)
+        if (isdeletable) {
+            throw new HttpException('', HttpStatus.BAD_REQUEST);
         }
         return await this.ormService.card.delete({
-            where:{
-                id:card_id,
+            where: {
+                id: card_id,
+            },
+        });
+    }
+
+    private async cardIsDeletable(user_id: number) {
+            const user = await this.usersService.findOne(user_id);
+            const trip = await this.tripServices.findUncompletedWithCard(
+                user_id,
+            );
+            if (!trip || user.account_balance.lessThan(0)) {
+                return true;
             }
-        })
+            return false;
     }
 }

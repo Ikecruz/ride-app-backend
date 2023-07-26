@@ -59,12 +59,5 @@ export class EarningsService {
         );
          return { earnings, net_earnings };
     }
-   async riderIsNotOwing(user_id:number){
-      const user = await this.usersService.findOne(user_id);
-      const trip = await this.tripServices.findUncompletedWithCard(user_id)
-      if(!trip || user.account_balance.lessThan(0)){
-        return true
-      }
-      return false
-   }
+  
 }

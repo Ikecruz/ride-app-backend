@@ -45,7 +45,7 @@ export class EarningsService {
         };
     }
 
-    async listAdmin(query:any){
+    async listAdmin(query?:any){
      const { start_date = undefined, end_date = new Date() } = query;
      const earnings = (await this.tripServices.listForEarnings("completed",end_date,start_date)).map((trip) => {
             return {

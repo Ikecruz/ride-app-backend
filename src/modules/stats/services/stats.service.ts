@@ -1,13 +1,16 @@
 import { Injectable } from '@nestjs/common';
+import { TripStatus } from '@prisma/client';
 import { OrmService } from 'src/database/orm.service';
 import { roles } from 'src/modules/auth/roles';
 import { RolesService } from 'src/modules/auth/services/roles.service';
+import { EarningsService } from 'src/modules/payment/services/earnings.service';
 
 @Injectable()
 export class StatsService {
     constructor(
         private readonly orm: OrmService,
         private readonly roles: RolesService,
+        private readonly earningsService:EarningsService
     ) {}
 
     async count({
@@ -23,7 +26,34 @@ export class StatsService {
 
         return await this.orm.user.count({ where });
     }
+    async countAdmins(){
+        return this.orm.user.count({
+            where:{
+                roles:{
+                    some:{
+                        role:{
+                            name:{
+                                in:[roles.ACCOUNT_OFFICER,roles.ADMIN,roles.SUPERVISOR,roles.SUPER_ADMIN]
+                            }
+                        }
+                    }
+                }
+            }
+        })
+    }
 
+    async countRides(status?:TripStatus){
+        const where = status ? {
+            status
+        }:undefined
+        return this.orm.trip.count({
+          where
+        })
+    }
+
+    async countVehicles(){
+        return this.orm.vehicle.count()
+    }
     async list() {
         const [
             total_riders,
@@ -34,6 +64,11 @@ export class StatsService {
             inactive_drivers,
             active_riders,
             inactive_riders,
+            total_office_admins,
+            cancelled_rides,
+            completed_trips,
+            earnings,
+            total_vehicles
         ] = await Promise.all([
             this.count({ roleName: roles.RIDER }),
             this.count({ roleName: roles.DRIVER }),
@@ -43,6 +78,14 @@ export class StatsService {
             this.count({ roleName: roles.DRIVER, status: false }),
             this.count({ roleName: roles.RIDER, status: true }),
             this.count({ roleName: roles.RIDER, status: false }),
+            this.countAdmins(),
+            this.countRides(TripStatus.cancelled),
+            this.countRides(TripStatus.completed),
+            this.earningsService.listAdmin({
+                start_date:undefined,
+                end_date:undefined
+            }),
+            this.countVehicles()
         ]);
 
         return {
@@ -54,6 +97,11 @@ export class StatsService {
             inactive_drivers,
             active_riders,
             inactive_riders,
+            total_office_admins,
+            cancelled_rides,
+            completed_trips,
+            total_earnings:earnings.net_earnings,
+            total_vehicles
         };
     }
 }

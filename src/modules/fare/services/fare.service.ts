@@ -254,7 +254,7 @@ export class FareService {
             destination_address: destinationAddress,
             duration_in_words: duration.text,
             duration: time,
-            distance,
+            distance:distanceInKm,
             price,
         };
     }

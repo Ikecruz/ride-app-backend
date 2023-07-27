@@ -125,9 +125,12 @@ export class CardService {
             const trip = await this.tripServices.findUncompletedWithCard(
                 user_id,
             );
+            console.log(trip);
             if (!trip && !user.account_balance.lessThan(0)) {
                 return true;
             }
+            
+            
             return false;
     }
 }

@@ -37,6 +37,7 @@ import { DiscountService } from 'src/modules/discount/services/discount.service'
 import { CardService } from 'src/modules/payment/services/card.service';
 import { SessionStoreRepository } from 'src/modules/redis/repository/session.repository';
 import { AdminGatewayService } from './admin.gateway.service';
+import { isEqual } from 'lodash';
 interface DriverMapStore {
     driver: SocketUsers;
     metadata?: RidesMeta;
@@ -152,8 +153,11 @@ export class RidesGatewayService {
                 const entityId = isSaved['entityId'];
                 data.fence = isSaved.fence;
                 data.is_in_ride = isSaved.is_in_ride;
-                if (!data.location?.latitude || !data.location?.longitude) {
-                    delete data.location;
+                if (
+                    (!data.location?.latitude || !data.location?.longitude) &&
+                    isSaved.location != null
+                ) {
+                    data.location = isSaved.location;
                 }
                 await this.usersOnlineRepository.delete(entityId);
             }
@@ -169,13 +173,13 @@ export class RidesGatewayService {
                 client.user.id,
             );
             if (session) {
-                const state = await this.getState(session.trip_id)
+                const state = await this.getState(session.trip_id);
                 await this.mapStore.updateLastValue(
                     session.roomId,
                     session.data,
                 );
                 await this.mapStore.connect(session.roomId, session.trip_id);
-                client.emit('sessionRestored', { session,state});
+                client.emit('sessionRestored', { session, state });
                 client.join(session.roomId);
             }
             // Save the online time for the user
@@ -188,14 +192,14 @@ export class RidesGatewayService {
         }
     }
     async getState(trip_id: number) {
-      const trip = await this.tripService.find(trip_id)
-      if(trip.driver_arrival==null){
-        return "created"
-      }
-      if(trip.driver_arrival && trip.status=="unstarted"){
-        return "arrival"
-      }
-    return "ongoing"
+        const trip = await this.tripService.find(trip_id);
+        if (trip.driver_arrival == null) {
+            return 'created';
+        }
+        if (trip.driver_arrival && trip.status == 'unstarted') {
+            return 'arrival';
+        }
+        return 'ongoing';
     }
 
     async disconnect(client: SocketWithAuth) {
@@ -407,6 +411,12 @@ export class RidesGatewayService {
                 });
                 return;
             }
+            if (isEqual(data.pickup, data.dropoff)) {
+                client.emit('exception', {
+                    message: "Pickup can't be same as destination",
+                });
+                return;
+            }
 
             const drivers = await this.findDrivers(data);
             const location = await this.locationService.findByPoint(
@@ -475,7 +485,7 @@ export class RidesGatewayService {
                 origin_address: info.origin_address,
                 rider: client.user,
                 duration: current_info.metadata.duration,
-                distance: current_info.metadata.distance.value,
+                distance: current_info.metadata.distance,
                 payment_mode: current_info.metadata.payment_mode,
                 pickup: current_info.metadata.pickup_coords,
                 destination: current_info.metadata.destination_coords,
@@ -576,7 +586,7 @@ export class RidesGatewayService {
                 origin_address: current_info.metadata.origin_address,
                 rider: await this.usersService.findOne(+roomId),
                 duration: current_info.metadata.duration,
-                distance: current_info.metadata.distance.value,
+                distance: current_info.metadata.distance,
                 payment_mode: current_info.metadata.payment_mode,
                 pickup: current_info.metadata.pickup_coords,
                 destination: current_info.metadata.destination_coords,
@@ -781,6 +791,20 @@ export class RidesGatewayService {
                     cancel_reason: data.cancel_reason,
                 });
                 io.to(roomId).emit('tripCancelled');
+                const [rider, driver] = await Promise.all([
+                    this.usersOnlineRepository.get(trip.rider_id),
+                    this.usersOnlineRepository.get(trip.driver_id),
+                ]);
+                await Promise.all([
+                    this.usersOnlineRepository.update(trip.rider_id, {
+                        ...rider,
+                        is_in_ride: false,
+                    }),
+                    this.usersOnlineRepository.update(trip.driver_id, {
+                        ...driver,
+                        is_in_ride: false,
+                    }),
+                ]);
                 await this.sessionStoreRepository.delete(trip.rider_id);
                 await this.sessionStoreRepository.delete(trip.driver.id);
                 io.sockets.forEach((s) => {

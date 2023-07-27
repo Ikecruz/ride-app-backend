@@ -43,6 +43,6 @@ export class CardController {
     @Delete(':id')
     @HttpCode(HttpStatus.CREATED)
     delete(@AuthUser() user: User, @Param('id') id: string) {
-        return this.cardService.update(+id, user.id);
+        return this.cardService.delete(+id, user.id);
     }
 }

@@ -61,7 +61,7 @@ export class RidesGatewayService {
         private readonly discountService: DiscountService,
         @Inject(forwardRef(() => CardService))
         private readonly cardService: CardService,
-        private readonly adminGatewayService:AdminGatewayService
+        private readonly adminGatewayService: AdminGatewayService,
     ) {}
 
     async connect(client: SocketWithAuth) {
@@ -103,13 +103,14 @@ export class RidesGatewayService {
             // }
 
             // Check if the user has a negative account balance
-            const isOwing = Math.abs(Number(client.user.account_balance)) >= oweLimit;
+            const isOwing =
+                Math.abs(Number(client.user.account_balance)) >= oweLimit;
 
             // Prepare the data for storing in the users online repository
             const data: SocketUsers = {
                 id: client.user.id,
                 is_online: true,
-                rating:client.user.id,
+                rating: client.user.id,
                 socket_id: client.id,
                 acceptable_rides: isOwing ? 'card' : 'both',
                 max_distance: client.user.max_pickup_distance || null,
@@ -141,7 +142,7 @@ export class RidesGatewayService {
 
             // Check if the user is already saved and online
             const isSaved = await this.usersOnlineRepository.get(data.id);
-            if (isSaved && isSaved.is_online==true) {
+            if (isSaved && isSaved.is_online == true) {
                 // If the user is already online, return without further action
                 return;
             }
@@ -168,12 +169,13 @@ export class RidesGatewayService {
                 client.user.id,
             );
             if (session) {
+                const state = await this.getState(session.trip_id)
                 await this.mapStore.updateLastValue(
                     session.roomId,
                     session.data,
                 );
                 await this.mapStore.connect(session.roomId, session.trip_id);
-                client.emit('sessionRestored', { session });
+                client.emit('sessionRestored', { session,state});
                 client.join(session.roomId);
             }
             // Save the online time for the user
@@ -184,6 +186,16 @@ export class RidesGatewayService {
             // Log any errors that occur during the process
             this.logger.log(error);
         }
+    }
+    async getState(trip_id: number) {
+      const trip = await this.tripService.find(trip_id)
+      if(trip.driver_arrival==null){
+        return "created"
+      }
+      if(trip.driver_arrival && trip.status=="unstarted"){
+        return "arrival"
+      }
+    return "ongoing"
     }
 
     async disconnect(client: SocketWithAuth) {
@@ -261,9 +273,8 @@ export class RidesGatewayService {
             if (!driverSocket) return;
             driverSocket.emit('allDrivers', { data: alldrivers });
         });
-       await this.adminGatewayService.alertChange()
+        await this.adminGatewayService.alertChange();
         return info;
-
     }
 
     /**
@@ -378,6 +389,15 @@ export class RidesGatewayService {
     ) {
         try {
             const rider = client.user;
+            const { is_in_ride } = await this.usersOnlineRepository.get(
+                rider.id,
+            );
+            if (is_in_ride) {
+                client.emit('exception', {
+                    message: 'User is in ride',
+                });
+                return;
+            }
             if (
                 data.mode == 'card' &&
                 (await this.cardService.findActive(rider.id)) == null
@@ -457,9 +477,9 @@ export class RidesGatewayService {
                 duration: current_info.metadata.duration,
                 distance: current_info.metadata.distance.value,
                 payment_mode: current_info.metadata.payment_mode,
-                pickup:current_info.metadata.pickup_coords,
-                destination:current_info.metadata.destination_coords,
-                waiting_time:fare.waiting_time_limit,
+                pickup: current_info.metadata.pickup_coords,
+                destination: current_info.metadata.destination_coords,
+                waiting_time: fare.waiting_time_limit,
             });
             return;
         } catch (error) {
@@ -486,7 +506,8 @@ export class RidesGatewayService {
             const location = await this.locationService.findByPoint(
                 info.metadata.pickup_coords,
             );
-            const {location:driver_location} = await this.usersOnlineRepository.get(client.user.id)
+            const { location: driver_location } =
+                await this.usersOnlineRepository.get(client.user.id);
             await this.tripService.createRideRequest({
                 destination: info.metadata.destination_address,
                 pickup_location_id: location.id,
@@ -512,9 +533,16 @@ export class RidesGatewayService {
                     destination_coords: info.metadata.destination_coords,
                     fare_id: info.metadata.location_fare.id,
                 });
+                const rider = await this.usersOnlineRepository.get(
+                    trip.rider_id,
+                );
                 await this.mapStore.connect(roomId, trip.id);
                 await this.usersOnlineRepository.update(info.driver.id, {
                     ...info.driver,
+                    is_in_ride: true,
+                });
+                await this.usersOnlineRepository.update(trip.rider_id, {
+                    ...rider,
                     is_in_ride: true,
                 });
                 const driver_session = {
@@ -552,7 +580,8 @@ export class RidesGatewayService {
                 payment_mode: current_info.metadata.payment_mode,
                 pickup: current_info.metadata.pickup_coords,
                 destination: current_info.metadata.destination_coords,
-                waiting_time:current_info.metadata.location_fare.waiting_time_limit
+                waiting_time:
+                    current_info.metadata.location_fare.waiting_time_limit,
             });
             return;
         } catch (e) {
@@ -726,10 +755,7 @@ export class RidesGatewayService {
         }
     }
 
-    async findAllDrivers(
-        client: SocketWithAuth,
-        io: Namespace,
-    ) {
+    async findAllDrivers(client: SocketWithAuth, io: Namespace) {
         this.mapStore.addDriverSunscriber(client.id);
         const data = await this.usersOnlineRepository.findAllDrivers();
         client.emit('allDrivers', { data });
@@ -757,26 +783,22 @@ export class RidesGatewayService {
                 io.to(roomId).emit('tripCancelled');
                 await this.sessionStoreRepository.delete(trip.rider_id);
                 await this.sessionStoreRepository.delete(trip.driver.id);
-                 io.sockets.forEach((s) => {
-                     s.leave(roomId);
-                 });
+                io.sockets.forEach((s) => {
+                    s.leave(roomId);
+                });
             }
-        } catch (e:unknown) {
-            if(e instanceof BadRequestException){
-                client.emit("exception",{
-                    message:"Current ride can't be cancelled"
-                })
+        } catch (e: unknown) {
+            if (e instanceof BadRequestException) {
+                client.emit('exception', {
+                    message: "Current ride can't be cancelled",
+                });
             }
         }
     }
 
-    async handleCancelRequest(
-        client: SocketWithAuth,
-        io: Namespace,
-
-    ) {
+    async handleCancelRequest(client: SocketWithAuth, io: Namespace) {
         try {
-            await this.mapStore.useRequest(client.user.id+'')
+            await this.mapStore.useRequest(client.user.id + '');
         } catch (e) {}
     }
 }

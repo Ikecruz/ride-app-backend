@@ -1,4 +1,5 @@
 import {
+    BadRequestException,
     HttpException,
     HttpStatus,
     Inject,
@@ -457,7 +458,8 @@ export class RidesGatewayService {
                 distance: current_info.metadata.distance.value,
                 payment_mode: current_info.metadata.payment_mode,
                 pickup:current_info.metadata.pickup_coords,
-                destination:current_info.metadata.destination_coords
+                destination:current_info.metadata.destination_coords,
+                waiting_time:fare.waiting_time_limit,
             });
             return;
         } catch (error) {
@@ -496,7 +498,8 @@ export class RidesGatewayService {
                 client.join(roomId);
                 io.to(roomId).emit('connectSuccess', {
                     driver: client.user,
-                    driver_location
+                    driver_location,
+                    destination: info.metadata.destination_address,
                 });
 
                 const trip = await this.tripService.create({
@@ -549,6 +552,7 @@ export class RidesGatewayService {
                 payment_mode: current_info.metadata.payment_mode,
                 pickup: current_info.metadata.pickup_coords,
                 destination: current_info.metadata.destination_coords,
+                waiting_time:current_info.metadata.location_fare.waiting_time_limit
             });
             return;
         } catch (e) {
@@ -725,9 +729,8 @@ export class RidesGatewayService {
     async findAllDrivers(
         client: SocketWithAuth,
         io: Namespace,
-        mapStore: MapStore<{ driver: SocketUsers; metadata?: RidesMeta }>,
     ) {
-        mapStore.addDriverSunscriber(client.id);
+        this.mapStore.addDriverSunscriber(client.id);
         const data = await this.usersOnlineRepository.findAllDrivers();
         client.emit('allDrivers', { data });
     }
@@ -735,7 +738,6 @@ export class RidesGatewayService {
     async handleCancelRide(
         client: SocketWithAuth,
         io: Namespace,
-        mapStore: MapStore<{ driver: SocketUsers; metadata?: RidesMeta }>,
         data: CancelRideDto,
     ) {
         try {
@@ -745,9 +747,6 @@ export class RidesGatewayService {
                 const roomId = [...rooms][1];
                 const trip_id = await this.mapStore.getConnected(roomId);
                 const trip = await this.tripService.findUnstarted(trip_id);
-                if (!trip) {
-                    return;
-                }
                 await this.tripService.update(trip.id, {
                     status: 'cancelled',
                     duration: 0,
@@ -756,22 +755,28 @@ export class RidesGatewayService {
                     cancel_reason: data.cancel_reason,
                 });
                 io.to(roomId).emit('tripCancelled');
-                await this.sessionStoreRepository.delete(+roomId);
+                await this.sessionStoreRepository.delete(trip.rider_id);
                 await this.sessionStoreRepository.delete(trip.driver.id);
                  io.sockets.forEach((s) => {
                      s.leave(roomId);
                  });
             }
-        } catch (e) {}
+        } catch (e:unknown) {
+            if(e instanceof BadRequestException){
+                client.emit("exception",{
+                    message:"Current ride can't be cancelled"
+                })
+            }
+        }
     }
 
     async handleCancelRequest(
         client: SocketWithAuth,
         io: Namespace,
-        mapStore: MapStore<{ driver: SocketUsers; metadata?: RidesMeta }>,
+
     ) {
         try {
-            await mapStore.useRequest(client.user.id+'')
+            await this.mapStore.useRequest(client.user.id+'')
         } catch (e) {}
     }
 }

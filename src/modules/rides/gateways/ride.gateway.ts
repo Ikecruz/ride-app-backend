@@ -19,11 +19,6 @@ import { RidesGatewayService } from '../services/ride.gateway.service';
 import { RideRequestDto } from './dto/ride-request.dto';
 import { FareService } from 'src/modules/fare/services/fare.service';
 import { LocationServices } from 'src/modules/location/services/location.service';
-import { MapStore } from '../helpers/map.store';
-import {
-    RidesMeta,
-    SocketUsers,
-} from 'src/common/types/socketConnectedUsers.type';
 import { RideEndDto } from './dto/ride-end.dto';
 import { CancelRideDto } from './dto/cancel_ride.dto';
 
@@ -44,10 +39,6 @@ export class RidesGateway
         private readonly ridesGatewayService: RidesGatewayService,
         private readonly faresService: FareService,
         private readonly locationService: LocationServices,
-        private readonly mapStore: MapStore<{
-            driver: SocketUsers;
-            metadata?: RidesMeta;
-        }>,
     ) {}
 
     @WebSocketServer()
@@ -120,11 +111,7 @@ export class RidesGateway
 
     @SubscribeMessage('subscribeToFindAllDrivers')
     async findAllDrivers(@ConnectedSocket() client: SocketWithAuth) {
-        return this.ridesGatewayService.findAllDrivers(
-            client,
-            this.io,
-            this.mapStore,
-        );
+        return this.ridesGatewayService.findAllDrivers(client, this.io);
     }
 
     @SubscribeMessage('cancelTrip')
@@ -132,21 +119,10 @@ export class RidesGateway
         @ConnectedSocket() client: SocketWithAuth,
         @MessageBody() data: CancelRideDto,
     ) {
-        return this.ridesGatewayService.handleCancelRide(
-            client,
-            this.io,
-            this.mapStore,
-            data,
-        );
+        return this.ridesGatewayService.handleCancelRide(client, this.io, data);
     }
     @SubscribeMessage('cancelRequest')
-    async cancelRequest(
-        @ConnectedSocket() client: SocketWithAuth,
-    ) {
-        return this.ridesGatewayService.handleCancelRequest(
-            client,
-            this.io,
-            this.mapStore,
-        );
+    async cancelRequest(@ConnectedSocket() client: SocketWithAuth) {
+        return this.ridesGatewayService.handleCancelRequest(client, this.io);
     }
 }

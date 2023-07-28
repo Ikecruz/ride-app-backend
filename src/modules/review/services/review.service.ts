@@ -72,13 +72,17 @@ export class ReviewService {
                 reviewed_id: dto.reviewed_id,
             },
         });
-        const rating =
-            all
-                .map((val) => val.rating)
-                .reduce((prev, curr) => prev + curr, 5) /
-                all.length +
-            1;
-            this.usersService.updateFields(dto.reviewed_id,{rating})
+
+        if(all.length===0){
+            this.usersService.updateFields(dto.reviewed_id, { rating: 5 });
+            return review;
+        }
+
+        const totalRating = all.reduce((sum, val) => sum + val.rating, 0);
+        const averageRating = (totalRating + dto.rating) / (all.length);
+      
+        this.usersService.updateFields(dto.reviewed_id, { rating: averageRating });
+      
         return review;
     }
 

@@ -1,5 +1,6 @@
 import { Point } from 'redis-om';
 import { SocketUsers } from 'src/common/types/socketConnectedUsers.type';
+import { Coordinate } from 'src/modules/location/dtos/create-location.dto';
 import { UsersOnline } from 'src/modules/redis/repository/user.repository';
 
 export default class RidesHelpers {
@@ -17,7 +18,8 @@ export default class RidesHelpers {
         const lat2 = location2.latitude;
         const lon2 = location2.longitude;
 
-        /* *|MARCADOR_CURSOR|* */
+        /* These lines of code are calculating the differences in latitude and longitude between two
+        points and converting them to radians. */
         const dLat = (lat2 - lat1) * (Math.PI / 180);
         const dLon = (lon2 - lon1) * (Math.PI / 180);
         const lat1Rad = lat1 * (Math.PI / 180);
@@ -55,5 +57,12 @@ export default class RidesHelpers {
     static filterAndSort(drivers: SocketUsers[], riderLocation: Point) {
         const filtered = this.sortByDistance(drivers, riderLocation);
         return this.sortByScore(filtered);
+    }
+
+    static toPoint(coordinates: Coordinate): Point {
+        return {
+            latitude: +coordinates.latitude,
+            longitude: +coordinates.longitude,
+        };
     }
 }

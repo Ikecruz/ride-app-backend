@@ -46,6 +46,12 @@ export class SettingsController {
         return this.settingsService.list();
     }
 
+    @Get("/nonsensitive")
+    @HttpCode(HttpStatus.OK)
+    listNonSensitive() {
+        return this.settingsService.listNonSensitive();
+    }
+
     @Patch('/owe')
     @Permissions('update-settings')
     updateOweNotificationSettings(@Body() dto: UpdateOweNotification) {
@@ -73,8 +79,8 @@ export class SettingsController {
     )
     updateManyFiles(
         @Body() dto: UpdateManySettingsFiles,
-        @UploadedFiles() files:Express.Multer.File[],
+        @UploadedFiles() files: Express.Multer.File[],
     ) {
-        return this.settingsService.updateManyFiles(dto,files);
+        return this.settingsService.updateManyFiles(dto, files);
     }
 }

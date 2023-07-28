@@ -47,6 +47,23 @@ export class SettingsService {
         });
     }
 
+   async listNonSensitive(){
+    const inSensitive = ['INCOMING_RIDE_TIMEOUT'];
+     return await this.ormService.setting.findMany({
+        where:{
+            key:{
+                in:inSensitive
+            }
+        },
+         select: {
+             key: true,
+             value: true,
+             created_at: true,
+             updated_at: true,
+         },
+     });
+    }
+
     async update(dto: UpdateSettings): Promise<Setting> {
         return await this.ormService.setting.update({
             where: {

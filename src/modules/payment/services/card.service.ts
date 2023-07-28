@@ -110,8 +110,8 @@ export class CardService {
     async delete(card_id: any, user_id: number) {
         const isdeletable = await this.cardIsDeletable(user_id);
         await this.findOne(card_id);
-        if (isdeletable) {
-            throw new HttpException('', HttpStatus.BAD_REQUEST);
+        if (!isdeletable) {
+            throw new HttpException('Card is not deletable', HttpStatus.BAD_REQUEST);
         }
         return await this.ormService.card.delete({
             where: {
@@ -125,9 +125,12 @@ export class CardService {
             const trip = await this.tripServices.findUncompletedWithCard(
                 user_id,
             );
-            if (!trip || user.account_balance.lessThan(0)) {
+            console.log(trip);
+            if (!trip && !user.account_balance.lessThan(0)) {
                 return true;
             }
+            
+            
             return false;
     }
 }

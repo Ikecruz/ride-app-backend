@@ -2,6 +2,7 @@ export const settings = {
     // IN APP FUNCTIONS
     INACTIVE_USER_WAIT: '2', // in weeks
     PAGE_SIZE: '100',
+    INCOMING_RIDE_TIMEOUT:"1",
     DEFAULT_DRIVERS_MAX_PICKUP_DISTANCE: '6', // in Kilometer
     DEFAULT_DRIVERS_CREDIBILITY_SCORE: '100', // Percentage,
     DEFAULT_NIGHT_START_TIME: '7:00pm',

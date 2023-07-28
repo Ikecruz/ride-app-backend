@@ -79,7 +79,7 @@ export class ReviewService {
         }
 
         const totalRating = all.reduce((sum, val) => sum + val.rating, 0);
-        const averageRating = (totalRating + dto.rating) / (all.length);
+        const averageRating = (totalRating) / (all.length);
       
         this.usersService.updateFields(dto.reviewed_id, { rating: averageRating });
       

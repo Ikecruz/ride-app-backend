@@ -22,6 +22,8 @@ import { compile } from 'handlebars';
 import { join } from 'path';
 import { OweNotificationSettingsService } from 'src/modules/settings/services/owe-notification-settings.service';
 import { MailTemplateService } from 'src/modules/mail-template/services/mail-template.service';
+import { MailTemplateHelpersService } from './mail-template-helpers.service';
+import { MailTemplateService } from 'src/modules/mail-template/services/mail-template.service';
 
 @Injectable()
 export class NotificationService {
@@ -36,6 +38,7 @@ export class NotificationService {
         private readonly rolesService: RolesService,
         private readonly paginationService: PaginationService,
         private readonly oweNotificationSettingsService: OweNotificationSettingsService,
+        private readonly mailTemplateHelperService:MailTemplateHelpersService,
         private readonly templateService: MailTemplateService,
     ) {}
 

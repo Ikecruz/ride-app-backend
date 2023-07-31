@@ -116,6 +116,9 @@ enum TemplateType {
   trip_completed
   welcome
   notification
+  surge
+  promo
+  driver_discount
 }
 
 enum TermsCategory {
@@ -994,7 +997,7 @@ model MailTemplate {
   template_type TemplateType
   path          String
   is_active     Boolean
-
+  default       Boolean   @default(false)
   created_at DateTime  @default(now()) @db.Timestamptz(3)
   updated_at DateTime? @updatedAt
 

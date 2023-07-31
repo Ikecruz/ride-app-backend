@@ -14,6 +14,7 @@ import { MailService } from './services/mail.service';
 import { OtpService } from './services/otp.service';
 import { cwd } from 'process';
 import * as AWS from '@aws-sdk/client-ses';
+import { MailTemplateHelpersService } from './services/mail-template-helpers.service';
 import { MailTemplateModule } from '../mail-template/mail-template.module';
 
 @Module({
@@ -62,6 +63,7 @@ import { MailTemplateModule } from '../mail-template/mail-template.module';
         SmsService,
         MailService,
         OtpService,
+        MailTemplateHelpersService
     ],
     controllers: [NotificationController],
     exports: [

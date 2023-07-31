@@ -23,7 +23,6 @@ import { join } from 'path';
 import { OweNotificationSettingsService } from 'src/modules/settings/services/owe-notification-settings.service';
 import { MailTemplateService } from 'src/modules/mail-template/services/mail-template.service';
 import { MailTemplateHelpersService } from './mail-template-helpers.service';
-import { MailTemplateService } from 'src/modules/mail-template/services/mail-template.service';
 
 @Injectable()
 export class NotificationService {

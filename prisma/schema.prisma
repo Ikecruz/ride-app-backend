@@ -241,7 +241,7 @@ model User {
   vehicle_type_id         Int?
   location_id             Int?
   address                 String?
-  rating                  Int          @default(5)
+  rating                  Decimal          @default(5.0)
   approved_by_id          Int?
   approved_by             User?        @relation("approver", fields: [approved_by_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 

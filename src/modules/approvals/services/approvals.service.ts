@@ -45,6 +45,7 @@ export class ApprovalsService {
                 bank_account: true,
                 approved_by: true,
                 state: true,
+                
             },
         });
         return users;
@@ -82,6 +83,9 @@ export class ApprovalsService {
             },
             select: {
                 id: true,
+                first_name:true,
+                last_name:true,
+                picture:true,
                 verification: true,
                 vehicles: true,
                 license: true,

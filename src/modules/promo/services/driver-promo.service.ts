@@ -13,6 +13,7 @@ import { UpdateDriverPromoDto } from '../dto/update-driver-promo.dto';
 import { ParticipateDriverPromoDto } from '../dto/participate-driver-promo.dto';
 import { User, UserDriverPromo } from '@prisma/client';
 import { RolesService } from 'src/modules/auth/services/roles.service';
+import { LocationServices } from 'src/modules/location/services/location.service';
 
 type DriverPromoProgress = {
     time_online: number;
@@ -30,6 +31,7 @@ export class DriverPromoService {
     constructor(
         private readonly ormService: OrmService,
         private readonly roleService: RolesService,
+        private readonly locationService:LocationServices
     ) {}
 
     async list() {
@@ -238,7 +240,11 @@ export class DriverPromoService {
     }
 
     async participateInPromo(dto: ParticipateDriverPromoDto, user: User) {
-        await this.promoConstraints(user.id, dto.driver_promo_id);
+        const location = await this.locationService.findByPoint(dto.location);
+        if(!location){
+            throw new HttpException("Invalid loccation",HttpStatus.BAD_REQUEST)
+        }
+        await this.promoConstraints(user.id, dto.driver_promo_id,location.id);
 
         return this.ormService.userDriverPromo.create({
             data: {
@@ -415,7 +421,7 @@ export class DriverPromoService {
      * @param {number} promo_id - The ID of the promotional offer that the user is trying to
      * participate in.
      */
-    async promoConstraints(user_id: number, promo_id: number) {
+    async promoConstraints(user_id: number, promo_id: number,location_id:number) {
         const promoIsActive = await this.ormService.driverPromo.findFirst({
             where: {
                 id: promo_id,
@@ -473,7 +479,7 @@ export class DriverPromoService {
         );
 
         if (
-            !promoLocationIds.includes(isDriver.location_id) ||
+            !promoLocationIds.includes(location_id) ||
             !vehicleTypesIds.includes(isDriver.vehicle_type_id)
         ) {
             throw new HttpException(
@@ -689,5 +695,17 @@ export class DriverPromoService {
         }
 
         return await Promise.all(completionPromises);
+    }
+
+    async isParticpating(dto: ParticipateDriverPromoDto, user: User) {
+
+        const alreadyParticipating =
+            await this.ormService.userDriverPromo.findFirst({
+                where: {
+                    driver_promo_id: dto.driver_promo_id,
+                    driver_id: user.id,
+                },
+            });
+        return alreadyParticipating;
     }
 }

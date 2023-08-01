@@ -20,7 +20,6 @@ import { CheckPromoDto } from '../dto/check_promo.dto';
 import { CreateDiscountDto } from '../dto/create_discount.dto';
 import { UpdateDiscountDto } from '../dto/update_discount.dto';
 import { SettingsService } from 'src/modules/settings/services/settings.service';
-import { settings } from 'src/modules/settings/settings';
 import { DiscountProgressService } from './discount-progress.service';
 
 @Injectable()
@@ -32,7 +31,7 @@ export class DiscountService {
         private readonly locationsService: LocationServices,
         private readonly settingsService: SettingsService,
         private readonly discountProgressService: DiscountProgressService,
-    ) {}
+    ) { }
 
     async create(dto: CreateDiscountDto): Promise<Discount> {
         if (
@@ -61,7 +60,7 @@ export class DiscountService {
         }
         for (let i = 0; i < existingLocationIds.length; i++) {
             const isInUse = await this.locationInUse(
-                existingLocationIds[i],
+                existingLocationIds[ i ],
                 dto.type,
             );
             console.log(isInUse);
@@ -249,15 +248,16 @@ export class DiscountService {
     async checkPromo(user_id: number, dto: CheckPromoDto) {
         const user = await this.usersService.findOne(user_id);
         const pickup = await this.locationsService.findByPoint(dto.pickup);
-        let dropoff 
-        if(dto.destination){
-            dropoff=await this.locationsService.findByPoint(
-            dto.destination,
-        );
+        console.log(pickup)
+        let dropoff: any
+        if (dto.destination) {
+            dropoff = await this.locationsService.findByPoint(
+                dto.destination,
+            );
         }
         let active: ActiveUsersDiscount & {
-                discount: Discount;
-            },
+            discount: Discount;
+        },
             inactive: ActiveUsersDiscount & {
                 discount: Discount;
             };
@@ -269,7 +269,7 @@ export class DiscountService {
                         is_active: true,
                         discount_locations: {
                             some: {
-                                location_id: pickup.id,
+                                location_id: pickup?.id,
                             },
                         },
                     },
@@ -285,7 +285,7 @@ export class DiscountService {
                         is_active: true,
                         discount_locations: {
                             some: {
-                                location_id: pickup.id,
+                                location_id: pickup?.id,
                             },
                         },
                     },
@@ -305,7 +305,7 @@ export class DiscountService {
                 where: {
                     discount_locations: {
                         some: {
-                            location_id: pickup.id,
+                            location_id: pickup?.id,
                         },
                     },
                     type: 'dangerzone',
@@ -329,7 +329,7 @@ export class DiscountService {
                 where: {
                     discount_locations: {
                         some: {
-                            location_id: pickup.id,
+                            location_id: pickup?.id,
                         },
                     },
                     type: 'event',
@@ -354,7 +354,7 @@ export class DiscountService {
                 type: 'default',
                 discount_locations: {
                     some: {
-                        location_id: pickup.id,
+                        location_id: pickup?.id,
                     },
                 },
                 end_date: {
@@ -373,17 +373,9 @@ export class DiscountService {
             default_discount = null;
         }
 
-        const discount = default_discount
-            ? default_discount
-            : dangerzone_discount
-            ? dangerzone_discount
-            : event_discount
-            ? event_discount
-            : inactive
-            ? inactive.discount
-            : active
-            ? active.discount
-            : null;
+        const discount = [ default_discount, dangerzone_discount, event_discount, (inactive && inactive.discount), (active && active.discount) ].find(Boolean) || null;
+
+
         if (discount) {
             return discount;
         }

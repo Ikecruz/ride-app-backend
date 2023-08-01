@@ -35,7 +35,6 @@ import { SupportModule } from './modules/support/support.module';
 import { DiscountModule } from './modules/discount/discount.module';
 import { ReviewModule } from './modules/review/review.module';
 import { TimeOnlineModule } from './modules/time-online/time-online.module';
-import { HttpModule } from '@nestjs/axios';
 import { MailTemplateModule } from './modules/mail-template/mail-template.module';
 import { LegalModule } from './modules/legal/legal.module';
 import { ApprovalsModule } from './modules/approvals/approvals.module';

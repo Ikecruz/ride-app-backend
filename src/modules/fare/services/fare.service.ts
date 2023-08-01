@@ -17,6 +17,7 @@ import { CalculateFareDto } from '../dto/calculate-fare.dto';
 import { UpdateFareDto } from '../dto/update-fare.dto';
 import { Status } from '@googlemaps/google-maps-services-js';
 import { LocationServices } from 'src/modules/location/services/location.service';
+import RidesHelpers from 'src/modules/rides/helpers/rides.helpers';
 
 @Injectable()
 export class FareService {
@@ -233,9 +234,14 @@ export class FareService {
                 },
             ],
         } = info;
+        const [pointA, pointB] = [
+            RidesHelpers.toPoint(pickup),
+            RidesHelpers.toPoint(dropoff),
+        ];
+        const haversine = RidesHelpers.distanceBetween(pointA, pointB);
 
         const time = Math.ceil(duration.value * 0.0166667);
-        const distanceInKm = Math.ceil(distance.value / 1000);
+        const distanceInKm = Math.ceil(this.greatherThanZero(distance.value,haversine) / 1000);
         const price = await this.calculatePrice(
             time,
             distanceInKm,
@@ -248,7 +254,7 @@ export class FareService {
             destination_address: destinationAddress,
             duration_in_words: duration.text,
             duration: time,
-            distance,
+            distance:distanceInKm,
             price,
         };
     }
@@ -269,5 +275,12 @@ export class FareService {
             location.id,
             dto.vehicle_type_id,
         );
+    }
+
+    greatherThanZero(a: number, b: number) {
+        if (a > 0) {
+            return a;
+        }
+        return b;
     }
 }

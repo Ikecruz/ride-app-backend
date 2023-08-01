@@ -64,6 +64,14 @@ export class DriverPromoController {
     ) {
         return this.driverPromoService.participateInPromo(dto, user);
     }
+    @Post('check')
+    @HttpCode(HttpStatus.OK)
+    isParticipating(
+        @Body() dto: ParticipateDriverPromoDto,
+        @AuthUser() user: User,
+    ) {
+        return this.driverPromoService.isParticpating(dto, user);
+    }
 
     @Get('progress/:id')
     @HttpCode(HttpStatus.OK)

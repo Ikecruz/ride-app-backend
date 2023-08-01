@@ -12,76 +12,82 @@ export class ConversationService {
     ) {}
 
     async listForSupervisor(supervisor_id: number) {
-        const account_officers = (
+      const account_officers = (
             await this.supervisorService.listAccountOfficers(supervisor_id)
         ).map((driver) => driver.id);
-        const chats = (
-            await this.ormService.message.findMany({
-                where: {
-                    OR: [
-                        {
-                            sender_id: supervisor_id,
-                            recipient_id: {
-                                in: account_officers,
+        const data = await Promise.all(
+            account_officers.map(async (id) => {
+                const last_message = await this.ormService.message.findFirst({
+                    where: {
+                        OR: [
+                            {
+                                sender_id: supervisor_id,
+                                recipient_id: id,
                             },
-                        },
-                        {
-                            recipient_id: supervisor_id,
-                            sender_id: {
-                                in: account_officers,
+                            {
+                                recipient_id: supervisor_id,
+                                sender_id: id
                             },
-                        },
-                    ],
-                },
-                include: {
-                    sender: true,
-                    recipient: true,
-                },
-            })
-        ).map((messsage) => {
-            const account_officer =
-                messsage.sender_id == supervisor_id
-                    ? messsage.recipient
-                    : messsage.sender;
-            return { account_officer, messsage };
-        });
-        return chats;
+                        ],
+                    },
+                    orderBy: {
+                        created_at: 'desc',
+                    },
+                    include: {
+                        sender: true,
+                        recipient: true,
+                    },
+                });
+                if (!last_message) {
+                    return null;
+                }
+                const account_officer =
+                    last_message.sender_id == supervisor_id
+                        ? last_message.recipient
+                        : last_message.sender;
+                return { driver: account_officer, last_message };
+            }),
+        );
+        return data.filter(val=>val!==null)
     }
 
     async listForAccountOfficer(account_officer_id: number) {
         const drivers = (
             await this.accountManagerService.listDrivers(account_officer_id)
         ).map((driver) => driver.id);
-        const chats = (
-            await this.ormService.message.findMany({
-                where: {
-                    OR: [
-                        {
-                            sender_id: account_officer_id,
-                            recipient_id: {
-                                in: drivers,
+        const data = await Promise.all(
+            drivers.map(async (id) => {
+                const last_message = await this.ormService.message.findFirst({
+                    where: {
+                        OR: [
+                            {
+                                sender_id: account_officer_id,
+                                recipient_id: id,
                             },
-                        },
-                        {
-                            recipient_id: account_officer_id,
-                            sender_id: {
-                                in: drivers,
+                            {
+                                recipient_id: account_officer_id,
+                                sender_id: id,
                             },
-                        },
-                    ],
-                },
-                include: {
-                    sender: true,
-                    recipient: true,
-                },
-            })
-        ).map((messsage) => {
-            const driver =
-                messsage.sender_id == account_officer_id
-                    ? messsage.recipient
-                    : messsage.sender;
-            return { driver, messsage };
-        });
-        return chats;
+                        ],
+                    },
+                    orderBy: {
+                        created_at: 'desc',
+                    },
+                    include: {
+                        sender: true,
+                        recipient: true,
+                    },
+                });
+                if (!last_message) {
+                    return null;
+                }
+                const driver =
+                    last_message.sender_id == account_officer_id
+                        ? last_message.recipient
+                        : last_message.sender;
+                return { driver, last_message };
+            }),
+        );
+        return data.filter(val=>val!==null)
     }
 }

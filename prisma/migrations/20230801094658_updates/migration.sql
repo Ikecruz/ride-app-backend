@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "users" ALTER COLUMN "rating" SET DEFAULT 5.0,
+ALTER COLUMN "rating" SET DATA TYPE DECIMAL(65,30);

@@ -271,6 +271,7 @@ export class PaystackGateway {
                         reference: reference,
                         amount: 5000,
                         metadata: meta,
+                        channels:['card']
                     },
                     { headers: this.AUTHORIZATION_HEADER },
                 )

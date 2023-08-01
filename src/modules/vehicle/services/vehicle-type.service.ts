@@ -35,7 +35,9 @@ export class VehicleTypeService {
         if (typeExists) {
             throw new ConflictException('Vehicle type already exists');
         }
-
+        if(dto.maximum_year && moment(dto.minimum_year).isSameOrAfter(dto.maximum_year)){
+            throw new HttpException("Maximum year can't be less than minimium year",HttpStatus.BAD_REQUEST)
+        }
         return await this.ormService.vehicleType.create({
             data: {
                 name: dto.name,
@@ -74,7 +76,15 @@ export class VehicleTypeService {
         if (typeExists) {
             throw new ConflictException('Vehicle type already exists');
         }
-
+         if (
+             dto.maximum_year &&
+             moment(dto.minimum_year).isSameOrAfter(dto.maximum_year)
+         ) {
+             throw new HttpException(
+                 "Maximum year can't be less than minimium year",
+                 HttpStatus.BAD_REQUEST,
+             );
+         }
         return await this.ormService.vehicleType.update({
             where: { id },
             data: {

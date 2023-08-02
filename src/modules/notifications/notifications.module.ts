@@ -46,7 +46,7 @@ import { MailTemplateModule } from '../mail-template/mail-template.module';
                     from: config.get('mail.from'),
                 },
                 template: {
-                    dir: join(cwd(), ''),
+                    dir: cwd(),
                     adapter: new HandlebarsAdapter(),
                     options: {
                         strict: false,
@@ -59,19 +59,18 @@ import { MailTemplateModule } from '../mail-template/mail-template.module';
     ],
     providers: [
         NotificationService,
-        OrmService,
         SmsService,
         MailService,
         OtpService,
-        MailTemplateHelpersService
+        MailTemplateHelpersService,
     ],
     controllers: [NotificationController],
     exports: [
         NotificationService,
-        OrmService,
         SmsService,
         MailService,
         OtpService,
+        MailTemplateHelpersService,
     ],
 })
 export class NotificationsModule {}

@@ -23,11 +23,15 @@ export class IsInternationalFormatConstraint
     implements ValidatorConstraintInterface
 {
     async validate(phoneNumber: any, args: ValidationArguments) {
-        let validatedPhoneNumber = parsePhoneNumber(phoneNumber, 'NG');
-        if (validatedPhoneNumber.number !== phoneNumber) {
-            return false;
+        try {
+            let validatedPhoneNumber = parsePhoneNumber(phoneNumber, 'NG');
+            if (validatedPhoneNumber.number !== phoneNumber) {
+                return false;
+            }
+            return true;
+        } catch (e) {
+            return false
         }
-        return true;
     }
 
     defaultMessage(args: ValidationArguments) {

@@ -23,6 +23,7 @@ import { join } from 'path';
 import { OweNotificationSettingsService } from 'src/modules/settings/services/owe-notification-settings.service';
 import { MailTemplateService } from 'src/modules/mail-template/services/mail-template.service';
 import { MailTemplateHelpersService } from './mail-template-helpers.service';
+import { first } from 'lodash';
 
 @Injectable()
 export class NotificationService {
@@ -51,11 +52,25 @@ export class NotificationService {
         body: string,
         tags: string[],
         template_id?: number,
+        props?:object
     ) {
         const userIds = users.map((user) => ({ user_id: user.id }));
+        const usersWithProps = users.map((user)=>{
+          return {
+            ...props,
+            firstname: user.first_name,
+            lastname:user.last_name,
+            user_id:user.id,
+            email:user.email,
+            phone:user.phone
+        };
+        })
         let path = null;
+        let type = null
         if (template_id) {
-            path = (await this.templateService.findOne(template_id)).path;
+            const template = (await this.templateService.findOne(template_id));
+            path=template.path
+            type=template.template_type
         }
         const notificationChannels = {
             mail: async () => {
@@ -68,6 +83,8 @@ export class NotificationService {
                         subject,
                         body,
                         path,
+                        type,
+                        usersWithProps
                     );
                 } catch (error) {
                     console.log(error);
@@ -109,8 +126,13 @@ export class NotificationService {
         body: string,
         tags: string[],
         schedule?: string,
-        template_id?:number
+        template_id?:number,
+        optional_props?:string
     ) {
+        let props = {}
+        if(optional_props){
+           props = JSON.parse(optional_props)
+        }
         if (schedule) {
             const date = moment(schedule);
             if (date.isSameOrBefore(moment().format())) {
@@ -122,7 +144,7 @@ export class NotificationService {
             try {
                 const name = `mail-sending-on-${date.format('MM-DD-YYYY')}`;
                 this.cronService.addJob(name, date.toDate(), () =>
-                    this.send(channel, users, subject, body, tags,template_id),
+                    this.send(channel, users, subject, body, tags,template_id,props),
                 );
                 return {
                     success: true,
@@ -139,6 +161,7 @@ export class NotificationService {
                 body,
                 tags,
                 template_id,
+                props
             );
         }
     }

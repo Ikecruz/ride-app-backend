@@ -11,6 +11,7 @@ import {
 import * as moment from 'moment';
 import { MinDate } from 'src/common/decorators/custom-min-date.decorator';
 import { RecordIsInDb } from 'src/common/decorators/record_is_in_db.decorator';
+import { IsJsonString } from 'src/common/decorators/is_json_string.decorator';
 
 const date = moment().add(1, 'hour');
 
@@ -62,6 +63,11 @@ export class SendNotificationDto {
     @IsNumber()
     @RecordIsInDb('mailTemplate.id')
     template_id: number;
+
+    @IsOptional()
+    @IsString()
+    @IsJsonString()
+    optional_props: string;
 }
 
 

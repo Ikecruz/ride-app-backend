@@ -1,8 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsArray, IsNotEmpty, IsNumber, IsOptional } from 'class-validator';
+import { IsArray, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
 import { roles } from 'src/modules/auth/roles';
 import { SendNotificationDto } from './send-notification.dto';
 import { RecordIsInDb } from 'src/common/decorators/record_is_in_db.decorator';
+import { IsJsonString } from 'src/common/decorators/is_json_string.decorator';
 
 export class SendRoleNotificationDto extends SendNotificationDto {
     @ApiProperty({
@@ -25,4 +26,8 @@ export class SendRoleNotificationDto extends SendNotificationDto {
     @IsNumber()
     @RecordIsInDb('mailTemplate.id')
     template_id: number;
+    @IsOptional()
+    @IsString()
+    @IsJsonString()
+    optional_props: string;
 }

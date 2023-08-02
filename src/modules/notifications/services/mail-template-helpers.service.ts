@@ -6,7 +6,7 @@ import { OrmService } from 'src/database/orm.service';
 export class MailTemplateHelpersService {
     constructor(private readonly ormService: OrmService) {}
     cases = {
-        otp: async (user_id: number, otp_type: OtpType) => {
+        otp: async ({user_id, otp_type}) => {
             const { token } = await this.ormService.otp.findFirst({
                 where: {
                     user_id,
@@ -16,7 +16,7 @@ export class MailTemplateHelpersService {
             return { token };
         },
         trip_completed: () => {},
-        welcome: async (user_id: number) => {
+        welcome: async ({user_id}) => {
             const { first_name, last_name } =
                 await this.ormService.user.findFirst({
                     where: {
@@ -30,4 +30,13 @@ export class MailTemplateHelpersService {
     getTemplateInfo = async (type: TemplateType) => {
         return this.cases[type];
     };
+
+    async getDefaultTemplate(type: TemplateType){
+       return await this.ormService.mailTemplate.findFirst({
+        where:{
+            template_type:type,
+            default:true
+        }
+       }) 
+    }
 }

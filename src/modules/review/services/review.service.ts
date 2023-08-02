@@ -74,14 +74,14 @@ export class ReviewService {
         });
 
         if(all.length===0){
-           await this.usersService.updateFields(dto.reviewed_id, { rating: 5 });
+           await this.usersService.updateFields(dto.reviewed_id, { rating: 5.0 });
             return review;
         }
 
         const totalRating = all.reduce((sum, val) => sum + val.rating, 0);
         const averageRating = (totalRating) / (all.length);
       
-        await this.usersService.updateFields(dto.reviewed_id, { rating: averageRating.toFixed(2) });
+        await this.usersService.updateFields(dto.reviewed_id, { rating: +averageRating.toFixed(2) });
       
         return review;
     }

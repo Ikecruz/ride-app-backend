@@ -23,7 +23,7 @@ export class ReviewController {
     constructor(private readonly reviewService: ReviewService) {}
 
     @Get()
-    @Permissions('browse-reviews')
+      @Permissions('browse-reviews')
     @HttpCode(HttpStatus.OK)
     @ApiQuery({
         name: 'next_cursor',

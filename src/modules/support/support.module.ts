@@ -5,11 +5,13 @@ import { SupportQuestionService } from './services/support-questions.service';
 import { SupportCategoriesService } from './services/support-categories.service';
 import { MailService } from '../notifications/services/mail.service';
 import { SettingsService } from '../settings/services/settings.service';
+import { MailTemplateHelpersService } from '../notifications/services/mail-template-helpers.service';
 
 @Module({
     providers: [
         SupportQuestionService,
         SupportCategoriesService,
+        MailTemplateHelpersService,
         MailService,
         SettingsService,
     ],

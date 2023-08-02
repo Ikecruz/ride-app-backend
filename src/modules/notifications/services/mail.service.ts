@@ -45,13 +45,16 @@ export class MailService {
         template_type?:TemplateType,
         props: any[] = [],
     ) {
+        console.log(props);
         if (template) {
             const promises = emails.map(async (email, index) => {
                 let context ={}
                 if(props[index]){
-                    context=(await this.mailTemplateHelperService.getTemplateInfo(template_type))(props[index])
+                    context=await (await this.mailTemplateHelperService.getTemplateInfo(template_type))(props[index])
+                    console.log(context);
+                    
                 }
-                return this.send(email, subject, template, {});
+                return this.send(email, subject, template, context);
             });
             return Promise.all(promises);
         }

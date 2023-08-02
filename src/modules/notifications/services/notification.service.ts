@@ -127,12 +127,9 @@ export class NotificationService {
         tags: string[],
         schedule?: string,
         template_id?:number,
-        optional_props?:string
+        optional_props?:object
     ) {
-        let props = {}
-        if(optional_props){
-           props = JSON.parse(optional_props)
-        }
+        
         if (schedule) {
             const date = moment(schedule);
             if (date.isSameOrBefore(moment().format())) {
@@ -144,7 +141,7 @@ export class NotificationService {
             try {
                 const name = `mail-sending-on-${date.format('MM-DD-YYYY')}`;
                 this.cronService.addJob(name, date.toDate(), () =>
-                    this.send(channel, users, subject, body, tags,template_id,props),
+                    this.send(channel, users, subject, body, tags,template_id,optional_props),
                 );
                 return {
                     success: true,
@@ -161,7 +158,7 @@ export class NotificationService {
                 body,
                 tags,
                 template_id,
-                props
+                optional_props
             );
         }
     }
@@ -175,6 +172,8 @@ export class NotificationService {
                 id: true,
                 email: true,
                 phone: true,
+                first_name:true,
+                last_name:true
             },
         });
         return await this.sendNotification(
@@ -184,7 +183,8 @@ export class NotificationService {
             dto.body,
             ['All users'],
             dto.schedule,
-            dto.template_id
+            dto.template_id,
+            dto.optional_props
         );
     }
 
@@ -230,7 +230,8 @@ export class NotificationService {
             dto.body,
             tags,
             dto.schedule,
-            dto.template_id
+            dto.template_id,
+            dto.optional_props,
         );
     }
 
@@ -265,7 +266,8 @@ export class NotificationService {
             dto.body,
             ['To users with roles: ' + dto.roles.join(', ')],
             dto.schedule,
-            dto.template_id
+            dto.template_id,
+            dto.optional_props,
         );
     }
 
@@ -287,7 +289,8 @@ export class NotificationService {
             dto.body,
             ['To all inactive users'],
             null,
-            dto.template_id
+            dto.template_id,
+            dto.optional_props,
         );
     }
 
@@ -326,7 +329,8 @@ export class NotificationService {
             dto.body,
             ['To all inactive users with roles: ' + dto.roles.join(', ')],
             null,
-            dto.template_id
+            dto.template_id,
+            dto.optional_props,
         );
     }
 

@@ -3,8 +3,10 @@ import { Channel } from '@prisma/client';
 import {
     IsDateString,
     IsIn,
+    IsJSON,
     IsNotEmpty,
     IsNumber,
+    IsObject,
     IsOptional,
     IsString,
 } from 'class-validator';
@@ -65,9 +67,8 @@ export class SendNotificationDto {
     template_id: number;
 
     @IsOptional()
-    @IsString()
-    @IsJsonString()
-    optional_props: string;
+    @IsObject()
+    optional_props: object;
 }
 
 

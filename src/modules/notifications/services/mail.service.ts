@@ -50,7 +50,7 @@ export class MailService {
             const promises = emails.map(async (email, index) => {
                 let context ={}
                 if(props[index]){
-                    context=await (await this.mailTemplateHelperService.getTemplateInfo(template_type))(props[index])
+                    context = await (await this.mailTemplateHelperService.getTemplateInfo(template_type))(props[index])
                     console.log(context);
                     
                 }

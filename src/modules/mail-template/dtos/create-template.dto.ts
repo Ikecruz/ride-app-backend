@@ -5,6 +5,7 @@ import {
     IsBooleanString,
     IsIn,
     IsNotEmpty,
+    IsOptional,
     IsString,
 } from 'class-validator';
 
@@ -20,4 +21,9 @@ export class CreateTemplateDto {
     @IsIn(['true', 'false'])
     @IsBooleanString()
     is_active: string;
+
+    @IsIn(['true', 'false'])
+    @IsOptional()
+    @IsBooleanString()
+    default: string;
 }

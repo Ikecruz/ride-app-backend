@@ -1,9 +1,11 @@
 import { MailerService } from '@nestjs-modules/mailer';
 import { Injectable } from '@nestjs/common';
+import { MailTemplateHelpersService } from './mail-template-helpers.service';
+import { TemplateType } from '@prisma/client';
 
 @Injectable()
 export class MailService {
-    constructor(private readonly mailerService: MailerService) {}
+    constructor(private readonly mailerService: MailerService,private readonly mailTemplateHelperService:MailTemplateHelpersService) {}
 
     async send(
         email: string,
@@ -35,7 +37,27 @@ export class MailService {
         }
     }
 
-    async sendMany(emails: string[], subject: string, body: string) {
+    async sendMany(
+        emails: string[],
+        subject: string,
+        body: string,
+        template?: string,
+        template_type?:TemplateType,
+        props: any[] = [],
+    ) {
+        console.log(props);
+        if (template) {
+            const promises = emails.map(async (email, index) => {
+                let context ={}
+                if(props[index]){
+                    context=await (await this.mailTemplateHelperService.getTemplateInfo(template_type))(props[index])
+                    console.log(context);
+                    
+                }
+                return this.send(email, subject, template, context);
+            });
+            return Promise.all(promises);
+        }
         const promises = emails.map((email) =>
             this.sendWithoutTemplate(email, subject, body),
         );

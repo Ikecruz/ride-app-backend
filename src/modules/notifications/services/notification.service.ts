@@ -21,6 +21,9 @@ import { readFileSync } from 'fs';
 import { compile } from 'handlebars';
 import { join } from 'path';
 import { OweNotificationSettingsService } from 'src/modules/settings/services/owe-notification-settings.service';
+import { MailTemplateService } from 'src/modules/mail-template/services/mail-template.service';
+import { MailTemplateHelpersService } from './mail-template-helpers.service';
+import { first } from 'lodash';
 
 @Injectable()
 export class NotificationService {
@@ -35,6 +38,8 @@ export class NotificationService {
         private readonly rolesService: RolesService,
         private readonly paginationService: PaginationService,
         private readonly oweNotificationSettingsService: OweNotificationSettingsService,
+        private readonly mailTemplateHelperService:MailTemplateHelpersService,
+        private readonly templateService: MailTemplateService,
     ) {}
 
     /*
@@ -46,8 +51,27 @@ export class NotificationService {
         subject: string,
         body: string,
         tags: string[],
+        template_id?: number,
+        props?:object
     ) {
         const userIds = users.map((user) => ({ user_id: user.id }));
+        const usersWithProps = users.map((user)=>{
+          return {
+            ...props,
+            firstname: user.first_name,
+            lastname:user.last_name,
+            user_id:user.id,
+            email:user.email,
+            phone:user.phone
+        };
+        })
+        let path = null;
+        let type = null
+        if (template_id) {
+            const template = (await this.templateService.findOne(template_id));
+            path=template.path
+            type=template.template_type
+        }
         const notificationChannels = {
             mail: async () => {
                 try {
@@ -58,6 +82,9 @@ export class NotificationService {
                         emails,
                         subject,
                         body,
+                        path,
+                        type,
+                        usersWithProps
                     );
                 } catch (error) {
                     console.log(error);
@@ -99,7 +126,10 @@ export class NotificationService {
         body: string,
         tags: string[],
         schedule?: string,
+        template_id?:number,
+        optional_props?:object
     ) {
+        
         if (schedule) {
             const date = moment(schedule);
             if (date.isSameOrBefore(moment().format())) {
@@ -111,7 +141,7 @@ export class NotificationService {
             try {
                 const name = `mail-sending-on-${date.format('MM-DD-YYYY')}`;
                 this.cronService.addJob(name, date.toDate(), () =>
-                    this.send(channel, users, subject, body, tags),
+                    this.send(channel, users, subject, body, tags,template_id,optional_props),
                 );
                 return {
                     success: true,
@@ -121,7 +151,15 @@ export class NotificationService {
                 console.error(error);
             }
         } else {
-            return await this.send(channel, users, subject, body, tags);
+            return await this.send(
+                channel,
+                users,
+                subject,
+                body,
+                tags,
+                template_id,
+                optional_props
+            );
         }
     }
 
@@ -134,6 +172,8 @@ export class NotificationService {
                 id: true,
                 email: true,
                 phone: true,
+                first_name:true,
+                last_name:true
             },
         });
         return await this.sendNotification(
@@ -143,6 +183,8 @@ export class NotificationService {
             dto.body,
             ['All users'],
             dto.schedule,
+            dto.template_id,
+            dto.optional_props
         );
     }
 
@@ -188,6 +230,8 @@ export class NotificationService {
             dto.body,
             tags,
             dto.schedule,
+            dto.template_id,
+            dto.optional_props,
         );
     }
 
@@ -222,6 +266,8 @@ export class NotificationService {
             dto.body,
             ['To users with roles: ' + dto.roles.join(', ')],
             dto.schedule,
+            dto.template_id,
+            dto.optional_props,
         );
     }
 
@@ -242,6 +288,9 @@ export class NotificationService {
             dto.subject,
             dto.body,
             ['To all inactive users'],
+            null,
+            dto.template_id,
+            dto.optional_props,
         );
     }
 
@@ -279,6 +328,9 @@ export class NotificationService {
             dto.subject,
             dto.body,
             ['To all inactive users with roles: ' + dto.roles.join(', ')],
+            null,
+            dto.template_id,
+            dto.optional_props,
         );
     }
 

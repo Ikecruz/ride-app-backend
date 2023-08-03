@@ -3,12 +3,17 @@ import { Channel } from '@prisma/client';
 import {
     IsDateString,
     IsIn,
+    IsJSON,
     IsNotEmpty,
+    IsNumber,
+    IsObject,
     IsOptional,
     IsString,
 } from 'class-validator';
 import * as moment from 'moment';
 import { MinDate } from 'src/common/decorators/custom-min-date.decorator';
+import { RecordIsInDb } from 'src/common/decorators/record_is_in_db.decorator';
+import { IsJsonString } from 'src/common/decorators/is_json_string.decorator';
 
 const date = moment().add(1, 'hour');
 
@@ -50,4 +55,20 @@ export class SendNotificationDto {
         message: `minimal allowed date for scheduling is ${date.fromNow()} from now`,
     })
     schedule: string;
+
+    @ApiProperty({
+        description: 'The template id',
+        example: 1,
+        type: String,
+    })
+    @IsOptional()
+    @IsNumber()
+    @RecordIsInDb('mailTemplate.id')
+    template_id: number;
+
+    @IsOptional()
+    @IsObject()
+    optional_props: object;
 }
+
+

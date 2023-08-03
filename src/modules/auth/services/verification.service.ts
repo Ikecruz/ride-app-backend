@@ -33,10 +33,10 @@ export class VerificationService {
         const delay = Math.round(
             moment.duration(moment(expiry).diff(moment())).asMinutes(),
         );
-        let template_path = "/src/mail-templates/verify-mail.hbs"
+        let template = "verify-mail.hbs";
         const default_template = await this.mailTemplateHelpers.getDefaultTemplate("otp")
         if(default_template){
-            template_path=default_template.path
+            template = default_template.path
         }
         const isProductionEnvironment =
             this.configService.get('app.environment') === 'production';
@@ -45,7 +45,7 @@ export class VerificationService {
                 await this.mailService.send(
                     user.email,
                     'OTP Verification',
-                     template_path,
+                     template,
                     {
                         token,
                         email: user.email,

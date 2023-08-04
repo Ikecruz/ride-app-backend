@@ -121,7 +121,7 @@ export class RidesGatewayService {
                 fence: '',
                 is_in_ride: false,
                 arrival_time: 0,
-                bearing:'',
+                bearing: '',
                 location: {
                     latitude:
                         parseInt(
@@ -229,66 +229,71 @@ export class RidesGatewayService {
         client: SocketWithAuth,
         io: Namespace,
     ) {
-        const user = await this.usersOnlineRepository.get(id);
-        const latlong:Coordinate = {
-            latitude:data.latitude ,
-            longitude:data.longitude
-          }
-        const location = await this.locationService.findByPoint(latlong);
-        if (user) {
-            user.location = this.toPoint(latlong);
-            user.socket_id = client.id;
-            user.bearing=data.bearing
-        }
-        if (!location && !user.is_in_ride) {
-            throw new HttpException(
-                'Not operating in these area',
-                HttpStatus.BAD_REQUEST,
-            );
-        }
-        if (user.is_in_ride) {
-            const trip = await this.tripService.findByRole(
-                user.id,
-                ['ongoing','unstarted'],
-                user.role
-            );
-            if (trip) {
-                const info = await this.googleMapService.distanceMatrix(
-                    data,
-                    trip.destination_coords as unknown as Coordinate,
-                );
-                if (info) {
-                    const {
-                        rows: [
-                            {
-                                elements: [{ duration }],
-                            },
-                        ],
-                    } = info;
-                    const duration_in_mins = Math.ceil(duration.value);
-                    user.arrival_time = duration_in_mins;
-                }
-
-                io.to(trip.rider_id.toString()).emit('locationChange', {
-                    for: user.role,
-                    data,
-                });
+        try {
+            const user = await this.usersOnlineRepository.get(id);
+            const latlong: Coordinate = {
+                latitude: data.latitude,
+                longitude: data.longitude,
+            };
+            const location = await this.locationService.findByPoint(latlong);
+            if (user) {
+                user.location = this.toPoint(latlong);
+                user.socket_id = client.id;
+                user.bearing = data.bearing;
             }
-           
+            if (!location && !user.is_in_ride) {
+                throw new HttpException(
+                    'Not operating in these area',
+                    HttpStatus.BAD_REQUEST,
+                );
+            }
+            if (user.is_in_ride) {
+                const trip = await this.tripService.findByRole(
+                    user.id,
+                    ['ongoing', 'unstarted'],
+                    user.role,
+                );
+                if (trip) {
+                    const info = await this.googleMapService.distanceMatrix(
+                        data,
+                        trip.destination_coords as unknown as Coordinate,
+                    );
+                    if (info) {
+                        const {
+                            rows: [
+                                {
+                                    elements: [{ duration }],
+                                },
+                            ],
+                        } = info;
+                        const duration_in_mins = Math.ceil(duration.value);
+                        user.arrival_time = duration_in_mins;
+                    }
+
+                    io.to(trip.rider_id.toString()).emit('locationChange', {
+                        for: user.role,
+                        data,
+                    });
+                }
+            }
+            if (location) {
+                user.fence = location.name;
+            }
+            const info = await this.usersOnlineRepository.update(id, user);
+            const allListeners = await this.mapStore.getAllDriversSubscribers();
+            const alldrivers =
+                await this.usersOnlineRepository.findAllDrivers();
+            allListeners.forEach((id) => {
+                const driverSocket = io.sockets.get(id);
+                if (!driverSocket) return;
+                driverSocket.emit('allDrivers', { data: alldrivers });
+            });
+            await this.adminGatewayService.alertChange();
+            return info;
+        } catch (e) {
+            console.log(e);
+            client.emit('exception', { error: e });
         }
-        if (location) {
-            user.fence = location.name;
-        }
-        const info = await this.usersOnlineRepository.update(id, user);
-        const allListeners = await this.mapStore.getAllDriversSubscribers();
-        const alldrivers = await this.usersOnlineRepository.findAllDrivers();
-        allListeners.forEach((id) => {
-            const driverSocket = io.sockets.get(id);
-            if (!driverSocket) return;
-            driverSocket.emit('allDrivers', { data: alldrivers });
-        });
-        await this.adminGatewayService.alertChange();
-        return info;
     }
 
     /**

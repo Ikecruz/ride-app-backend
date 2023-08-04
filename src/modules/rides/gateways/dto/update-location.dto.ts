@@ -1,4 +1,4 @@
-import { IsLatitude, IsLongitude, IsNotEmpty, IsString } from 'class-validator';
+import { IsLatitude, IsLongitude, IsNotEmpty, IsNumberString, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class UpdateUsersLocationDto {
@@ -16,4 +16,12 @@ export class UpdateUsersLocationDto {
     @IsNotEmpty()
     @IsLongitude()
     longitude: string;
+
+    @ApiProperty({
+        description: '',
+        example: '',
+    })
+    @IsString()
+    @IsOptional()
+    bearing: string;
 }

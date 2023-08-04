@@ -93,6 +93,7 @@ export class RidesGatewayService {
                     client.emit('exception', {
                         message: 'This driver does not have a vehicle yet',
                     });
+                    client.disconnect(true);
                     return;
                 }
             }

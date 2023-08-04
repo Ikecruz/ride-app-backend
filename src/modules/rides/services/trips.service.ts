@@ -172,13 +172,13 @@ export class TripsService {
     async findUncompletedWithCard(user_id: number) {
         const trip = await this.ormService.trip.findFirst({
             where: {
-                status:{
-                    not:"completed",
+                status: {
+                    not: 'completed',
                 },
-                rider_id:user_id,
-                trip_fare:{
-                    payment_mode:'card'
-                }
+                rider_id: user_id,
+                trip_fare: {
+                    payment_mode: 'card',
+                },
             },
             select: this.selectFields,
         });
@@ -195,6 +195,19 @@ export class TripsService {
         if (!trip) {
             throw new BadRequestException('Record not found');
         }
+        return trip;
+    }
+
+    async findByRole(id: number, statuses: TripStatus[], role: 'driver' | 'rider') {
+        const data = role == 'driver' ? { driver_id: id } : { rider_id: id };
+        const trip = await this.ormService.trip.findFirst({
+            where: {
+                ...data,
+                status:{
+                    in:statuses
+                },
+            },
+        });
         return trip;
     }
 

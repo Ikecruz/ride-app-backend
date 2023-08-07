@@ -734,7 +734,7 @@ model Trip {
   fare_id            Int
   created_at         DateTime     @default(now()) @db.Timestamptz(3)
   updated_at         DateTime?    @updatedAt
-  review             Review?
+  review             Review[]
   SosReports         SosReport[]
 
   @@map("trips")
@@ -893,7 +893,7 @@ model Review {
   updated_at  DateTime? @updatedAt
   comment     String?
   rating      Int
-  trip_id     Int?      @unique
+  trip_id     Int? 
   trip        Trip?     @relation(fields: [trip_id], references: [id])
 
   @@map("reviews")

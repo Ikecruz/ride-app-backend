@@ -178,6 +178,8 @@ export class RidesGatewayService {
             );
             if (session) {
                 const state = await this.getState(session.trip_id);
+                const rider = await this.usersOnlineRepository.get(+session.roomId)
+                session['data']['rider']= rider 
                 await this.mapStore.updateLastValue(
                     session.roomId,
                     session.data,
@@ -229,7 +231,7 @@ export class RidesGatewayService {
         client: SocketWithAuth,
         io: Namespace,
     ) {
-        try {
+      
             const user = await this.usersOnlineRepository.get(id);
             const latlong: Coordinate = {
                 latitude: data.latitude,
@@ -290,10 +292,7 @@ export class RidesGatewayService {
             });
             await this.adminGatewayService.alertChange();
             return info;
-        } catch (e) {
-            console.log(e);
-            client.emit('exception', { error: e });
-        }
+       
     }
 
     /**

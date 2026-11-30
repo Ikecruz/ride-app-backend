@@ -274,21 +274,21 @@ async function importAdminsAndAccountOfficer() {
             first_name: 'Anonymous',
             last_name: 'Anonymous',
             email: 'dev@example.com',
-            phone: '+2348000000001',
+            phone: '+2348000000002',
             is_active: true,
         },
         {
             first_name: 'Anonymous',
             last_name: 'Michael',
             email: 'dev@example.com',
-            phone: '+2348000000002',
+            phone: '+2348000000003',
             is_active: true,
         },
         {
             first_name: 'Anonymous',
             last_name: 'Noble',
             email: 'dev@example.com',
-            phone: '+2348000000003',
+            phone: '+2348000000004',
             is_active: true,
         },
     ];
@@ -331,7 +331,7 @@ async function importAdminsAndAccountOfficer() {
             first_name: 'Ride',
             last_name: 'Officer',
             email: 'dev@example.com',
-            phone: '+2348000000004',
+            phone: '+2348000000005',
             is_active: true,
         },
     ];

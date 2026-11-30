@@ -41,3 +41,6 @@ lerna-debug.log*
 !.env.project
 !.env.vault
 dump.rdb
+
+# runtime mock database
+/data/

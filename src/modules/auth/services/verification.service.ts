@@ -7,12 +7,14 @@ import { SmsService } from '../../notifications/services/sms.service';
 import { UsersService } from '../../users/users.service';
 import { VerifyOtpDto } from '../dto/verify-otp.dto';
 import * as moment from 'moment';
+import { MailTemplateHelpersService } from 'src/modules/notifications/services/mail-template-helpers.service';
 
 @Injectable()
 export class VerificationService {
     constructor(
         private readonly otpService: OtpService,
         private readonly mailService: MailService,
+        private readonly mailTemplateHelpers:MailTemplateHelpersService,
         private readonly smsService: SmsService,
         @Inject(forwardRef(() => UsersService))
         private readonly userService: UsersService,
@@ -31,6 +33,11 @@ export class VerificationService {
         const delay = Math.round(
             moment.duration(moment(expiry).diff(moment())).asMinutes(),
         );
+        let template = "verify-mail.hbs";
+        const default_template = await this.mailTemplateHelpers.getDefaultTemplate("otp")
+        if(default_template){
+            template = default_template.path
+        }
         const isProductionEnvironment =
             this.configService.get('app.environment') === 'production';
         try {
@@ -38,7 +45,7 @@ export class VerificationService {
                 await this.mailService.send(
                     user.email,
                     'OTP Verification',
-                    'verify-mail',
+                     template,
                     {
                         token,
                         email: user.email,

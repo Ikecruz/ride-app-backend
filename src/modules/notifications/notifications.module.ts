@@ -14,9 +14,12 @@ import { MailService } from './services/mail.service';
 import { OtpService } from './services/otp.service';
 import { cwd } from 'process';
 import * as AWS from '@aws-sdk/client-ses';
+import { MailTemplateHelpersService } from './services/mail-template-helpers.service';
+import { MailTemplateModule } from '../mail-template/mail-template.module';
 
 @Module({
     imports: [
+        MailTemplateModule,
         SettingsModule,
         CronModule,
         TwilioModule.forRootAsync({
@@ -43,7 +46,7 @@ import * as AWS from '@aws-sdk/client-ses';
                     from: config.get('mail.from'),
                 },
                 template: {
-                    dir: join(cwd(), './dist/mail-templates'),
+                    dir: cwd(),
                     adapter: new HandlebarsAdapter(),
                     options: {
                         strict: false,
@@ -56,18 +59,18 @@ import * as AWS from '@aws-sdk/client-ses';
     ],
     providers: [
         NotificationService,
-        OrmService,
         SmsService,
         MailService,
         OtpService,
+        MailTemplateHelpersService,
     ],
     controllers: [NotificationController],
     exports: [
         NotificationService,
-        OrmService,
         SmsService,
         MailService,
         OtpService,
+        MailTemplateHelpersService,
     ],
 })
 export class NotificationsModule {}

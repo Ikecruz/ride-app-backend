@@ -28,6 +28,7 @@ export class UsersOnlineRepository {
                 socket_id: { type: 'string' },
                 acceptable_rides: { type: 'string' },
                 vehicle_type: { type: 'string' },
+                bearing:{type:'string'}
             },
             { dataStructure: 'JSON', indexedDefault: true },
         );

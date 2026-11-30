@@ -14,10 +14,11 @@ export type SocketUsers = {
     role: 'driver' | 'rider';
     is_online: boolean;
     max_distance: number;
-    rating:number;
+    rating: number;
     fence: string;
     is_in_ride: boolean;
     arrival_time?: number;
+    bearing?: string;
     vehicle_type: string;
 };
 
@@ -49,6 +50,6 @@ export type RidesSession = {
         driver: SocketUsers;
         metadata?: RidesMeta;
     };
-    roomId:string,
-    trip_id:number
+    roomId: string;
+    trip_id: number;
 };

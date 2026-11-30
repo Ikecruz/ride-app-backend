@@ -38,6 +38,8 @@ import { CardService } from 'src/modules/payment/services/card.service';
 import { SessionStoreRepository } from 'src/modules/redis/repository/session.repository';
 import { AdminGatewayService } from './admin.gateway.service';
 import { isEqual } from 'lodash';
+import { UpdateLocationDto } from 'src/modules/location/dtos/update-location.dto';
+import { UpdateUsersLocationDto } from '../gateways/dto/update-location.dto';
 interface DriverMapStore {
     driver: SocketUsers;
     metadata?: RidesMeta;
@@ -91,6 +93,7 @@ export class RidesGatewayService {
                     client.emit('exception', {
                         message: 'This driver does not have a vehicle yet',
                     });
+                    client.disconnect(true);
                     return;
                 }
             }
@@ -118,6 +121,7 @@ export class RidesGatewayService {
                 fence: '',
                 is_in_ride: false,
                 arrival_time: 0,
+                bearing: '',
                 location: {
                     latitude:
                         parseInt(
@@ -174,6 +178,8 @@ export class RidesGatewayService {
             );
             if (session) {
                 const state = await this.getState(session.trip_id);
+                const rider = await this.usersOnlineRepository.get(+session.roomId)
+                session['data']['rider']= rider 
                 await this.mapStore.updateLastValue(
                     session.roomId,
                     session.data,
@@ -221,64 +227,72 @@ export class RidesGatewayService {
 
     async updateLocation(
         id: number,
-        data: Coordinate,
+        data: UpdateUsersLocationDto,
         client: SocketWithAuth,
         io: Namespace,
     ) {
-        const user = await this.usersOnlineRepository.get(id);
-        const location = await this.locationService.findByPoint(data);
-        if (user) {
-            user.location = this.toPoint(data);
-            user.socket_id = client.id;
-        }
-        if (!location && !user.is_in_ride) {
-            throw new HttpException(
-                'Not operating in these area',
-                HttpStatus.BAD_REQUEST,
-            );
-        }
-        if (user.is_in_ride) {
-            const trip = await this.tripService.findByDriver(
-                user.id,
-                'ongoing',
-            );
-            if (!trip) {
-                return;
+      
+            const user = await this.usersOnlineRepository.get(id);
+            const latlong: Coordinate = {
+                latitude: data.latitude,
+                longitude: data.longitude,
+            };
+            const location = await this.locationService.findByPoint(latlong);
+            if (user) {
+                user.location = this.toPoint(latlong);
+                user.socket_id = client.id;
+                user.bearing = data.bearing;
             }
-            const info = await this.googleMapService.distanceMatrix(
-                data,
-                trip.destination_coords as unknown as Coordinate,
-            );
-            if (info) {
-                const {
-                    rows: [
-                        {
-                            elements: [{ duration }],
-                        },
-                    ],
-                } = info;
-                const duration_in_mins = Math.ceil(duration.value);
-                user.arrival_time = duration_in_mins;
+            if (!location && !user.is_in_ride) {
+                throw new HttpException(
+                    'Not operating in these area',
+                    HttpStatus.BAD_REQUEST,
+                );
             }
+            if (user.is_in_ride) {
+                const trip = await this.tripService.findByRole(
+                    user.id,
+                    ['ongoing', 'unstarted'],
+                    user.role,
+                );
+                if (trip) {
+                    const info = await this.googleMapService.distanceMatrix(
+                        data,
+                        trip.destination_coords as unknown as Coordinate,
+                    );
+                    if (info) {
+                        const {
+                            rows: [
+                                {
+                                    elements: [{ duration }],
+                                },
+                            ],
+                        } = info;
+                        const duration_in_mins = Math.ceil(duration.value);
+                        user.arrival_time = duration_in_mins;
+                    }
 
-            io.to(trip.rider_id.toString()).emit('locationChange', {
-                for: user.role,
-                data,
+                    io.to(trip.rider_id.toString()).emit('locationChange', {
+                        for: user.role,
+                        data,
+                    });
+                }
+            }
+            if (location) {
+                user.fence = location.name;
+            }
+            const info = await this.usersOnlineRepository.update(id, user);
+            const allListeners = await this.mapStore.getAllDriversSubscribers();
+            const alldrivers =
+                await this.usersOnlineRepository.findAllDrivers();
+            allListeners.forEach((id) => {
+                const driverSocket = io.sockets.get(id);
+                if (!driverSocket) return;
+                driverSocket.emit('allDrivers', { data: alldrivers });
             });
-        }
-        if (location) {
-            user.fence = location.name;
-        }
-        const info = await this.usersOnlineRepository.update(id, user);
-        const allListeners = await this.mapStore.getAllDriversSubscribers();
-        const alldrivers = await this.usersOnlineRepository.findAllDrivers();
-        allListeners.forEach((id) => {
-            const driverSocket = io.sockets.get(id);
-            if (!driverSocket) return;
-            driverSocket.emit('allDrivers', { data: alldrivers });
-        });
-        await this.adminGatewayService.alertChange();
-        return info;
+            await this.adminGatewayService.alertChange();
+            return info;
+       
     }
 
     /**
@@ -742,15 +756,25 @@ export class RidesGatewayService {
                 await this.usersService.updateFields(driver.id, {
                     account_balance: newaccbal,
                 });
-                await this.usersOnlineRepository.update(driver.id, {
-                    ...driver,
-                    is_in_ride: false,
-                });
+                const rider = await this.usersOnlineRepository.get(
+                    trip.rider_id,
+                );
+                await Promise.all([
+                    this.usersOnlineRepository.update(trip.rider_id, {
+                        ...rider,
+                        is_in_ride: false,
+                    }),
+                    this.usersOnlineRepository.update(trip.driver_id, {
+                        ...driver,
+                        is_in_ride: false,
+                    }),
+                ]);
                 if (discount_id) {
                     await this.discountService.updateUse(discount_id, +roomId);
                 }
                 await this.sessionStoreRepository.delete(trip.rider_id);
                 await this.sessionStoreRepository.delete(trip.driver_id);
+
                 io.sockets.forEach((s) => {
                     s.leave(roomId);
                 });

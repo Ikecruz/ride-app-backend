@@ -3,6 +3,7 @@ import { Provider, Gender } from '@prisma/client';
 import {
     IsEmail,
     IsIn,
+    IsNotEmpty,
     IsNumber,
     IsOptional,
     IsPhoneNumber,
@@ -53,7 +54,7 @@ export class RegisterDto {
         description: 'Phone number',
         example: '08000000001',
     })
-    @IsOptional()
+   @IsNotEmpty()
     //@RecordExists('user.phone')
     @IsPhoneNumber('NG')
     @IsInternationalFormat()

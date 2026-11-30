@@ -1,4 +1,9 @@
-import { BadRequestException, HttpException, Injectable } from '@nestjs/common';
+import {
+    BadRequestException,
+    HttpException,
+    HttpStatus,
+    Injectable,
+} from '@nestjs/common';
 import { Request } from 'express';
 import { OrmService } from 'src/database/orm.service';
 import { PaginationService } from 'src/database/pagination.service';
@@ -57,6 +62,21 @@ export class ReviewService {
     }
 
     async create(dto: CreateReviewDto) {
+        if (
+            dto.trip_id &&
+            (await this.ormService.review.findFirst({
+                where: {
+                    trip_id: dto.trip_id,
+                    reviewer_id: dto.reviewer_id,
+                    reviewed_id: dto.reviewed_id,
+                },
+            }))
+        ) {
+            throw new HttpException(
+                'User already reviewed trip',
+                HttpStatus.BAD_REQUEST,
+            );
+        }
         const review = await this.ormService.review.create({
             data: {
                 reviewer_id: dto.reviewer_id,
@@ -73,16 +93,20 @@ export class ReviewService {
             },
         });
 
-        if(all.length===0){
-           await this.usersService.updateFields(dto.reviewed_id, { rating: 5 });
+        if (all.length === 0) {
+            await this.usersService.updateFields(dto.reviewed_id, {
+                rating: 5.0,
+            });
             return review;
         }
 
         const totalRating = all.reduce((sum, val) => sum + val.rating, 0);
-        const averageRating = (totalRating) / (all.length);
-      
-        await this.usersService.updateFields(dto.reviewed_id, { rating: averageRating.toFixed(2) });
-      
+        const averageRating = totalRating / all.length;
+
+        await this.usersService.updateFields(dto.reviewed_id, {
+            rating: +averageRating.toFixed(2),
+        });
+
         return review;
     }
 

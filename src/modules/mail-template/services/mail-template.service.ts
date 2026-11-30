@@ -8,6 +8,7 @@ import { unlink } from 'fs';
 import { resolve } from 'path';
 import { MediaService } from 'src/modules/media/media.service';
 import * as _ from 'lodash';
+import { TemplateType } from '@prisma/client';
 @Injectable()
 export class MailTemplateService {
     model: string = 'mailTemplate';
@@ -30,6 +31,7 @@ export class MailTemplateService {
                 is_active: true,
                 created_at: true,
                 updated_at: true,
+                default:true,
             },
         );
     }
@@ -47,15 +49,28 @@ export class MailTemplateService {
                 HttpStatus.CONFLICT,
             );
         }
-
+        if(dto.default=="true"){
+           await this.unlinkAllDefault(dto.template_type)
+        }
         return this.ormService.mailTemplate.create({
             data: {
                 name: dto.name,
                 is_active: dto.is_active === 'true' ? true : false,
                 template_type: dto.template_type,
                 path: template[0].path,
+                default:dto.default=="true"?true:false
             },
         });
+    }
+    async unlinkAllDefault(template_type: TemplateType) {
+        return this.ormService.mailTemplate.updateMany({
+            where:{
+                template_type
+            },
+            data:{
+                default:false
+            }
+        })
     }
 
     async update(dto: UpdateTemplateDto, id: number) {
@@ -89,11 +104,14 @@ export class MailTemplateService {
                 HttpStatus.BAD_REQUEST,
             );
         }
-
+        if (dto.default == true) {
+            await this.unlinkAllDefault(template.template_type);
+        }
         return this.ormService.mailTemplate.update({
             where: { id },
             data: {
                 is_active: dto.is_active,
+                default:dto.default
             },
         });
     }
@@ -140,4 +158,6 @@ export class MailTemplateService {
             },
         });
     }
+
+    
 }
